@@ -4,7 +4,8 @@ import {assetBase} from './assets.js';
 import {encodeLesson,decodeLesson} from './lesson-link.js';
 const lessonToken=new URLSearchParams(location.hash.slice(1)).get('les');
 const pupil=new URLSearchParams(location.hash.slice(1)).has('les');
-const storageKey='zisa-free-winkeltje-v1:'+globalThis.zisaShopAccount;
+const shopEdition=['ontdek','pro'].includes(globalThis.zisaShopEdition)?globalThis.zisaShopEdition:'free';
+const storageKey='zisa-'+shopEdition+'-winkeltje-v1:'+globalThis.zisaShopAccount;
 const zebra=assetBase+'zebra.png';
 const productImage=p=>p.image===defaults.find(d=>d.id===p.id)?.image&&imageOverrides[p.id]?new URL(imageOverrides[p.id],import.meta.url).href:p.image;
 
@@ -347,7 +348,7 @@ function showShare(url){
 
 async function init(){
  if(pupil){const lesson=decodeLesson(lessonToken);products=lesson.products;shop=lesson.shop;applyExercise(shop.exercise);state.view='shop';selected=new Set(products.map(p=>p.id));document.querySelector('.brand').removeAttribute('href');}
- else{state.view='teacher';document.body.classList.add('teacher-session');const nav=document.createElement('nav');nav.className='geld-nav';nav.setAttribute('aria-label','Navigatie geld oefenen');nav.innerHTML='<a href="../../index.html">← Keuzemenu</a><a href="../keuze.html">Geld oefenen</a><a href="../index.html">Werkbladen</a><a href="./index.html" aria-current="page">Winkeltje</a>';document.body.prepend(nav);}
+ else{state.view='teacher';document.body.classList.add('teacher-session');const nav=document.createElement('nav');nav.className='geld-nav';nav.setAttribute('aria-label','Navigatie geld oefenen');nav.innerHTML='<a href="../../index.html">← Keuzemenu</a><a href="../keuze.html">Geld oefenen</a><a href="../index.html">Werkbladen</a><a href="./index.html" aria-current="page">Winkeltje</a>';if(shopEdition!=='free')nav.querySelector('a').setAttribute('href','../../app.html');document.body.prepend(nav);}
  render();
 }
 await init();

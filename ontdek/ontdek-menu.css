@@ -4,9 +4,7 @@
 }
 .sidebar-bottom,
 .summer-notice,
-.updates-overlay,
-.favorites-panel,
-#updatesKnop {
+.favorites-panel {
   display: none !important;
 }
 .ontdek-sidebar-actions {

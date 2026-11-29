@@ -8,7 +8,7 @@ const BESCHIKBAAR = new Map([
   ['Tempotoetsen', './tempotoetsen/index.html'],
   ['Bundel getalinzicht', './bundel_getallen/getalkeuze.html'],
   ['Werkblad cijferen', './cijferen.html'],
-  ['Bundel geld', './geldrekenen/index.html'],
+  ['Geld oefenen', './geldrekenen/keuze.html'],
   ['Bundel meetkunde', './meetkundebundelmaker/index.html'],
   ['Reken en kleur', './reken_en_kleur.html'],
   ['Rekenweg', './rekenweg/rekenweg.html'],
@@ -81,7 +81,7 @@ const toolDescriptions = {
 const DOWNLOAD_TOOL_IDS = new Map([
   ['Bundel bewerkingen', 'rekenbundel'], ['Tempotoetsen', 'tempotoetsen'],
   ['Bundel getalinzicht', 'getalinzicht'], ['Werkblad cijferen', 'cijferen'],
-  ['Bundel geld', 'geldbundel'], ['Bundel meetkunde', 'meetkundebundel'],
+  ['Geld oefenen', 'geldbundel'], ['Bundel meetkunde', 'meetkundebundel'],
   ['Reken en kleur', 'reken-en-kleur'], ['Rekenweg', 'rekenweg'],
   ['Rekenvierkant', 'rekenvierkant'], ['Rekenpiramide', 'rekenpiramide'],
   ['Rekendriehoek', 'rekendriehoek'], ['Rekencirkel', 'rekencirkel'],
