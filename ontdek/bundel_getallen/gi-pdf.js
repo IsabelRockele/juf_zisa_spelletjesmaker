@@ -617,7 +617,9 @@ window.GI_Pdf = (() => {
         c.getContext('2d').drawImage(canvas, 0, bronY, canvas.width, renderH, 0, 0, canvas.width, renderH);
 
         const imgH = renderH / pxPerMm;
-        pdf.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', ML, MT, usableW, imgH);
+        // Vanaf pagina 2 begint de inhoud 5 mm hoger.
+        const contentTop = i === 0 ? MT : MT - 5;
+        pdf.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', ML, contentTop, usableW, imgH);
       });
 
       if (!opties.solutions && window.OntdekTrial?.authorizeDownload) {
