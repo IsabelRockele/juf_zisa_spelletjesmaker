@@ -116,7 +116,7 @@ function editProduct(id){if(pupil)return;if(!id&&products.length>=300){toast('Er
 async function raster(src){const im=await loadImage(src);const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);return c.toDataURL('image/png')}
 async function pdfOriginal(src){
   // The hosted product PNG is already suitable for PDF: keep its original bytes.
-  if(src.startsWith(assetBase+'products/')&&src.endsWith('.png')){
+  if((src.startsWith(assetBase+'products/')||src.startsWith(assetBase+'qr-posters-v1/'))&&src.endsWith('.png')){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
     try{
       const response=await fetch(src,{signal:controller.signal});
@@ -223,47 +223,33 @@ function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.
 function importShop(){if(pupil)return;modal(`<h2>Een winkel importeren</h2><p>Kies een eerder gedownload Zisa-winkelbestand (.json). Dit wordt een eigen kopie op dit toestel.</p><input id="importFile" type="file" accept=".json,application/json"><p id="importError" class="tip" role="status"></p>`);$('#importFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>10*1024*1024)throw new Error('Dit bestand is te groot.');const data=JSON.parse(await f.text());if(data.format!=='zisa-winkel-v1'||!validProducts(data.products)||typeof data.shop?.name!=='string')throw new Error('Dit is geen geldig Zisa-winkelbestand.');modalConfirm('Deze winkel openen?','De huidige winkel op dit toestel wordt vervangen. Bewaar zo nodig eerst een reservekopie.',()=>{products=migrateCatalog(data.products,data.shop.catalogVersion);shop={name:data.shop.name.slice(0,60),id:null,shoppingMode:data.shop.shoppingMode==='scan'?'scan':'click',theme:themes[data.shop.theme]?data.shop.theme:'supermarket',exercise:data.shop.exercise,catalogVersion};applyExercise(shop.exercise);selected=new Set(products.map(p=>p.id));state.cart=[];state.stage='shop';changed();history.replaceState(null,'',location.pathname);render()})}catch(err){$('#importError').textContent=err.message||'Het bestand kan niet worden gelezen.'}}}
 async function saveOnline(){if(pupil)return false;shop.exercise=exercise();dirty=false;const ok=persist();if(ok)toast('Je winkel is op dit toestel bewaard.');return ok}
 function shareShop(){if(pupil)return;try{const token=encodeLesson(shop,products,exercise());const url=new URL('./index.html',location.href);url.hash='les='+token;if(url.href.length>2200)throw new Error('Deze QR wordt te groot. Gebruik minder aangepaste producten of kortere afbeeldingslinks. Je winkel blijft bewaard op dit toestel.');showShare(url.href)}catch(e){toast(e.message)}}
+function drawIllustratedPoster(doc,background,qr,method,details){
+ const {pixels,width,height}=background,w=190,h=w*height/width,x=10,y=7;
+ doc.addImage(pixels,'PNG',x,y,w,h,undefined,'FAST');
+ const qx=x+w*.329,qy=y+h*.426,qs=w*.33,n=qr.getModuleCount(),unit=qs/(n+8);
+ doc.setFillColor(255,255,255);doc.rect(qx,qy,qs,qs,'F');
+ doc.setFillColor(0,0,0);
+ // Draw exact QR modules as vectors, with a four-module quiet zone.
+ for(let row=0;row<n;row++)for(let col=0;col<n;col++)if(qr.isDark(row,col))doc.rect(qx+(col+4)*unit,qy+(row+4)*unit,unit,unit,'F');
+ doc.setTextColor(40,62,51);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(method,105,283,{align:'center'});
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(details,105,289,{align:'center'});
+}
 function showShare(url){
  const qr=qrcode(0,'M');qr.addData(url);qr.make();
  const title=shopHeading(),theme=shop.theme,isScan=scanning(),settings=exercise();
- const colors={supermarket:[24,125,105],clothing:[133,77,156],toys:[193,98,20],school:[40,111,170],christmas:[180,49,58],candy:[181,54,120]},color=colors[theme]||colors.supermarket;
  const method=isScan?'Barcodekaartjes scannen':'Producten aanklikken';
  const modes={pay:'Gepast betalen',change:'Wisselgeld teruggeven',budget:'Wat kan ik kopen?',exact:'Maak je budget op',exchange:'Wissel voor 1 euro'};
  const task=modes[settings.mode]||$('#mode')?.selectedOptions[0]?.textContent||'Rekenen met geld';
  const level=settings.unit==='cent'?'Centen tot '+settings.limit+' cent':(settings.unit==='mixed'?'Euro en cent tot ':'Euro’s tot ')+formatAmount(settings.limit,settings.unit);
- const posterProducts=activeProducts().slice(0,3).map(p=>({...p}));
- const paint=`rgb(${color.join(',')})`;
- modal(`<h2>Deel jouw winkel met de klas</h2><p><strong>Druk de QR-poster af en hang hem op.</strong> De kinderen scannen de QR met de gewone iPadcamera en openen meteen jouw winkel en oefening.</p><section style="border:2px solid ${paint};border-radius:16px;overflow:hidden;text-align:center;background:white;margin:20px 0"><div style="background:${paint};color:white;padding:17px"><div style="font-size:13px;letter-spacing:2px">HOERA, ONZE WINKEL IS OPEN!</div><h3 style="color:white;font-size:30px;margin:4px 0">${esc(title)}</h3><div>${esc(method)}</div></div><div style="height:24px;background:repeating-linear-gradient(90deg,${paint} 0 10%,#ffe79a 10% 20%);border-radius:0 0 12px 12px"></div><p style="font-size:25px;font-weight:bold;margin:16px 0 0">Kom je winkelen?</p><div class="qr-preview" style="max-width:280px;margin:12px auto">${qr.createSvgTag({cellSize:5,margin:24})}</div><div style="display:flex;justify-content:center;gap:12px;margin:0 20px 12px;border-bottom:5px solid ${paint}">${posterProducts.map(p=>`<img src="${esc(productImage(p))}" alt="${esc(p.name)}" style="width:27%;height:85px;object-fit:contain">`).join('')}</div><p style="font-weight:bold;margin:0 12px 12px">Scan de QR met je iPad. Doe maar mee!</p><p style="font-size:14px;margin:0 12px 18px">${esc(task)} · ${esc(level)}</p></section><button class="btn" id="downloadStart" style="width:100%;padding:18px">↓ Download QR-poster voor de klas (PDF)</button><p class="tip" style="margin-top:8px">Een A4-poster met de winkelnaam, bijpassende productprenten en een grote QR-code om op te hangen.</p><div class="modal-actions"><a class="btn secondary" href="${esc(url)}" target="_blank" rel="noopener">Bekijk de winkel zoals een leerling</a><button class="btn light" id="copyLink">Kopieer link naar de winkel</button></div><details id="shareDetails"><summary class="tip">Toon de link naar de winkel</summary><label>Link voor de kinderen<input id="shareUrl" readonly value="${esc(url)}" aria-label="Link voor de kinderen" style="width:100%"></label></details><p class="tip">Alle kinderen mogen dezelfde QR scannen en spelen elk apart. Na wijzigingen download je een nieuwe poster; de oude QR behoudt de oude oefening.</p>`);
+ const posterSrc=assetBase+'qr-posters-v1/'+theme+'.png';
+ modal(`<h2>Deel jouw winkel met de klas</h2><p><strong>Druk de QR-poster af en hang hem op.</strong> De kinderen scannen de QR met de gewone iPadcamera en openen meteen jouw winkel en oefening.</p><figure style="position:relative;max-width:440px;margin:16px auto"><img src="${esc(posterSrc)}" alt="QR-poster van de ${esc(title)}" style="display:block;width:100%;height:auto"><div class="qr-preview" style="position:absolute;left:32.9%;top:42.6%;width:33%;line-height:0;background:white">${qr.createSvgTag({cellSize:4,margin:16})}</div></figure><p style="text-align:center"><strong>${esc(title)} · ${esc(method)}</strong><br>${esc(task)} · ${esc(level)}</p><button class="btn" id="downloadStart" style="width:100%;padding:18px">↓ Download QR-poster voor de klas (PDF)</button><p class="tip" style="margin-top:8px">Een geïllustreerde A4-poster in de kleur van jouw winkel, met de echte QR voor deze oefening.</p><div class="modal-actions"><a class="btn secondary" href="${esc(url)}" target="_blank" rel="noopener">Bekijk de winkel zoals een leerling</a><button class="btn light" id="copyLink">Kopieer link naar de winkel</button></div><details id="shareDetails"><summary class="tip">Toon de link naar de winkel</summary><label>Link voor de kinderen<input id="shareUrl" readonly value="${esc(url)}" aria-label="Link voor de kinderen" style="width:100%"></label></details><p class="tip">Alle kinderen mogen dezelfde QR scannen en spelen elk apart. Na wijzigingen download je een nieuwe poster; de oude QR behoudt de oude oefening.</p>`);
  $('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Link naar de winkel gekopieerd.')}catch{$('#shareDetails').open=true;$('#shareUrl').select();toast('Selecteer en kopieer de link naar de winkel.')}};
  $('#downloadStart').onclick=async()=>{
   const btn=$('#downloadStart');btn.disabled=true;btn.textContent='QR-poster maken…';
   try{
-   const doc=new jspdf.jsPDF();
-   const pastel=color.map(v=>Math.round(v*.12+255*.88));
-   doc.setFillColor(...pastel);doc.rect(0,0,210,297,'F');
-   doc.setFillColor(255,255,255);doc.roundedRect(12,12,186,273,5,5,'F');
-   doc.setFillColor(...color);doc.roundedRect(20,16,170,39,5,5,'F');
-   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('HOERA, ONZE WINKEL IS OPEN!',105,27,{align:'center'});
-   doc.setFontSize(title.length>17?25:31);doc.text(title,105,43,{align:'center'});
-   for(let i=0;i<10;i++){
-    doc.setFillColor(...(i%2?[255,231,154]:color));
-    doc.rect(15+i*18,55,18,13,'F');doc.ellipse(24+i*18,68,9,5,'F');
-   }
-   doc.setDrawColor(...color);doc.setLineWidth(1.5);doc.line(19,73,19,271);doc.line(191,73,191,271);
-   doc.setTextColor(...color);doc.setFontSize(23);doc.text('Kom je winkelen?',105,87,{align:'center'});
-   doc.setFont('helvetica','normal');doc.setFontSize(12);doc.text('Scan de QR met je iPad. Doe maar mee!',105,96,{align:'center'});
-   const data='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qr.createSvgTag({cellSize:6,margin:30}));
-   doc.addImage(await raster(data),'PNG',47,101,116,116);
-   const next=pdfImageQueue(posterProducts);
-   for(let i=0;i<posterProducts.length;i++){
-    const {pixels,width,height}=await next(i),fit=Math.min(42/width,38/height),iw=width*fit,ih=height*fit;
-    const cx=51+i*54;
-    doc.addImage(pixels,'PNG',cx-iw/2,220+(38-ih)/2,iw,ih,undefined,'FAST');
-   }
-   doc.setFillColor(...color);doc.roundedRect(25,259,160,4,1,1,'F');
-   doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(isScan?'Scan je kaartjes. Vul je mandje. Betaal!':'Kies iets leuks. Vul je mandje. Betaal!',105,273,{align:'center'});
-   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(50,70,62);doc.text(task+' · '+level,105,282,{align:'center'});
-   doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('Geld oefenen · Juf Zisa',105,292,{align:'center'});
+   const doc=new jspdf.jsPDF({compress:true});
+   const background=await pdfOriginal(posterSrc);
+   drawIllustratedPoster(doc,background,qr,method,task+' · '+level);
    doc.save('QR-poster_'+title+'.pdf');toast('De QR-poster voor de klas is klaar.');
   }catch(e){console.error(e);toast('De QR-poster kon niet worden gemaakt. Gebruik de link naar de winkel.');}
   finally{btn.disabled=false;btn.textContent='↓ Download QR-poster voor de klas (PDF)'}
