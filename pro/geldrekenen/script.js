@@ -426,7 +426,7 @@ function voegKaderToe(sectieNode) {
     const pool = maakAangepastePrijzenVoorTerug(winkelLijst, max, gewenstAantal);
 
     const doelMin = !centen
-        ? Math.max(20, Math.floor(max * 0.45))
+        ? Math.max(1, Math.floor(max * 0.45))
         : Math.max(1, Math.round(max * 0.45 * 20) / 20);
 
     const doelMax = !centen
@@ -578,7 +578,6 @@ function bepaalNetBetaalBedrag(totaal, max) {
     const combo = [];
     const biljetten = moneyConfig
         .filter(u => u.value <= bedrag)
-        .filter(u => u.value >= 10)
         .sort((a, b) => b.value - a.value);
 
     for (const b of biljetten) {
@@ -608,6 +607,24 @@ for (const reserve of reservePool) {
 }
 
 items = items.slice(0, gewenstAantal);
+
+// Ook de reservekeuze moet ruimte laten voor minstens één eenheid wisselgeld.
+const prijsStap = centen ? (klein ? 0.01 : 0.05) : 1;
+const budgetEenheden = Math.floor((max + 0.000001) / prijsStap) - 1;
+if (!Number.isFinite(budgetEenheden) || budgetEenheden < items.length) {
+    alert('Verhoog het maximumbedrag of kies minder producten, zodat er wisselgeld mogelijk is.');
+    return;
+}
+const prijsEenheden = items.map(item => Math.max(1, Math.round(item.prijs / prijsStap)));
+const somEenheden = prijsEenheden.reduce((som, prijs) => som + prijs, 0);
+if (somEenheden > budgetEenheden) {
+    const vrijeEenheden = budgetEenheden - items.length;
+    const totaalExtra = somEenheden - items.length;
+    items = items.map((item, index) => ({
+        ...item,
+        prijs: rondBedrag((1 + Math.floor((prijsEenheden[index] - 1) * vrijeEenheden / totaalExtra)) * prijsStap)
+    }));
+}
 
 const totaal = rondBedrag(
     items.reduce((som, item) => som + item.prijs, 0)
