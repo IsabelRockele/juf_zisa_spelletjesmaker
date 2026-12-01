@@ -48,7 +48,16 @@
     if(ex.type==='spaceBirds') return {birds:Array.from({length:8},(_,i)=>((v+1)>>(i%6))%2)};
     if(ex.type==='spaceWalls') {
       const rotate=i=>{for(let k=0;k<facing;k++)i=turn(i);return i;};
-      return {a:rotate(6),b:rotate(2),facing,walls:[[6,7],[3,4],[4,5]].map(p=>p.map(rotate)),path:[6,3,0,1,2].map(rotate)};
+      const difficulty=Math.floor(v/4)%3;
+      const layouts=[
+        {walls:[[6,7],[3,4],[4,5]],path:[6,3,0,1,2]},
+        {walls:[[6,7],[3,4],[4,5]],path:[6,3,0,1,2,5,8]},
+        {walls:[[6,3],[7,4],[4,1],[5,2]],path:[6,7,8,5,4,3,0]}
+      ];
+      const layout=layouts[difficulty],path=layout.path.map(rotate);
+      const [x,y]=xy(path[0]),[nx,ny]=xy(path[1]);
+      const startFacing=directions.findIndex(([dx,dy])=>dx===nx-x&&dy===ny-y);
+      return {a:path[0],b:path.at(-1),facing:startFacing,difficulty,walls:layout.walls.map(p=>p.map(rotate)),path};
     }
     // Interleave straight and diagonal positions, including diagonally behind.
     const rel=[0,6,1,4,2,7,3,5][Math.floor(v/4)%8];
@@ -184,11 +193,15 @@
   const baseUnique=makeUnique;makeUnique=function(type,forced={},existing=state.exercises){
     if(!isSpace(type))return baseUnique(type,forced,existing);
     if(type==='spaceHelp')return existing.some(e=>e.type===type)?null:make(type);
-    const total=type==='spaceOpposite'?36:type==='spaceBirds'?63:type==='spaceWalls'?4:type==='spaceRoute'?504:type==='spaceObjects'?72:type==='spacePlace'?32:64;
+    const total=type==='spaceOpposite'?36:type==='spaceBirds'?63:type==='spaceWalls'?12:type==='spaceRoute'?504:type==='spaceObjects'?72:type==='spacePlace'?32:64;
     const previous=existing.filter(e=>e.type===type),used=new Set(previous.map(key));
     const candidates=Array.from({length:total},(_,spaceVariant)=>make(type,{...forced,spaceVariant})).filter(ex=>!used.has(key(ex)));
     // Shuffle before ranking, so consecutive requests do not produce near-identical rows.
     for(let i=candidates.length-1;i>0;i--){const j=n(0,i);[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
+    if(type==='spaceWalls') {
+      const desiredDifficulty=previous.length%3;
+      candidates.sort((a,b)=>(model(a).difficulty-desiredDifficulty+3)%3-(model(b).difficulty-desiredDifficulty+3)%3);
+    }
     if(type==='spaceBoard'||type==='spaceDraw') {
       const seen=previous.map(model);
       const batch=seen.slice(Math.floor(seen.length/4)*4);
