@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id), mod=(n,b)=>((n%b)+b)%b;
 let time=860,mode='lesson',game=null,drag=null;
+let clockMethod='four';
 const visible={numbers:true,minutes:true,outer:true,zones:true,digital:true,words:true,hourArc:false,minuteArc:false};
 const labels={numbers:'Uurgetallen · 1 t/m 12',minutes:'Minuten · 5, 10, 15…',outer:'24 uur · buitenste ring',zones:'Hulpwoorden en kleurvakken',digital:'Digitale tijd',words:'Tijd in woorden',hourArc:'Rode hulprand · uren',minuteArc:'Blauwe hulprand · minuten'};
 const nums=['twaalf','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf'];
@@ -7,17 +8,18 @@ function digital(t){return String(Math.floor(mod(t,1440)/60)).padStart(2,'0')+':
 function digital12(t){return String(Math.floor(mod(t,720)/60)||12).padStart(2,'0')+':'+String(mod(t,60)).padStart(2,'0')}
 function gameLabel(t){return game.format==='words'?words(t):game.format==='digital12'?digital12(t):digital(t)}
 const gameHelpers={numbers:true,minutes:false,outer:false,zones:false,hourArc:false,minuteArc:false};
-function words(t){let m=mod(t,60),h=Math.floor(mod(t,1440)/60)%12,n=nums[(h+1)%12],u=nums[h],q=v=>v===1?'één minuut':v+' minuten';if(!m)return u+' uur';if(m===15)return 'kwart over '+u;if(m===30)return 'half '+n;if(m===45)return 'kwart voor '+n;if(m<15)return q(m)+' over '+u;if(m<30)return q(30-m)+' voor half '+n;if(m<45)return q(m-30)+' over half '+n;return q(60-m)+' voor '+n}
+function words(t){let m=mod(t,60),h=Math.floor(mod(t,1440)/60)%12,n=nums[(h+1)%12],u=nums[h],q=v=>v===1?'één minuut':v+' minuten';if(!m)return u+' uur';if(m===15)return 'kwart over '+u;if(m===30)return 'half '+n;if(m===45)return 'kwart voor '+n;if(clockMethod==='two')return m<30?q(m)+' over '+u:q(60-m)+' voor '+n;if(m<15)return q(m)+' over '+u;if(m<30)return q(30-m)+' voor half '+n;if(m<45)return q(m-30)+' over half '+n;return q(60-m)+' voor '+n}
 function part(t){let h=Math.floor(mod(t,1440)/60);return h<6?'Nacht':h<12?'Voormiddag':h<18?'Namiddag':'Avond'}
 function p(a,r){return [300+Math.sin(a*Math.PI/180)*r,300-Math.cos(a*Math.PI/180)*r]}
 function txt(a,r,s,size,color,weight=600){let [x,y]=p(a,r);return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-size="${size}" font-weight="${weight}" fill="${color}">${s}</text>`}
 function faceMarkup(v){let s=v.outer?'<circle cx="300" cy="300" r="294" fill="#6d45ad"/><circle cx="300" cy="300" r="265" fill="#f0f4fa"/>':'<circle cx="300" cy="300" r="265" fill="#f0f4fa"/>';
-if(v.zones){const colors=['#e3f1ff','#fff0d8','#e9e3fa','#e1f4ed'];for(let i=0;i<4;i++){let a=p(i*90,245),b=p((i+1)*90,245);s+=`<path d="M300 300 L${a} A245 245 0 0 1 ${b} Z" fill="${colors[i]}"/>`}}
+if(v.zones){const colors=clockMethod==='two'?['#e3f1ff','#e1f4ed']:['#e3f1ff','#fff0d8','#e9e3fa','#e1f4ed'];const sector=360/colors.length;for(let i=0;i<colors.length;i++){let a=p(i*sector,245),b=p((i+1)*sector,245);s+=`<path d="M300 300 L${a} A245 245 0 0 1 ${b} Z" fill="${colors[i]}"/>`}}
 else s+='<circle cx="300" cy="300" r="245" fill="white"/>';
 s+='<circle cx="300" cy="300" r="245" fill="none" stroke="#cfd9e7" stroke-width="2"/>';
 for(let m=0;m<60;m++){let a=p(m*6,m%5?227:218),b=p(m*6,235);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${m%5?'#9dabbc':'#3b4a60'}" stroke-width="${m%5?1.5:3}"/>`}
 for(let i=0;i<12;i++){if(v.numbers)s+=txt(i*30,190,i||12,35,'#24334a');if(v.minutes)s+=txt(i*30,254,i*5,16,'#65758a');if(v.outer)s+=txt(i*30,278,(i===0?'00 / 12':String(i+12)),i===0?14:18,'#ffffff');}
-if(v.zones){s+=txt(48,117,'OVER',14,'#37618e');s+=txt(133,111,'VOOR HALF',12,'#86621d');s+=txt(227,111,'OVER HALF',12,'#705d92');s+=txt(312,117,'VOOR',14,'#38725a')}
+if(v.zones&&clockMethod==='two'){s+=txt(90,117,'OVER',14,'#37618e');s+=txt(270,117,'VOOR',14,'#38725a')}
+else if(v.zones){s+=txt(48,117,'OVER',14,'#37618e');s+=txt(133,111,'VOOR HALF',12,'#86621d');s+=txt(227,111,'OVER HALF',12,'#705d92');s+=txt(312,117,'VOOR',14,'#38725a')}
 return s}
 function activeGameHelpers(){return {...gameHelpers,...(game?.hintHelp||{}),outer:gameHelpers.outer&&game?.format==='digital'}}
 function face(){$('face').innerHTML=faceMarkup(mode==='lesson'?visible:activeGameHelpers())}
@@ -48,3 +50,13 @@ $('lessonPractice').onchange=()=>{const g=lessonGrid();$('snapSetting').hidden=g
 $('lessonRandom').onclick=()=>{const g=lessonGrid(),range=$('lessonFormat').value==='12'?720:1440,options=[];for(let t=g.offset;t<range;t+=g.step)if(t!==time%range)options.push(t);set(options[Math.floor(Math.random()*options.length)]);};
 
 $('settingsToggle').onclick=()=>{const closed=!$('teacherSettings').hidden;$('teacherSettings').hidden=closed;$('singleMain').classList.toggle('settingsClosed',closed);$('settingsToggle').setAttribute('aria-expanded',String(!closed));$('settingsToggle').textContent=closed?'Instellingen openen ◂':'Instellingen dichtklappen ▸';};
+
+// One teaching method for the lesson and both games.
+for(const id of ['lessonMethod','gameMethod','duoMethod']){
+  $(id).onchange=e=>{
+    clockMethod=e.target.value;
+    for(const selectId of ['lessonMethod','gameMethod','duoMethod'])$(selectId).value=clockMethod;
+    if(mode==='game'&&!$('singleMain').hidden)start();
+    face();render();
+  };
+}
