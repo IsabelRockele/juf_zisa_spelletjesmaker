@@ -50,7 +50,7 @@
       const rotate=i=>{for(let k=0;k<facing;k++)i=turn(i);return i;};
       const difficulty=Math.floor(v/4)%3;
       const layouts=[
-        {walls:[[6,7],[3,4],[4,5],[1,4]],path:[6,3,0,1,2]},
+        {walls:[[2,5],[3,6],[7,8]],path:[6,7,4,5,8]},
         {walls:[[6,7],[3,4],[4,5],[1,4]],path:[6,3,0,1,2,5,8]},
         {walls:[[6,3],[7,4],[4,1],[5,2]],path:[6,7,8,5,4,3,0]}
       ];
