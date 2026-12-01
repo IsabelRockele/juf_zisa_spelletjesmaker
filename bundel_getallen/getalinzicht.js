@@ -3006,7 +3006,8 @@ placeAfterLastOfKey(block, key);
       item.classList.add('rekentaal-zin');
       const vraag = document.createElement('span');
       vraag.textContent = opgave.tekst;
-      input.className = 'rekentaal-schrijflijn';
+      input.className = 'rekentaal-box rekentaal-schrijflijn';
+      if (['zin-alle', 'zin-tientallen', 'zin-tussen-tientallen'].includes(vorm)) input.classList.add('rekentaal-meerdere');
       input.setAttribute('aria-label', opgave.tekst);
       item.append(vraag, input);
       return item;
@@ -3037,7 +3038,7 @@ placeAfterLastOfKey(block, key);
     if (metZinnen && max !== 100) return;
     if (!vormen.length) { alert('Kies minstens één zinsvorm.'); return; }
     const key = `rekentaal_${max}_${afstandKeuze}_${vormen.join('_')}`;
-    const titel = metZinnen ? 'Lees de zinnen en schrijf je antwoorden op de lijnen.' : afstandKeuze === '2' ? 'Vul het getal 2 plaatsen voor of na in.'
+    const titel = metZinnen ? 'Lees de zinnen en vul de antwoorden in de vakjes in.' : afstandKeuze === '2' ? 'Vul het getal 2 plaatsen voor of na in.'
       : afstandKeuze === 'mix' ? 'Vul het juiste getal voor of na in.' : 'Vul het getal net voor of net na in.';
     ensureTitleOnce(sheet, key, titel);
     _registerAddFn(key, () => _voegRekentaalItemToe(key, vormen, afstandKeuze, max));

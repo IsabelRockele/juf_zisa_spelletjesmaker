@@ -8,7 +8,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <!-- Volgorde: eerst oefeningen, dan preview, dan pdf -->
-  <script defer src="getalinzicht.js?v=solutions4"></script>
+  <script defer src="getalinzicht.js?v=rekentaal-vakjes3"></script>
   <script defer src="gi-basis.js?v=20"></script>
   <script defer src="gi-rangorde.js?v=1"></script>
   <link rel="stylesheet" href="gi-rangorde.css?v=1">
@@ -16,7 +16,7 @@
   <script defer src="gi-preview.js?v=range-freeze-fix-1"></script>
   <script defer src="gi-pdf.js?v=solutions1"></script>
 
-  <link rel="stylesheet" href="getalinzicht.css?v=rekentaal-zinnen2">
+  <link rel="stylesheet" href="getalinzicht.css?v=rekentaal-vakjes3">
   <link rel="stylesheet" href="getalinzicht-ui.css">
   <link rel="stylesheet" href="ontdek-getalinzicht.css?v=3">
 </head>
@@ -392,9 +392,9 @@
         <div class="kaart-titel">Wat wil je oefenen?</div>
         <select id="rekentaalSoort" style="width:100%">
           <option value="voorna">Voor en na oefenen — korte invulzinnen</option>
-          <option value="zinnen">Rekenzinnen met schrijflijnen — tot 100</option>
+          <option value="zinnen">Rekenzinnen met invulvakjes — tot 100</option>
         </select>
-        <div class="harm-beschrijving" style="margin-top:8px">Bij tot 100 verschijnen de rekenzinnen met schrijflijnen automatisch. Je kunt hier ook kiezen voor korte invulzinnen.</div>
+        <div class="harm-beschrijving" style="margin-top:8px">Bij tot 100 verschijnen de rekenzinnen met invulvakjes automatisch. Je kunt hier ook kiezen voor korte invulzinnen.</div>
       </div>
       <div id="rekentaalVoorNaKaart">
       <div class="config-kaart">
@@ -415,8 +415,8 @@
       <button class="btn-toevoegen" id="btnAddRekentaal">➕ Voeg deze invulzinnen toe</button>
       </div>
       <div class="config-kaart" id="rekentaalZinnenKaart" hidden>
-        <div class="kaart-titel"><span class="icon">✏️</span> Zinnen met schrijflijnen — tot 100</div>
-        <div class="harm-beschrijving">Kies de soorten vragen. Onder elke zin komt een lange schrijflijn, ook voor meerdere getallen. Vink hieronder de vragen aan die je wilt oefenen.</div>
+        <div class="kaart-titel"><span class="icon">✏️</span> Zinnen met invulvakjes — tot 100</div>
+        <div class="harm-beschrijving">Kies de soorten vragen. Na elke zin komt een invulvakje. Voor meerdere getallen is het vakje breder. Vink hieronder de vragen aan die je wilt oefenen.</div>
         <label class="check-label"><input class="rekentaal-zinsvorm" type="checkbox" value="zin-alle" checked> Schrijf alle oneven getallen tussen 10 en 20. (Ook even getallen.)</label>
         <label class="check-label"><input class="rekentaal-zinsvorm" type="checkbox" value="zin-te" checked> Schrijf een getal met 5 tientallen en 4 eenheden.</label>
         <label class="check-label"><input class="rekentaal-zinsvorm" type="checkbox" value="zin-tussen" checked> Schrijf een even getal minder dan 40, maar meer dan 34. (Ook oneven getallen.)</label>
@@ -435,7 +435,7 @@
           </label>
           <div class="harm-beschrijving">Deze keuze geldt alleen voor die vraag. De andere aangevinkte vragen veranderen niet.</div>
         </div>
-        <button class="btn-toevoegen" id="btnAddRekentaalZinnen">➕ Voeg zinnen met schrijflijnen toe</button>
+        <button class="btn-toevoegen" id="btnAddRekentaalZinnen">➕ Voeg zinnen met invulvakjes toe</button>
       </div>
     </div>
 
