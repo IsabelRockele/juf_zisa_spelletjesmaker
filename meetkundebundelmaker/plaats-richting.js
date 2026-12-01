@@ -125,7 +125,7 @@
     scene.push(...Object.entries(items).map(([i,value])=>{const [x,y]=center(+i);return {depth:y,html:typeof value==='number'?art(value,x-32,y-52,64,64):`<text x="${x}" y="${y+6}" text-anchor="middle" class="space-symbol">${value}</text>`};}));
     if(state.solutionMode&&walls.length&&path.length)drawing+=`<polyline class="space-route-solution" points="${path.map(i=>center(i).join(',')).join(' ')}" fill="none" stroke="#247c62" stroke-width="3" stroke-linejoin="round"/>`;
     drawing+=scene.sort((a,b)=>a.depth-b.depth).map(item=>item.html).join('');
-    if(facing!==null){const positions=[[170,238],[76,125],[254,17],[353,145]],ids=[1,3,0,2];const [x,y]=positions[facing];drawing+=art(ids[facing],x-37,y-39,74,78);}
+    if(facing!==null){const positions=[[170,238],[76,90],[254,17],[353,90]],ids=[1,3,0,2];const [x,y]=positions[facing];drawing+=art(ids[facing],x-37,y-39,74,78);}
     const ink=state.solutionMode?path.length&&!walls.length?`<polyline points="${path.map(i=>center(i).join(',')).join(' ')}"/>`:'':(ex.spacePaths?.[key]||[]).map(p=>`<polyline points="${p}"/>`).join('');
     const viewBox=walls.length?'55 15 315 195':'30 -25 365 305';
     return `<div class="space-board ${walls.length?'space-wall-board':' '}"><svg viewBox="${viewBox}" role="img" aria-label="Schuin rooster met kijkplaats">${drawing}</svg><svg class="space-ink" data-grid="${key}" viewBox="${viewBox}" aria-label="Tekenveld">${ink}</svg></div>`;
@@ -162,7 +162,7 @@
   style.textContent=`.space-board{position:relative;width:112mm;height:73mm;margin:1mm auto}.space-board>svg{width:100%;height:100%;display:block}.space-board line{stroke:#65717a;stroke-width:1;fill:none}.space-board line.space-wall{stroke:#173f58;stroke-width:7;stroke-linecap:round}.space-symbol{font:23px Arial;fill:#173f58}.space-board-pair{display:flex;gap:3mm}.space-board-pair>div{flex:1;min-width:0;text-align:center}.space-board-pair .space-board{width:100%;height:auto;aspect-ratio:430/280}.space-birds{display:grid;grid-template-columns:repeat(8,1fr);gap:2mm}.space-birds svg{width:100%;height:auto}.space-bird-work{display:none!important}.tab[data-tab="space"]{background:#cceee5;color:#175f55}.tab[data-tab="space"].active{background:#176b5d;color:#fff;border-color:#125448}.space-exercise{break-inside:avoid;padding-bottom:3mm}.space-exercise>.editbar{position:static;transform:none;justify-content:flex-end}.space-grid{width:75mm;height:75mm;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);position:relative;margin:3mm auto;border-left:1px solid #546576;border-top:1px solid #546576;box-sizing:border-box}.space-cell{border-right:1px solid #546576;border-bottom:1px solid #546576;display:flex;align-items:center;justify-content:center;position:relative;font-size:20pt;color:#175f55}.space-sprite{display:block;width:23mm;height:23mm;flex-shrink:0;background-size:300% 200%;background-repeat:no-repeat}.space-front{background-position:0 0}.space-back{background-position:50% 0}.space-left{background-position:100% 0}.space-right{background-position:0 100%}.space-bag{background-position:50% 100%}.space-ball{background-position:100% 100%}.space-facing{position:absolute;right:1mm;bottom:0;color:#152d3e;font-size:17pt}.space-ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.space-ink polyline{fill:none;stroke:#247c62;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.space-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:2mm;margin:3mm;font-size:10pt}.space-options span{padding:2mm}.space-correct{outline:1mm solid #247c62;border-radius:50%}.space-answer{display:inline-flex;min-width:65mm;min-height:12mm;border:1px solid #8fa7b6;align-items:center;padding:1mm 2mm;box-sizing:border-box}.space-response{display:flex;align-items:center;gap:2mm;flex-wrap:wrap}.space-note{font-size:9pt;color:#43576a}.space-pair{display:flex;align-items:center;justify-content:center;gap:4mm}.space-pair .space-grid{width:65mm;height:65mm}.space-pair .space-sprite{width:20mm;height:20mm}.space-dot{width:8mm;height:8mm;border-radius:50%;color:white;display:grid;place-items:center;font-size:12pt;font-weight:bold}.space-help{background:#f1faf7;border:1px solid #8fc3b5;padding:4mm;border-radius:3mm;font-size:10pt}.space-help-row{display:flex;gap:5mm;align-items:center}.space-help-row .space-grid{width:60mm;height:60mm;flex-shrink:0}.space-help .space-cell{font-size:11pt;text-align:center}.space-help .space-cell small{font-size:8pt;line-height:1.3}.space-help .space-sprite{width:18mm;height:18mm}@media print{.space-sprite,.space-dot,.space-help{print-color-adjust:exact;-webkit-print-color-adjust:exact}.space-ink{pointer-events:none}}`;
   document.head.append(style);
   const pairStyle=document.createElement('style');
-  pairStyle.textContent=`.page-content:has(>.space-compact){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3mm;align-items:start}.page-content:has(>.space-compact)>*{grid-column:1/-1;min-width:0}.page-content:has(>.space-compact)>.space-compact{grid-column:auto}.space-compact .space-board{width:100%;height:auto;aspect-ratio:430/280}.space-compact .space-grid{width:70mm;height:70mm}.space-compact .editbar{flex-wrap:wrap;min-height:17mm}.space-compact p{font-size:11pt;line-height:1.35}.space-compact h3{font-size:11pt}.space-compact .space-options{grid-template-columns:repeat(2,minmax(0,1fr))}@media print{.space-compact .editbar{display:none!important}}`;
+  pairStyle.textContent=`.page-content:has(>.space-compact){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:3mm;align-items:start}.page-content:has(>.space-compact)>*{grid-column:1/-1;min-width:0}.page-content:has(>.space-compact)>.space-compact{grid-column:auto}.space-compact .space-board{width:100%;height:auto;aspect-ratio:430/280}.space-compact .space-grid{width:70mm;height:70mm}.space-compact .editbar{flex-wrap:wrap;min-height:17mm}.space-compact p{font-size:11pt;line-height:1.35}.space-compact h3{font-size:11pt}.space-compact .space-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm;margin:3mm 0;align-items:stretch}@media print{.space-compact .editbar{display:none!important}}`;
   document.head.append(pairStyle);
   const tab=document.createElement('button');tab.className='tab';tab.dataset.tab='space';tab.textContent='Plaats en richting';$('#tabs').prepend(tab);
   const panel=document.createElement('div');panel.className='tab-panel';panel.dataset.panel='space';
@@ -201,39 +201,65 @@
   const baseTitle=titleFor;titleFor=t=>types[t]?.[0]||(t==='spaceHelp'?'Plaats en richting: uitleg':baseTitle(t));
   const baseRender=renderEx;renderEx=function(ex,index){if(!isSpace(ex.type))return baseRender(ex,index);const number=typeof meetkundeAssignmentGroups==='function'?meetkundeAssignmentGroups().findIndex(g=>g.includes(ex))+1:index+1;return `<section class="exercise space-exercise ${['spaceBoard','spaceDraw','spaceRoute','spaceWalls','spacePlace','spaceObjects'].includes(ex.type)?'space-compact':' '}" data-id="${ex.id}"><div class="editbar no-print"><button data-act="up">↑</button><button data-act="down">↓</button>${ex.type==='spaceHelp'?'':'<button data-act="replace">↻</button><button data-act="addsame">+ oefening</button><button data-space-clear>Tekening wissen</button>'}<button data-act="delete">✕</button></div><h3>${number||index+1}. ${escapeHtml(titleFor(ex.type))}</h3>${types[ex.type]?`<p class="prompt" contenteditable="${!state.solutionMode}" data-space-prompt>${escapeHtml(ex.spacePrompt||types[ex.type][1])}</p>`:''}${body(ex)}</section>`;};
   const baseBind=bindEdit;bindEdit=function(){baseBind();$$('#pages .space-exercise').forEach(section=>{const ex=state.exercises.find(e=>String(e.id)===section.dataset.id);if(!ex)return;const answer=section.querySelector('[data-answer]');if(answer)answer.oninput=()=>ex.spaceAnswer=answer.textContent;const prompt=section.querySelector('[data-space-prompt]');if(prompt)prompt.oninput=()=>ex.spacePrompt=prompt.textContent;const clear=section.querySelector('[data-space-clear]');if(clear)clear.onclick=()=>{ex.spacePaths={};render();};if(state.solutionMode)return;section.querySelectorAll('.space-ink').forEach(svg=>{if(ex.type==='spaceHelp')return;let points=null,line;const add=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());points.push(`${q.x.toFixed(1)},${q.y.toFixed(1)}`);line.setAttribute('points',points.join(' '));};svg.onpointerdown=e=>{e.preventDefault();points=[];line=document.createElementNS('http://www.w3.org/2000/svg','polyline');svg.append(line);svg.setPointerCapture(e.pointerId);add(e);};svg.onpointermove=e=>{if(points)add(e);};const finish=()=>{if(!points)return;ex.spacePaths??={};(ex.spacePaths[svg.dataset.grid]??=[]).push(points.join(' '));points=null;};svg.onpointerup=finish;svg.onpointercancel=finish;});});};
-  // One shared instruction, then up to four genuinely different viewpoints.
+  // Measure whole visual rows, never invisible group placeholders.
   const singleSpatialRender=renderEx;
+  const spatialRows=new Map();
+  const sharedDrawingType=type=>['spaceBoard','spaceDraw'].includes(type);
+  const pairedType=type=>['spaceTurn','spaceOpposite','spaceBirds'].includes(type);
+  const sameAssignment=(a,b)=>a.type===b.type&&gradeOf(a)===gradeOf(b)&&(!sharedDrawingType(a.type)||(model(a).rel===model(b).rel&&model(a).other===model(b).other));
   renderEx=function(ex,index){
     if(!types[ex.type])return singleSpatialRender(ex,index);
-    const sharedDrawing=['spaceBoard','spaceDraw'].includes(ex.type);
-    const groupLimit=['spaceTurn','spaceOpposite','spacePlace','spaceObjects'].includes(ex.type)?2:4;
-    const matches=other=>other.type===ex.type&&gradeOf(other)===gradeOf(ex)&&(!sharedDrawing||(model(other).rel===model(ex).rel&&model(other).other===model(ex).other));
-    const position=state.exercises.indexOf(ex);
-    let start=position;
-    while(start>0&&matches(state.exercises[start-1]))start--;
-    start+=Math.floor((position-start)/groupLimit)*groupLimit;
-    if(position!==start)return '<span hidden class="space-group-member"></span>';
-    const group=[];
-    for(let i=start;i<Math.min(start+groupLimit,state.exercises.length);i++){
-      const next=state.exercises[i];
-      if(!matches(next))break;
-      group.push(next);
-    }
-    const m=model(ex);
-    const cards=group.map(item=>singleSpatialRender(item,state.exercises.indexOf(item))
+    const row=spatialRows.get(ex)||{members:[ex],showHeader:true};
+    if(row.members[0]!==ex)return '<span hidden class="space-group-member"></span>';
+    const m=model(ex),sharedDrawing=sharedDrawingType(ex.type);
+    const cards=row.members.map(item=>singleSpatialRender(item,state.exercises.indexOf(item))
       .replace(/<h3>[\s\S]*?<\/h3>/,'')
       .replace(/<p class="prompt"[\s\S]*?<\/p>/,'')
-      .replace(/<p class="space-note space-alternatives">[\s\S]*?<\/p>/,'')
+      .replace(/<p class="space-note[^\"]*">[\s\S]*?<\/p>/g,'')
       .replace(/<p>Teken een cirkel [\s\S]*?<\/p>/,'')
       .replace(/<p>De schatkist staat in het midden\.[\s\S]*?<\/p>/,'')
-      .replace(/<p>(?:Eén mogelijke route:|Ga eerst langs de paarse stip)[\s\S]*?<\/p>/,'')
-      .replace(/<p class="space-note">(?:Eén mogelijke route is getekend|Loop om de muurtjes heen)[\s\S]*?<\/p>/,'')).join('');
-    const instruction=ex.type==='spaceBoard'?`Teken een cirkel ${relation(ex,m.rel)} de schatkist en een kruis ${relation(ex,m.other)} de schatkist, telkens gezien vanuit de robot.`:ex.type==='spaceDraw'?`Teken een cirkel ${relation(ex,m.rel)} de robot en een kruis ${relation(ex,m.other)} de robot. Kijk telkens vanuit de robot.`:types[ex.type][1];
-    const paired=['spaceTurn','spaceOpposite','spaceBirds'].includes(ex.type);
-    const routeNote=['spaceRoute','spaceWalls'].includes(ex.type)?`<p class="space-note">${state.solutionMode?'Eén mogelijke route per rooster. Andere routes die de opdracht volgen zijn ook goed.':'Vertel aan je buur welke stappen je zet.'}</p>`:'';
-    return `<section class="space-assignment"><h3>${types[ex.type][0]}</h3><p class="prompt">${instruction}</p>${sharedDrawing?drawingNote(ex,m):''}${routeNote}<div class="space-assignment-grid ${paired?'space-paired-grids':''}">${cards}</div></section>`;
+      .replace(/<p>(?:Eén mogelijke route:|Ga eerst langs de paarse stip)[\s\S]*?<\/p>/,'')).join('');
+    const instruction=ex.type==='spaceBoard'?`Teken een cirkel ${relation(ex,m.rel)} de schatkist en een kruis ${relation(ex,m.other)} de schatkist, telkens gezien vanuit de robot.`:ex.type==='spaceDraw'?`Teken een cirkel ${relation(ex,m.rel)} de robot en een kruis ${relation(ex,m.other)} de robot. Kijk telkens vanuit de robot.`:types[ex.type][1]+(ex.type==='spaceTurn'?' Gebruik dezelfde kleuren.':'');
+    const heading=row.showHeader?`<h3>${types[ex.type][0]}</h3><p class="prompt">${instruction}</p>${sharedDrawing?drawingNote(ex,m):''}`:'';
+    return `<section class="space-assignment" data-space-row="true">${heading}<div class="space-assignment-grid ${pairedType(ex.type)?'space-paired-grids':''}">${cards}</div></section>`;
   };
-  pairStyle.textContent+=`.space-assignment{break-inside:avoid;margin-bottom:5mm}.space-assignment>h3{font-size:12pt;margin:0 0 3mm}.space-assignment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm 3mm}.space-assignment-grid .space-exercise{margin:0;padding:0;border:0}.space-assignment-grid .editbar{min-height:0;align-items:center;justify-content:center;gap:3px;margin-bottom:2mm}.space-assignment-grid .space-board{height:76mm;aspect-ratio:auto}.space-assignment-grid .space-wall-board{height:60mm}.space-assignment-grid .space-board>svg{position:absolute;inset:0}.space-group-member{display:none!important}.space-paired-grids{grid-template-columns:1fr}.space-assignment-grid .space-pair .space-grid{width:53mm;height:53mm}.space-assignment-grid .space-pair .space-sprite{width:16mm;height:16mm}.space-assignment-grid .space-options{font-size:9pt}.space-assignment-grid .space-answer{min-width:0;width:100%}.space-assignment-grid .space-response{font-size:10pt}`;
+  const paginateWithoutSpatialRows=paginate;
+  paginate=function(){
+    spatialRows.clear();
+    if(!state.exercises.some(ex=>types[ex.type]))return paginateWithoutSpatialRows();
+    const units=[];
+    for(let i=0;i<state.exercises.length;){
+      const first=state.exercises[i];
+      if(!types[first.type]){units.push({members:[first],group:first,spatial:false});i++;continue;}
+      const group=first,capacity=pairedType(first.type)?1:2;
+      while(i<state.exercises.length&&sameAssignment(first,state.exercises[i])){
+        const members=[];
+        while(members.length<capacity&&i<state.exercises.length&&sameAssignment(first,state.exercises[i]))members.push(state.exercises[i++]);
+        const row={members,group,spatial:true,showHeader:true};
+        members.forEach(ex=>spatialRows.set(ex,row));units.push(row);
+      }
+    }
+    const pages=[];let current=[],lastGroup=null,m=makeMeasurePage(0);
+    const append=unit=>{
+      const holder=document.createElement('div');holder.innerHTML=renderEx(unit.members[0],state.exercises.indexOf(unit.members[0]));
+      const node=holder.firstElementChild;m.content.append(node);return node;
+    };
+    try{
+      for(const unit of units){
+        unit.showHeader=unit.group!==lastGroup;
+        let node=append(unit);
+        if(node.getBoundingClientRect().bottom>m.page.querySelector('.page-footer').getBoundingClientRect().top-6&&current.length){
+          node.remove();pages.push(current);current=[];lastGroup=null;m.host.remove();m=makeMeasurePage(pages.length);
+          unit.showHeader=true;node=append(unit);
+        }
+        current.push(...unit.members);lastGroup=unit.group;
+      }
+      if(current.length)pages.push(current);
+      return pages;
+    }finally{m.host.remove();}
+  };
+
+  pairStyle.textContent+=`.space-assignment{break-inside:avoid;margin-bottom:5mm}.space-assignment>h3{font-size:12pt;margin:0 0 3mm}.space-assignment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm 3mm}.space-assignment-grid .space-exercise{margin:0;padding:0;border:0}.space-assignment-grid .editbar{min-height:0;align-items:center;justify-content:center;gap:3px;margin-bottom:2mm}.space-assignment-grid .space-board{height:76mm;aspect-ratio:auto}.space-assignment-grid .space-wall-board{height:60mm}.space-assignment-grid .space-board>svg{position:absolute;inset:0}.space-group-member{display:none!important}.space-paired-grids{grid-template-columns:1fr}.space-assignment-grid .space-pair .space-grid{width:53mm;height:53mm}.space-assignment-grid .space-pair .space-sprite{width:16mm;height:16mm}.space-assignment-grid .space-options{font-size:11.5pt;line-height:1.35}.space-assignment-grid .space-options span{display:flex;align-items:center;justify-content:center;min-height:12mm;padding:2mm 1mm;overflow-wrap:normal}.space-assignment-grid .space-answer{min-width:0;width:100%}.space-assignment-grid .space-response{font-size:10pt}`;
   const bindSpatial=bindEdit;
   let removedRow=null;
   const restoreRow=document.createElement('button');
