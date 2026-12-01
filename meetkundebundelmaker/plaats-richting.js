@@ -50,8 +50,8 @@
       const rotate=i=>{for(let k=0;k<facing;k++)i=turn(i);return i;};
       const difficulty=Math.floor(v/4)%3;
       const layouts=[
-        {walls:[[6,7],[3,4],[4,5]],path:[6,3,0,1,2]},
-        {walls:[[6,7],[3,4],[4,5]],path:[6,3,0,1,2,5,8]},
+        {walls:[[6,7],[3,4],[4,5],[1,4]],path:[6,3,0,1,2]},
+        {walls:[[6,7],[3,4],[4,5],[1,4]],path:[6,3,0,1,2,5,8]},
         {walls:[[6,3],[7,4],[4,1],[5,2]],path:[6,7,8,5,4,3,0]}
       ];
       const layout=layouts[difficulty],path=layout.path.map(rotate);
@@ -152,7 +152,7 @@
       return `<div class="space-board-pair"><div><b>Voorbeeld</b>${board(items(false),ex,'example',m.facing)}</div><div><b>Nu vanaf de overkant</b>${board(solved?items(true):{},ex,'opposite',(m.facing+2)%4)}</div></div><p class="space-note">Teken cirkel, kruis en driehoek opnieuw. Hun plaats ten opzichte van de robot blijft gelijk.</p>`;
     }
     if(ex.type==='spaceBirds') return `<div class="space-birds">${m.birds.map((right,i)=>`<span><svg viewBox="0 0 70 70" role="img" aria-label="Vogel">${art(5,5,5,60,60,!!right)}${solved?`<ellipse cx="35" cy="35" rx="33" ry="32" fill="none" stroke="${right?'#bd2929':'#205bba'}" stroke-width="2"/>`:''}</svg></span>`).join('')}</div>`+grid({},ex,'birdAnswer').replace('class="space-grid"','class="space-grid space-bird-work"')+`<p class="space-note">${solved?'Van links naar rechts: '+m.birds.map(r=>r?'rechts (rood)':'links (blauw)').join(' · '):'Gebruik kleurpotloden op je afdruk.'}</p>`;
-    if(ex.type==='spaceWalls') return board({[m.a]:[1,3,0,2][m.facing],[m.b]:4},ex,'walls',null,m.walls,solved?m.path:[])+`<p class="space-note">${solved?'Eén mogelijke route is getekend. Andere routes zonder muren over te steken zijn ook goed.':'Loop om de muurtjes heen. Vertel je buur welke stappen je zet.'}</p>`;
+    if(ex.type==='spaceWalls') return board({[m.a]:[1,3,0,2][m.facing],[m.b]:4},ex,'walls',null,m.walls,solved?m.path:[])+`<p class="space-note">${solved?'De route naar de schatkist is getekend.':'Loop om de muurtjes heen. Vertel je buur welke stappen je zet.'}</p>`;
 
     if(ex.type==='spacePlace')return grid({4:robot(m.facing),[m.first]:sprite('ball')},ex)+`<div class="space-options">${(gradeOf(ex)===1?[...relative.slice(0,4),'schuin']:relative).map((word,i)=>`<span data-space-choice="${i}" class="${(solved?i===(gradeOf(ex)===1&&m.rel>=4?4:m.rel):i===ex.spaceChoice)?'space-correct':''}">${word}</span>`).join('')}</div><p class="space-note">Ten opzichte van de robot. Kijk naar welke kant de robot gericht staat.</p>`;
     if(ex.type==='spaceDraw')return `<p>Teken een cirkel ${relation(ex,m.rel)} de robot en een kruis ${relation(ex,m.other)} de robot.</p>`+grid({4:robot(m.facing),...(solved?drawingAnswers(m):{})},ex)+drawingNote(ex,m);
