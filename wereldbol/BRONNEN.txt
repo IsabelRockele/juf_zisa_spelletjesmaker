@@ -25,3 +25,9 @@ Bijzondere actuele situaties gecontroleerd:
 
 De kaart neemt geen standpunt in over betwiste landsgrenzen of hoofdsteden.
 Bibliotheken D3 en topojson-client: zie LICENTIES.txt.
+
+Zee- en oceaannamen: Nederlandse kaartnamen. Labelposities zijn afgeronde,
+handmatig gekozen punten binnen de watergebieden; geen weergave van zeegrenzen.
+Labelpunten gecontroleerd op land/water met de Natural Earth-landkaart.
+Achtergrond over mariene kaartlabels:
+https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/
