@@ -16,7 +16,9 @@ const canvas=$('universe'),ctx=canvas.getContext('2d');
 const earthLand=topojson.feature(WORLD,WORLD.objects.countries);
 let width=0,height=0,mode='orbits',selected=3,running=false,elapsed=0,last=0,dirty=true;
 const starts=[0,-1.7,.3,2.2,-.7,1.1,3.8,2.7,-.3];
-const buttons=[],pickers=[];let frameDays=0;
+const buttons=[],pickers=[];let frameDays=0;let lastClockUpdate=-Infinity;
+function updateClock(force=false){const now=performance.now();if(!force&&running&&now-lastClockUpdate<1000)return;const text=mode==='rotation'?'Verstreken: '+(elapsed*24).toLocaleString('nl-BE',{maximumFractionDigits:2})+' uur':'Verstreken: '+Math.floor(elapsed).toLocaleString('nl-BE')+' dagen ('+(elapsed/365.256).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2})+' aardjaar)';const output=$('time-readout');if(output.textContent!==text)output.textContent=text;lastClockUpdate=now;}
+
 const spinSelect=document.createElement('select');spinSelect.id='spin-select';spinSelect.setAttribute('aria-label','Kies een planeet om de asrotatie te bekijken');planets.slice(1).forEach((p,j)=>spinSelect.add(new Option(p.name,j+1)));spinSelect.value=3;spinSelect.hidden=true;$('space').before(spinSelect);spinSelect.onchange=()=>choose(Number(spinSelect.value));
 function sphere(c,p,x,y,r){
  c.save();
@@ -47,8 +49,8 @@ new ResizeObserver(resize).observe($('space'));
 function draw(){if(!width)return;dirty=false;ctx.clearRect(0,0,width,height);
  for(let i=0;i<85;i++){const x=((i*137.508)%997)/997*width,y=((i*73.19)%541)/541*height;ctx.fillStyle=i%5?'#c5deef45':'#fff9ce88';ctx.beginPath();ctx.arc(x,y,i%5?.7:1.3,0,Math.PI*2);ctx.fill();}
  const cx=width/2,cy=height/2-12,rx=Math.max(110,width/2-65),ry=height/2-65;
- if(mode==='rotation'){buttons.forEach(b=>b.hidden=true);drawRotation(ctx,planets[selected],A.planets[selected],cx,cy,Math.min(width*.26,height*.29),elapsed);$('time-readout').textContent='Verstreken: '+(elapsed*24).toLocaleString('nl-BE',{maximumFractionDigits:2})+' uur';return;}
- $('time-readout').textContent='Verstreken: '+elapsed.toLocaleString('nl-BE',{maximumFractionDigits:1})+' dagen ('+(elapsed/365.256).toLocaleString('nl-BE',{maximumFractionDigits:2})+' aardjaar)';
+ if(mode==='rotation'){buttons.forEach(b=>b.hidden=true);drawRotation(ctx,planets[selected],A.planets[selected],cx,cy,Math.min(width*.26,height*.29),elapsed);updateClock(!running);return;}
+ updateClock(!running);
  const point=(i,t)=>{const a=A.planets[i],q=A.orbit(a,t,starts[i]),f=(.18+i*.102)/(1+a.e);return {x:cx+q.x*rx*f,y:cy-q.y*ry*f-q.z*rx*f*.5};};
  for(let i=1;i<9&&mode==='orbits';i++){ctx.beginPath();for(let j=0;j<=180;j++){const v=point(i,A.planets[i].period*j/180);if(j)ctx.lineTo(v.x,v.y);else ctx.moveTo(v.x,v.y);}ctx.strokeStyle='#7393af55';ctx.lineWidth=1;ctx.stroke();}
  planets.forEach((p,i)=>{let x,y,r;

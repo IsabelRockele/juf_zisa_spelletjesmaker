@@ -1,7 +1,7 @@
 /* Educational schematics, not an ephemeris or a scale model. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id),svg=$('scene'),land=topojson.feature(WORLD,WORLD.objects.countries),tau=Math.PI*2;
-const A=Astronomy;let mode='day',playing=false,days=0,last=0;
+const A=Astronomy;let mode='day',playing=false,days=0,last=0,lastClockUpdate=-Infinity;
 const lessons={
  day:{title:'Waarom wordt het nacht?',text:'De zon geeft licht. De kant van de aarde naar de zon heeft dag. Aan de andere kant is het nacht. De aarde draait: zo komt een plek om de beurt in het licht en in het donker.',question:'Volg het witte stipje. Wanneer wordt het daar nacht?'},
  solar:{title:'De maan staat ertussen',text:'Soms staan de zon, de maan en de aarde precies op één lijn. De maan houdt dan zonlicht tegen. Haar schaduw valt op een klein deel van de aarde. Daar zien mensen een zonsverduistering.',question:'Welk hemellichaam houdt hier het zonlicht tegen?'},
@@ -64,8 +64,9 @@ function render(){
  }
  svg.innerHTML=out;
 }
-function pause(){playing=false;$('play').textContent='▶ Laat bewegen';$('play').setAttribute('aria-pressed','false');}
-function sync(){ $('timeline').value=days;$('time-readout').textContent=mode==='day'?'Verstreken: '+days.toLocaleString('nl-BE',{maximumFractionDigits:2})+' dagen':(days*24).toLocaleString('nl-BE',{maximumFractionDigits:2})+' uur ten opzichte van het midden';render();}
+function pause(){playing=false;updateClock(true);$('play').textContent='▶ Laat bewegen';$('play').setAttribute('aria-pressed','false');}
+function updateClock(force=false){const now=performance.now();if(!force&&playing&&now-lastClockUpdate<1000)return;const text=mode==='day'?'Verstreken: '+days.toLocaleString('nl-BE',{maximumFractionDigits:2})+' dagen':(days*24).toLocaleString('nl-BE',{maximumFractionDigits:2})+' uur ten opzichte van het midden';const output=$('time-readout');if(output.textContent!==text)output.textContent=text;lastClockUpdate=now;}
+function sync(){ $('timeline').value=days;updateClock(!playing);render();}
 function select(next){mode=next;pause();days=0;for(const b of document.querySelectorAll('button[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));$('timeline').min=mode==='day'?0:-.2;$('timeline').max=mode==='day'?29.53:.2;$('timeline').step=mode==='day'?.001:.0001;$('time-scale').replaceChildren();const speeds=mode==='day'?[[.05,'1 dag in 20 seconden'],[.25,'1 dag in 4 seconden'],[1,'1 dag per seconde']]:[[1/1440,'1 minuut per seconde'],[10/1440,'10 minuten per seconde'],[30/1440,'30 minuten per seconde']];for(const [v,t] of speeds)$('time-scale').add(new Option(t,v));$('time-scale').selectedIndex=mode==='day'?0:1;$('lesson-title').textContent=lessons[mode].title;$('explanation').textContent=lessons[mode].text;$('question').textContent=mode==='day'?'Volg de stippen: de aarde draait veel sneller dan de maan.':lessons[mode].question;sync();}
  document.querySelectorAll('button[data-mode]').forEach(b=>b.onclick=()=>select(b.dataset.mode));
  $('play').onclick=()=>{if(playing)return pause();if(days>=Number($('timeline').max))days=Number($('timeline').min);playing=true;last=performance.now();$('play').textContent='Ⅱ Pauzeer';$('play').setAttribute('aria-pressed','true');};
