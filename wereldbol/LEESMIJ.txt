@@ -1,0 +1,11 @@
+ZISA WERELDBOL
+
+Open wereldbol.html in Chrome, Edge, Firefox of Safari. Alles zit in dit bestand; internet is niet nodig.
+
+Voor aanpassingen met VS Code: open index.html met Live Server. De vormgeving staat in style.css en de werking in app.js. Houd de overige bestanden in dezelfde map.
+
+Sleep om te draaien. Scroll of knijp om te zoomen. Tik op een land, kies een werelddeel of gebruik Zoek België. Met de opties kun je namen, grenzen, evenaar en hulplijnen tonen. Toetsenbord: focus de wereldbol met Tab; gebruik pijltjestoetsen en + / -.
+
+Deze kaart gebruikt vereenvoudigde grenzen. Niet alle kleine eilanden zijn zichtbaar. Zeven werelddelen, met Oceanië als geheel.
+
+Kaartgegevens: Natural Earth (publiek domein), world-atlas 2.0.2. Bibliotheken: D3 7.9.0 en topojson-client 3.1.0, beide ISC. Zie LICENTIES.txt.
