@@ -2,3 +2,5 @@
 
 /* Compact digibord layout: keep navigation and the model near the top. */
 header{padding:8px 24px 12px;gap:12px}header .eyebrow{display:none}header h1{font-size:clamp(1.5rem,2.4vw,2rem);margin:0 0 4px}header p{font-size:.92rem}.scene-top{padding:14px 20px 0}.scene-top>.eyebrow,.scene-top>div>.eyebrow{display:none}.scene-top h2{font-size:1.2rem;margin:4px 0}.planet-card{padding:18px}#portrait{max-height:210px;width:100%;object-fit:contain}#space{height:clamp(310px,calc(100dvh - 340px),480px)}.controls{padding-top:10px;gap:10px}@media(max-width:550px){header{padding:8px 14px 12px}header p{font-size:.85rem}#space{height:390px}.scene-top{padding:12px 14px 0}}
+
+.view-switch{flex-wrap:wrap;flex-shrink:1}.view-switch button{white-space:normal}#spin-select{display:block;max-width:calc(100% - 32px);margin:10px 16px}#spin-select[hidden]{display:none}.controls output{font-variant-numeric:tabular-nums}.sliders select{max-width:100%}.sliders label{min-width:0}.model-note output{font-weight:bold;color:#f5dc9b}
