@@ -23,6 +23,7 @@ function capitalData(c){return c?CAPITALS[c.id||c.properties.name]:null;}
 function updateCapital(){
  const data=capitalData(selected);capitalBox.replaceChildren();capitalBox.hidden=!selected||!$('capitals').checked;
  if(!selected){$('country-select').value='';return;}
+ $('info-extra').textContent=$('capitals').checked?'De stip toont de hoofdstad als de ligging beschikbaar is.':'Vink ‘Toon hoofdsteden’ aan als je de hoofdstad wilt zien.';
  const title=document.createElement('strong');title.textContent=data?.cities.length?(data.cities.length>1?'Hoofdsteden: ':'Hoofdstad: ')+data.cities.map(c=>c.name).join(', '):'Geen hoofdstad';capitalBox.append(title);
  if(data?.note){const note=document.createElement('p');note.textContent=data.note;note.style.cssText='margin:8px 0 0;font-size:.95rem';capitalBox.append(note);}
 }
@@ -62,7 +63,7 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();flight=null;setZoom(zoom*
 canvas.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'];if(!keys.includes(e.key))return;e.preventDefault();stopSpin();flight=null;if(e.key==='ArrowLeft')rotation[0]-=8;if(e.key==='ArrowRight')rotation[0]+=8;if(e.key==='ArrowUp')rotation[1]=Math.max(-90,rotation[1]-8);if(e.key==='ArrowDown')rotation[1]=Math.min(90,rotation[1]+8);if(e.key==='+'||e.key==='=')setZoom(zoom*1.15);if(e.key==='-')setZoom(zoom/1.15);dirty=true;});
 $('in').onclick=()=>{flight=null;setZoom(zoom*1.2);};$('out').onclick=()=>{flight=null;setZoom(zoom/1.2);};
 $('spin').onclick=()=>{flight=null;spinning=!spinning;$('spin').textContent=spinning?'Ⅱ Stop draaien':'▶ Laat draaien';$('spin').setAttribute('aria-pressed',String(spinning));};
-$('reset').onclick=()=>{selected=null;activeRegion('');focus([12,18],1);showInfo('ONZE PLANEET','De aarde','Op onze aarde is land en water. De grote stukken land noemen we werelddelen. De grote wateren noemen we oceanen.','Tik op een land om de naam te ontdekken.');};
+$('reset').onclick=()=>{$('capitals').checked=false;selected=null;activeRegion('');focus([12,18],1);showInfo('ONZE PLANEET','De aarde','Op onze aarde is land en water. De grote stukken land noemen we werelddelen. De grote wateren noemen we oceanen.','Tik op een land om de naam te ontdekken.');};
 $('belgium').onclick=()=>{selectCountry(countries.find(c=>c.id==='056'));activeRegion('Europe');focus([4.47,50.5],1.6);showInfo('HIER WONEN WIJ','België','België ligt in Europa.','Onze buurlanden zijn Nederland, Duitsland, Luxemburg en Frankrijk.');};
 ['names','borders','equator','grid'].forEach(id=>$(id).onchange=()=>dirty=true);
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else showInfo('TIP','Groter bekijken','Draai je toestel horizontaal om de wereldbol groter te bekijken.','Deze browser ondersteunt de knop voor volledig scherm niet.');}catch(e){showInfo('TIP','Groter bekijken','Open dit bestand rechtstreeks in je browser om volledig scherm te gebruiken.','Je kunt de wereldbol ook met de plusknop vergroten.');}};
