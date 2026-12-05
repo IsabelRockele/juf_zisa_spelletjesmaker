@@ -6,3 +6,5 @@
 @media print{.weekly{padding:10mm 14mm}}
 
 .comparison-sheet .junior-comparison{margin:9mm 0;break-inside:avoid}.comparison-sheet .junior-comparison h2,.comparison-sheet .fill-sentence{font:14pt Arial,sans-serif}.comparison-sheet .fill-sentence{line-height:2.5}.written-answer{display:inline-block;vertical-align:baseline;min-width:18mm;min-height:10mm;border-bottom:1px solid #475b63;margin:0 2mm;line-height:1.5;overflow-wrap:anywhere}.written-answer.answer-dag{width:48mm}.written-answer.answer-weer{width:55mm}
+
+.comparison-sheet .sentence-help{font:14pt/1.3 Arial,sans-serif;margin:2mm 0}

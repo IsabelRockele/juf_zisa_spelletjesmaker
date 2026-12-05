@@ -1,4 +1,4 @@
-import {cleanAnswers,ANSWER_KEYS} from './sentences.mjs?v=3';
+import {cleanAnswers,ANSWER_KEYS} from './sentences.mjs?v=5';
 import {readStore,cleanDay,datesOf,monday} from './model.mjs?v=3';
 const copy=value=>JSON.parse(JSON.stringify(value));
 export function normalizedWeek(key,value={}) {

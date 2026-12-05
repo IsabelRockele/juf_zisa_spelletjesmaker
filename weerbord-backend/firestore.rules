@@ -19,7 +19,7 @@ service cloud.firestore {
     && (!('thunder' in d) || d.thunder is bool);
   }
   function entry(d,i) { return d.size() <= i || (d.keys()[i].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && day(d[d.keys()[i]])); }
-  function answers(a) { return a is map && a.keys().hasOnly(['weatherDay','weather','sameDayA','sameDayB','sameWeather','observedCount','wetCount','tempDayA','tempA','tempDayB','tempB','tempDifference']) && text(a,'weatherDay',80) && text(a,'weather',80) && text(a,'sameDayA',80) && text(a,'sameDayB',80) && text(a,'sameWeather',80) && text(a,'observedCount',80) && text(a,'wetCount',80) && text(a,'tempDayA',80) && text(a,'tempA',80) && text(a,'tempDayB',80) && text(a,'tempB',80) && text(a,'tempDifference',80); }
+  function answers(a) { return a is map && a.keys().hasOnly(['weatherDay','weather','sameDayA','sameDayB','sameWeather','observedCount','wetCount','tempDayA','tempA','tempDayB','tempB','tempDifference','differentDay','differentWeather']) && text(a,'weatherDay',80) && text(a,'weather',80) && text(a,'sameDayA',80) && text(a,'sameDayB',80) && text(a,'sameWeather',80) && text(a,'observedCount',80) && text(a,'wetCount',80) && text(a,'tempDayA',80) && text(a,'tempA',80) && text(a,'tempDayB',80) && text(a,'tempB',80) && text(a,'tempDifference',80) && text(a,'differentDay',80) && text(a,'differentWeather',80); }
   function week(d) { return d.keys().hasOnly(['week','generation','place','days','answers']) && d.keys().hasAll(['week','generation','place','days'])
     && d.week is string && d.week.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
     && d.generation is string && d.generation.size() >= 16 && d.generation.size() <= 80 && text(d,'place',80)

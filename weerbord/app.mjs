@@ -1,8 +1,8 @@
-import {sentencesFor} from './sentences.mjs?v=3';
+import {sentencesFor} from './sentences.mjs?v=5';
 import {DAYS,OPTIONS,KEY,iso,parseDate,monday,datesOf,niceDate,temperature,cleanDay,readStore,summary,degree,durationMinutes,duration} from './model.mjs?v=3';
 import {picture,gradeOf,LEVELS,MEASURES,numeric,periodRange,records,prompts,evidence} from './learning.mjs?v=3';
-import {WeekSync} from './sync.mjs?v=3';
-import {watchAccount,remoteFor} from './account.mjs?v=3';
+import {WeekSync} from './sync.mjs?v=5';
+import {watchAccount,remoteFor} from './account.mjs?v=5';
 const $=id=>document.getElementById(id);
 const thunderControl=$('thunder').parentElement;
 let store={weeks:{}}, sync=null, accountUid=null, accountUser=null, view='today', comparisonQuestion=0;
@@ -124,12 +124,13 @@ function renderComparison(){
   const period=$('period').value;const dates=periodRange(period,datesOf(week)[selected],$('range-start').value,$('range-end').value),rows=records(store,dates);
   $('range-controls').hidden=period!=='range';$('period-caption').textContent=dates.length?`${LEVELS[grade]} · ${niceDate(dates[0])} tot ${niceDate(dates.at(-1))}. Lege dagen tellen niet als meting.`:'Kies een geldige periode van maximaal 366 dagen.';
   const box=$('comparison');box.replaceChildren();
+  const reference=element('div',undefined,'comparison-calendar');const table=$('week-grid').querySelector('table')?.cloneNode(true);if(table){for(const b of table.querySelectorAll('button')){const label=element('span',b.firstChild.textContent);b.replaceWith(label);}reference.append(table);box.append(reference);}
   if(!dates.length){$('charts').replaceChildren();return;}
   const sentences=sentencesFor(grade);comparisonQuestion=Math.min(comparisonQuestion,sentences.length-1);
-  if(grade<=2){const tabs=element('nav',undefined,'comparison-tabs');tabs.setAttribute('aria-label','Kies een vergelijkingsvraag');const names=['Het weer','Twee dagen','Neerslag','Temperatuur'];sentences.forEach((s,i)=>{const b=element('button',(i+1)+'. '+names[i]);b.type='button';b.setAttribute('aria-pressed',String(i===comparisonQuestion));b.addEventListener('click',()=>{comparisonQuestion=i;renderComparison();});tabs.append(b);});box.append(tabs);}
+  if(grade<=2){const tabs=element('nav',undefined,'comparison-tabs');tabs.setAttribute('aria-label','Kies een vergelijkingsvraag');const names=['Anders','Hetzelfde','Neerslag','Temperatuur'];sentences.forEach((s,i)=>{const b=element('button',(i+1)+'. '+names[i]);b.type='button';b.setAttribute('aria-pressed',String(i===comparisonQuestion));b.addEventListener('click',()=>{comparisonQuestion=i;renderComparison();});tabs.append(b);});box.append(tabs);}
   if(grade<=2)for(const sentence of [sentences[comparisonQuestion]]){
-    const item=element('div',undefined,'talk-prompt junior-comparison');item.append(element('strong',sentence.question));const line=element('p',undefined,'fill-sentence');
-    for(const part of sentence.parts){if(typeof part==='string'){line.append(document.createTextNode(part));continue;}const [key,kind]=part,input=element('input');input.type='text';input.id='answer-'+key;input.className='answer-'+kind;input.maxLength=80;input.setAttribute('aria-label',sentence.question+' — '+kind);input.placeholder=kind==='dag'?'dag':kind==='weer'?'weer':'…';input.value=current().answers?.[key]||'';input.addEventListener('input',()=>{(current().answers??={})[key]=input.value;save();});line.append(input);}
+    const item=element('div',undefined,'talk-prompt junior-comparison');item.append(element('strong',sentence.question));if(sentence.help)item.append(element('p',sentence.help,'sentence-help'));const line=element('p',undefined,'fill-sentence');
+    for(const part of sentence.parts){if(typeof part==='string'){line.append(document.createTextNode(part));continue;}const [key,kind]=part,input=element(kind==='dag'?'select':'input');if(kind==='dag'){const empty=element('option','Kies een dag');empty.value='';input.append(empty);DAYS.forEach((name,i)=>{const option=element('option',name+' '+niceDate(datesOf(week)[i],true));option.value=name.toLowerCase();input.append(option);});}else{input.type='text';input.maxLength=80;input.placeholder=kind==='weer'?'weer':'…';}input.id='answer-'+key;input.className='answer-'+kind;input.setAttribute('aria-label',sentence.question+' — '+kind);input.value=kind==='dag'?(current().answers?.[key]||'').toLowerCase():current().answers?.[key]||'';input.addEventListener(kind==='dag'?'change':'input',()=>{(current().answers??={})[key]=input.value;save();});line.append(input);}
     item.append(line);box.append(item);
   }
   else for(const [question,frame]of prompts(grade,period)){const item=element('div',undefined,'talk-prompt');item.append(element('strong',question),element('p',frame));box.append(item);}
