@@ -6,3 +6,5 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 
 @media(max-width:550px){body>nav{padding:6px 10px!important;gap:5px!important}body>nav a{font-size:13px!important;padding:7px 9px!important}}
+
+#view-mode{background:#ffffff12;color:#fff;border-color:#7899a6}#view-mode:hover{background:#ffffff25}#exterior{pointer-events:none}#rings [role=button]:hover{filter:brightness(1.09)}
