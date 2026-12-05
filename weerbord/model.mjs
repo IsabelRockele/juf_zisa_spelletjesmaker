@@ -1,7 +1,7 @@
 export const DAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag'];
 export const OPTIONS = {
   sky: [['Zonnig','☀️'], ['Zon en wolken','🌤️'], ['Bewolkt','☁️'], ['Mistig','🌫️']],
-  rain: [['Geen neerslag','—'], ['Regen','🌧️'], ['Sneeuw','❄️'], ['Hagel','•']],
+  rain: [['Geen neerslag','—'], ['Regen','🌧️'], ['Lichte regen','🌦️'], ['Hevige regen','🌧️'], ['Sneeuw','❄️'], ['Hagel','•']],
   wind: [['Windstil','🍃'], ['Weinig wind','🍃'], ['Matige wind','🌬️'], ['Veel wind','🌬️']]
 };
 export const KEY = 'zisa-weerbord-v1';
@@ -39,6 +39,13 @@ export function cleanDay(value={}) {
   const out={};
   for(const key of Object.keys(OPTIONS)) if(OPTIONS[key].some(([label])=>label===value?.[key])) out[key]=value[key];
   out.temp=temperature(value?.temp);
+  for(const [key,min,max,integer] of [['octa',0,8,true],['rainMm',0,1000],['windSpeed',0,300],['pressure',800,1100],['rainHours',0.1,744]]){
+    const raw=value?.[key], n=Number(String(raw).replace(',','.'));
+    out[key]=raw!==null&&raw!==undefined&&raw!==''&&Number.isFinite(n)&&n>=min&&n<=max&&(!integer||Number.isInteger(n))?Math.round(n*10)/10:null;
+  }
+  out.direction=['N','NO','O','ZO','Z','ZW','W','NW'].includes(value?.direction)?value.direction:'';
+  out.thunder=value?.thunder===true;
+
   out.note=typeof value?.note==='string'?value.note.replace(/\s+/g,' ').slice(0,160):'';
   out.time=/^([01]\d|2[0-3]):[0-5]\d$/.test(value?.time||'')?value.time:'';
   return out;
@@ -55,7 +62,7 @@ export function readStore(text) {
 }
 export function summary(days) {
   const measured=days.map((day,i)=>({i,temp:temperature(day.temp)})).filter(d=>d.temp!==null);
-  const wet=days.filter(d=>['Regen','Sneeuw','Hagel'].includes(d.rain)).length;
+  const wet=days.filter(d=>['Regen','Lichte regen','Hevige regen','Sneeuw','Hagel'].includes(d.rain)).length;
   const rainKnown=days.filter(d=>OPTIONS.rain.some(([label])=>label===d.rain)).length;
   if(!measured.length)return {measured:0,wet,rainKnown,min:null,max:null,warmest:[],coldest:[]};
   const min=Math.min(...measured.map(d=>d.temp)),max=Math.max(...measured.map(d=>d.temp));
