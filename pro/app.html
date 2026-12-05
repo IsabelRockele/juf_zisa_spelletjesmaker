@@ -631,6 +631,7 @@
   <link rel="stylesheet" href="./consent.css">
 <style>a.img-link.live-board-tool:before{content:'↗ Opent apart';position:absolute;z-index:3;left:8px;top:8px;padding:4px 7px;border-radius:999px;background:#173f73;color:#fff;font-size:.58rem;font-weight:900;box-shadow:0 3px 9px rgba(23,63,115,.2)}</style>
 <style>.zisa-lezen-card{background:linear-gradient(145deg,#dff6ff,#fff5cb)!important;border:2px solid #47b7e8!important}.zisa-lezen-card .tool-image-stage{background:#fff!important}.zisa-lezen-card .img-label{color:#e91662;font-size:1rem!important}.zisa-lezen-card:after{content:'📚 LEES • DENK • SPEEL';color:#1768ac;font-size:.62rem;font-weight:900;text-align:center;margin-top:5px}</style>
+<style>.nav-btn.active.cat-wereld{background:#168a78}.tool-image-stage.stage-wereld{background:#edf8f6;border-color:#168a78}</style>
 </head>
 <body>
 
@@ -666,6 +667,7 @@
   <button class="nav-btn cat-spel" data-target="spel">
     <span class="nav-icon">🎲</span> Spelvormen
   </button>
+  <button class="nav-btn cat-wereld" data-target="wereld"><span class="nav-icon">🌍</span> Wereldoriëntatie</button>
   <button class="nav-btn cat-tijd" data-target="tijd">
     <span class="nav-icon">⏰</span> Tijd en klok
   </button>
@@ -960,7 +962,9 @@
     </div>
   </div>
 
-  <!-- TIJD EN KLOK -->
+  <!-- WERELDORIËNTATIE -->
+<div class="section-panel" id="panel-wereld"><div class="section-header"><span class="section-icon">🌍</span><h2>Wereldoriëntatie</h2><div class="section-bar" style="background:#168a78"></div></div><p>Samen kijken, ontdekken en vertellen. Open een kijktool op het digibord.</p><div class="button-grid"><a class="img-link live-board-tool" href="../wereldbol/index.html?edition=pro&amp;v=20261205-8" target="_blank" rel="noopener"><img class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/wereldorientatie/wereldbol.png" alt="Onze wereldbol" loading="lazy"><span class="img-label">Onze wereldbol</span><span class="tool-description">Ontdek landen, hoofdsteden en de lagen binnen in de aarde.</span></a><a class="img-link live-board-tool" href="../zon-en-planeten/index.html?edition=pro&amp;v=20261205-8" target="_blank" rel="noopener"><img class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/wereldorientatie/zon-en-planeten.png" alt="Zon en planeten" loading="lazy"><span class="img-label">Zon en planeten</span><span class="tool-description">Ontdek de planeten, dag en nacht, de maan en verduisteringen.</span></a></div></div>
+<!-- TIJD EN KLOK -->
   <div class="section-panel" id="panel-tijd">
     <div class="section-header">
       <span class="section-icon">⏰</span>
@@ -1095,7 +1099,7 @@
   };
 
   // De terugknop uit de taalbundel opent rechtstreeks de gekozen categorie.
-  if(location.hash === '#taal')window.showProCategory('taal');
+  if(['#taal','#wereld'].includes(location.hash))window.showProCategory(location.hash.slice(1));
 
   categoryBack.addEventListener('click',()=>{proToolSearch.value='';window.showProOverview()});
   proToolSearch.addEventListener('input',()=>{

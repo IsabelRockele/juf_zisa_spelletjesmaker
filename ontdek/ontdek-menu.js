@@ -3,6 +3,8 @@ import '../zisa-bezoekers.js';
 window.startZisaBezoekers('ontdek');
 
 const BESCHIKBAAR = new Map([
+  ['Onze wereldbol', '../wereldbol/index.html?edition=ontdek&v=20261205-8'],
+  ['Zon en planeten', '../zon-en-planeten/index.html?edition=ontdek&v=20261205-8'],
   ["Zisa's tekenwereld", "../tekenwereld/index.html?editie=ontdek"],
   ['Bundel bewerkingen', './rekenbundel/index.html'],
   ['Tempotoetsen', './tempotoetsen/index.html'],
@@ -137,8 +139,8 @@ const welcome = document.getElementById('proStartWelcome');
 const back = document.getElementById('categoryBack');
 const noResults = document.getElementById('proNoResults');
 const CATEGORY_KEY = 'zisa-ontdek-laatste-categorie';
-const VALID_CATEGORIES = new Set(['reken', 'taal', 'puzzels', 'creatief', 'spel', 'tijd', 'klasmanagement']);
-let lastCategory = location.hash === '#taal' ? 'taal' : VALID_CATEGORIES.has(sessionStorage.getItem(CATEGORY_KEY)) ? sessionStorage.getItem(CATEGORY_KEY) : 'overview';
+const VALID_CATEGORIES = new Set(['wereld', 'reken', 'taal', 'puzzels', 'creatief', 'spel', 'tijd', 'klasmanagement']);
+let lastCategory = ['#taal','#wereld'].includes(location.hash) ? location.hash.slice(1) : VALID_CATEGORIES.has(sessionStorage.getItem(CATEGORY_KEY)) ? sessionStorage.getItem(CATEGORY_KEY) : 'overview';
 
 function setActive(target) {
   document.querySelectorAll('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.target === target));
