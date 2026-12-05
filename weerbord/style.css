@@ -21,3 +21,5 @@
 .junior-comparison,.junior-comparison input{font-family:Arial,sans-serif;font-size:14pt}.junior-comparison .fill-sentence{line-height:2.8}.fill-sentence input{display:inline-block;width:10ch;max-width:100%;margin:4px 6px;padding:8px 10px;border:1px solid #729ba5;border-radius:6px}.fill-sentence input.answer-dag{width:18ch;min-width:18ch}.fill-sentence input.answer-weer{width:22ch}.fill-sentence input.answer-aantal,.fill-sentence input.answer-getal{width:7ch}
 
 .junior-comparison .fill-sentence,.junior-comparison input{font-style:normal}
+
+.comparison-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.comparison-tabs button{font:14px Arial,sans-serif;padding:9px 12px;background:white;border:1px solid #9bbfb9}.comparison-tabs button[aria-pressed=true]{background:#176d78;color:white}.junior-comparison .fill-sentence{line-height:2}.junior-comparison input{padding:7px 10px}.talk-prompt.junior-comparison{margin:8px 0 14px}#view-compare .data-table{margin:8px 0}#view-compare>.hint{margin:5px 0}

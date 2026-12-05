@@ -5,7 +5,7 @@ import {WeekSync} from './sync.mjs?v=3';
 import {watchAccount,remoteFor} from './account.mjs?v=3';
 const $=id=>document.getElementById(id);
 const thunderControl=$('thunder').parentElement;
-let store={weeks:{}}, sync=null, accountUid=null, accountUser=null, view='today';
+let store={weeks:{}}, sync=null, accountUid=null, accountUser=null, view='today', comparisonQuestion=0;
 const query=new URLSearchParams(location.search);
 let grade=2;
 $('grade').value=grade;
@@ -123,9 +123,11 @@ function chart(rows,key,title,unit,bars=false){
 function renderComparison(){
   const period=$('period').value;const dates=periodRange(period,datesOf(week)[selected],$('range-start').value,$('range-end').value),rows=records(store,dates);
   $('range-controls').hidden=period!=='range';$('period-caption').textContent=dates.length?`${LEVELS[grade]} · ${niceDate(dates[0])} tot ${niceDate(dates.at(-1))}. Lege dagen tellen niet als meting.`:'Kies een geldige periode van maximaal 366 dagen.';
-  const box=$('comparison');box.replaceChildren(element('h3','Samen vergelijken'));
+  const box=$('comparison');box.replaceChildren();
   if(!dates.length){$('charts').replaceChildren();return;}
-  if(grade<=2)for(const sentence of sentencesFor(grade)){
+  const sentences=sentencesFor(grade);comparisonQuestion=Math.min(comparisonQuestion,sentences.length-1);
+  if(grade<=2){const tabs=element('nav',undefined,'comparison-tabs');tabs.setAttribute('aria-label','Kies een vergelijkingsvraag');const names=['Het weer','Twee dagen','Neerslag','Temperatuur'];sentences.forEach((s,i)=>{const b=element('button',(i+1)+'. '+names[i]);b.type='button';b.setAttribute('aria-pressed',String(i===comparisonQuestion));b.addEventListener('click',()=>{comparisonQuestion=i;renderComparison();});tabs.append(b);});box.append(tabs);}
+  if(grade<=2)for(const sentence of [sentences[comparisonQuestion]]){
     const item=element('div',undefined,'talk-prompt junior-comparison');item.append(element('strong',sentence.question));const line=element('p',undefined,'fill-sentence');
     for(const part of sentence.parts){if(typeof part==='string'){line.append(document.createTextNode(part));continue;}const [key,kind]=part,input=element('input');input.type='text';input.id='answer-'+key;input.className='answer-'+kind;input.maxLength=80;input.setAttribute('aria-label',sentence.question+' — '+kind);input.placeholder=kind==='dag'?'dag':kind==='weer'?'weer':'…';input.value=current().answers?.[key]||'';input.addEventListener('input',()=>{(current().answers??={})[key]=input.value;save();});line.append(input);}
     item.append(line);box.append(item);
