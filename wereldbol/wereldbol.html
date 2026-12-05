@@ -2019,7 +2019,7 @@ const canvas=$('globe'),ctx=canvas.getContext('2d');
 const projection=d3.geoOrthographic().clipAngle(90).precision(.4);
 const path=d3.geoPath(projection,ctx),graticule=d3.geoGraticule10();
 const equator={type:'LineString',coordinates:d3.range(-180,181,2).map(x=>[x,0])};
-let width=0,height=0,zoom=1,rotation=[-12,-18,0],selected=null,spinning=false,flight=null,dirty=true,last=0;
+let width=0,height=0,zoom=1,rotation=[-12,-18,0],selected=null,selectedAt=null,spinning=false,flight=null,dirty=true,last=0;
 const pointers=new Map();let start=null,moved=false,down=null;
 function showInfo(kicker,title,text,extra){if(document.body.classList.contains('globe-wide')){document.body.classList.toggle('info-open',kicker!=='ONZE PLANEET');if(document.body.classList.contains('choices-open'))$('choices').click();}$('info-kicker').textContent=kicker;$('info-title').textContent=title;$('info-text').textContent=text;$('info-extra').textContent=extra;updateCapital();}
 const capitalBox=document.createElement('div');capitalBox.id='capital-info';capitalBox.style.cssText='margin-top:16px;line-height:1.55;font-size:1.1rem';$('info-text').after(capitalBox);
@@ -2027,11 +2027,11 @@ function capitalData(c){return c?CAPITALS[c.id||c.properties.name]:null;}
 function updateCapital(){
  const data=capitalData(selected);capitalBox.replaceChildren();capitalBox.hidden=!selected||!$('capitals').checked;
  if(!selected){$('country-select').value='';return;}
- $('info-extra').textContent=$('capitals').checked?'De stip toont de hoofdstad als de ligging beschikbaar is.':'Vink ‘Toon hoofdsteden’ aan als je de hoofdstad wilt zien.';
+ $('info-extra').textContent=$('capitals').checked?'Het rode stipje toont de hoofdstad. De stadsnaam staat ernaast.':'Vink ‘Toon hoofdsteden’ aan als je de hoofdstad wilt zien.';
  const title=document.createElement('strong');title.textContent=data?.cities.length?(data.cities.length>1?'Hoofdsteden: ':'Hoofdstad: ')+data.cities.map(c=>c.name).join(', '):'Geen hoofdstad';capitalBox.append(title);
  if(data?.note){const note=document.createElement('p');note.textContent=data.note;note.style.cssText='margin:8px 0 0;font-size:.95rem';capitalBox.append(note);}
 }
-function selectCountry(c){selected=c;activeRegion('');const reg=regions.find(r=>r.key===c.properties.continent);$('country-select').value=String(countries.indexOf(c));showInfo('LAND OF GEBIED',c.properties.nl||c.properties.name,reg?'Dit ligt in '+reg.name+'.':'Ontdek deze plek op de wereldbol.','Een stip bij het gekozen land toont de hoofdstad als de ligging beschikbaar is.');dirty=true;}
+function selectCountry(c,at){selected=c;selectedAt=at||capitalData(c)?.cities.find(city=>city.at)?.at||d3.geoCentroid(c);activeRegion('');const reg=regions.find(r=>r.key===c.properties.continent);$('country-select').value=String(countries.indexOf(c));showInfo('LAND OF GEBIED',c.properties.nl||c.properties.name,reg?'Dit ligt in '+reg.name+'.':'Ontdek deze plek op de wereldbol.','Een stip bij het gekozen land toont de hoofdstad als de ligging beschikbaar is.');dirty=true;}
 countries.map((c,index)=>({c,index})).sort((a,b)=>(a.c.properties.nl||a.c.properties.name).localeCompare(b.c.properties.nl||b.c.properties.name,'nl')).forEach(({c,index})=>{const option=document.createElement('option');option.value=index;option.textContent=c.properties.nl||c.properties.name;$('country-select').append(option);});
 $('country-select').onchange=()=>{if($('country-select').value==='')return;const c=countries[Number($('country-select').value)];selectCountry(c);focus(capitalData(c)?.cities.find(city=>city.at)?.at||d3.geoCentroid(c),1.6);};
 $('capitals').onchange=()=>{updateCapital();dirty=true;};
@@ -2044,6 +2044,23 @@ function resize(){const box=$('viewport').getBoundingClientRect();width=box.widt
 new ResizeObserver(resize).observe($('viewport'));
 function visible(at){return d3.geoDistance(at,projection.invert([width/2,height/2]))<Math.PI/2-.08;}
 function label(text,at,color,font){if(!visible(at))return;const p=projection(at);ctx.save();ctx.font=font;const w=ctx.measureText(text).width+8,box={x:p[0]-w/2,y:p[1]-10,w,h:20};if(box.x<4||box.y<4||box.x+w>width-4||box.y+20>height-4||labelBoxes.some(b=>box.x<b.x+b.w&&box.x+box.w>b.x&&box.y<b.y+b.h&&box.y+box.h>b.y)){ctx.restore();return;}labelBoxes.push(box);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(12,46,61,.64)';ctx.strokeText(text,p[0],p[1]);ctx.fillStyle=color;ctx.fillText(text,p[0],p[1]);ctx.restore();}
+// Place names and city markers separately: the red point is always the city coordinate.
+function selectionLabels(){
+ if(!selected)return;
+ const cities=$('capitals').checked?(capitalData(selected)?.cities||[]):[];
+ const points=cities.filter(c=>c.at&&visible(c.at)).map(c=>({...c,p:projection(c.at)})).filter(c=>c.p[0]>=6&&c.p[0]<=width-6&&c.p[1]>=6&&c.p[1]<=height-6);
+ for(const city of points){const [x,y]=city.p;labelBoxes.push({x:x-8,y:y-8,w:16,h:16});ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle='#dc2626';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
+ function name(text,p,isCountry){
+  ctx.save();ctx.font=`bold ${isCountry?17:15}px Arial`;const w=ctx.measureText(text).width+14,h=26;
+  const offsets=isCountry?[[0,38],[0,-38],[0,64],[0,-64],[w/2+18,36],[-w/2-18,36]]:[[w/2+12,-18],[w/2+12,18],[-w/2-12,-18],[-w/2-12,18],[0,-38],[0,38]];
+  let box=null;for(const [dx,dy] of offsets){const b={x:Math.max(4,Math.min(width-w-4,p[0]+dx-w/2)),y:Math.max(4,Math.min(height-h-4,p[1]+dy-h/2)),w,h};if(!labelBoxes.some(a=>b.x<a.x+a.w+3&&b.x+b.w+3>a.x&&b.y<a.y+a.h+3&&b.y+b.h+3>a.y)){box=b;break;}}
+  if(box){labelBoxes.push(box);{ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(Math.max(box.x,Math.min(box.x+w,p[0])),Math.max(box.y,Math.min(box.y+h,p[1])));ctx.strokeStyle=isCountry?'#67440a':'#dc2626';ctx.lineWidth=1.5;ctx.stroke();}ctx.fillStyle=isCountry?'#fff5b2':'#fff';ctx.fillRect(box.x,box.y,w,h);ctx.fillStyle=isCountry?'#493823':'#991b1b';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,box.x+w/2,box.y+h/2);}
+  ctx.restore();
+ }
+ points.forEach(city=>name(city.name,city.p,false));
+ const at=selectedAt||d3.geoCentroid(selected);if(visible(at)){const p=projection(at);if(p[0]>=0&&p[0]<=width&&p[1]>=0&&p[1]<=height)name(selected.properties.nl||selected.properties.name,p,true);}
+}
+
 function draw(){if(!width||!height)return;dirty=false;labelBoxes=[];const radius=Math.min(width,height)*.48*zoom;projection.translate([width/2,height/2]).scale(radius).rotate(rotation);ctx.clearRect(0,0,width,height);
  // The sphere is projected geographically; D3 clips polygons at its horizon.
  const ocean=ctx.createRadialGradient(width*.38,height*.32,0,width/2,height/2,radius*1.25);ocean.addColorStop(0,'#5caac5');ocean.addColorStop(.7,'#307f9f');ocean.addColorStop(1,'#19516c');ctx.save();ctx.shadowColor='#69b4d44a';ctx.shadowBlur=25;ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=ocean;ctx.fill();ctx.restore();
@@ -2051,14 +2068,15 @@ function draw(){if(!width||!height)return;dirty=false;labelBoxes=[];const radius
  if($('grid').checked){ctx.beginPath();path(graticule);ctx.strokeStyle='#e3f2f65c';ctx.lineWidth=.65;ctx.stroke();}
  if($('equator').checked){ctx.beginPath();path(equator);ctx.strokeStyle='#713b13';ctx.lineWidth=3.5;ctx.stroke();ctx.beginPath();path(equator);ctx.setLineDash([6,5]);ctx.strokeStyle='#ffe2a0';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);}
  const shade=ctx.createRadialGradient(width/2-radius*.3,height/2-radius*.4,radius*.15,width/2,height/2,radius);shade.addColorStop(0,'#ffffff08');shade.addColorStop(.75,'#032b3700');shade.addColorStop(1,'#03233266');ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=shade;ctx.fill();ctx.strokeStyle='#9dd3e4a0';ctx.lineWidth=1.5;ctx.stroke();
+ selectionLabels();
  const small=width<500;
  if($('water-names').checked){if(zoom>=1.5)[...seas].sort((a,b)=>d3.geoDistance(a[1],projection.invert([width/2,height/2]))-d3.geoDistance(b[1],projection.invert([width/2,height/2]))).forEach(([n,p])=>label(n,p,'#e1f3fc',`italic ${small?12:14}px Arial`));oceans.forEach(([n,p])=>label(n,p,'#e1f3fc',`italic ${small?11:13}px Arial`));}
  if($('names').checked)regions.forEach(r=>label(r.name,r.label,'#fff',`bold ${small?12:15}px Arial`));
- if(selected&&$('capitals').checked){for(const [i,city] of (capitalData(selected)?.cities||[]).entries()){if(!city.at||!visible(city.at))continue;const p=projection(city.at);ctx.beginPath();ctx.arc(p[0],p[1],5,0,Math.PI*2);ctx.fillStyle='#ffed9a';ctx.fill();ctx.strokeStyle='#493823';ctx.lineWidth=2;ctx.stroke();ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#103a4c';ctx.fillStyle='#fff';const lx=Math.max(ctx.measureText(city.name).width/2+8,Math.min(width-ctx.measureText(city.name).width/2-8,p[0])),ly=Math.max(15,Math.min(height-15,p[1]+(i%2?24:-20)));ctx.strokeText(city.name,lx,ly);ctx.fillText(city.name,lx,ly);}}
+
  if(!selected&&visible([4.47,50.5])){const p=projection([4.47,50.5]);ctx.beginPath();ctx.arc(p[0],p[1],5,0,Math.PI*2);ctx.fillStyle='#ffed9a';ctx.fill();ctx.strokeStyle='#493823';ctx.lineWidth=2;ctx.stroke();ctx.font='bold 12px Arial';ctx.textAlign='right';ctx.fillStyle='white';ctx.lineWidth=3;ctx.strokeStyle='#103a4c';ctx.strokeText('België',p[0]-10,p[1]+4);ctx.fillText('België',p[0]-10,p[1]+4);}
 }
 function animate(t){const dt=Math.min(40,t-last||16);last=t;if(flight){const p=Math.min(1,(t-flight.t)/850),e=d3.easeCubicInOut(p);rotation=flight.from.map((v,i)=>v+(flight.to[i]-v)*e);setZoom(flight.z0+(flight.z1-flight.z0)*e);if(p===1)flight=null;dirty=true;}if(spinning&&pointers.size===0){rotation[0]+=.009*dt;dirty=true;}if(dirty)draw();requestAnimationFrame(animate);}requestAnimationFrame(animate);
-function pick(x,y){const p=projection.invert([x,y]);if(!p||Math.hypot(x-width/2,y-height/2)>projection.scale())return;const c=countries.find(c=>d3.geoContains(c,p));selected=c||null;activeRegion('');if(c)selectCountry(c);else{ $('country-select').value='';showInfo('WATER OP AARDE','Een oceaan of zee','Het grootste deel van het aardoppervlak is bedekt met water.','De oceanen zijn met elkaar verbonden.');}dirty=true;}
+function pick(x,y){const p=projection.invert([x,y]);if(!p||Math.hypot(x-width/2,y-height/2)>projection.scale())return;const c=countries.find(c=>d3.geoContains(c,p));selected=c||null;activeRegion('');if(c)selectCountry(c,p);else{ $('country-select').value='';showInfo('WATER OP AARDE','Een oceaan of zee','Het grootste deel van het aardoppervlak is bedekt met water.','De oceanen zijn met elkaar verbonden.');}dirty=true;}
 function local(e){const b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top];}
 function beginGesture(){const pts=[...pointers.values()];start={pts:pts.map(p=>[...p]),rot:[...rotation],z:zoom,dist:pts.length>1?Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]):0};}
 canvas.addEventListener('pointerdown',e=>{stopSpin();flight=null;canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,local(e));if(pointers.size===1){down=local(e);moved=false;}else moved=true;beginGesture();});
