@@ -19,7 +19,7 @@ const path=d3.geoPath(projection,ctx),graticule=d3.geoGraticule10();
 const equator={type:'LineString',coordinates:d3.range(-180,181,2).map(x=>[x,0])};
 let width=0,height=0,zoom=1,rotation=[-12,-18,0],selected=null,spinning=false,flight=null,dirty=true,last=0;
 const pointers=new Map();let start=null,moved=false,down=null;
-function showInfo(kicker,title,text,extra){$('info-kicker').textContent=kicker;$('info-title').textContent=title;$('info-text').textContent=text;$('info-extra').textContent=extra;updateCapital();}
+function showInfo(kicker,title,text,extra){if(document.body.classList.contains('globe-wide')){document.body.classList.toggle('info-open',kicker!=='ONZE PLANEET');if(document.body.classList.contains('choices-open'))$('choices').click();}$('info-kicker').textContent=kicker;$('info-title').textContent=title;$('info-text').textContent=text;$('info-extra').textContent=extra;updateCapital();}
 const capitalBox=document.createElement('div');capitalBox.id='capital-info';capitalBox.style.cssText='margin-top:16px;line-height:1.55;font-size:1.1rem';$('info-text').after(capitalBox);
 function capitalData(c){return c?CAPITALS[c.id||c.properties.name]:null;}
 function updateCapital(){
@@ -74,8 +74,10 @@ $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await docume
 document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'Verlaat volledig scherm':'Volledig scherm';resize();});
 
 function wholeEarth(){flight=null;setZoom(1);}
-function largeMap(on){document.body.classList.toggle('globe-wide',on);document.body.classList.remove('choices-open');$('expand').textContent=on?'Kleinere kaart':'Grotere wereldbol';$('expand').setAttribute('aria-pressed',String(on));$('choices').setAttribute('aria-expanded','false');$('choices').textContent='Keuzes tonen';wholeEarth();resize();}
+function largeMap(on){const info=document.querySelector('.info');if(on)document.querySelector('main').append(info);else $('map-choices').insertBefore(info,document.querySelector('.settings'));document.body.classList.toggle('info-open',on&&!!selected);document.body.classList.toggle('globe-wide',on);document.body.classList.remove('choices-open');$('expand').textContent=on?'Kleinere kaart':'Grotere wereldbol';$('expand').setAttribute('aria-pressed',String(on));$('choices').setAttribute('aria-expanded','false');$('choices').textContent='Keuzes tonen';wholeEarth();resize();}
 $('fit').onclick=wholeEarth;
 $('expand').onclick=()=>largeMap(!document.body.classList.contains('globe-wide'));
 $('choices').onclick=()=>{const on=document.body.classList.toggle('choices-open');$('choices').setAttribute('aria-expanded',String(on));$('choices').textContent=on?'Keuzes sluiten':'Keuzes tonen';};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement){if(document.body.classList.contains('choices-open'))$('choices').click();else if(document.body.classList.contains('globe-wide'))largeMap(false);}});
+
+const closeInfo=document.createElement('button');closeInfo.className='info-close';closeInfo.type='button';closeInfo.textContent='×';closeInfo.setAttribute('aria-label','Landinfo sluiten');closeInfo.onclick=()=>document.body.classList.remove('info-open');document.querySelector('.info').prepend(closeInfo);
