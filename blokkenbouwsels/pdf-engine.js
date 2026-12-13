@@ -29,7 +29,7 @@ const pdfEngine = (() => {
     }
 
     function drawFooter() {
-        const txt = "juf Zisa's spelgenerator - www.jufzisa.be";
+        const txt = "Zisa Tools - www.jufzisa.be";
         doc.setFont('helvetica', 'italic');
         doc.setFontSize(8);
         doc.setTextColor(160, 160, 160);

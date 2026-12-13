@@ -1,6 +1,6 @@
 {
-  "name": "Juf Zisa's spelletjesmaker",
-  "short_name": "Juf Zisa",
+  "name": "Zisa Tools",
+  "short_name": "Zisa Tools",
   "description": "Maak eenvoudig diverse spelletjes voor kinderen.",
   "start_url": "./index.html",
   "scope": "./",

@@ -29,7 +29,7 @@ function applyOrderType(){
  el('quantity').readOnly=!school;
  const included=!!(lastStatus?.pro||lastStatus?.schoolMember)&&!school&&!el('purchase').hidden;
  show('includedNotice',included);el('checkoutButton').disabled=included;
- el('includedText').textContent=lastStatus?.pro?"Zisa Lezen zit al in je Pro-abonnement bij Juf Zisa’s spelgenerator. Je hoeft geen apart leesabonnement te kopen.":'Je hebt al toegang tot Zisa Lezen via je school. Je hoeft hiervoor geen apart abonnement te kopen.';
+ el('includedText').textContent=lastStatus?.pro?"Zisa Lezen zit al in je Pro-abonnement bij Zisa Tools. Je hoeft geen apart leesabonnement te kopen.":'Je hebt al toegang tot Zisa Lezen via je school. Je hoeft hiervoor geen apart abonnement te kopen.';
  updatePrice();
 }
 el('orderType').onchange=applyOrderType;

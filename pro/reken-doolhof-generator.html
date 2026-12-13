@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<title>Rekenspellen Generator – Zisa PRO</title>
+<title>Rekenspellen Generator – Zisa Tools PRO</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -2587,7 +2587,7 @@ async function downloadPDF() {
     pdf.setPage(p);
     pdf.setFontSize(8);
     pdf.setTextColor(170, 170, 170);
-    pdf.text("Juf Zisa's Spelgenerator – www.jufzisa.be", pW / 2, pH - 5, { align: 'center' });
+    pdf.text("Zisa Tools – www.jufzisa.be", pW / 2, pH - 5, { align: 'center' });
   }
 
   const filename = 'werkblad-' + new Date().toISOString().slice(0,10) + '.pdf';

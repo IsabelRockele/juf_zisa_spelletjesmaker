@@ -29,7 +29,7 @@ window.VraagstukkenModule = (() => {
     const auth = getAuth(app);
     await auth.authStateReady();
     const user = auth.currentUser;
-    if (!user) throw new Error('Meld je opnieuw aan bij Spelgenerator PRO.');
+    if (!user) throw new Error('Meld je opnieuw aan bij Zisa Tools PRO.');
     return user.getIdToken();
   }
 

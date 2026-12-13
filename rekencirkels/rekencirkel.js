@@ -368,7 +368,7 @@ document.addEventListener("DOMContentLoaded", function() {
     c.fillStyle = "#aaaaaa";
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillText("Juf Zisa's Spelgenerator \u2013 www.jufzisa.be", W / 2, totalH - 16 * scale);
+    c.fillText("Zisa Tools \u2013 www.jufzisa.be", W / 2, totalH - 16 * scale);
     c.restore();
 
     return offCanvas;
@@ -493,7 +493,7 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.setFont("helvetica", "normal");
     doc.setTextColor(170, 170, 170);
     doc.text(
-      "Juf Zisa\u2019s Spelgenerator \u2013 www.jufzisa.be",
+      "Juf Zisa\u2019s Zisa Tools \u2013 www.jufzisa.be",
       pageW / 2, pageH - 5, { align: "center" }
     );
   }

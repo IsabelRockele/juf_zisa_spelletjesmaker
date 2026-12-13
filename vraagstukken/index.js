@@ -28,7 +28,7 @@ async function verifieerGebruiker(req) {
   const header = String(req.headers.authorization || '');
   const match = header.match(/^Bearer\s+(.+)$/i);
   if (!match) {
-    const fout = new Error('Meld je opnieuw aan bij de Spelgenerator.');
+    const fout = new Error('Meld je opnieuw aan bij Zisa Tools.');
     fout.status = 401;
     throw fout;
   }

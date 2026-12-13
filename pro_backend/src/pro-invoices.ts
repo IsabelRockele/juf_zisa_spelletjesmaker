@@ -65,7 +65,7 @@ export const proInvoices = onRequest({ region: 'europe-west1', invoker: 'public'
       if (!path || invoices.has(path)) continue;
       invoices.set(path, { collection, id: doc.id, number: order.invoiceNumber,
         date: order.invoiceAssignedAt?.toMillis?.() || order.paidAt?.toMillis?.() || 0,
-        description: String(order.description || 'Zisa PRO'), amountEUR: String(order.amountEUR || '') });
+        description: String(order.description || 'Zisa Tools PRO'), amountEUR: String(order.amountEUR || '') });
     }
     res.status(200).json({ invoices: [...invoices.values()].sort((a, b) => b.date - a.date || b.number.localeCompare(a.number)) });
   } catch {

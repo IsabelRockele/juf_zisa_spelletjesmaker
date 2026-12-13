@@ -1,5 +1,5 @@
 /* pro_backend/src/index.ts
-   Zisa PRO — Firebase Functions v2 (region: europe-west1)
+   Zisa Tools PRO — Firebase Functions v2 (region: europe-west1)
 
    Functies:
    - createPaymentKoop / createPayment (alias)       → Mollie €40
@@ -320,7 +320,7 @@ async function makeInvoicePdfBase64(params: {
 
     // Naam + contact
     doc.fillColor(GOLD).font("Helvetica-Bold").fontSize(13)
-       .text("Juf Zisa\'s Spelgenerator PRO", M + 80, 24, { lineBreak: false });
+       .text("Zisa Tools PRO", M + 80, 24, { lineBreak: false });
     doc.fillColor("#aaaaaa").font("Helvetica").fontSize(8.5)
        .text("zebrapost@jufzisa.be  ·  jufzisa.be", M + 80, 42, { lineBreak: false });
 
@@ -469,11 +469,11 @@ function emailHtml(opts: { name: string; passwordLink: string }) {
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#0f172a">
     <p>Beste ${name},</p>
-    <p>Hartelijk dank voor uw aankoop van <strong>Zisa PRO</strong>.</p>
+    <p>Hartelijk dank voor uw aankoop van <strong>Zisa Tools PRO</strong>.</p>
     <p>1) Stel eerst uw wachtwoord in:</p>
     <p>${btn(passwordLink, "Wachtwoord instellen")}</p>
     <p style="margin-top:14px">2) Open daarna de PRO-omgeving:</p>
-    <p>${btn(APP_INDEX_URL, "Open Zisa PRO")}</p>
+    <p>${btn(APP_INDEX_URL, "Open Zisa Tools PRO")}</p>
     <p style="margin-top:14px">Veel plezier! Bij vragen kunt u antwoorden op deze e-mail.</p>
     <p>Vriendelijke groeten,<br>${SELLER_NAME}</p>
   </div>`;
@@ -569,7 +569,7 @@ async function completeOrderByPayment(payment: MolliePayment) {
     invoiceNumber,
     dateISO: new Date().toISOString().slice(0, 10),
     toEmail: email,
-    product: order.description || "Zisa PRO – jaarlicentie",
+    product: order.description || "Zisa Tools PRO – jaarlicentie",
     amountEUR: order.amountEUR || PRICE_EUR_KOOP,
     paymentId,
   });
@@ -593,7 +593,7 @@ async function completeOrderByPayment(payment: MolliePayment) {
 
   await queueEmail(
     email,
-    "Uw Zisa PRO – toegang & factuur",
+    "Uw Zisa Tools PRO – toegang & factuur",
     emailHtml({ name: email, passwordLink }),
     [{ filename: `factuur-${invoiceNumber}.pdf`, content: invoiceBase64, type: "application/pdf" }]
   );
@@ -656,7 +656,7 @@ async function completeMonthlyPayment(
     invoiceNumber,
     dateISO: new Date().toISOString().slice(0, 10),
     toEmail: email,
-    product: order.description || "Zisa PRO – maand (prepaid)",
+    product: order.description || "Zisa Tools PRO – maand (prepaid)",
     amountEUR: order.amountEUR || PRICE_EUR_MONTH,
     paymentId,
   });
@@ -677,7 +677,7 @@ async function completeMonthlyPayment(
   // Mail met wachtwoordlink + factuur
   await queueEmail(
     email,
-    "Uw Zisa PRO – toegang & factuur",
+    "Uw Zisa Tools PRO – toegang & factuur",
     emailHtml({ name: email, passwordLink }),
     [{ filename: `factuur-${invoiceNumber}.pdf`, content: invoiceBase64, type: "application/pdf" }]
   );
@@ -696,13 +696,13 @@ async function handleCreatePaymentKoop(req: Request, res: Response): Promise<voi
   const orderId = newOrderId();
   await writeOrderAll(orderId, {
     orderId, email, source: "koop",
-    amountEUR: PRICE_EUR_KOOP, description: "Zisa PRO – jaarlicentie",
+    amountEUR: PRICE_EUR_KOOP, description: "Zisa Tools PRO – jaarlicentie",
     status: "open", createdAt: FieldValue.serverTimestamp(),
   });
 
   const payment: MolliePayment = await mollieCreatePayment({
     amountEUR: PRICE_EUR_KOOP,
-    description: "Zisa PRO – jaarlicentie",
+    description: "Zisa Tools PRO – jaarlicentie",
     metadata: { source: "koop", orderId },
   });
 
@@ -729,13 +729,13 @@ async function handleCreatePaymentWaitlist(req: Request, res: Response): Promise
   const orderId = newOrderId();
   await writeOrderAll(orderId, {
     orderId, email, source: "wachtlijst",
-    amountEUR: PRICE_EUR_WAITLIST, description: "Zisa PRO – jaarlicentie (wachtlijst)",
+    amountEUR: PRICE_EUR_WAITLIST, description: "Zisa Tools PRO – jaarlicentie (wachtlijst)",
     status: "open", createdAt: FieldValue.serverTimestamp(),
   });
 
   const payment: MolliePayment = await mollieCreatePayment({
     amountEUR: PRICE_EUR_WAITLIST,
-    description: "Zisa PRO – jaarlicentie (wachtlijst)",
+    description: "Zisa Tools PRO – jaarlicentie (wachtlijst)",
     metadata: { source: "wachtlijst", orderId },
   });
 
@@ -757,14 +757,14 @@ async function handleCreateMonthlyPurchase(req: Request, res: Response): Promise
   const orderId = newOrderId();
   await writeOrderAll(orderId, {
     orderId, email, source: "monthly",
-    amountEUR: PRICE_EUR_MONTH, description: "Zisa PRO – maand (prepaid)",
+    amountEUR: PRICE_EUR_MONTH, description: "Zisa Tools PRO – maand (prepaid)",
     status: "open", createdAt: FieldValue.serverTimestamp(),
   });
 
   // Mollie betaling aanmaken (géén mandaat; gewoon éénmalig €6)
   const payment: MolliePayment = await mollieCreatePayment({
     amountEUR: PRICE_EUR_MONTH,
-    description: "Zisa PRO – maand (prepaid)",
+    description: "Zisa Tools PRO – maand (prepaid)",
     metadata: { source: "monthly", orderId },
   });
 
@@ -912,14 +912,14 @@ export const devSimulatePaid = onRequest({ region: REGION }, async (req: Request
 
     // Bedrag + omschrijving volgens bron
     let amountEUR   = PRICE_EUR_KOOP;
-    let description = "Zisa PRO – jaarlicentie";
+    let description = "Zisa Tools PRO – jaarlicentie";
     if (source === "wachtlijst") {
       amountEUR   = PRICE_EUR_WAITLIST;
-      description = "Zisa PRO – jaarlicentie (wachtlijst)";
+      description = "Zisa Tools PRO – jaarlicentie (wachtlijst)";
     }
     if (source === "monthly") {
       amountEUR   = PRICE_EUR_MONTH;          // "6.00"
-      description = "Zisa PRO – maand (prepaid)";
+      description = "Zisa Tools PRO – maand (prepaid)";
     }
 
     // Order registreren
@@ -1766,8 +1766,8 @@ function reminderEmailHtml(opts: {
     : `Even een seintje — je abonnement loopt over ${dagenResterend} dagen af`;
 
   const intro = dagenResterend === 1
-    ? `Je PRO-abonnement op de Spelletjesmaker loopt <strong>morgen (${vervalDatumStr})</strong> af. Wil je zonder onderbreking verder kunnen werken? Verleng dan vandaag nog je abonnement.`
-    : `Je PRO-abonnement op de Spelletjesmaker loopt af op <strong>${vervalDatumStr}</strong>. Dat is over ${dagenResterend} dagen. Verleng nu zodat je zonder onderbreking verder kan werken.`;
+    ? `Je PRO-abonnement op Zisa Tools loopt <strong>morgen (${vervalDatumStr})</strong> af. Wil je zonder onderbreking verder kunnen werken? Verleng dan vandaag nog je abonnement.`
+    : `Je PRO-abonnement op Zisa Tools loopt af op <strong>${vervalDatumStr}</strong>. Dat is over ${dagenResterend} dagen. Verleng nu zodat je zonder onderbreking verder kan werken.`;
 
   return `
   <div style="font-family:'Comic Sans MS','Trebuchet MS',Arial,sans-serif;font-size:16px;line-height:1.6;color:#2f2a22;max-width:560px;margin:0 auto;padding:24px;background:#fffaf2;border-radius:14px;border:1px solid #ead8b8">
@@ -1924,7 +1924,7 @@ export const checkExpiringLicenses = onSchedule(
 
             const queued = await queueLicenseReminder(
               doc.id, email, huidigeKey, 7,
-              "Even een seintje — je Zisa PRO loopt over een week af",
+              "Even een seintje — je Zisa Tools PRO loopt over een week af",
               reminderEmailHtml({
                 dagenResterend: 7,
                 vervalDatumStr: datumStr,
@@ -1975,7 +1975,7 @@ export const checkExpiringLicenses = onSchedule(
 
             const queued = await queueLicenseReminder(
               doc.id, email, huidigeKey, 1,
-              "⚠️ Je Zisa PRO loopt morgen af",
+              "⚠️ Je Zisa Tools PRO loopt morgen af",
               reminderEmailHtml({
                 dagenResterend: 1,
                 vervalDatumStr: datumStr,
@@ -2066,9 +2066,9 @@ export const checkExpiringLicenses = onSchedule(
 
           await queueEmail(
             contact,
-            `🦓 Verleng uw Spelgenerator PRO — ${schoolName}`,
+            `🦓 Verleng uw Zisa Tools PRO — ${schoolName}`,
             `<p>Beste,</p>
-             <p>Het Spelgenerator PRO abonnement voor <strong>${schoolName}</strong> loopt af over <strong>±30 dagen</strong>.</p>
+             <p>Het Zisa Tools PRO-abonnement voor <strong>${schoolName}</strong> loopt af over <strong>±30 dagen</strong>.</p>
              <p>U heeft momenteel <strong>${teachers.length}</strong> actieve licentie${teachers.length === 1 ? '' : 's'}.</p>
              <p style="margin-top:18px"><a href="${verlengUrl}" style="display:inline-block;padding:12px 22px;background:#6B4E9B;color:#fff;text-decoration:none;border-radius:10px;font-weight:700">Verleng nu</a></p>
              <p style="font-size:14px;color:#5E5E5E;margin-top:18px">
@@ -2123,9 +2123,9 @@ export const checkExpiringLicenses = onSchedule(
 
           await queueEmail(
             contact,
-            `⏰ Laatste week — verleng Spelgenerator PRO voor ${schoolName}`,
+            `⏰ Laatste week — verleng Zisa Tools PRO voor ${schoolName}`,
             `<p>Beste,</p>
-             <p>Het Spelgenerator PRO abonnement voor <strong>${schoolName}</strong> loopt af over <strong>±7 dagen</strong>.</p>
+             <p>Het Zisa Tools PRO-abonnement voor <strong>${schoolName}</strong> loopt af over <strong>±7 dagen</strong>.</p>
              <p>Indien u nog niet hebt verlengd, doe dat dan deze week.</p>
              <p>U heeft momenteel <strong>${teachers.length}</strong> actieve licentie${teachers.length === 1 ? '' : 's'}.</p>
              <p style="margin-top:18px"><a href="${verlengUrl}" style="display:inline-block;padding:12px 22px;background:#6B4E9B;color:#fff;text-decoration:none;border-radius:10px;font-weight:700">Verleng nu</a></p>
@@ -2182,12 +2182,12 @@ function emailHtmlSchool(opts: {
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#0f172a;max-width:560px">
     <p>Dag,</p>
-    <p>Welkom bij <strong>Zisa PRO</strong>! 🦓</p>
-    <p>Jouw school <strong>${schoolName}</strong> heeft voor jou een jaarabonnement op de Spelgenerator PRO aangevraagd. Je account is klaar om in gebruik te nemen.</p>
+    <p>Welkom bij <strong>Zisa Tools PRO</strong>! 🦓</p>
+    <p>Jouw school <strong>${schoolName}</strong> heeft voor jou een jaarabonnement op Zisa Tools PRO aangevraagd. Je account is klaar om in gebruik te nemen.</p>
     <p style="margin-top:18px"><strong>Stap 1 — Stel je wachtwoord in:</strong></p>
     <p>${btn(passwordLink, "Mijn wachtwoord instellen")}</p>
-    <p style="margin-top:18px"><strong>Stap 2 — Open Zisa PRO:</strong></p>
-    <p>${btn(APP_INDEX_URL, "Open Zisa PRO")}</p>
+    <p style="margin-top:18px"><strong>Stap 2 — Open Zisa Tools PRO:</strong></p>
+    <p>${btn(APP_INDEX_URL, "Open Zisa Tools PRO")}</p>
     <p style="margin-top:18px;font-size:14px;color:#5E5E5E">
       Je logt in met dit e-mailadres: <code>${email}</code><br>
       Het abonnement loopt 12 maanden vanaf vandaag.<br>
@@ -2490,7 +2490,7 @@ export const adminGrantSchoolLicense = onCall(
       amountEUR: licensePrice.toFixed(2),  // bv. "40.00", "27.00", "47.00"
       createdAt: FieldValue.serverTimestamp(),
       paidAt: FieldValue.serverTimestamp(),
-      description: `Zisa PRO - jaarlicentie (school: ${schoolName})${licenseMode === "sync_prorata" ? " - pro rata" : licenseMode === "sync_plus_year" ? " - volledig jaar + pro rata" : ""}`,
+      description: `Zisa Tools PRO - jaarlicentie (school: ${schoolName})${licenseMode === "sync_prorata" ? " - pro rata" : licenseMode === "sync_plus_year" ? " - volledig jaar + pro rata" : ""}`,
       email,
       uid,
       licenseCode,
@@ -2523,9 +2523,9 @@ export const adminGrantSchoolLicense = onCall(
         // Upgrade-mail: melden dat hun individuele licentie is uitgebreid via de school
         await queueEmail(
           email,
-          `Je Zisa PRO licentie is uitgebreid via ${schoolName} 🦓`,
+          `Je Zisa Tools PRO licentie is uitgebreid via ${schoolName} 🦓`,
           `<p>Dag,</p>
-           <p>Goed nieuws! Je <strong>${schoolName}</strong> heeft je opgenomen in een schoolabonnement op de Spelgenerator PRO.</p>
+           <p>Goed nieuws! Je <strong>${schoolName}</strong> heeft je opgenomen in een schoolabonnement op Zisa Tools PRO.</p>
            <p><strong>Wat verandert er voor jou:</strong></p>
            <ul>
              <li>Je behoudt je bestaande account, wachtwoord en gegevens (klasbord, takenbord, huistaken — alles blijft).</li>
@@ -2533,7 +2533,7 @@ export const adminGrantSchoolLicense = onCall(
              <li>Je nieuwe vervaldatum is <strong>${expiresAt.toDate().toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' })}</strong>.</li>
              <li>Je hoeft niets te doen — log gewoon verder in zoals voorheen.</li>
            </ul>
-           <p style="margin-top:18px"><a href="https://isabelrockele.github.io/juf_zisa_spelletjesmaker/pro/app.html" style="display:inline-block;padding:12px 22px;background:#6B4E9B;color:#fff;text-decoration:none;border-radius:10px;font-weight:700">Open Zisa PRO</a></p>
+           <p style="margin-top:18px"><a href="https://isabelrockele.github.io/juf_zisa_spelletjesmaker/pro/app.html" style="display:inline-block;padding:12px 22px;background:#6B4E9B;color:#fff;text-decoration:none;border-radius:10px;font-weight:700">Open Zisa Tools PRO</a></p>
            <p>Met vriendelijke groet,<br>juf Zisa 🦓<br>${SELLER_EMAIL}</p>`
         );
         mailSent = true;
@@ -2542,7 +2542,7 @@ export const adminGrantSchoolLicense = onCall(
         const passwordLink = await generatePasswordLink(email);
         await queueEmail(
           email,
-          "Je Zisa PRO account staat klaar 🦓",
+          "Je Zisa Tools PRO-account staat klaar 🦓",
           emailHtmlSchool({ email, passwordLink, schoolName }),
         );
         mailSent = true;
@@ -2983,7 +2983,7 @@ export const adminResendPasswordReset = onCall(
       const passwordLink = await generatePasswordLink(email);
       await queueEmail(
         email,
-        "Je Zisa PRO wachtwoord opnieuw instellen 🦓",
+        "Je Zisa Tools PRO-wachtwoord opnieuw instellen 🦓",
         emailHtmlSchool({ email, passwordLink, schoolName }),
       );
       logger.info("[adminResendPasswordReset] Succesvol", { email, callerEmail });
@@ -3078,7 +3078,7 @@ export const adminExtendLicense = onCall(
       amountEUR: PRICE_EUR_KOOP,
       createdAt: FieldValue.serverTimestamp(),
       paidAt: FieldValue.serverTimestamp(),
-      description: `Zisa PRO - jaarverlenging (${foundDoc.data.schoolName || "school"})`,
+      description: `Zisa Tools PRO - jaarverlenging (${foundDoc.data.schoolName || "school"})`,
       email: foundDoc.data.email,
       uid: foundDoc.data.uid,
       licenseCode,
@@ -3650,7 +3650,7 @@ export const updateSchoolContact = onCall(
           oldContact,
           `Contactpersoon gewijzigd voor ${found.schoolName}`,
           `<p>Beste,</p>
-           <p>De contactpersoon voor de Spelgenerator PRO licenties van <strong>${found.schoolName}</strong> is zonet gewijzigd van <code>${oldContact}</code> naar <code>${newContact}</code>.</p>
+           <p>De contactpersoon voor Zisa Tools PRO-licenties van <strong>${found.schoolName}</strong> is zonet gewijzigd van <code>${oldContact}</code> naar <code>${newContact}</code>.</p>
            <p>Als u deze wijziging niet zelf heeft aangevraagd, neem dan zo snel mogelijk contact op via <a href="mailto:${SELLER_EMAIL}">${SELLER_EMAIL}</a>.</p>
            <p>Met vriendelijke groet,<br>juf Zisa 🦓</p>`
         );
@@ -3945,7 +3945,7 @@ export const adminProcessRenewalRequest = onCall(
           amountEUR: "40.00",
           createdAt: FieldValue.serverTimestamp(),
           paidAt: FieldValue.serverTimestamp(),
-          description: `Zisa PRO - jaarverlenging (${schoolName})`,
+          description: `Zisa Tools PRO - jaarverlenging (${schoolName})`,
           email: foundDoc.data.email,
           uid: foundDoc.data.uid,
           licenseCode: code,
@@ -4023,7 +4023,7 @@ export const adminProcessRenewalRequest = onCall(
           amountEUR: licensePrice.toFixed(2),
           createdAt: FieldValue.serverTimestamp(),
           paidAt: FieldValue.serverTimestamp(),
-          description: `Zisa PRO - jaarlicentie (school: ${schoolName}) - via verleng-aanvraag`,
+          description: `Zisa Tools PRO - jaarlicentie (school: ${schoolName}) - via verleng-aanvraag`,
           email: newEmail,
           uid,
           licenseCode,
@@ -4043,7 +4043,7 @@ export const adminProcessRenewalRequest = onCall(
           const passwordLink = await generatePasswordLink(newEmail);
           await queueEmail(
             newEmail,
-            "Je Zisa PRO account staat klaar 🦓",
+            "Je Zisa Tools PRO-account staat klaar 🦓",
             emailHtmlSchool({ email: newEmail, passwordLink, schoolName })
           );
         } catch (e) {
@@ -4281,9 +4281,9 @@ export const scheduledLicenseCleanup = onSchedule(
         try {
           await queueEmail(
             info.email,
-            `⏰ Je Zisa PRO gegevens worden binnenkort verwijderd`,
+            `⏰ Je Zisa Tools PRO gegevens worden binnenkort verwijderd`,
             `<p>Beste,</p>
-             <p>Het is meer dan <strong>22 maanden</strong> geleden dat je Spelgenerator PRO abonnement is verlopen.</p>
+             <p>Het is meer dan <strong>22 maanden</strong> geleden dat je Zisa Tools PRO-abonnement is verlopen.</p>
              <p>Volgens onze privacyverklaring worden gegevens van inactieve accounts na 24 maanden verwijderd. Concreet:</p>
              <ul>
                <li>📅 <strong>Verwijdering gepland:</strong> rond ${verwijderDatum.toLocaleDateString("nl-BE", { day: "2-digit", month: "long", year: "numeric" })}</li>

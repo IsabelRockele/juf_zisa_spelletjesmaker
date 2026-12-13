@@ -1,4 +1,4 @@
-// index.ts — Zisa PRO backend (Functions v2) — europe-west1
+// index.ts — Zisa Tools PRO backend (Functions v2) — europe-west1
 
 import { onRequest, onCall, HttpsError } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
@@ -120,10 +120,10 @@ async function completeOrderById(orderId: string) {
   );
 
   // 3) Mail uitsturen (factuur-PDF kan later als bijlage toegevoegd worden)
-  const subject = "Zisa PRO – je licentie is actief";
+  const subject = "Zisa Tools PRO – je licentie is actief";
   const html = `
     <p>Beste,</p>
-    <p>Bedankt voor je aankoop van <strong>Zisa PRO</strong>. Je licentie is nu actief.</p>
+    <p>Bedankt voor je aankoop van <strong>Zisa Tools PRO</strong>. Je licentie is nu actief.</p>
     <p><strong>Licentiecode:</strong> <code>${licenseCode}</code><br/>
        <strong>Geldig tot:</strong> ${expiresAt.toDate().toISOString().slice(0, 10)}</p>
     <p>Je kan meteen inloggen op: <a href="${APP_URL}">${APP_URL}</a>.</p>
@@ -241,7 +241,7 @@ async function createPaymentCommon(
   // Mollie-payment aanmaken
   const payment = await (mollie as any).payments.create({
     amount: { currency: "EUR", value: amountEUR }, // "40.00" of "35.00"
-    description: "Zisa PRO – jaarlicentie",
+    description: "Zisa Tools PRO – jaarlicentie",
     redirectUrl: APP_URL, // of aparte "bedankt" pagina
     webhookUrl: `https://${REGION}-zisa-spelletjesmaker-pro.cloudfunctions.net/mollieWebhook`,
     method: ["bancontact", "ideal", "creditcard", "applepay"],

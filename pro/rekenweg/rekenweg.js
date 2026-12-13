@@ -607,7 +607,7 @@ document.addEventListener("DOMContentLoaded", () => {
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(130, 150, 170);
-    doc.text("Juf Zisa's Spelgenerator  ·  www.jufzisa.be", PW / 2, PH - 8, { align: 'center' });
+    doc.text("Zisa Tools  ·  www.jufzisa.be", PW / 2, PH - 8, { align: 'center' });
     doc.setDrawColor(200, 215, 230);
     doc.setLineWidth(0.3);
     doc.line(M, PH - 12, PW - M, PH - 12);

@@ -66,7 +66,7 @@
     banner.id = 'zisa-analytics-keuze';
     banner.setAttribute('aria-label', 'Keuze voor anonieme bezoekersstatistieken');
     banner.innerHTML = `
-      <div><strong>Help je de Spelgenerator verbeteren?</strong><p>Met anonieme statistieken zien we welke Ontdek-tools gebruikt worden. We meten geen naam, e-mailadres of inhoud van je materiaal.</p></div>
+      <div><strong>Help je Zisa Tools verbeteren?</strong><p>Met anonieme statistieken zien we welke Ontdek-tools gebruikt worden. We meten geen naam, e-mailadres of inhoud van je materiaal.</p></div>
       <div class="zisa-analytics-knoppen"><button id="zisa-analytics-nee" type="button">Liever niet</button><button id="zisa-analytics-ja" type="button">Dat is goed</button></div>`;
     document.body.appendChild(banner);
     banner.querySelector('#zisa-analytics-nee').addEventListener('click', () => bewaarKeuze('geweigerd'));

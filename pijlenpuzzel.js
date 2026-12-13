@@ -35,7 +35,7 @@ if(typeof document!=='undefined'){
  function picture(src,x,y,size){const image=pictures.get(src);if(!image)throw Error('Afbeeldingen zijn nog niet geladen.');const ratio=Math.min(size/image.width,size/image.height);ctx.drawImage(image,x-image.width*ratio/2,y-image.height*ratio/2,image.width*ratio,image.height*ratio);}
  function draw(p,answer){
   ctx.fillStyle='white';ctx.fillRect(0,0,1240,1754);
-  text("ZISA'S SPELLETJESMAKER",85,80,20,'#3478b8');text('Pijlenpuzzel',85,145,48);text(`${p.theme}  ·  Niveau ${p.level}${answer?'  ·  OPLOSSING':''}`,85,192,27);
+  text("Zisa Tools",85,80,20,'#3478b8');text('Pijlenpuzzel',85,145,48);text(`${p.theme}  ·  Niveau ${p.level}${answer?'  ·  OPLOSSING':''}`,85,192,27);
   line(85,220,1155,220);text('Naam: __________________________',85,270,24);text('Datum: ______________',815,270,24);
   text('Help '+ACTORS[p.theme]+'. Volg de pijlen vanaf START.',85,330,27);text(p.level===3?'Het getal zegt hoeveel stappen je zet. Omcirkel het eindvoorwerp.':'Elke pijl is één stap. Omcirkel het voorwerp waar je uitkomt.',85,370,25);
   const cw=125,ch=95,top=405;
