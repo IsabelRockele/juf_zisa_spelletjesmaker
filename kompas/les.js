@@ -8,7 +8,8 @@ const lessen = [
   ['De magneet','Wat doet een magneet?',magneet],
   ['Zelf doen','Hoe gebruik ik een kompas?',gebruik],
   ['Op stap','Wat ligt er om je heen?',dorp],
-  ['De quiz','Wat weet je al?',quiz]
+  ['De quiz','Wat weet je al?',quiz],
+  ['Schattenjacht','Vind de schat!',schattenjacht]
 ]
 let afsluiten = () => {}
 function knop(ouder,tekst,actie) {
@@ -28,7 +29,7 @@ function toon(n) {
   kies('opties').hidden = true
   beeld.replaceChildren()
   les.replaceChildren()
-  volgende.hidden = n===5
+  volgende.hidden = n>=5
   volgende.textContent = ['Ontdek de aarde','Probeer de magneet','Ga zelf aan de slag','Ga op stap','Speel de quiz'][n] + ' →'
   volgende.onclick = () => {
     toon(n+1)
@@ -372,6 +373,7 @@ function quiz() {
       beeld.innerHTML='<div class="prijs">🏆</div><b>Alle zes gevonden!</b>'
       les.innerHTML='<h3>Goed gedaan!</h3><p>Laat aan een klasgenoot zien hoe je met een kompas het noorden vindt.</p>'
       knop(les,'Nog eens spelen',()=>{beurt=0;vraag()})
+      knop(les,'Ga op schattenjacht',()=>toon(6))
       knop(les,'Terug naar het kompas',()=>toon(3))
       return
     }
@@ -396,4 +398,4 @@ function quiz() {
   vraag()
 }
 lessen.forEach(([naam],i)=>knop(nav,(i+1)+' · '+naam,()=>toon(i)))
-toon(0)
+toon(location.hash==='#schattenjacht'?6:0)

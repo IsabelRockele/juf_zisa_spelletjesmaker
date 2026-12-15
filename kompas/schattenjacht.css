@@ -1,0 +1,94 @@
+@media(min-width:1051px) {
+  nav {grid-template-columns:repeat(6,1fr) 1.35fr}
+}
+nav button:last-child:not([aria-pressed=true]) {background:#ffdf86;border-color:#dfa933}
+.bord:has(#eiland) {padding:0;overflow:hidden;background:#d9eeeb}
+#eiland {
+  position:relative;
+  width:min(100%,max(510px,75vh),760px);
+  aspect-ratio:1;
+  container-type:inline-size;
+  border-radius:20px;
+  overflow:hidden;
+}
+.zand {width:100%;display:block;height:100%;object-fit:cover}
+#zandpad {
+  position:absolute;
+  inset:13%;
+  display:grid;
+  grid-template:repeat(var(--maat),1fr)/repeat(var(--maat),1fr);
+  border-radius:2cqw;
+  overflow:hidden;
+  outline:2px solid #77461ecc;
+  background:#ffebb86b;
+}
+#zandpad button {
+  background:#fff6ce30;
+  border:1px solid #7a461a88;
+  border-radius:0;
+  padding:0;
+  font-size:calc(44cqw / var(--maat));
+  line-height:1;
+  color:#733314;
+}
+#zandpad .spoor {background:#fbb73b80}
+#zandpad button:enabled:hover {background:#fffad69c}
+#zandpad img {
+  pointer-events:none;
+  position:absolute;
+  width:calc(100% / var(--maat));
+  height:calc(100% / var(--maat));
+  object-fit:contain;
+  filter:drop-shadow(0 3px 2px #55370655);
+  z-index:1;
+}
+#zoeker {transition:left .2s,top .2s}
+#niveaus {display:grid;grid-template-columns:1fr 1.25fr 1.2fr;gap:6px}
+#niveaus button {font-size:.87em;padding:10px 2px}
+#schatbrief {background:#fff4d4;border:1px solid #efcf83;border-radius:16px;padding:12px 16px}
+#routekop {color:#855014;font-size:.88em}
+#richting {font-size:1.26em;margin:4px 0}
+#raad {font-size:.92em;min-height:2.9em}
+#sturen {
+  display:grid;
+  grid-template-columns:54px minmax(0,1fr) 54px;
+  grid-template-rows:46px auto 46px;
+  align-items:center;
+  justify-items:center;
+  width:min(100%,max(268px,36vh),365px);
+  margin:auto;
+}
+#schatkompas {grid-area:2/2;width:100%}
+#schatkompas #kompas {width:100%;filter:drop-shadow(0 4px 4px #173c4833)}
+#sturen button {font-size:32px;line-height:1;width:52px;height:46px;padding:0;background:#12696e;color:white}
+#sturen button:disabled {visibility:hidden}
+#sturen:has(button:disabled) {grid-template-rows:0 auto 0}
+#sturen button:nth-of-type(1) {grid-area:1/2}
+#sturen button:nth-of-type(2) {grid-area:2/3}
+#sturen button:nth-of-type(3) {grid-area:3/2}
+#sturen button:nth-of-type(4) {grid-area:2/1}
+#sturen .tip {background:#ffcf56;color:#153d4c;outline:3px solid #aa6700}
+#spelacties button,#draaihulp button {font-size:.9em;padding:10px}
+#spelacties button:last-child {background:#ffcf56;border-color:#dfa933}
+#gevonden img {display:block;width:min(60%,27vh);margin:auto}
+@media(prefers-reduced-motion:no-preference) {
+  #gevonden img,#buit {animation:ontdek .5s ease-out}
+  @keyframes ontdek {from{opacity:0;transform:scale(.6) rotate(-8deg)}70%{transform:scale(1.08)}}
+}
+@media(prefers-reduced-motion:reduce){#zoeker {transition:none}}
+@media(max-width:850px) {
+  nav button:last-child {grid-column:1/-1}
+  #eiland {width:min(100%,42svh)}
+  main:has(#eiland) {gap:8px}
+  .uitleg:has(#sturen) {padding:8px;gap:6px}
+  .uitleg:has(#sturen) h2 {display:none}
+  #les:has(#sturen) {gap:8px}
+  #sturen {width:218px}
+  #sturen:has(button:disabled) {width:260px;max-width:100%}
+  #schatbrief {padding:5px 9px}
+  #richting {font-size:1.09em;margin:2px 0}
+  #raad {font-size:.87em}
+  #spelacties {gap:6px}
+  #spelacties button {padding:10px 6px}
+  #niveaus button {font-size:14px}
+}
