@@ -36,6 +36,7 @@ const App = (() => {
       }
     }
     actieveBewerking = bewerking;
+    if (bewerking !== 'gemengd') Tientallen.toon(bewerking, Number(document.querySelector('[name="niveau"]:checked')?.value));
     Getalbeelden.kies(bewerking);
     Rekenverhalen.kies(bewerking);
 
@@ -443,6 +444,7 @@ const App = (() => {
   }
 
   function _updateTypesUI(niveau, brug, resetSelectie = false) {
+    Tientallen.toon(actieveBewerking, Number(niveau));
     if (!brug) brug = _getBrugWaarde();
 
     const hulpmiddelen = [...document.querySelectorAll('[name="hulpmiddelen"]:checked')].map(c => c.value);
@@ -801,8 +803,18 @@ const App = (() => {
   }
 
   /* ── Blok toevoegen ──────────────────────────────────────── */
+  function voegTientallenToe(bewerking, niveau, aantalId) {
+    const blok = Tientallen.maak(bewerking, niveau, Number(document.getElementById(aantalId).value));
+    if (!blok) return false;
+    bundelData.push(blok);
+    Preview.render(bundelData);
+    toonToast('✅ Oefeningen tot een tiental toegevoegd!');
+    return true;
+  }
+
   function voegBlokToe() {
     const niveau = parseInt(document.querySelector('[name="niveau"]:checked')?.value || 20);
+    if (voegTientallenToe(actieveBewerking, niveau, 'inp-aantal')) return;
     const brug   = _getBrugWaarde();
     const types  = [...document.querySelectorAll('[name="types"]:checked')].map(c => c.value);
     const aantal = parseInt(document.getElementById('inp-aantal').value);
@@ -920,6 +932,11 @@ const App = (() => {
   function voegOefeningToe(blokId) {
     const blok = bundelData.find(b => b.id === blokId);
     if (!blok) return;
+    if (blok.config?.tientallen) {
+      Tientallen.vul(blok, 1);
+      Preview.render(bundelData);
+      return;
+    }
 
     if(blok.config?.getalbeelden){const kandidaten=Getalbeelden.maakBlok(blok.config,blok.bewerking,100).oefeningen;const nieuw=kandidaten.find(o=>!blok.oefeningen.some(v=>v.a===o.a&&v.b===o.b));if(nieuw){blok.oefeningen.push(nieuw);Preview.render(bundelData);}else toonToast('Geen nieuwe unieke oefening beschikbaar');return;}
     if(blok.config?.rekenverhalen){if(blok.oefeningen.length>=6){toonToast('Maximaal 6 verhaalprenten per blok');return;}const nieuw=Rekenverhalen.kiesPrenten(blok.niveau,blok.bewerking,1,blok.oefeningen.map(o=>o.id))[0];if(nieuw&&!blok.oefeningen.some(o=>o.id===nieuw.id)){blok.oefeningen.push({...nieuw});Preview.render(bundelData);}return;}
@@ -2367,7 +2384,7 @@ function _getSplitsConfig() {
 
   function _updateGemengdTypesUI() {
     const brug = _gemengdBrug;
-    const tiental=document.getElementById('gem-tiental-kaart');if(tiental)tiental.style.display=_gemengdNiveau===100?'':'none';
+    Tientallen.toon('gemengd', Number(_gemengdNiveau));
     GemengdHulp.update(_gemengdNiveau, brug);
     _vulTypesContainer('cg-gem-opt-types', 'optellen',  _gemengdNiveau, brug);
     _vulTypesContainer('cg-gem-aft-types', 'aftrekken', _gemengdNiveau, brug);
@@ -2381,15 +2398,7 @@ function _getSplitsConfig() {
   }
 
   function voegGemengdBlokToe() {
-    if(_gemengdNiveau===100 && document.getElementById('gem-tiental')?.checked){
-      const aantal=Math.max(1,Math.min(100,parseInt(document.getElementById('inp-aantal-gemengd').value)||8));
-      const pool=Array.from({length:90},(_,i)=>i+10).filter(n=>n%10);
-      for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-      const soort=document.getElementById('gem-tiental-soort').value;
-      const oefeningen=Array.from({length:aantal},(_,i)=>({vraag:pool[i%pool.length]+' + 0',tientalMin:soort==='tiental-min'||(soort==='tiental-mix'&&i%2===1),antwoord:Math.ceil(pool[i%pool.length]/10)*10}));
-      const blok={id:'tiental-'+Date.now(),bewerking:'gemengd',niveau:100,brug:'zonder',tot100Hulp:soort,tot100Voorbeeld:document.getElementById('gem-tiental-voorbeeld').checked,hulpmiddelen:[],opdrachtzin:soort==='tiental-plus'?'Vul aan tot het volgende tiental.':soort==='tiental-min'?'Trek af tot het vorige tiental.':soort==='tiental-mix'?'Vul aan of trek af tot het tiental.':'Vul aan. Doe weg tot het vorige tiental en vul aan tot het volgende tiental.',oefeningen,config:{}};
-      bundelData.push(blok);Preview.render(bundelData);toonToast('✅ Oefeningen tot een tiental toegevoegd!');return;
-    }
+    if (voegTientallenToe('gemengd', Number(_gemengdNiveau), 'inp-aantal-gemengd')) return;
     const brugVoor = _gemengdNiveau <= 100
       ? (_gemengdBrug === 'zonder' || _gemengdBrug === 'gemengd' ? _gemengdBrug : 'met')
       : _gemengdBrug;

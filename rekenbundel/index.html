@@ -241,6 +241,7 @@
         </div>
       </div>
 
+      <div class="config-kaart tientallen" id="tiental-kaart" hidden></div>
       <!-- Brug -->
       <div class="config-kaart" id="kaart-brug">
         <div class="kaart-titel">
@@ -700,19 +701,8 @@
       </div>
 
       <!-- Brug -->
-      <div class="config-kaart" id="gem-tiental-kaart">
-<div class="kaart-titel">Aanvullen en wegdoen tot een tiental</div>
-<label><input type="checkbox" id="gem-tiental"> Deze oefensoort gebruiken (tot 100, zonder brug)</label>
-<label for="gem-tiental-soort" class="tiental-soort-label">Kies het soort oefening</label>
-<select id="gem-tiental-soort" onchange="document.getElementById('gem-tiental-visueel').innerHTML=Tot100Hulp.svg({tot100Hulp:this.value,keuzeVoorbeeld:true},{vraag:'88 + 0',tientalMin:false},true)">
-<option value="sprongen-tiental">Wegdoen én aanvullen met getallenas</option>
-<option value="tiental-plus">Aanvullen tot het volgende tiental</option>
-<option value="tiental-min">Wegdoen tot het vorige tiental</option>
-<option value="tiental-mix">Aanvullen en wegdoen door elkaar</option>
-</select><div id="gem-tiental-visueel"></div>
-<label><input type="checkbox" id="gem-tiental-voorbeeld"> Eerste oefening als uitgewerkt voorbeeld</label>
-</div>
-<div class="config-kaart" id="kaart-gem-brug">
+      <div class="config-kaart tientallen" id="gem-tiental-kaart" hidden></div>
+      <div class="config-kaart" id="kaart-gem-brug">
         <div class="kaart-titel"><div class="icon">🌉</div>Bruglogica</div>
         <div class="form-rij">
           <label>Met of zonder brug?</label>
@@ -2394,7 +2384,7 @@
 <script src="modules/breuken.js?v=5"></script>
 <script src="modules/percentages.js?v=1"></script>
 <script src="modules/kommagetallen.js?v=3"></script>
-<script src="tot100-hulp.js?v=invullijn-1"></script>
+<script src="tot100-hulp.js?v=kleurmozaiek-1"></script>
 <script src="tot20-hulp.js?v=vijfstructuur-20260924"></script>
 <script src="modules/tafels-aanvulling.js?v=1"></script>
 <script src="generator.js?v=rekenverhalen-20261112"></script>
@@ -2402,16 +2392,25 @@
 <script src="getalbeelden.js?v=rekenverhalen-20261112"></script>
 <script src="rekenverhalen-data.js?v=rekenverhalen-20261112"></script>
 <script src="rekenverhalen.js?v=rekenverhalen-20261112"></script>
-<script src="preview.js?v=rekenverhalen-20261112"></script>
-<script src="pdf-engine.js?v=rekenverhalen-20261112"></script>
+<script src="preview.js?v=kleurmozaiek-1"></script>
+<script src="pdf-engine.js?v=kleurmozaiek-1"></script>
 <script src="vraagstukken.js?v=37"></script>
 
 <script src="modules/rekentaal.js?v=19"></script>
 
 <link rel="stylesheet" href="halveren-verdubbelen.css?v=2">
 <script src="modules/halveren-verdubbelen.js?v=3"></script>
-<script>document.getElementById('gem-tiental-visueel').innerHTML=Tot100Hulp.svg({tot100Hulp:'sprongen-tiental',keuzeVoorbeeld:true},{vraag:'88 + 0'},true);</script>
-<script src="app.js?v=rekenverhalen-20261112"></script>
+<style>
+  .tientallen[hidden], .tientallen:not(.gekozen) .keuzes,
+  .tientallen.gekozen ~ .config-kaart:not(:has(#inp-aantal, #inp-aantal-gemengd)),
+  .tientallen.gekozen ~ .config-kaart .form-rij:has(#inp-opdrachtzin, #inp-opdrachtzin-gemengd) { display:none !important; }
+  .tientallen.gekozen { border-color:#3682c4; }
+  .tientallen .form-rij { display:block; margin-top:14px; }
+  .tientallen select, .tientallen input[type=text] { width:100%; margin-top:6px; }
+  .tientallen select { appearance:auto; font-size:14px; padding:8px; }
+  .tientallen svg { display:block; width:100%; height:auto; margin:10px 0; }
+</style>
+<script src="app.js?v=tientallen-1"></script>
 <script>
 // Initialiseer vraagstukken module wanneer Firebase klaar is
 document.addEventListener('DOMContentLoaded', () => {

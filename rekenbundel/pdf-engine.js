@@ -2067,11 +2067,25 @@ const onthoudH = c;
     const kolommen = blok.tot100Hulp.startsWith('sprongen') ? 1 : 2;
     const breedte = blok.tot100Hulp === 'cirkelrekenen' ? (CW - 8) / 2 : (CW - (kolommen - 1) * 8) / kolommen;
     const hoogte = breedte * sh / sw;
+    const kleurcode = blok.tot100Hulp === 'tiental-kleur' && !cel;
+    const tegels = kleurcode && Tientallen.isMozaiek(blok);
+    // Houd de kleurcode en het volledige vlak samen, ook na losse toevoegingen.
+    const vlakken = [];
+    if (tegels) {
+      const delen = Math.ceil(blok.oefeningen.length / 40);
+      for (let i=0; i<delen; i++) {
+        const vanaf = Math.floor(i*blok.oefeningen.length/delen);
+        const tot = Math.floor((i+1)*blok.oefeningen.length/delen);
+        vlakken.push(Tientallen.mozaiek({...blok, tot100Voorbeeld:i===0 && blok.tot100Voorbeeld,
+          oefeningen:blok.oefeningen.slice(vanaf,tot)},_metAntwoorden));
+      }
+    }
+    const schaal = CW/840;
     const fiche = blok.tot100Hulp === 'cirkelrekenen' && blok.cirkelFiche;
     if (cel?.meten) return hoogte + 6;
     if (!cel) {
       const zinnen=blok.opdrachtzin.split('\n');
-      checkRuimte(VOOR_ZIN + ZINRUIMTE*zinnen.length + hoogte + 6 + (fiche ? hoogte + 22 : 0));
+      checkRuimte(VOOR_ZIN + ZINRUIMTE*zinnen.length + (vlakken.length ? vlakken[0].h*schaal : hoogte) + 6 + (kleurcode ? 17 : 0) + (fiche ? hoogte + 22 : 0));
       y += VOOR_ZIN;
       doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(26,58,92);
       zinnen.forEach(zin=>{doc.text(zin, ML, y); y += ZINRUIMTE;});
@@ -2099,8 +2113,31 @@ const onthoudH = c;
         y += hoogte + 22;
       }
     }
-    for (let i = 0; i < blok.oefeningen.length; i += kolommen) {
-      if (!cel) checkRuimte(hoogte + 6);
+    function tekenKleurcode() {
+        doc.setDrawColor(67,85,99);
+        doc.setLineWidth(0.3);
+        doc.setTextColor(25,36,46);
+        doc.setFont('helvetica','bold');
+        doc.setFontSize(13);
+        Tientallen.kleuren.forEach((kleur,index) => {
+          const x = PW/2 + (index-4)*15;
+          doc.setFillColor(kleur);
+          doc.circle(x,y+5,6,'FD');
+          doc.text(String(index+1),x,y+6.6,{align:'center'});
+        });
+        y += 17;
+    }
+    for (const vlak of vlakken) {
+      checkRuimte(17 + vlak.h*schaal + 6);
+      tekenKleurcode();
+      const png = await Tot100Hulp.svgNaarPng(vlak.svg,vlak.w,vlak.h);
+      doc.addImage(png,'PNG',(PW-vlak.w*schaal)/2,y,vlak.w*schaal,vlak.h*schaal,undefined,'FAST');
+      y += vlak.h*schaal + 6;
+    }
+    for (let i = 0; !tegels && i < blok.oefeningen.length; i += kolommen) {
+      const nieuweCode = kleurcode && (i === 0 || y + hoogte + 6 > PH - MB);
+      if (!cel) checkRuimte(hoogte + 6 + (nieuweCode ? 17 : 0));
+      if (nieuweCode) tekenKleurcode();
       for (let k = 0; k < kolommen && i + k < blok.oefeningen.length; k++) {
         const oef = blok.oefeningen[i+k];
         const tekenBlok = blok.tot100Hulp === 'cirkelrekenen'

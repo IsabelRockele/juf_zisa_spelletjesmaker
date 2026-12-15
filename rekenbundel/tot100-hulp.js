@@ -25,7 +25,7 @@ const Tot100Hulp = (() => {
     const t = Math.floor(b / 10) * 10, e = b % 10, tussen = a + (min ? -t : t);
     return { a, b, min, t, e, tussen, uit: tussen + (min ? -e : e), op: min ? '−' : '+' };
   }
-  function maten(mode) { if(mode==='invullijn') return [360,55]; if(mode.includes('duizend-splits')) return [mode.startsWith('sprongen')?740:360,155]; if(mode==='cirkelrekenen') return [520,112]; if(mode.startsWith('tiental-')) return [360,80]; if(mode.includes('brug')) return [mode.startsWith('sprongen')?740:360,mode.includes('splits')?240:180]; return mode.startsWith('sprongen') ? [740, 180] : [360, mode === 'mab' ? 350 : 140]; }
+  function maten(mode) { if(mode==='invullijn') return [360,55]; if(mode.includes('duizend-splits')) return [mode.startsWith('sprongen')?740:360,155]; if(mode==='cirkelrekenen') return [520,112]; if(mode==='tiental-kleur') return [360,108]; if(mode==='tiental-buren') return [360,120]; if(mode.startsWith('tiental-')) return [360,80]; if(mode.includes('brug')) return [mode.startsWith('sprongen')?740:360,mode.includes('splits')?240:180]; return mode.startsWith('sprongen') ? [740, 180] : [360, mode === 'mab' ? 350 : 140]; }
   function svg(blok, oef, oplossing = false) {
     const d = gegevens(oef, blok);
     if (!d) return '';
@@ -107,20 +107,99 @@ const Tot100Hulp = (() => {
       if(oplossing)text(x+22,67,d.a+(d.min?-d.b:d.b),blauw,'start',lettergrootte);
       return s+'</svg>';
     }
-    if(d.tiental){
-      const lo=Math.floor(d.a/10)*10,hi=lo+10;
-      if(mode.startsWith('tiental-')){
-        const min=mode==='tiental-min'||(mode==='tiental-mix'&&oef.tientalMin),op=min?'−':'+';
-        text(18,42,d.a+' '+op);line(75,48,140,48);text(150,42,'= '+(min?lo:hi));
-        if(oplossing)text(95,42,min?d.a-lo:hi-d.a,blauw);return s+'</svg>';
+    if (d.tiental) {
+      if (blok.keuzeVoorbeeld && mode.startsWith('sprongen')) {
+        s = s.replace('viewBox="0 0 740 180"','viewBox="0 0 460 300"').replace('width="740" height="180"','width="460" height="300"');
       }
-      text(20,65,d.a+' −');text(20,115,d.a+' +');line(72,70,135,70);line(72,120,135,120);text(145,65,'= '+lo);text(145,115,'= '+hi);
-      if(oplossing){text(90,65,d.a-lo,blauw);text(90,115,hi-d.a,blauw);}
-      const bovenElkaar=!!blok.keuzeVoorbeeld;
-      if(bovenElkaar)s+='<g transform="translate(-280 120)">';
-      line(310,125,710,125,'#222');const x=330+(d.a-lo)/10*350;
-      [[330,lo],[x,d.a],[680,hi]].forEach(([X,n])=>{text(X,150,n,'#222','middle');if(n===d.a){s+='<path d="M'+(X-6)+' 119 L'+(X+6)+' 131 M'+(X+6)+' 119 L'+(X-6)+' 131" stroke="'+blauw+'" stroke-width="1.5"/>';}else{s+='<circle cx="'+X+'" cy="125" r="3"/>';}});
-      [[x,330,'−',d.a-lo,'#c33'],[x,680,'+',hi-d.a,'#287d32']].forEach(([X,Y,op,n,c])=>{const cx=(X+Y)/2;s+='<path d="M'+X+' 125 Q'+cx+' 20 '+Y+' 125" fill="none" stroke="'+c+'"/>';const dir=Y>X?1:-1;s+='<path d="M'+(cx-dir*5)+' 67 L'+cx+' 72 L'+(cx-dir*5)+' 77" fill="none" stroke="'+c+'"/>';text(cx,55,op+(oplossing?' '+n:''),c,'middle');line(cx-17,60,cx+17,60);});if(bovenElkaar){s+='</g>';s=s.replace('viewBox="0 0 740 180"','viewBox="0 0 460 300"').replace('width="740" height="180"','width="460" height="300"');}
+      const lo = d.a - d.a % 10, hi = lo + 10;
+      const min = mode === 'tiental-min' || oef.tientalMin;
+      const op = min ? '−' : '+', doel = min ? lo : hi, stap = Math.abs(doel-d.a);
+      s = s.replace(/aria-label="[^"]*"/, 'aria-label="Tientaloefening met '+d.a+'"');
+      function veld(x,y,n,leeg) {
+        if (leeg) line(x-27,y+6,x+27,y+6);
+        if (!leeg || oplossing) text(x,y,n,leeg ? blauw : '#222','middle',21);
+      }
+      function som(y,teken,eind) {
+        veld(32,y,d.a); text(69,y,teken,'#222','middle',21);
+        veld(113,y,Math.abs(eind-d.a),true);
+        text(165,y,'=','#222','middle',21); veld(209,y,eind);
+      }
+      const stijl = blok.tientalStijl || 'bloemen';
+      if (mode === 'tiental-buren' && stijl === 'huisjes') {
+        for (const [x,getal,dak] of [[62,lo,'#a8d6dd'],[180,d.a,'#ffc585'],[298,hi,'#a8d6dd']]) {
+          const midden = x === 180;
+          rect(x-43,45,86,62,midden ? '#fff5db' : 'white','#345469',3);
+          rect(x+22,17,13,22,dak,'#345469');
+          s += '<path transform="translate('+x+' 0)" d="M-51 46 L0 8 51 46 Z" stroke="#345469" stroke-width="1.6" stroke-linejoin="round" fill="'+dak+'"/>';
+          rect(x-7,25,14,14,'white','#345469',7);
+          line(x,25,x,39,'#345469');
+          line(x-7,32,x+7,32,'#345469');
+          if (midden) text(x,84,getal,'#193d52','middle',25);
+          else veld(x,83,getal,true);
+        }
+      } else if (mode === 'tiental-buren' && stijl !== 'bloemen') {
+        line(95,60,265,60,'#648598');
+        for (const [x,getal] of [[58,lo],[302,hi]]) {
+          rect(x-49,31,98,58,'white','#426880',stijl === 'sterren' ? 29 : 10);
+          veld(x,67,getal,true);
+        }
+        if (stijl === 'sterren') s += Tientallen.ster(180,60,'#ffe89a');
+        else rect(146,26,68,68,'#e1f3f2','#38716d',34);
+        text(180,68,d.a,'#193d52','middle',24);
+      } else if (mode === 'tiental-buren') {
+        s += '<path d="M92 60 Q111 36 131 60 T170 60 M207 60 Q228 84 247 60 T283 60" fill="none" stroke="#647879" stroke-width="1.8" stroke-dasharray="4 5"/>';
+        for (const [x, getal] of [[60,lo],[300,hi]]) {
+          s += Tientallen.bloem(x,60,35,x===60 ? '#d2eff5' : '#fce1e9');
+          veld(x,67,getal,true);
+        }
+        s += Tientallen.bij;
+        text(180,81,d.a,'#322b22','middle',23);
+      } else if (mode === 'tiental-uitdaging') {
+        const v = oef.variant;
+        veld(42,44,v===2 ? doel : d.a,v!==0);
+        text(105,44,v===2 ? '=' : op,'#222','middle',21);
+        veld(165,44,v===2 ? d.a : stap,v===0);
+        text(224,44,v===2 ? op : '=','#222','middle',21);
+        veld(285,44,v===2 ? stap : doel,v!==1);
+      } else if (mode === 'tiental-kleur') {
+        text(58,63,d.a,'#222','end',25);
+        text(88,63,op,'#222','middle',25);
+        const kleur = oplossing ? Tientallen.kleuren[stap-1] : 'white';
+        if (stijl === 'bloemen') s += Tientallen.bloem(165,54,23,kleur);
+        else {
+          if (stijl === 'sterren') s += Tientallen.ster(165,54,kleur);
+          else rect(124,13,82,82,kleur,'#425461',41);
+          rect(144,33,42,42,'white','#425461',21);
+        }
+        line(151,65,179,65);
+        if (oplossing) text(165,62,stap,blauw,'middle',22);
+        text(242,63,'=','#222','middle',25);
+        text(272,63,doel,'#222','start',25);
+      } else if (mode.startsWith('tiental-')) {
+        som(44,op,doel);
+      } else {
+        const beide = mode === 'sprongen-tiental';
+        if (beide || min) som(beide ? 65 : 95,'−',lo);
+        if (beide || !min) som(beide ? 119 : 95,'+',hi);
+        if (blok.keuzeVoorbeeld) s+='<g transform="translate(-280 120)">';
+        line(310,125,710,125,'#222');
+        const x = 330+(d.a-lo)*35;
+        for (const [X,n] of [[330,lo],[x,d.a],[680,hi]]) {
+          text(X,151,n,'#222','middle',18);
+          if (n===d.a) {
+            line(X-6,119,X+6,131,blauw); line(X+6,119,X-6,131,blauw);
+          } else s+='<circle cx="'+X+'" cy="125" r="3"/>';
+        }
+        for (const [Y,teken,n,c] of [[330,'−',d.a-lo,'#c33'],[680,'+',hi-d.a,'#287d32']]) {
+          if (!beide && teken!==op) continue;
+          const cx=(x+Y)/2, dir=Y>x ? 1 : -1;
+          s+='<path d="M'+x+' 125 Q'+cx+' 20 '+Y+' 125" fill="none" stroke="'+c+'"/>';
+          line(cx-dir*5,67,cx,72,c); line(cx,72,cx-dir*5,77,c);
+          text(cx,55,teken+(oplossing ? ' '+n : ''),c,'middle',20);
+          line(cx-17,60,cx+17,60);
+        }
+        if (blok.keuzeVoorbeeld) s+='</g>';
+      }
       return s+'</svg>';
     }
     if(d.brug) {
@@ -218,6 +297,9 @@ const Tot100Hulp = (() => {
   }
   async function png(blok,oef,oplossing) {
     const source = svg(blok,oef,oplossing), [w,h] = maten(blok.tot100Hulp);
+    return svgNaarPng(source,w,h);
+  }
+  async function svgNaarPng(source,w,h) {
     const url = URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}));
     try {
       const img = new Image(); img.src = url; await img.decode();
@@ -233,5 +315,200 @@ const Tot100Hulp = (() => {
     const min = zonder ? {20:'16 − 4',100:'54 − 32',1000:'432 − 121'} : {20:'13 − 8',100:'54 − 38',1000:'432 − 147'};
     return {vraag:(blok.bewerking === 'aftrekken' ? min : plus)[niveau],hulpfiche:true};
   }
-  return { fiche, actief, gegevens, maten, svg, png };
+  return { fiche, actief, gegevens, maten, svg, png, svgNaarPng };
+})();
+
+const Tientallen = (() => {
+  const kleuren = ['#ff7770','#ffab49','#ffe557','#8dd35b','#45cabc','#6eb5ff','#b799ee','#ff99c8','#c69b78'];
+  function ster(x,y,kleur) {
+    return '<path transform="translate('+x+' '+y+')" d="M0 -48 L16 -22 47 -15 26 9 29 40 0 28 -29 40 -26 9 -47 -15 -16 -22 Z" stroke="#425461" stroke-width="1.8" stroke-linejoin="round" fill="'+kleur+'"/>';
+  }
+  function bloem(x,y,r,kleur) {
+    let vorm = '<g transform="translate('+x+' '+y+')" stroke="#425461" stroke-width="1.6">';
+    for (let hoek=0; hoek<360; hoek+=45) {
+      vorm += '<ellipse transform="rotate('+hoek+')" cy="-'+(r===35?41:r+8)+'" rx="'+(r===35?16:13)+'" ry="'+(r===35?15:18)+'" fill="'+kleur+'"/>';
+    }
+    return vorm+'<circle r="'+r+'" fill="white"/></g>';
+  }
+  const bij = `<g transform="translate(180 70)" stroke="#443830" stroke-width="2" fill="#def5fa">
+    <ellipse cx="-25" cy="-17" rx="13" ry="23" transform="rotate(-25 -25 -17)"/>
+    <ellipse cx="25" cy="-17" rx="13" ry="23" transform="rotate(25 25 -17)"/>
+    <ellipse cy="3" rx="27" ry="33" fill="#ffda59"/>
+    <path d="M-25 -9 H25 M-23 17 H23 M-15 29 H15" stroke-width="6"/>
+    <path d="M-7 -41 l-6 -12 M7 -41 l6 -12"/>
+    <circle cx="-13" cy="-53" r="2" fill="#443830"/><circle cx="13" cy="-53" r="2" fill="#443830"/>
+    <ellipse cy="-29" rx="21" ry="18" fill="#ffe790"/>
+    <path d="M-8 -33 v3 M8 -33 v3 M-5 -25 q5 6 10 0" fill="none" stroke-linecap="round"/>
+    <path d="M-15 -26 h3 M12 -26 h3" stroke="#eb9280" stroke-width="4" stroke-linecap="round"/>
+  </g>`;
+  function isMozaiek(blok) {
+    return blok.tot100Hulp === 'tiental-kleur' && blok.tientalStijl === 'mozaiek';
+  }
+
+  // Buren delen hun schuine snijrand. Ook een onvolledige rij vult de volle breedte.
+  function mozaiek(blok, oplossingen, bewerkbaar = false) {
+    const aantal = blok.oefeningen.length;
+    const rijen = Math.max(1, Math.ceil(aantal / (aantal <= 6 ? 2 : aantal <= 9 ? 3 : 4)));
+    const w = aantal <= 6 ? 420 : aantal <= 9 ? 630 : 840;
+    const h = rijen * 84;
+    let svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="display:block;width:100%;height:auto" font-family="Arial,sans-serif" font-size="21" text-anchor="middle">';
+    let knoppen = '';
+    for (let rij=0; rij<rijen; rij++) {
+      const start = Math.ceil(rij*aantal/rijen);
+      const lengte = Math.ceil((rij+1)*aantal/rijen)-start;
+      const y = rij*84;
+      const grens = (k,r) => k*w/lengte + (k===0 || k===lengte ? 0 : (k+r)%2 ? 17 : -17);
+      for (let k=0; k<lengte; k++) {
+        const i = start+k, oef = blok.oefeningen[i];
+        const n = parseInt(oef.vraag), stap = Math.abs(n-oef.antwoord);
+        const ingevuld = oplossingen || (blok.tot100Voorbeeld && i===0);
+        const kleur = ingevuld ? kleuren[stap-1] : 'white';
+        const punten = [[grens(k,rij),y],[grens(k+1,rij),y],[grens(k+1,rij+1),y+84],[grens(k,rij+1),y+84]];
+        const x = (k+.5)*w/lengte;
+        svg += '<polygon points="'+punten.join(' ')+'" fill="'+kleur+'" stroke="#355367" stroke-width="1.7"/>';
+        svg += '<g transform="translate('+x+' '+(y+49)+')" fill="#162a36"><text x="-49">'+n+(oef.tientalMin?' −':' +')+'</text><text x="45">= '+oef.antwoord+'</text>';
+        svg += '<path d="M-23 6 H10" stroke="#455560" stroke-width="1.3"/>';
+        if (ingevuld) svg += '<text x="-6" font-weight="bold">'+stap+'</text>';
+        svg += '</g>';
+        if (bewerkbaar) knoppen += '<div class="oefening-item" style="position:absolute;inset:auto;top:'+100*rij/rijen+'%;left:'+100*k/lengte+'%;width:'+100/lengte+'%;height:'+100/rijen+'%;background:transparent;border:0;padding:0"><button class="btn-del-oef" style="position:absolute;top:2px;right:10%" onclick="App.verwijderOefening(\''+blok.id+'\','+i+')" title="Verwijder oefening">×</button></div>';
+      }
+    }
+    svg += '<rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" stroke="#355367" stroke-width="2" fill="none"/></svg>';
+    return {svg,w,h,html:'<div style="position:relative;width:'+100*w/840+'%;margin:auto">'+svg+knoppen+'</div>'};
+  }
+
+  function kleurcode() {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 44" style="display:block;width:100%;max-width:510px;margin:6px auto 12px" role="img" aria-label="Kleurcode van 1 tot 9">'+
+      kleuren.map((kleur,i) => '<circle cx="'+(20+40*i)+'" cy="22" r="16" stroke="#435563" fill="'+kleur+'"/><text x="'+(20+40*i)+'" y="28" font-size="18" font-family="Arial" text-anchor="middle">'+(i+1)+'</text>').join('')+'</svg>';
+  }
+
+  function kaart(bewerking) {
+    return document.getElementById(bewerking === 'gemengd' ? 'gem-tiental-kaart' : 'tiental-kaart');
+  }
+
+  function toon(bewerking, niveau) {
+    const vak = kaart(bewerking);
+    const sleutel = bewerking + niveau;
+    if (vak.dataset.keuze === sleutel) return;
+    vak.dataset.keuze = sleutel;
+    vak.classList.remove('gekozen');
+    vak.replaceChildren();
+    vak.hidden = ![10,20,100].includes(niveau) || !['optellen','aftrekken','gemengd'].includes(bewerking);
+    if (vak.hidden) return;
+
+    const plus = 'Vul aan tot ' + (niveau === 100 ? 'het volgende tiental' : niveau);
+    const min = 'Trek af tot ' + (niveau === 100 ? 'het vorige tiental' : niveau - 10);
+    const gem = bewerking === 'gemengd';
+    const titel = gem ? 'Aanvullen en wegdoen tot een tiental' : bewerking === 'optellen' ? plus : min;
+    const vormen = new Map();
+    if (gem) vormen.set('sprongen-tiental', ['Beide sprongen op de getallenas', min + '. ' + plus + '.']);
+    if (bewerking !== 'aftrekken') vormen.set('tiental-plus', [plus, plus + '.']);
+    if (bewerking !== 'optellen') vormen.set('tiental-min', [min, min + '.']);
+    if (gem) {
+      vormen.set('tiental-mix', ['Optellen en aftrekken door elkaar', 'Vul aan of trek af tot het tiental.']);
+      vormen.set('tiental-buren', ['Vorige en volgende tiental', 'Schrijf links het vorige tiental en rechts het volgende tiental.']);
+    } else {
+      vormen.set('sprongen-tiental-' + bewerking, ['Met getallenas', titel + '.']);
+    }
+    vormen.set('tiental-kleur', ['Kleuren met een kleurcode', 'Vul het getal in. Kleur de ring volgens de kleurcode.']);
+    vormen.set('tiental-uitdaging', ['Wisselende invulplaatsen', (gem ? 'Vul aan of trek af tot het tiental' : titel) + '. Vul alle lijnen in.']);
+
+    vak.innerHTML = `
+      <div class="kaart-titel">${titel}</div>
+      <label><input type="checkbox" class="gebruik"> Deze oefensoort gebruiken</label>
+      <div class="keuzes">
+        <label class="form-rij">Oefenvorm<select class="vorm"></select></label>
+        <label class="form-rij stijl-rij">Vormgeving
+          <select class="stijl">
+            <option value="neutraal">Neutraal</option>
+            <option value="sterren">Sterren</option>
+            <option value="bloemen">Bijtjes en bloemen</option>
+          </select>
+        </label>
+        <div class="tekening"></div>
+        <label><input type="checkbox" class="voorbeeld"> Eerste oefening als uitgewerkt voorbeeld</label>
+        <label class="form-rij">Opdrachtzin<input type="text"></label>
+      </div>`;
+    const keuze = vak.querySelector('.vorm');
+    const stijl = vak.querySelector('.stijl');
+    const zin = vak.querySelector('input[type=text]');
+    let standaard;
+    for (const [id,[naam]] of vormen) keuze.add(new Option(naam,id));
+    vak.querySelector('.gebruik').onchange = e => vak.classList.toggle('gekozen', e.target.checked);
+    keuze.onchange = stijl.onchange = event => {
+      const n = niveau === 100 ? 47 : niveau - 3;
+      const kleuren = keuze.value === 'tiental-kleur';
+      const buren = keuze.value === 'tiental-buren';
+      vak.querySelector('.stijl-rij').style.display = kleuren || buren ? 'block' : 'none';
+      const huizen = stijl.querySelector('option[value="huisjes"]');
+      if (buren && !huizen) stijl.add(new Option('Huisjes','huisjes'));
+      if (!buren && huizen) huizen.remove();
+      const tegels = stijl.querySelector('option[value="mozaiek"]');
+      if (kleuren && !tegels) stijl.add(new Option('Kleurmozaïek','mozaiek'));
+      if (!kleuren && tegels) tegels.remove();
+      let opdracht = vormen.get(keuze.value)[1];
+      if (stijl.value === 'mozaiek') opdracht = 'Vul de sommen aan. Kleur elke tegel volgens de kleurcode.';
+      if (stijl.value === 'huisjes') opdracht = 'Schrijf het vorige tiental in het linkerhuis en het volgende in het rechterhuis.';
+      if (stijl.value === 'bloemen' && buren) opdracht = 'Schrijf het vorige tiental in de linkerbloem en het volgende in de rechterbloem.';
+      if (stijl.value === 'bloemen' && kleuren) opdracht = 'Vul het hart van de bloem in. Kleur de bloemblaadjes volgens de kleurcode.';
+      if (stijl.value === 'sterren' && kleuren) opdracht = 'Vul het getal in. Kleur de ster volgens de kleurcode.';
+      if (event?.target !== stijl || !zin.value.trim() || zin.value === standaard) zin.value = opdracht;
+      standaard = opdracht;
+      if (stijl.value === 'mozaiek') {
+        const voorbeeld = {niveau,bewerking,tot100Hulp:keuze.value,oefeningen:[]};
+        vul(voorbeeld,6);
+        vak.querySelector('.tekening').innerHTML = kleurcode()+mozaiek(voorbeeld,true).svg;
+        return;
+      }
+      vak.querySelector('.tekening').innerHTML = (keuze.value === 'tiental-kleur' ? kleurcode() : '') + Tot100Hulp.svg(
+        {tot100Hulp:keuze.value, tientalStijl:stijl.value, keuzeVoorbeeld:true},
+        {vraag:n+' + 0', tientalMin:bewerking === 'aftrekken', variant:0}, true);
+    };
+    keuze.onchange();
+  }
+
+  function vul(blok, aantal) {
+    const soort = blok.tot100Hulp;
+    const wissel = blok.bewerking === 'gemengd' && ['tiental-mix','tiental-kleur','tiental-uitdaging'].includes(soort);
+    const begin = blok.niveau === 10 ? 1 : 11;
+    const pool = [];
+    for (let n = begin; n < blok.niveau; n++) if (n % 10) pool.push(n);
+    const gebruik = new Map();
+    for (const oef of blok.oefeningen) {
+      const n = parseInt(oef.vraag);
+      gebruik.set(n, (gebruik.get(n) || 0) + 1);
+    }
+    for (let i = 0; i < aantal; i++) {
+      const laagste = Math.min(...pool.map(n => gebruik.get(n) || 0));
+      let vrij = pool.filter(n => (gebruik.get(n) || 0) === laagste);
+      const idx = blok.oefeningen.length;
+      const min = soort === 'tiental-min' || blok.bewerking === 'aftrekken' ||
+        (wissel && (idx % 2 ? !blok.oefeningen[idx-1].tientalMin : Math.random() < .5));
+      if (isMozaiek(blok)) {
+        const aantallen = Array(10).fill(0);
+        for (const oef of blok.oefeningen) aantallen[Math.abs(parseInt(oef.vraag)-oef.antwoord)]++;
+        const score = getal => aantallen[min ? getal % 10 : 10 - getal % 10];
+        const minste = Math.min(...vrij.map(score));
+        vrij = vrij.filter(getal => score(getal) === minste);
+      }
+      const n = vrij[Math.floor(Math.random() * vrij.length)];
+      gebruik.set(n, laagste + 1);
+      const sprong = min ? n % 10 : 10 - n % 10;
+      blok.oefeningen.push({vraag:n + (min ? ' − ' : ' + ') + sprong, tientalMin:min,
+        antwoord:min ? n-sprong : n+sprong, variant:idx % 3});
+    }
+  }
+
+  function maak(bewerking, niveau, aantal) {
+    const vak = kaart(bewerking);
+    if (vak.hidden || !vak.classList.contains('gekozen') || vak.dataset.keuze !== bewerking + niveau) return;
+    const blok = {id:'tiental-'+Date.now(), bewerking, niveau, brug:'zonder',
+      tot100Hulp:vak.querySelector('.vorm').value, tientalStijl:vak.querySelector('.stijl').value, tot100Voorbeeld:vak.querySelector('.voorbeeld').checked,
+      opdrachtzin:vak.querySelector('input[type=text]').value.trim() || 'Vul aan.',
+      hulpmiddelen:[], oefeningen:[], config:{tientallen:true}};
+    vul(blok, aantal);
+    return blok;
+  }
+
+  return {toon, maak, vul, kleuren, kleurcode, bij, bloem, ster, isMozaiek, mozaiek};
 })();
