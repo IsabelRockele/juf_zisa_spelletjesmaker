@@ -2022,8 +2022,18 @@
               <div style="font-size:11px;font-weight:700;color:#555;margin-bottom:6px">Met of zonder brug?</div>
               <div class="radio-groep">
                 <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-brug','zonder',this);vsAccSluit(this)"><input type="radio" name="vs-brug" value="zonder" checked>Zonder brug</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-brug','met',this);vsAccSluit(this)"><input type="radio" name="vs-brug" value="met">Met brug</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-brug','met',this);if(!document.querySelector('[name=vs-niveau][value=tot100]:checked'))vsAccSluit(this)"><input type="radio" name="vs-brug" value="met">Met brug</label>
                 <label class="radio-chip" onclick="App.selecteerRadio('vs-brug','beide',this);vsAccSluit(this)"><input type="radio" name="vs-brug" value="beide">Beide</label>
+              </div>
+              <div id="vs-brugtype" hidden style="margin-top:10px">
+                <label for="vs-type100" style="font-size:13px;font-weight:700">Soort brugoefening</label>
+                <select id="vs-type100" name="vs-type100" style="width:100%;margin:5px 0;padding:8px;border:1px solid #879fc9;border-radius:6px;background:white;color:#193e63;font-size:14px">
+                  <option value="">Geen voorkeur</option>
+                  <option value="E">TE + E (36 + 7)</option>
+                  <option value="TE">TE + TE (36 + 27)</option>
+                </select>
+                <div style="font-size:12px;color:#425675">Een vast type gebruikt 2 getallen.</div>
+                <button type="button" onclick="vsAccSluit(this)" style="margin-top:7px;padding:5px 14px;background:#1565c0;color:white;border:0;border-radius:8px;cursor:pointer">Klaar</button>
               </div>
             </div>
             <div id="vs-komma-melding" style="display:none;margin-top:6px;padding:6px 8px;background:#fff8e1;border-radius:6px;font-size:11px;color:#f57f17">
@@ -2445,9 +2455,9 @@
 <script src="getalbeelden.js?v=rekenverhalen-20261112"></script>
 <script src="rekenverhalen-data.js?v=rekenverhalen-20261112"></script>
 <script src="rekenverhalen.js?v=rekenverhalen-20261112"></script>
-<script src="preview.js?v=kleurmozaiek-1"></script>
-<script src="pdf-engine.js?v=kleurmozaiek-1"></script>
-<script src="vraagstukken.js?v=39"></script>
+<script src="preview.js?v=vraagstuk-brug100-1"></script>
+<script src="pdf-engine.js?v=vraagstuk-brug100-1"></script>
+<script src="vraagstukken.js?v=vraagstuk-brug100-1"></script>
 
 <script src="modules/rekentaal.js?v=19"></script>
 

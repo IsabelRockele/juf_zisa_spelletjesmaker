@@ -2912,8 +2912,10 @@ const Preview = (() => {
     }
 
     // Antwoordzin
-    const antwoordHTML = blok.antwoordzin
-      ? `<div class="vs-antwoordzin-rij"><span class="vs-antw-label">Antwoordzin:</span><span class="vs-antw-tekst">${esc(blok.antwoordzin)}</span></div>`
+    const brugsom = _toonOplossingen && blok.inst?.brugsom;
+    const antwoord = brugsom ? brugsom.oplossing : blok.antwoordzin;
+    const antwoordHTML = antwoord
+      ? `<div class="vs-antwoordzin-rij"><span class="vs-antw-label">${brugsom ? 'Oplossing' : 'Antwoordzin'}:</span><span class="vs-antw-tekst">${esc(antwoord)}</span></div>`
       : `<div class="vs-antwoordzin-rij"><span class="vs-antw-label">Antwoordzin:</span><div class="vs-antw-lijn"></div></div>`;
     const losseBewerkingHTML = `<div class="vs-bewerking-enkel"><span class="vs-bew-label">Bewerking:</span><div class="vs-bew-lijn"></div></div>`;
 

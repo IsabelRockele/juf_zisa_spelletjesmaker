@@ -71,6 +71,57 @@ window.VraagstukkenModule = (() => {
   }
 
   // ── INSTELLINGEN UITLEZEN ────────────────────────────────────
+  function werkBrugtypeBij() {
+    const niveau = document.querySelector('[name="vs-niveau"]:checked');
+    const bewerking = document.querySelector('[name="vs-bewerking"]:checked')?.value;
+    const min = bewerking === 'aftrekken';
+    const toon = niveau?.value === 'tot100' && (min || bewerking === 'optellen')
+      && document.querySelector('[name="vs-brug"]:checked')?.value === 'met';
+    const vak = document.getElementById('vs-brugtype');
+    const keuze = vak.querySelector('select');
+    vak.hidden = !toon;
+    if (!toon) keuze.value = '';
+    keuze.options[1].text = min ? 'TE − E   (43 − 7)' : 'TE + E   (36 + 7)';
+    keuze.options[2].text = min ? 'TE − TE   (43 − 17)' : 'TE + TE   (36 + 27)';
+    const type = keuze.value ? 'TE' + (min ? '−' : '+') + keuze.value : '';
+    if (niveau) {
+      const label = niveau.closest('label').textContent.trim();
+      vsSetWaarde('vs-val-niveau', label + (toon ? ' · Met brug' : '') + (type ? ' · ' + type : ''));
+    }
+    return type.replace('−','-');
+  }
+
+  document.addEventListener('change', event => {
+    const veld = event.target;
+    if (!['vs-niveau','vs-bewerking','vs-brug','vs-aantalgetallen','vs-type100'].includes(veld.name)) return;
+    if (veld.name === 'vs-type100' && veld.value) {
+      const twee = document.querySelector('[name="vs-aantalgetallen"][value="2"]');
+      twee.checked = true;
+      App.selecteerRadio('vs-aantalgetallen','2',twee.closest('label'));
+      vsSetWaarde('vs-val-aantal','2 getallen');
+    }
+    if (veld.name === 'vs-aantalgetallen' && veld.value !== '2') {
+      document.querySelector('[name="vs-type100"]').value = '';
+    }
+    vsUpdateBrugZichtbaarheid();
+    werkBrugtypeBij();
+  });
+
+  function kiesBrugsom(inst) {
+    const module = inst.bewerking === 'optellen' ? OptellenTot100 : AftrekkenTot100;
+    const [som] = module.genereer({oefeningstypes:[inst.brugtype], brug:'met', aantalOefeningen:1});
+    if (!som) throw new Error('Er kon geen passende brugoefening worden gemaakt.');
+    return som;
+  }
+
+  function controleerBrugsom(tekst, som) {
+    const getallen = tekst.match(/\d+(?:[.,]\d+)?/g) || [];
+    const verwacht = som.vraag.match(/\d+/g);
+    if (getallen.length !== 2 || getallen.some((n,i) => n !== verwacht[i])) {
+      throw new Error('De getallen in de vraag passen niet bij de gekozen som. Het vraagstuk is niet toegevoegd.');
+    }
+  }
+
   function leesInstellingen() {
     const bewerking = document.querySelector('input[name="vs-bewerking"]:checked')?.value || 'optellen';
     const niveau = document.querySelector('input[name="vs-niveau"]:checked')?.value || 'tot20';
@@ -152,7 +203,7 @@ window.VraagstukkenModule = (() => {
       '4': '4e leerjaar (9-10 jaar)'
     }[inst.leerjaar] || '2e leerjaar (7-8 jaar)';
 
-    const aantalGetallenLabel = {
+    const aantalGetallenLabel = inst.brugsom ? 'exact 2 getallen' : {
       '2': 'gebruik exact 2 getallen in de bewerking (bv. 12 + 5)',
       '3': 'gebruik exact 3 getallen in de bewerking (bv. 12 + 5 + 3)',
       'gemengd': 'gebruik 2 of 3 getallen, eventueel met gemengde bewerkingen (bv. 12 + 5 - 3)'
@@ -178,7 +229,12 @@ window.VraagstukkenModule = (() => {
     let brugInstructie = '';
     if ((inst.bewerking === 'optellen' || inst.bewerking === 'aftrekken') &&
         ['tot20','tot100','tot1000','tot10000','tot100000'].includes(inst.niveau)) {
-      if (inst.brug === 'zonder') {
+      if (inst.brugsom) {
+        const [a,b] = inst.brugsom.vraag.match(/\d+/g);
+        brugInstructie = `- Maak een vraagstuk met brug van het type ${inst.brugtype}. De leerling moet precies ${inst.brugsom.sleutel} berekenen.
+- Schrijf eerst ${a} en daarna ${b}, elk precies één keer in cijfers. Gebruik geen andere getallen.
+- Begin met ${a} en laat er ${b} ${inst.bewerking === 'optellen' ? 'bijkomen' : 'weggaan'}. Vraag hoeveel er dan zijn. Geef de som en uitkomst niet weg.`;
+      } else if (inst.brug === 'zonder') {
         brugInstructie = inst.bewerking === 'optellen'
           ? '- ZONDER BRUG: de som van de eenheden van beide getallen mag NIET groter zijn dan 9. Bv. 35 + 14 is OK (5+4=9), maar 35 + 17 is NIET OK (5+7=12 overschrijdt het tiental).'
           : '- ZONDER BRUG: de aftrekking van de eenheden moet mogelijk zijn zonder lenen. Bv. 35 - 12 is OK (5-2=3), maar 35 - 19 is NIET OK (5-9 kan niet zonder lenen).';
@@ -325,8 +381,17 @@ Geef ALLEEN het vraagstuk terug, zonder uitleg, zonder titel, zonder berekening.
     if (sidebar) sidebar.innerHTML = '<div class="vs-laden">✨ Claude bedenkt een vraagstuk...</div>';
 
     try {
+      inst.brugtype = werkBrugtypeBij();
+      if (inst.brugtype) inst.brugsom = kiesBrugsom(inst);
       const prompt = bouwPrompt(inst);
       const resultaat = await roepAPIaan(prompt);
+      if (inst.brugsom) {
+        controleerBrugsom(resultaat.vraagstuk, inst.brugsom);
+        const {vraag, antwoord} = inst.brugsom;
+        const zin = resultaat.antwoordzin;
+        const ingevuld = /[a-z]/i.test(zin) && /_+/.test(zin) ? zin.replace(/_+/, antwoord) : '';
+        inst.brugsom.oplossing = [vraag + ' ' + antwoord, ingevuld].filter(Boolean).join('   ');
+      }
 
       huidigVraagstuk = { ...resultaat, inst, tijdstip: new Date().toLocaleTimeString('nl-BE') };
       for (let i = 0; i < aantalNodig; i++) await verhoogTeller();
@@ -657,7 +722,7 @@ Geef ALLEEN het vraagstuk terug, zonder uitleg, zonder titel, zonder berekening.
     renderBundelLijst();
     // filterNiveaus enkel aanroepen, GEEN toonSchemaVoorbeeld —
     // dat gebeurt pas als de tab echt geopend wordt via toonBewerking
-    filterNiveaus('2');
+    filterNiveaus(document.querySelector('[name="vs-leerjaar"]:checked')?.value || '2');
   }
 
   // ── BEWERKING CHIP SELECTIE ──────────────────────────────────
@@ -730,6 +795,8 @@ Geef ALLEEN het vraagstuk terug, zonder uitleg, zonder titel, zonder berekening.
         }
       }
     }
+    vsUpdateBrugZichtbaarheid();
+    werkBrugtypeBij();
     // Alleen schema-voorbeeld tonen als de tab al zichtbaar is
     const tab = document.getElementById('tab-vraagstukken');
     if (tab && tab.style.display !== 'none') toonSchemaVoorbeeld();
