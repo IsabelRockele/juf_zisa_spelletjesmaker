@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Het kompas · Juf Zisa</title>
+  <link rel="stylesheet" href="stijl.css">
+  <script defer src="windroos.js"></script>
+  <script defer src="kompas.js"></script>
+  <script defer src="les.js"></script>
+</head>
+<body>
+  <header>
+    <a href="../index.html#wereld">← Terug naar keuzemenu</a>
+    <h1>Het kompas</h1>
+    <button id="scherm" hidden>Volledig scherm</button>
+  </header>
+  <nav aria-label="Kies een les"></nav>
+  <main>
+    <section class="bord" aria-label="Ontdek en probeer">
+      <div id="beeld"></div>
+      <div id="oefenen" hidden>
+        <strong class="noord">↑ Magnetisch noorden</strong>
+        <canvas id="kompas" width="1440" height="1440" tabindex="0" role="slider"
+          aria-label="Stand van het zakkompas" aria-valuemin="0" aria-valuemax="359" aria-describedby="tip"></canvas>
+        <p id="tip">Draai het kompas of gebruik de pijltjes.</p>
+        <div class="knoppen">
+          <button id="links" aria-label="Draai 45 graden naar links">↶ Links</button>
+          <button id="uitlijnen">N naar boven</button>
+          <button id="rechts" aria-label="Draai 45 graden naar rechts">Rechts ↷</button>
+        </div>
+      </div>
+    </section>
+    <section class="uitleg">
+      <h2 tabindex="-1" id="titel"></h2>
+      <div id="les"></div>
+      <div id="opties" hidden>
+        <label><input id="acht" type="checkbox"> Ook de tussenwindstreken</label>
+        <p class="namen" id="extra" hidden>NO = noordoost · ZO = zuidoost<br>ZW = zuidwest · NW = noordwest</p>
+      </div>
+      <button id="volgende"></button>
+    </section>
+  </main>
+  <footer>Dit is een oefenkompas. Het meet niet waar het noorden in je klas is.</footer>
+</body>
+</html>
