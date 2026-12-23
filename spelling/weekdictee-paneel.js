@@ -497,7 +497,7 @@ window.SpellingWeekdicteePaneel = (function() {
         op top:0/left:0 — NIET left:-99999px want dat krijgt soms geen layout-pass).
      4. Teken canvases (schrijflijnen) opnieuw in de kloon.
      5. Roep html2pdf aan met de kloon als bron.
-     6. Bij oplossingen: herstel daarna de oorspronkelijke werkblad-preview. */
+     6. Verwijder enkel de tijdelijke kopie. */
   function downloadPDF(metOplossingen) {
     if (typeof html2pdf === "undefined") {
       alert("PDF-bibliotheek nog aan het laden. Probeer over een paar seconden opnieuw.");
@@ -524,39 +524,7 @@ window.SpellingWeekdicteePaneel = (function() {
       downloadKnop.disabled = true;
     }
 
-    // Render de juiste versie (werkblad of oplossingen) in de zichtbare preview.
-    const module = window.SpellingModules?.weekdictee;
-    if (!module) {
-      if (downloadKnop) { downloadKnop.textContent = oudeTekst; downloadKnop.disabled = false; }
-      return;
-    }
-
-    const opties = {
-      categorie: "weekdictee",
-      graad: actieveGraad,
-      niveau: "basis",
-      subcat: "kort",
-      lijntypeGlobaal: lijntype,
-      lijntypePerVorm: {},
-      weekdictee: {
-        lijnhoogte: lijnhoogte,
-        lijntype: lijntype === "vier" ? "type3" : (lijntype === "dubbel" ? "type7" : "type6"),
-        aantalZinnen: getAantalZinnen(),
-        vrijdagHerhaling
-      }
-    };
-
-    // BELANGRIJK: bij "Dicteerblad (mijn versie)" (metOplossingen=true) tonen we
-    // EXACT wat in de preview staat. Niet regenereren — anders worden de zinnen
-    // opnieuw geshufeld en zie je iets anders dan in de preview.
-    // Bij "Leerling-blad" (metOplossingen=false) regenereren we wel: dat is een
-    // andere variant (zonder woorden) en we hebben geen bewerkingen die we 
-    // moeten behouden.
-    if (!metOplossingen) {
-      preview.innerHTML = module.genereerBlad(opties, metOplossingen);
-    }
-    // Pas inline-wijzigingen toe (alleen relevant bij oplossingen — bij
-    // werkblad zonder antwoorden zijn er geen .antwoord-spans om te wijzigen).
+    // Houd het dictee uit de preview vast voor beide downloads.
     if (metOplossingen) {
       pasWijzigingenToe(preview);
     }
@@ -570,6 +538,10 @@ window.SpellingWeekdicteePaneel = (function() {
 
         // Kloon de zichtbare preview — die heeft nu een echte offsetWidth.
         const kloon = preview.cloneNode(true);
+        if (!metOplossingen) {
+          kloon.querySelectorAll(".antwoord, .oplossingen-badge").forEach(el => el.remove());
+          kloon.querySelectorAll(".met-antwoorden").forEach(el => el.classList.remove("met-antwoorden"));
+        }
         kloon.classList.remove("preview-modus");
         kloon.classList.remove("wd-toont-woorden");
         kloon.classList.remove("wd-bewerk-aan");
@@ -624,12 +596,6 @@ window.SpellingWeekdicteePaneel = (function() {
 
         const opruimen = () => {
           tijdelijk.remove();
-          // Herstel de preview alleen als we hem hebben gewijzigd (bij leerling-blad).
-          // Bij dicteerblad (mijn versie) hebben we niet geregenereerd, dus 
-          // de preview staat al exact zoals de gebruiker hem wilde behouden.
-          if (!metOplossingen) {
-            vernieuwPreview();
-          }
           if (downloadKnop) {
             downloadKnop.textContent = oudeTekst;
             downloadKnop.disabled = false;

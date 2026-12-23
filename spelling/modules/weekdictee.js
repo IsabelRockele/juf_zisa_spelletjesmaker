@@ -226,6 +226,7 @@ window.SpellingModules.weekdictee = {
     // exact dezelfde zinnen. Als een zin al gebruikt is, valt _maakZin
     // terug op een auto-sjabloon zodat de leerling iets nieuws ziet.
     const gebruikteZinnen = new Set();
+    const klanken = this._klankSelectie(gekozenWoorden);
 
     // Leg de volledige week vooraf vast. Zo kan vrijdag gegarandeerd
     // herhalen wat maandag tot donderdag werkelijk aan bod kwam, of juist
@@ -285,7 +286,7 @@ window.SpellingModules.weekdictee = {
       }
 
       paginaDagen.forEach(dag => {
-        html += this._renderDagBlok(dag, opties, aantalWoorden, aantalZinnen, zinStijl, gekozenWoorden, metAntwoorden, gebruikteZinnen, weekSelecties[dag.id]);
+        html += this._renderDagBlok(dag, opties, aantalWoorden, aantalZinnen, zinStijl, gekozenWoorden, metAntwoorden, gebruikteZinnen, weekSelecties[dag.id], klanken);
       });
 
       if (isLaatstePagina && reflectieAan) {
@@ -307,7 +308,7 @@ window.SpellingModules.weekdictee = {
     return html;
   },
 
-  _renderDagBlok: function(dag, opties, aantalWoorden, aantalZinnen, zinStijl, gekozenWoorden, metAntwoorden, gebruikteZinnen, voorafGekozen) {
+  _renderDagBlok: function(dag, opties, aantalWoorden, aantalZinnen, zinStijl, gekozenWoorden, metAntwoorden, gebruikteZinnen, voorafGekozen, klanken) {
     const pool = gekozenWoorden || [];
     const dagIdx = this.dagen.findIndex(d => d.id === dag.id);
     const startIdx = dagIdx * (aantalWoorden + aantalZinnen);
@@ -379,7 +380,7 @@ window.SpellingModules.weekdictee = {
       const zinWoordTekst = zinWoord ? (typeof zinWoord === "string" ? zinWoord : zinWoord.tekst) : "";
       const leestekenIndex = dagIdx * Math.max(1, aantalZinnen) + i;
       const gezinTekst = zinWoord
-        ? this._maakZin(zinWoord, vermijdInZin, gebruikteZinnen, leestekenIndex)
+        ? this._maakZin(zinWoord, vermijdInZin, gebruikteZinnen, leestekenIndex, klanken)
         : "";
       if (gezinTekst) {
         // Onthoud de gegenereerde zin zodat hij niet opnieuw verschijnt.
@@ -536,6 +537,95 @@ window.SpellingModules.weekdictee = {
     return cat ? cat.groep : null;
   },
 
+  // Alleen bij expliciete klankdoelen van graad 1. De actieve woorden
+  // bepalen de klanken, ook als maar een deel van de groep is gekozen.
+  _klankSelectie(pool) {
+    const klanken = new Set();
+    for (const w of pool) {
+      if (Number(w.leerjaar || w.graad || 1) !== 1) continue;
+      const match = /^(?:mkm|lk|tw)-([a-z]+)$/.exec(w.categorie || "");
+      if (match) klanken.add(match[1]);
+    }
+    return klanken;
+  },
+
+  _klankZin(w, klanken, vermijd, gebruikt, positie) {
+    const woord = w.tekst.toLowerCase();
+    const lid = w.lidwoord || this._origineelVeld(w, "lidwoord");
+    const hoofd = s => s[0].toUpperCase() + s.slice(1);
+    const hulp = new Set("de het een is in op aan van en of met om ik je ze we er dit dat wat".split(" "));
+    const past = tekst => {
+      if (tekst === woord || hulp.has(tekst)) return true;
+      if (tekst.endsWith("d")) return false; // Geen extra verlengwoorden in een dicteezin.
+      // Alleen eenlettergrepige steunwoorden. Lees de langste klank eerst.
+      const delen = tekst.match(/eeuw|ieuw|aai|ooi|oei|ei|ij|au|ou|ie|eu|ui|oe|aa|ee|oo|uu|uw|[aeiouy]/g);
+      return delen?.length === 1 && klanken.has(delen[0]) && !/(?:^|[^aeiou])[aeou]$/.test(tekst);
+    };
+    const speciaal = {
+      sip: ["Ik ben sip.", "Is de kip sip?", "Dat is sip."],
+      nul: ["Het is nul.", "Is het nul?", "Dat is nul!"],
+      nee: ["Het is nee.", "Ze zegt nee.", "Is het nee?", "Ik zeg nee!"],
+      vaak: ["Ik slaap vaak.", "Slaap je vaak?", "Ik ga vaak naar het bos.", "Ik slaap vaak laat!"],
+      voor: ["Ik loop voor.", "Loop ik voor?", "Ik loop voorop.", "Ik loop voor!"],
+      door: ["Ik loop door.", "Loop ik door?", "Loop door!", "Het gaat door."],
+      die: ["Ik zie die fiets.", "Is het die?", "Ik zie die.", "Het is die!"],
+      niet: ["Ik zie het niet.", "Is het niet diep?", "Ik zie je niet!"],
+      koeien: ["Dat zijn koeien.", "Ik zie koeien.", "De koeien loeien.", "Ik hoor koeien."],
+      opnieuw: ["Ik doe het opnieuw.", "Doe je het opnieuw?", "Ik doe het opnieuw!"],
+      foei: ["Ik zeg foei.", "Foei, je knoeit!", "Foei, ik knoei!"],
+      uw: ["Is dat uw boek?", "Dat is uw huis.", "Is het uw tas?", "Dat is uw pen."],
+      mijn: ["Dat is mijn ijs.", "Is dat mijn rijst?", "Dat is mijn lijn."],
+      kijk: ["Ik kijk.", "Kijk je?", "Kijk!"],
+      schrijf: ["Ik schrijf.", "Schrijf je?", "Schrijf!"],
+      zie: ["Ik zie je.", "Zie je het?", "Ik zie het!"],
+      miauw: ["Ik miauw.", "Miauw je?", "Ik miauw!"]
+    };
+    // Korte combinaties voor smalle selecties. Ook deze zinnen gaan
+    // door dezelfde controle als de twee bestaande zinnenbanken.
+    const extra = [
+      "Sam pakt de bal.", "De kat krabt.", "De tas hangt aan de kast.",
+      "De man lacht.", "De kat ligt op de mat.", "De kat zit op het dak.",
+      "De bel rinkelt.", "Ben zet de pet op.", "De pen is weg.", "De kip pikt.",
+      "De vis is dik.", "De pop valt.", "De vos loopt in het bos.", "De zon komt op.",
+      "De mus rust.", "De pup rent.", "De bus stopt.", "De haan staat naast het paard.",
+      "De maan staat laag.", "Het paard slaapt.", "Het paard staat naast de haag.",
+      "De fee leest.", "De zee is breed.", "De boot is groot.", "De doos is rood.",
+      "De rook komt door het dak.", "De buur huurt een schuur.", "De muur is ruw.",
+      "Ik zie een mier.", "De mier is lief.", "De reus kreunt.", "De deur klemt.",
+      "De muis is in het huis.", "De duif is in de tuin.", "Ik zoek de koek.",
+      "De bloem is geel.", "De haai draait.", "De kraai draait.", "De kooi is mooi.",
+      "De koe loeit.", "Ik roei naar de boei.", "De roos is rood.", "De haan staat op het hek."
+    ];
+    const opties = woord === "bil" ? ["Er zit een stip op de bil."] : [];
+    const zin = window.SpellingDicteeZinnen?.zoekVoor?.(woord, this._groepVoor(w), 1);
+    if (zin) opties.push(zin.replaceAll("{woord}", woord).replaceAll("{Woord}", hoofd(woord)));
+    opties.push(...extra);
+    opties.push(...(window.SpellingZinnen?.graad1?.[woord] || []));
+    opties.push(...(speciaal[woord] || []));
+    if (/^(naai|maai|zaai|gooi|strooi|stoei|knoei|roei|kreun)$/.test(woord)) {
+      opties.push(`Ik ${woord}.`, `${hoofd(woord)} ik?`, `${hoofd(woord)}!`);
+    } else if (/^(naait|maait|zaait|gooit|strooit|stoeit|loeit|knoeit|roeit|kreunt)$/.test(woord)) {
+      opties.push(`Ze ${woord}.`, `${hoofd(woord)} ze?`, `Ze ${woord}!`);
+    } else if (lid && !speciaal[woord]) {
+      opties.push(`Ik zie ${lid} ${woord}.`, `Waar is ${lid} ${woord}?`, `Dat is ${lid} ${woord}.`, `Is dit ${lid} ${woord}?`, `Dit is ${lid} ${woord}!`, `Is dat ${lid} ${woord}?`, `Het is ${lid} ${woord}.`);
+    } else if (!speciaal[woord]) {
+      opties.push(`Het is ${woord}.`, `Is dat ${woord}?`, `Dat is ${woord}!`, `Is het ${woord}?`);
+    }
+    const veilig = opties.filter(z => {
+      const woorden = z.toLowerCase().match(/[a-z]+/g) || [];
+      return /^[A-Z][a-zA-Z ,!?]*[.!?]$/.test(z) && woorden.includes(woord) &&
+        woorden.every(t => past(t) && (t === woord || !vermijd.includes(t)));
+    });
+    // Bij heel smalle keuzes (bv. enkel 'uw') is soms geen gewone zin
+    // mogelijk. Het gekozen woord blijft dan zelf het dicteedoel.
+    if (!veilig.length) return `Is het ‘${woord}’?`;
+    const vers = veilig.filter(z => !gebruikt?.has(z.toLowerCase()));
+    const keuzes = vers.length ? vers : veilig;
+    const teken = [".", "?", ".", ".", "!"][positie % 5];
+    const passend = keuzes.filter(z => z.endsWith(teken));
+    return passend[0] || keuzes[0];
+  },
+
   /* Maak een veilige zin met een woord erin.
      
      Strategie (in volgorde):
@@ -554,11 +644,13 @@ window.SpellingModules.weekdictee = {
      Argument `gebruikteZinnen`: Set van zinnen die deze week al gebruikt
      zijn (lowercase). Als de gevonden bib-zin al gebruikt is, vallen we 
      terug op auto-sjabloon zodat de leerling iets nieuws ziet. */
-  _maakZin: function(woordObj, vermijdWoorden, gebruikteZinnen, leestekenIndex) {
+  _maakZin: function(woordObj, vermijdWoorden, gebruikteZinnen, leestekenIndex, klanken) {
     if (!woordObj) return "";
     const vermijd = (vermijdWoorden || []).map(w => String(w).toLowerCase());
     const dicteeVorm = this._dicteeVorm(woordObj);
-    const groepWoord = this._groepVoor(woordObj);
+    if (klanken?.size && this._klankSelectie([woordObj]).size) {
+      return this._klankZin(woordObj, klanken, vermijd, gebruikteZinnen, leestekenIndex);
+    }
 
     // ---- Strategie 1: handmatige dictee-zinnen-bib ----
     const bib = window.SpellingDicteeZinnen;

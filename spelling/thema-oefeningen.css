@@ -92,7 +92,8 @@
 .to-mix-blok .to-tekenantwoord{display:flex;align-items:center;justify-content:space-evenly;font-size:17px}
 .to-mix-blok .to-tekenantwoord .to-lijn{width:155px;margin:0}
 
-.kijk-beeld{display:block;width:500px;max-width:100%;height:414px;object-fit:contain;margin:14px auto 16px}
+[data-kijkprent] .ov01-header{padding-top:22px}
+.kijk-beeld{display:block;width:500px;max-width:100%;height:392px;object-fit:contain;margin:14px auto 16px}
 .kijk-vraag{break-inside:avoid;margin-bottom:12px}
 .kijk-vraag .to-lijn{margin-top:3px}
 .to-scene-keuze .kijk-aantal{margin:8px 0 0;font-weight:700;color:#205d54}

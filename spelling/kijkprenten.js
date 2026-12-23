@@ -4,114 +4,114 @@ window.SpellingKijkprenten = {
     {
       "id": "kijk-kort-1",
       "naam": "Het hok",
-      "src": "kijkprenten/kort-1.jpg?v=klankvast1",
+      "src": "kijkprenten/kort-1.jpg?v=tafereel3",
       "vragen": [
         [
           "Wat zit er op het hok?",
-          "De kip zit op het hok."
+          "Op het hok zit een kip."
         ],
         [
           "Wat ligt er op de mat?",
-          "De kat ligt op de mat."
+          "Op de mat ligt een kat."
         ],
         [
           "Wat zwemt er in de kom?",
-          "De vis zwemt in de kom."
+          "In de kom zwemt een vis."
         ]
       ]
     },
     {
       "id": "kijk-kort-2",
-      "naam": "De mat",
-      "src": "kijkprenten/kort-2.jpg?v=klankvast1",
+      "naam": "In de hal",
+      "src": "kijkprenten/kort-2.jpg?v=tafereel3",
       "vragen": [
         [
-          "Wat zit er op de mat?",
-          "De vos zit op de mat."
+          "Wat zit er in de tas?",
+          "In de tas zit een pup."
         ],
         [
-          "Wat ligt er op de mat?",
-          "Er ligt een bal op de mat."
+          "Wat ligt er op de bank?",
+          "Op de bank ligt een pet."
         ],
         [
-          "Is de mat rond of lang?",
-          "De mat is rond."
+          "Wat ligt er onder de bank?",
+          "Onder de bank ligt een bal."
         ]
       ]
     },
     {
       "id": "kijk-kort-3",
       "naam": "Op kamp",
-      "src": "kijkprenten/kort-3.jpg?v=klankvast1",
+      "src": "kijkprenten/kort-3.jpg?v=tafereel3",
       "vragen": [
         [
-          "Wat zit er in het gras?",
-          "De vos zit in het gras."
+          "Wat zit er in de tent?",
+          "In de tent zit een vos."
         ],
         [
-          "Wat is er achter de vos?",
-          "Er is een tent achter de vos."
+          "Wat zit er op de tak?",
+          "Op de tak zit een mus."
         ],
         [
-          "Is de tent op het gras of op het zand?",
-          "De tent is op het gras."
+          "Wat ligt er op de pot?",
+          "Op de pot ligt een deksel."
         ]
       ]
     },
     {
       "id": "kijk-kort-4",
-      "naam": "Het net",
-      "src": "kijkprenten/kort-4.jpg?v=klankvast1",
+      "naam": "Op het zand",
+      "src": "kijkprenten/kort-4.jpg?v=tafereel3",
       "vragen": [
         [
-          "Wat zit er op het zand?",
-          "De krab zit op het zand."
-        ],
-        [
-          "Wat zit er in het net?",
-          "Er zit een bal in het net."
+          "Wat stapt er op het zand?",
+          "Op het zand stapt een krab."
         ],
         [
           "Wat klemt de krab vast?",
           "De krab klemt een net vast."
+        ],
+        [
+          "Wat zit er in het net?",
+          "In het net zit een bal."
         ]
       ]
     },
     {
       "id": "kijk-kort-5",
       "naam": "Het nest",
-      "src": "kijkprenten/kort-5.jpg?v=klankvast1",
+      "src": "kijkprenten/kort-5.jpg?v=tafereel3",
       "vragen": [
         [
-          "Wat zit er op de tak?",
-          "De mus zit op de tak."
-        ],
-        [
-          "Wat ligt er op de tak?",
-          "Er ligt een nest op de tak."
-        ],
-        [
           "Wat zit er in het nest?",
-          "Er zit niks in het nest."
+          "In het nest zit een mus."
+        ],
+        [
+          "Wat zit er in het gras?",
+          "In het gras zit een kat."
+        ],
+        [
+          "Wat fladdert er rond de kat?",
+          "Rond de kat fladdert een vlinder."
         ]
       ]
     },
     {
       "id": "kijk-kort-6",
-      "naam": "De kom",
-      "src": "kijkprenten/kort-6.jpg?v=klankvast1",
+      "naam": "De pot",
+      "src": "kijkprenten/kort-6.jpg?v=tafereel3",
       "vragen": [
         [
-          "Wat zit er in de kom?",
-          "Er zit een bal in de kom."
+          "Wat zit er op het kussen?",
+          "Op het kussen zit een kat."
         ],
         [
-          "Wat zit er achter de kom?",
-          "De kat zit achter de kom."
+          "Wat zit er op de mok?",
+          "Op de mok zitten stippen."
         ],
         [
-          "Is de kat zwart of wit?",
-          "De kat is zwart."
+          "Wat dampt er?",
+          "De pot dampt."
         ]
       ]
     }
@@ -119,27 +119,27 @@ window.SpellingKijkprenten = {
   "lang": [
     {
       "id": "kijk-lang-1",
-      "naam": "De boot",
-      "src": "kijkprenten/lang-1.jpg?v=klankvast1",
+      "naam": "Op zee",
+      "src": "kijkprenten/lang-1.jpg?v=tafereel3",
       "vragen": [
         [
           "Waar vaart de boot?",
           "De boot vaart op zee."
         ],
         [
-          "Waar staat de maan?",
-          "De maan staat hoog."
+          "Waar is de zwaan?",
+          "De zwaan is naast de boot."
         ],
         [
-          "Is de boot geel of rood?",
-          "De boot is rood."
+          "Is de maan geel of rood?",
+          "De maan is geel."
         ]
       ]
     },
     {
       "id": "kijk-lang-2",
-      "naam": "De paal",
-      "src": "kijkprenten/lang-2.jpg?v=klankvast1",
+      "naam": "De haan",
+      "src": "kijkprenten/lang-2.jpg?v=tafereel3",
       "vragen": [
         [
           "Waar staat de haan?",
@@ -150,15 +150,15 @@ window.SpellingKijkprenten = {
           "Het schaap graast naast de paal."
         ],
         [
-          "Is de paal geel of rood?",
-          "De paal is rood."
+          "Waar staat het paard?",
+          "Het paard staat naast de boom."
         ]
       ]
     },
     {
       "id": "kijk-lang-3",
       "naam": "De taart",
-      "src": "kijkprenten/lang-3.jpg?v=klankvast1",
+      "src": "kijkprenten/lang-3.jpg?v=tafereel3",
       "vragen": [
         [
           "Waar staat de taart op?",
@@ -169,65 +169,65 @@ window.SpellingKijkprenten = {
           "De kaars staat op de taart."
         ],
         [
-          "Is de schaal geel of rood?",
-          "De schaal is geel."
+          "Waar staat de roos?",
+          "De roos staat in de vaas."
         ]
       ]
     },
     {
       "id": "kijk-lang-4",
-      "naam": "De boom",
-      "src": "kijkprenten/lang-4.jpg?v=klankvast1",
+      "naam": "De peer",
+      "src": "kijkprenten/lang-4.jpg?v=tafereel3",
       "vragen": [
         [
           "Waar staat het paard?",
           "Het paard staat naast de boom."
         ],
         [
-          "Is het een peer of een noot?",
-          "Het is een peer."
-        ],
-        [
           "Is de peer rood of geel?",
           "De peer is geel."
+        ],
+        [
+          "Eet het paard of eet de haas?",
+          "De haas eet."
         ]
       ]
     },
     {
       "id": "kijk-lang-5",
-      "naam": "De vaas",
-      "src": "kijkprenten/lang-5.jpg?v=klankvast1",
+      "naam": "De fee",
+      "src": "kijkprenten/lang-5.jpg?v=tafereel3",
       "vragen": [
         [
-          "Waar staat de kaars?",
-          "De kaars staat naast de vaas."
+          "Waar is de haas?",
+          "De haas is naast de boom."
         ],
         [
-          "Waar staat de roos?",
-          "De roos staat in de vaas."
+          "Is de maan hoog of laag?",
+          "De maan staat hoog."
         ],
         [
-          "Is de kaars geel of rood?",
-          "De kaars is geel."
+          "Is het kleed van de fee geel of rood?",
+          "Het kleed van de fee is geel."
         ]
       ]
     },
     {
       "id": "kijk-lang-6",
       "naam": "Het meer",
-      "src": "kijkprenten/lang-6.jpg?v=klankvast1",
+      "src": "kijkprenten/lang-6.jpg?v=tafereel3",
       "vragen": [
         [
           "Waar is de zwaan?",
           "De zwaan is op het meer."
         ],
         [
-          "Waar staat de maan?",
-          "De maan staat hoog."
+          "Waar is de haas?",
+          "De haas is op de slee."
         ],
         [
-          "Is het een haas of een schaap?",
-          "Het is een haas."
+          "Is de slee geel of rood?",
+          "De slee is rood."
         ]
       ]
     }
@@ -235,115 +235,115 @@ window.SpellingKijkprenten = {
   "kort-lang": [
     {
       "id": "kijk-kort-lang-1",
-      "naam": "Het schaap",
-      "src": "kijkprenten/kort-lang-1.jpg?v=klankvast1",
+      "naam": "Op het erf",
+      "src": "kijkprenten/kort-lang-1.jpg?v=tafereel2",
       "vragen": [
         [
-          "Wat staat er op het gras?",
-          "Het schaap staat op het gras."
+          "Waar graast het schaap?",
+          "Het schaap graast onder de boom."
         ],
         [
-          "Wat hangt er aan de hals van het schaap?",
-          "Er hangt een bel aan de hals."
+          "Waar staat de kip?",
+          "De kip staat op het dak van het hok."
         ],
         [
-          "Is de bel geel of rood?",
-          "De bel is geel."
+          "Waar slaapt de hond?",
+          "De hond slaapt naast het hok."
         ]
       ]
     },
     {
       "id": "kijk-kort-lang-2",
       "naam": "De tas",
-      "src": "kijkprenten/kort-lang-2.jpg?v=klankvast1",
+      "src": "kijkprenten/kort-lang-2.jpg?v=tafereel2",
       "vragen": [
         [
           "Wat zit er naast de pen in de tas?",
-          "Er zit een lat in de tas."
+          "Naast de pen zit een lat."
         ],
         [
-          "Waar zit de pen?",
-          "De pen zit in de tas."
+          "Waar ligt de kat?",
+          "De kat ligt onder de bank."
         ],
         [
-          "Is de tas geel of rood?",
-          "De tas is rood."
+          "Wat ligt er op de bank?",
+          "Op de bank ligt een pet."
         ]
       ]
     },
     {
       "id": "kijk-kort-lang-3",
-      "naam": "Op de slee",
-      "src": "kijkprenten/kort-lang-3.jpg?v=klankvast1",
+      "naam": "Op de berg",
+      "src": "kijkprenten/kort-lang-3.jpg?v=tafereel2",
       "vragen": [
         [
           "Waar zit het kind op?",
           "Het kind zit op een slee."
         ],
         [
-          "Wat draagt het kind op het hoofd?",
-          "Het kind draagt een muts."
+          "Waar rent de hond?",
+          "De hond rent naast de slee."
         ],
         [
           "Wat draagt het kind om de hals?",
-          "Het kind draagt een sjaal."
+          "Het kind draagt een sjaal om de hals."
         ]
       ]
     },
     {
       "id": "kijk-kort-lang-4",
-      "naam": "De kat",
-      "src": "kijkprenten/kort-lang-4.jpg?v=klankvast1",
+      "naam": "In het park",
+      "src": "kijkprenten/kort-lang-4.jpg?v=tafereel2",
       "vragen": [
         [
-          "Waar zit de kat?",
-          "De kat zit onder de boom."
-        ],
-        [
           "Wat hangt er aan de tak?",
-          "Er hangt een ballon aan de tak."
+          "Aan de tak hangt een ballon."
         ],
         [
-          "Is de ballon rood of geel?",
-          "De ballon is rood."
+          "Waar zit de kat?",
+          "De kat zit op de bank."
+        ],
+        [
+          "Wat ligt er onder de bank?",
+          "Onder de bank ligt een bal."
         ]
       ]
     },
     {
       "id": "kijk-kort-lang-5",
-      "naam": "Op de plank",
-      "src": "kijkprenten/kort-lang-5.jpg?v=klankvast1",
+      "naam": "Aan de slag",
+      "src": "kijkprenten/kort-lang-5.jpg?v=tafereel2",
       "vragen": [
         [
           "Wat staat er naast de vaas?",
-          "Er staat een kaars naast de vaas."
+          "Naast de vaas staat een kaars."
         ],
         [
-          "Waar staat de vaas op?",
-          "De vaas staat op een plank."
+          "Wat staat er naast het blad?",
+          "Naast het blad staat een mok."
         ],
         [
-          "Is de kaars geel of rood?",
-          "De kaars is geel."
+          "Waar slaapt de hond?",
+          "De hond slaapt onder de tafel."
         ]
       ]
     },
     {
       "id": "kijk-kort-lang-6",
-      "naam": "De man met de pet",
-      "src": "kijkprenten/kort-lang-6.jpg?v=klankvast1",
+      "naam": "Aan het hek",
+      "src": "kijkprenten/kort-lang-6.jpg?v=tafereel2",
       "vragen": [
         [
-          "Wat draagt de man op het hoofd?",
-          "De man draagt een pet."
+          "Waar staat de kip?",
+          "De kip staat op het hek."
         ],
         [
-          "Wat heeft de man vast?",
-          "De man heeft een bal vast."
+          "Waar slaapt de kat?",
+          "De kat slaapt op de mat."
         ],
         [
-          "Is de bal in de lucht geel of rood?",
-          "De bal in de lucht is rood."
+          "Wat draagt het schaap om de hals?",
+          "Het schaap draagt een bel om de hals."
         ]
       ]
     }
@@ -352,114 +352,114 @@ window.SpellingKijkprenten = {
     {
       "id": "kijk-twee-1",
       "naam": "Het huis",
-      "src": "kijkprenten/twee-1.jpg?v=klankvast1",
+      "src": "kijkprenten/twee-1.jpg?v=tafereel3",
       "vragen": [
         [
+          "Wat zie je op de bloem?",
+          "Op de bloem zie ik een mier."
+        ],
+        [
           "Wat zie je aan de deur?",
-          "Ik zie een muis aan de deur."
+          "Aan de deur zie ik een muis."
         ],
         [
-          "Is de deur groen of bruin?",
+          "Is de deur bruin of groen?",
           "De deur is groen."
-        ],
-        [
-          "Is de muis groen of bruin?",
-          "De muis is bruin."
         ]
       ]
     },
     {
       "id": "kijk-twee-2",
-      "naam": "De mier",
-      "src": "kijkprenten/twee-2.jpg?v=klankvast1",
+      "naam": "De koek",
+      "src": "kijkprenten/twee-2.jpg?v=tafereel3",
       "vragen": [
         [
+          "Wat zie je op het boek?",
+          "Op het boek zie ik een koek."
+        ],
+        [
           "Wat zie je op de koek?",
-          "Ik zie een mier op de koek."
+          "Op de koek zie ik een mier."
         ],
         [
-          "Wat is er onder de koek?",
-          "Er is een boek onder de koek."
-        ],
-        [
-          "Is de koek bruin of groen?",
-          "De koek is bruin."
+          "Is de muis bruin of groen?",
+          "De muis is bruin."
         ]
       ]
     },
     {
       "id": "kijk-twee-3",
-      "naam": "Het boek",
-      "src": "kijkprenten/twee-3.jpg?v=klankvast1",
+      "naam": "De schoen",
+      "src": "kijkprenten/twee-3.jpg?v=tafereel3",
       "vragen": [
         [
-          "Wat zie je op het boek?",
-          "Ik zie een koek op het boek."
+          "Wat zie je op de stoel?",
+          "Op de stoel zie ik een schoen."
         ],
         [
-          "Zie je een schoen of een broek?",
-          "Ik zie een schoen."
+          "Wat zie je in de schoen?",
+          "In de schoen zie ik een muis."
         ],
         [
-          "Is de schoen groen of bruin?",
-          "De schoen is groen."
+          "Is de fiets bruin of groen?",
+          "De fiets is groen."
         ]
       ]
     },
     {
       "id": "kijk-twee-4",
-      "naam": "De schoen",
-      "src": "kijkprenten/twee-4.jpg?v=klankvast1",
+      "naam": "In de tuin",
+      "src": "kijkprenten/twee-4.jpg?v=tafereel3",
       "vragen": [
         [
-          "Wat is er in de schoen?",
-          "Er is een muis in de schoen."
+          "Wat zie je op de fiets?",
+          "Op de fiets zie ik een duif."
         ],
         [
-          "Is de muis bruin of groen?",
-          "De muis is bruin."
+          "Wat zie je in de schoen?",
+          "In de schoen zie ik een bloem."
         ],
         [
-          "Zie je een koek of een ui?",
-          "Ik zie een koek."
+          "Wat zie je onder de fiets?",
+          "Onder de fiets zie ik een muis."
         ]
       ]
     },
     {
       "id": "kijk-twee-5",
       "naam": "De muis",
-      "src": "kijkprenten/twee-5.jpg?v=klankvast1",
+      "src": "kijkprenten/twee-5.jpg?v=tafereel3",
       "vragen": [
         [
-          "Wat zie je op het boek?",
-          "Ik zie een muis op het boek."
+          "Wat zie je in de stoel?",
+          "In de stoel zie ik een muis."
         ],
         [
-          "Is het boek groen of bruin?",
+          "Is het boek bruin of groen?",
           "Het boek is groen."
         ],
         [
-          "Is de schoen bruin of groen?",
-          "De schoen is groen."
+          "Zie je een koek of een ui naast de stoel?",
+          "Ik zie een koek naast de stoel."
         ]
       ]
     },
     {
       "id": "kijk-twee-6",
       "naam": "De ui",
-      "src": "kijkprenten/twee-6.jpg?v=klankvast1",
+      "src": "kijkprenten/twee-6.jpg?v=tafereel3",
       "vragen": [
         [
           "Wat zie je op de ui?",
-          "Ik zie een mier op de ui."
+          "Op de ui zie ik een mier."
         ],
         [
-          "Wat is er onder de ui?",
-          "Er is een boek onder de ui."
+          "Wat zie je op de deur?",
+          "Op de deur zie ik een duif."
         ],
         [
-          "Is het boek bruin of groen?",
-          "Het boek is groen."
+          "Is de muis in de tuin of in het huis?",
+          "De muis is in de tuin."
         ]
       ]
     }
@@ -467,115 +467,115 @@ window.SpellingKijkprenten = {
   "kort-lang-twee": [
     {
       "id": "kijk-kort-lang-twee-1",
-      "naam": "Het vat",
-      "src": "kijkprenten/kort-lang-twee-1.jpg?v=klankvast1",
+      "naam": "In de stal",
+      "src": "kijkprenten/kort-lang-twee-1.jpg?v=tafereel3",
       "vragen": [
         [
           "Wat zit er op het vat?",
-          "De muis zit op het vat."
-        ],
-        [
-          "Wat staat er naast het vat?",
-          "Het paard staat naast het vat."
+          "Op het vat zit een muis."
         ],
         [
           "Wat is de kleur van de kip?",
           "De kip is wit."
+        ],
+        [
+          "Waar steekt het paard de kop over?",
+          "Het paard steekt de kop over de deur."
         ]
       ]
     },
     {
       "id": "kijk-kort-lang-twee-2",
-      "naam": "De slak",
-      "src": "kijkprenten/kort-lang-twee-2.jpg?v=klankvast1",
+      "naam": "In de bui",
+      "src": "kijkprenten/kort-lang-twee-2.jpg?v=tafereel3",
       "vragen": [
         [
-          "Waar zit de slak op?",
-          "De slak zit op een blad."
+          "Wat zit er op het blad?",
+          "Op het blad zit een slak."
         ],
         [
           "Wat is de kleur van de jas?",
           "De jas is geel."
         ],
         [
-          "Wat draagt het kind aan de voet?",
-          "Het kind draagt een laars."
+          "Wat draagt het kind aan de voeten?",
+          "Het kind draagt laarzen aan de voeten."
         ]
       ]
     },
     {
       "id": "kijk-kort-lang-twee-3",
       "naam": "De beer",
-      "src": "kijkprenten/kort-lang-twee-3.jpg?v=klankvast1",
+      "src": "kijkprenten/kort-lang-twee-3.jpg?v=tafereel3",
       "vragen": [
         [
-          "Waar zit de beer?",
-          "De beer zit op het bed."
+          "Wat zit er op het bed?",
+          "Op het bed zit een beer."
         ],
         [
-          "Wat ligt er voor het bed?",
-          "Er ligt een boek voor het bed."
+          "Wat ligt er op de grond naast het bed?",
+          "Op de grond naast het bed ligt een boek."
         ],
         [
-          "Wat hangt er aan de muur?",
-          "Er hangt een klok aan de muur."
+          "Wat hangt er naast de klok?",
+          "Naast de klok hangt een prent."
         ]
       ]
     },
     {
       "id": "kijk-kort-lang-twee-4",
       "naam": "Op zee",
-      "src": "kijkprenten/kort-lang-twee-4.jpg?v=klankvast1",
+      "src": "kijkprenten/kort-lang-twee-4.jpg?v=tafereel3",
       "vragen": [
         [
           "Wat vaart er op zee?",
-          "Er vaart een boot op zee."
+          "Op zee vaart een schip."
         ],
         [
-          "Wat zwemt er in de zee?",
-          "Er zwemt een vis in de zee."
+          "Wat zwemt er onder het schip?",
+          "Onder het schip zwemt een vis."
         ],
         [
-          "Wat staat er boven de boot?",
-          "De zon staat boven de boot."
+          "Wat ligt er op de rots rechts onderaan?",
+          "Op de rots rechts onderaan ligt een zeester."
         ]
       ]
     },
     {
       "id": "kijk-kort-lang-twee-5",
       "naam": "De roos",
-      "src": "kijkprenten/kort-lang-twee-5.jpg?v=klankvast1",
+      "src": "kijkprenten/kort-lang-twee-5.jpg?v=tafereel3",
       "vragen": [
         [
           "Wat zit er op het blad?",
-          "Er zit een mier op het blad."
+          "Op het blad zit een mier."
         ],
         [
-          "Wat is de kleur van de roos?",
+          "Is de roos geel of rood?",
           "De roos is rood."
         ],
         [
           "Wat staat er naast de roos?",
-          "Er staat een bloem naast de roos."
+          "Naast de roos staat een gele bloem."
         ]
       ]
     },
     {
       "id": "kijk-kort-lang-twee-6",
-      "naam": "De hond",
-      "src": "kijkprenten/kort-lang-twee-6.jpg?v=klankvast1",
+      "naam": "Het hok",
+      "src": "kijkprenten/kort-lang-twee-6.jpg?v=tafereel3",
       "vragen": [
         [
           "Waar ligt de hond?",
-          "De hond ligt voor het hok."
+          "De hond ligt naast het hok."
         ],
         [
-          "Wat ligt er voor de hond?",
-          "Er ligt een bot voor de hond."
+          "Wat ligt er in het hok?",
+          "In het hok ligt een bal."
         ],
         [
-          "Wat is de kleur van de bal?",
-          "De bal is geel."
+          "Wat ligt er tussen de poten van de hond?",
+          "Tussen de poten van de hond ligt een bot."
         ]
       ]
     }
@@ -584,114 +584,114 @@ window.SpellingKijkprenten = {
     {
       "id": "kijk-aai-ooi-oei-1",
       "naam": "De haai",
-      "src": "kijkprenten/aai-ooi-oei-1.jpg?v=klankvast1",
+      "src": "kijkprenten/aai-ooi-oei-1.jpg?v=tafereel3",
       "vragen": [
         [
-          "Wat is er onder de boei?",
-          "Er is een haai onder de boei."
+          "Waar is de kraai?",
+          "De kraai is op de boei."
         ],
         [
-          "Wat is er boven de haai?",
-          "Er is een boei boven de haai."
+          "Waar is de haai?",
+          "De haai is onder de boei."
         ],
         [
-          "Wat is er, een kooi of een boei?",
-          "Er is een boei."
+          "Zwaait ze of roeit ze?",
+          "Ze zwaait."
         ]
       ]
     },
     {
       "id": "kijk-aai-ooi-oei-2",
-      "naam": "Het hooi",
-      "src": "kijkprenten/aai-ooi-oei-2.jpg?v=klankvast1",
+      "naam": "Op het hooi",
+      "src": "kijkprenten/aai-ooi-oei-2.jpg?v=tafereel3",
       "vragen": [
-        [
-          "Wat is er op het hooi?",
-          "Er is een kraai op het hooi."
-        ],
-        [
-          "Waar is de kraai?",
-          "De kraai is op het hooi."
-        ],
-        [
-          "Is er hooi of is er een kooi?",
-          "Er is hooi."
-        ]
-      ]
-    },
-    {
-      "id": "kijk-aai-ooi-oei-3",
-      "naam": "De haai en de kraai",
-      "src": "kijkprenten/aai-ooi-oei-3.jpg?v=klankvast1",
-      "vragen": [
-        [
-          "Wat is er boven de haai?",
-          "Er is een kraai boven de haai."
-        ],
-        [
-          "Waar is de haai?",
-          "De haai is onder de kraai."
-        ],
-        [
-          "Is er een haai of een boei onder de kraai?",
-          "Er is een haai onder de kraai."
-        ]
-      ]
-    },
-    {
-      "id": "kijk-aai-ooi-oei-4",
-      "naam": "Op de kooi",
-      "src": "kijkprenten/aai-ooi-oei-4.jpg?v=klankvast1",
-      "vragen": [
-        [
-          "Wat is er op de kooi?",
-          "Er is een kraai op de kooi."
-        ],
         [
           "Waar is de kooi?",
           "De kooi is op het hooi."
         ],
         [
-          "Is de kraai in de kooi?",
+          "Waar is de kraai?",
           "De kraai is op de kooi."
+        ],
+        [
+          "Maait hij of roeit hij?",
+          "Hij maait."
         ]
       ]
     },
     {
-      "id": "kijk-aai-ooi-oei-5",
-      "naam": "Op de boei",
-      "src": "kijkprenten/aai-ooi-oei-5.jpg?v=klankvast1",
+      "id": "kijk-aai-ooi-oei-3",
+      "naam": "Naast de boei",
+      "src": "kijkprenten/aai-ooi-oei-3.jpg?v=tafereel3",
       "vragen": [
         [
-          "Wat is er op de boei?",
-          "Er is een kraai op de boei."
+          "Roeit hij of zwaait hij?",
+          "Hij roeit."
         ],
         [
-          "Waar is de boei?",
-          "De boei is onder de kraai."
+          "Wat is er naast hem?",
+          "Er is een boei naast hem."
         ],
         [
-          "Is de kraai op hooi of op een boei?",
-          "De kraai is op een boei."
+          "Zwaait ze of roeit ze?",
+          "Ze zwaait."
         ]
       ]
     },
     {
-      "id": "kijk-aai-ooi-oei-6",
+      "id": "kijk-aai-ooi-oei-4",
       "naam": "In de kooi",
-      "src": "kijkprenten/aai-ooi-oei-6.jpg?v=klankvast1",
+      "src": "kijkprenten/aai-ooi-oei-4.jpg?v=tafereel3",
       "vragen": [
         [
           "Wat is er in de kooi?",
           "Er is een kraai in de kooi."
         ],
         [
-          "Wat is er naast de kooi?",
-          "Er is hooi naast de kooi."
+          "Waar is het hooi?",
+          "Het hooi is onder de kooi."
         ],
         [
-          "Is het hooi in de kooi?",
-          "Het hooi is naast de kooi."
+          "Naait ze of zwaait ze?",
+          "Ze zwaait."
+        ]
+      ]
+    },
+    {
+      "id": "kijk-aai-ooi-oei-5",
+      "naam": "De kraai",
+      "src": "kijkprenten/aai-ooi-oei-5.jpg?v=tafereel3",
+      "vragen": [
+        [
+          "Waar is de kraai?",
+          "De kraai is boven het hooi."
+        ],
+        [
+          "Maait hij of zwaait hij?",
+          "Hij maait."
+        ],
+        [
+          "Zwaait ze of maait ze?",
+          "Ze zwaait."
+        ]
+      ]
+    },
+    {
+      "id": "kijk-aai-ooi-oei-6",
+      "naam": "De kooi",
+      "src": "kijkprenten/aai-ooi-oei-6.jpg?v=tafereel3",
+      "vragen": [
+        [
+          "Naait ze of maait ze?",
+          "Ze naait."
+        ],
+        [
+          "Wat is er naast haar?",
+          "Er is een kooi naast haar."
+        ],
+        [
+          "Waar is de kraai?",
+          "De kraai is op de kooi."
         ]
       ]
     }
