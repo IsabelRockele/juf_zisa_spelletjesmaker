@@ -67,6 +67,12 @@
   </style>
 </head>
 <body>
+  <section id="pro-controle" role="status" style="max-width:32rem;margin:10vh auto;padding:24px;font:18px/1.5 system-ui">
+    <p>We controleren je Pro-toegang.</p>
+    <button type="button" hidden>Opnieuw proberen</button>
+    <a href="../pro/app.html">Terug naar alle tools</a>
+  </section>
+  <div id="pro-inhoud" hidden inert>
 
   <header class="topbar">
     <a href="../pro/app.html" class="terug" style="display:inline-block;background:#1e3a5f;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-weight:600;font-size:14px;transition:background 0.15s;" onmouseover="this.style.background='#2c4d7a'" onmouseout="this.style.background='#1e3a5f'">← Terug naar alle tools</a>
@@ -703,6 +709,38 @@
   <script src="modus.js?v=20260803a"></script>
   <script src="werkblad-stappen.js?v=20261110j"></script>
 
-  <script type="module" src="../guard.js"></script>
+  </div>
+  <!-- De base verwijst naar de gedeelde spellingmap. De controle hoort bij Pro. -->
+  <script src="../pro/device-id.js"></script>
+  <script>
+    (() => {
+      const melding = document.getElementById("pro-controle");
+      const inhoud = document.getElementById("pro-inhoud");
+      const opnieuw = melding.querySelector("button");
+      opnieuw.onclick = () => location.reload();
+      function fout() {
+        melding.querySelector("p").textContent =
+          "We kunnen je Pro-toegang momenteel niet controleren. Controleer je internetverbinding en probeer opnieuw.";
+        opnieuw.hidden = false;
+      }
+      const timer = setTimeout(fout, 15000);
+      window.onProReady = ({ user }) => {
+        if (!user || !inhoud.isConnected) return;
+        clearTimeout(timer);
+        melding.remove();
+        inhoud.replaceWith(...inhoud.childNodes);
+      };
+      // Na terugbladeren mag een bewaarde pagina geen oude toestemming gebruiken.
+      window.addEventListener("pagehide", () => { document.body.hidden = true; });
+      window.addEventListener("pageshow", event => {
+        if (event.persisted) location.reload();
+      });
+      if (typeof window.ZisaDevice?.getOrCreateDeviceId !== "function") {
+        fout();
+        return;
+      }
+      import("../pro/guard.js").catch(fout);
+    })();
+  </script>
 </body>
 </html>
