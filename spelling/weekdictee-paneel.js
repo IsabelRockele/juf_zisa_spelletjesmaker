@@ -556,11 +556,10 @@ window.SpellingWeekdicteePaneel = (function() {
         const tijdelijk = document.createElement("div");
         tijdelijk.style.position = "absolute";
         tijdelijk.style.top = "0";
-        tijdelijk.style.left = "0";
         tijdelijk.style.width = preview.offsetWidth + "px";
         tijdelijk.style.zIndex = "999999";
         tijdelijk.style.background = "#fff";
-        tijdelijk.style.visibility = "hidden";
+        tijdelijk.style.left = "-99999px";
         tijdelijk.appendChild(kloon);
         document.body.appendChild(tijdelijk);
 
@@ -586,12 +585,7 @@ window.SpellingWeekdicteePaneel = (function() {
             scrollX: 0,
             scrollY: 0
           },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-          pagebreak: {
-            mode: "css",
-            before: ".pagina-break-voor",
-            avoid: [".werkblad", ".weekdictee-blad", ".dag-blok"]
-          }
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
         };
 
         const opruimen = () => {
@@ -602,7 +596,7 @@ window.SpellingWeekdicteePaneel = (function() {
           }
         };
 
-        html2pdf().set(pdfOpties).from(kloon).save()
+        window.SpellingPDF.bewaarBladen(kloon, pdfOpties, 0)
           .then(opruimen)
           .catch(err => {
             console.error("PDF-fout:", err);

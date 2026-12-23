@@ -72,6 +72,11 @@ window.SpellingPDF = {
 
   bewaarPDF: function(element, opties) {
     const margeMM = this.verdeelPaginas(element);
+    if (element.children.length && Array.from(element.children).every(blad =>
+        blad.matches('.bundel-papier,.ov03-blad'))) {
+      return this.bewaarBladen(element, opties, margeMM);
+    }
+    // Oudere werkbladen zonder vooraf vastgelegde pagina-indeling.
     const exportOpties = { ...opties, margin: [margeMM, 0, margeMM, 0] };
     let canvas;
     let paginaHoogte;
@@ -103,18 +108,92 @@ window.SpellingPDF = {
       .save();
   },
 
-  // Wacht op echte afbeeldingsmaten voordat html2pdf pagina-einden berekent.
-  bereidAfbeeldingenVoor: async function(element) {
-    await Promise.all(Array.from(element.querySelectorAll("img"), img => {
-      img.loading = "eager";
-      if (img.complete) return Promise.resolve();
-      return new Promise(resolve => {
-        img.addEventListener("load", resolve, { once: true });
-        img.addEventListener("error", resolve, { once: true });
+  // De preview bepaalt de paginagrenzen. Raster elk blad afzonderlijk zodat
+  // afronding van mm naar pixels nooit kan doorwerken naar het volgende blad.
+  async bewaarBladen(element, opties, margeMM) {
+    const pdf = new window.jspdf.jsPDF(opties.jsPDF);
+    const breedte = pdf.internal.pageSize.getWidth();
+    const hoogte = pdf.internal.pageSize.getHeight() - 2 * margeMM;
+    const bladen = Array.from(element.children);
+    for (const [index, blad] of bladen.entries()) {
+      const canvas = await window.html2canvas(blad, {
+        ...opties.html2canvas,
+        logging: false,
+        imageTimeout: 0,
+        ignoreElements: el => (el.parentElement === document.body && !el.contains(blad)) ||
+          (el.parentElement === element && el !== blad),
+        onclone: async (doc, kopie) => {
+          await Promise.all(Array.from(kopie.querySelectorAll('img'), img => img.decode()));
+          await doc.fonts.ready;
+        }
       });
-    }));
-    if (document.fonts) await document.fonts.ready;
+      const mm = Math.min(breedte / canvas.width, hoogte / canvas.height);
+      if (index) pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg', opties.image.quality), 'JPEG',
+        (breedte - mm * canvas.width) / 2, margeMM, mm * canvas.width, mm * canvas.height);
+      canvas.width = canvas.height = 0;
+    }
+    pdf.save(opties.filename);
+  },
 
+  // Alleen de exportkloon krijgt ingesloten bronnen. De renderer hoeft de
+  // prenten dan niet opnieuw van de afbeeldingenserver te downloaden.
+  async prentVoorPDF(bron) {
+    if (bron.startsWith('data:')) return bron;
+    for (let poging = 0; poging < 3; poging++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const antwoord = await fetch(bron, {
+          signal: controller.signal, cache: poging ? 'reload' : 'default'
+        });
+        if (!antwoord.ok) throw new Error('HTTP ' + antwoord.status);
+        const bestand = await antwoord.blob();
+        const data = await new Promise((resolve, reject) => {
+          const lezer = new FileReader();
+          lezer.onload = () => resolve(lezer.result);
+          lezer.onerror = () => reject(lezer.error);
+          lezer.readAsDataURL(bestand);
+        });
+        const controle = new Image();
+        controle.src = data;
+        await controle.decode();
+        return data;
+      } catch (fout) {
+        if (poging === 2) throw fout;
+        await new Promise(resolve => setTimeout(resolve, 400 * (poging + 1)));
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  },
+
+  async bereidAfbeeldingenVoor(element) {
+    const bronnen = new Map();
+    const prenten = Array.from(element.querySelectorAll('img'));
+    for (const img of prenten) img.removeAttribute('onerror');
+    let volgende = 0;
+    const laden = async () => {
+      while (volgende < prenten.length) {
+        const img = prenten[volgende++];
+        const bron = img.currentSrc || img.src;
+        try {
+          if (!bronnen.has(bron)) bronnen.set(bron, this.prentVoorPDF(bron));
+          img.removeAttribute('srcset');
+          img.loading = 'eager';
+          img.src = await bronnen.get(bron);
+          await img.decode();
+        } catch (oorzaak) {
+          volgende = prenten.length;
+          const naam = img.alt || bron.split('/').pop().split('?')[0] || 'onbekend';
+          const fout = new Error('De prent “' + naam + '” kon niet geladen worden. Er is geen pdf opgeslagen. Controleer je internetverbinding en probeer opnieuw.', { cause: oorzaak });
+          fout.name = 'PrentFout';
+          throw fout;
+        }
+      }
+    };
+    await Promise.all(Array.from({length: Math.min(5, prenten.length)}, laden));
+    await document.fonts.ready;
     this.groepeerRijen(element);
   },
 
@@ -325,7 +404,7 @@ window.SpellingPDF = {
       })
       .catch(err => {
         console.error("PDF-fout:", err);
-        alert("Er ging iets mis bij het maken van de PDF. Probeer opnieuw.");
+        alert(err.name === "PrentFout" ? err.message : "Er ging iets mis bij het maken van de PDF. Probeer opnieuw.");
         if (knop) {
           knop.textContent = oudeTekst;
           knop.disabled = false;

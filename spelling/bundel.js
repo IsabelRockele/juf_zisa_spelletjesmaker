@@ -882,6 +882,8 @@ window.SpellingBundel = {
     // Bouw kloon van bundel-HTML (alle werkbladen direct als broers/zussen)
     const kloon = document.createElement("div");
     kloon.innerHTML = bundelHTML;
+    // Voorkom dat de preview-fallback een trage prent vervangt vóór de export.
+    kloon.querySelectorAll("img[onerror]").forEach(img => img.removeAttribute("onerror"));
 
     const tijdelijk = document.createElement("div");
     tijdelijk.style.position = "absolute";
@@ -943,7 +945,7 @@ window.SpellingBundel = {
           tijdelijk.remove();
           knoppen.forEach(k => k.disabled = false);
           this._sluitPDFVoortgang(voortgang, false);
-          alert("PDF-export mislukt. Probeer opnieuw.");
+          alert(err.name === "PrentFout" ? err.message : "PDF-export mislukt. Probeer opnieuw.");
         });
         }, 200);
       });
