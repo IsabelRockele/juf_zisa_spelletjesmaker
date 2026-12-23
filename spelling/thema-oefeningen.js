@@ -36,12 +36,33 @@
     const gezien=new Set();
     return (pool||[]).filter(w=>w?.tekst && /^[a-z]+$/.test(w.tekst) && !gezien.has(w.tekst) && gezien.add(w.tekst));
   }
+  function wissel(lijsten) {
+    const uit=[];
+    for(let i=0;lijsten.some(l=>i<l.length);i++)
+      for(const lijst of lijsten) if(lijst[i]) uit.push(lijst[i]);
+    return uit;
+  }
+  // Elke klank krijgt eerst een beurt. Wissel ook de klanksoorten af.
+  function meng(woorden) {
+    const soorten=new Map();
+    for(const w of woorden) {
+      const k=w.categorie?.startsWith('tw-') ? w.categorie.slice(3) : klank(w.tekst);
+      const groep=w.tekenIndex ?? (/^(aai|ooi|oei|eeuw|ieuw|uw)$/.test(k) ? 3 : soort(w.tekst));
+      if(!soorten.has(groep)) soorten.set(groep,new Map());
+      const klanken=soorten.get(groep);
+      if(!klanken.has(k)) klanken.set(k,[]);
+      klanken.get(k).push(w);
+    }
+    return wissel(wissel([...soorten.values()].map(g=>[...g.values()])));
+  }
   function verbindingen(pool) {
     // Alleen eenlettergrepige woorden met een duidelijke beginmedeklinker(groep).
     const gezien=new Set();
-    return doelWoorden(pool).map(w=>({w,m:w.tekst.match(/^([^aeiouy]+)((?:aai|ooi|oei|eeuw|ieuw|aa|ee|oo|uu|oe|eu|ui|ie|ei|ij|ou|au|[aeiou])[^aeiouy]*)$/)}))
+    const uniek=meng(doelWoorden(pool)).map(w=>({w,m:w.tekst.match(/^([^aeiouy]+)((?:aai|ooi|oei|eeuw|ieuw|aa|ee|oo|uu|oe|eu|ui|ie|ei|ij|ou|au|[aeiou])[^aeiouy]*)$/)}))
       .filter(x=>x.m && !gezien.has(x.m[1]) && gezien.add(x.m[1]))
-      .map(x=>({woord:x.w.tekst,begin:x.m[1],eind:x.m[2]}));
+      .map(x=>({...x.w,begin:x.m[1],eind:x.m[2]}));
+    // Een dubbel begin kan de eerste kandidaat van een klank verdringen.
+    return meng(uniek).map(w=>({woord:w.tekst,begin:w.begin,eind:w.eind}));
   }
   function afwijkendeRijen(pool,max=6) {
     const woorden=klankPool(pool),gebruikSoort=new Set(woorden.map(w=>soort(w.tekst))).size>1;
@@ -103,9 +124,9 @@
     ['sorteren','Klanken in kolommen sorteren','Schrijf je gekozen woorden bij de korte, lange of tweetekenklank',9],
     ['buitenbeentje','Welk woord past niet in de rij?','Zoek de afwijkende klanksoort of klank en schrijf dat woord op',6],
     ['code','Lettercode ontcijferen','Verdieping: zet de getallen om in letters en ontdek de gekozen woorden',8],
-    ['verbinden','Woorddelen verbinden','Basis: verbind het begin en het einde van de gekozen woorden',4],
+    ['verbinden','Verbind het begin en het einde van het woord','Basis: verbind het begin en het einde van de gekozen woorden',4],
     ['klinkers','Klinker of tweetekenklank opschrijven','Haal de klank uit je gekozen woorden',8],
-    ['symbolen','Een teken vervangen door een klank','Vul de ontbrekende klank aan met hulp van je woorden',8],
+    ['symbolen','Een teken vervangen door een klank','Bekijk de prent en vervang het teken door de ontbrekende klank',8],
     ['klankzin','De juiste klank in een zin','Kies de korte of lange klank en schrijf het hele woord',6],
     ['woordzin','Het passende woord kiezen','Vergelijk twee woorden en kies het woord dat past in de zin',6],
     ['invulzin','Zinnen aanvullen met een woordbank','Gebruik je gekozen woorden in korte zinnen',6],
@@ -129,6 +150,32 @@
       gezien.add(w.tekst); return true;
     });
   }
+  const tekens = ['●','▬','▲','★'];
+  const tekenLabels = [...labels,'andere klankgroep'];
+  function tekenWoorden(pool,metPrent=true) {
+    // Eerst afwisselen tussen klanksoorten, daarbinnen tussen klanken.
+    const kandidaten = [];
+    const data = window.SpellingWoordenbibliotheek.graad1;
+    for (const w of doelWoorden(pool.filter(w=>!metPrent || w.afbeelding))) {
+      const groep = data[w.categorie]?.groep;
+      if (!klankGroepen.has(groep)) continue;
+      const k = w.categorie.startsWith('tw-') ? w.categorie.slice(3) : klank(w.tekst);
+      const i = ['aai','ooi','oei','eeuw','ieuw','uw'].includes(k) ? 3 :
+        ['korte-klanken','lange-klanken','tweeklanken'].indexOf(groep);
+      if (!k || !w.tekst.includes(k) || (i!==3 && !klankPool([w]).length)) continue;
+      kandidaten.push({...w,tekenIndex:i,opgave:w.tekst.replace(k,tekens[i])});
+    }
+    return meng(kandidaten);
+  }
+  function tekenRooster(ws,opl,cfg,open) {
+    const uitleg=tekens.map((t,i)=>`<span data-uitleg="${i}">${t} ${tekenLabels[i]}</span>`).join('');
+    const cellen=ws.map(w=>{
+      const prent=open?'':window.SpellingAfbHelper.html(w,{grootte:80,graad:1}).replace(/alt="[^"]*"/,'alt="Prent bij het woord"');
+      return `<div class="to-tekenkaart" data-woord="${esc(w.tekst)}" data-teken="${w.tekenIndex}">
+        ${prent}<div class="to-tekenantwoord"><strong>${esc(w.opgave)}</strong>${lijn(w.tekst,opl,cfg,230)}</div></div>`;
+    }).join('');
+    return `<div class="to-tekens"><div class="to-legenda">${uitleg}</div><div class="to-prenten to-tekenrooster">${cellen}</div>${open?'<small>'+(opl?'Voorbeeldantwoorden. Een ander woord met de juiste klanksoort mag ook.':'Soms passen er meerdere woorden. Schrijf er telkens één op.')+'</small>':''}</div>`;
+  }
   function zinVoor(w) {
     return window.SpellingZinnen?.graad1?.[w.tekst]?.find(s =>
       s.toLowerCase().split(/[^a-z]+/).includes(w.tekst));
@@ -148,7 +195,7 @@
   function pastBijDoelen(id, graad, ids, geselecteerdeWoorden) {
     if(id==='code' || id==='verbinden') {
       const data=window.SpellingWoordenbibliotheek?.['graad'+graad] || {};
-      const pool=ids.flatMap(cat=>(data[cat]?.woorden||[]).filter(w=>!['zinnen-klankzuiver','leestekens'].includes(data[cat]?.groep)).map(w=>({...w,categorie:cat})));
+      const pool=Array.isArray(geselecteerdeWoorden) ? geselecteerdeWoorden.filter(w=>ids.includes(w.categorie) && !['zinnen-klankzuiver','leestekens'].includes(data[w.categorie]?.groep)) : ids.flatMap(cat=>(data[cat]?.woorden||[]).filter(w=>!['zinnen-klankzuiver','leestekens'].includes(data[cat]?.groep)).map(w=>({...w,categorie:cat})));
       if(id==='code') return doelWoorden(pool).length>0;
       const rijen=verbindingen(pool);
       return rijen.length>=3 && new Set(rijen.map(r=>r.eind)).size>=2;
@@ -158,6 +205,11 @@
     if (id === 'volgorde') return ids.includes('zinnen-volgorde-g1');
     if (id === 'leestekens' || id === 'dialoog') return ids.includes('leestekens-eind-g1');
     const data = window.SpellingWoordenbibliotheek?.graad1 || {};
+    if(id==='symbolen') {
+      const selectie=Array.isArray(geselecteerdeWoorden) ? geselecteerdeWoorden.filter(w=>ids.includes(w.categorie))
+        : ids.flatMap(categorie=>(data[categorie]?.woorden||[]).map(w=>({...w,categorie})));
+      return tekenWoorden(selectie).length>0;
+    }
     const pool = klankPool(Array.isArray(geselecteerdeWoorden)
       ? geselecteerdeWoorden.filter(w=>ids.includes(w.categorie))
       : ids.flatMap(cat => (data[cat]?.woorden || []).map(w=>({...w,categorie:cat}))));
@@ -179,17 +231,17 @@
     if (!def) throw new Error('Onbekende oefenvorm');
     const n = Math.max(id==='verbinden'?3:1,Math.min(def.max,Number(opties.aantalWoorden)||def.max));
     const alle = klankPool(pool || []);
-    const b = {...def, woorden:alle.slice(0,n)};
+    const b = {...def, woorden:meng(alle).slice(0,n)};
     if(id==='klankmix') {
-      // Wissel de gekozen klanken af, ook als de woordenlijst per doel is gegroepeerd.
-      const groepen=[...new Set(alle.map(w=>klank(w.tekst)))].map(k=>alle.filter(w=>klank(w.tekst)===k));
-      const gemengd=[];
-      for(let i=0;gemengd.length<alle.length;i++) for(const g of groepen) if(g[i]) gemengd.push(g[i]);
-      b.woorden=gemengd.slice(0,n);
-      b.blokken=[maakBlok('klinkers',b.woorden,{aantalWoorden:4}),maakBlok('symbolen',b.woorden.slice(4).length?b.woorden.slice(4):b.woorden,{aantalWoorden:4})];
-      if(afwijkendeRijen(alle,1).length) b.blokken.push(maakBlok('buitenbeentje',alle,{aantalWoorden:2}));
+      b.blokken=[maakBlok('klinkers',b.woorden,{aantalWoorden:4})];
+      const rest=tekenWoorden(pool.filter(w=>!b.blokken[0].woorden.some(x=>x.tekst===w.tekst)),false);
+      const gezien=new Set();
+      const open=rest.filter(w=>!gezien.has(w.opgave) && gezien.add(w.opgave)).slice(0,4);
+      if(open.length) b.blokken.push({id:'symbolen',woorden:open});
+      const over=alle.filter(w=>!open.some(x=>x.tekst===w.tekst));
+      if(afwijkendeRijen(over,1).length) b.blokken.push(maakBlok('buitenbeentje',over,{aantalWoorden:2}));
     }
-    if(id==='code') b.woorden=doelWoorden(pool).slice(0,n);
+    if(id==='code') b.woorden=meng(doelWoorden(pool)).slice(0,n);
     if(id==='verbinden') {
       const kandidaten=verbindingen(pool),eerste=kandidaten[0];
       const tweede=kandidaten.find(r=>r.eind!==eerste?.eind);
@@ -202,17 +254,10 @@
       if(!b.rijen.length) throw new Error('Kies minstens vier woorden met dezelfde klank(soort) en één met een andere klank(soort).');
     }
     if (id === 'sorteren') {
-      // Neem beurtelings uit elke soort, zodat een ruime selectie niet
-      // toevallig uitsluitend korte klanken op het werkblad oplevert.
-      const groepen = labels.map((_,i)=>alle.filter(w=>soort(w.tekst)===i));
-      b.woorden=[];
-      for(let i=0;b.woorden.length<n && groepen.some(g=>i<g.length);i++) {
-        for(const g of groepen) if(g[i] && b.woorden.length<n) b.woorden.push(g[i]);
-      }
       b.soorten=[...new Set(b.woorden.map(w=>soort(w.tekst)))].sort();
       if (b.soorten.length<2) throw new Error('Kies voor sorteren woorden uit minstens twee klanksoorten.');
     }
-    if (id === 'prenten') b.woorden=alle.filter(w=>w.afbeelding && w.lidwoord).slice(0,n);
+    if (id === 'prenten') b.woorden=meng(alle.filter(w=>w.afbeelding && w.lidwoord)).slice(0,n);
     if (['tafereel','zelfzin','volgorde'].includes(id)) b.klankgroep=zinGroep(opties.klankgroep);
     if (id === 'tafereel') {
       const prenten=prentKeuzes(b.klankgroep);
@@ -224,13 +269,13 @@
       if (!b.rijen.length) throw new Error('Kies bij Woorden ook woorden waarvoor een passende keuzezin bestaat, zoals kat, maan, boot of bus.');
     }
     if (id === 'invulzin') {
-      b.woorden=alle.filter(zinVoor).slice(0,n);
+      b.woorden=meng(alle.filter(zinVoor)).slice(0,n);
       b.rijen=b.woorden.map(w=>[zinVoor(w).replace(new RegExp('\\b'+w.tekst+'\\b','i'),'........'),w.tekst]);
       b.bank=b.woorden.map(w=>w.tekst).reverse();
     }
     if (id === 'symbolen') {
-      b.rijen=b.woorden.map(w=>[w.tekst.replace(klank(w.tekst),['●','━','▲'][soort(w.tekst)]),w.tekst]);
-      b.bank=b.woorden.map(w=>w.tekst).reverse();
+      b.woorden=tekenWoorden(pool).slice(0,n);
+      if(!b.woorden.length) throw new Error('Kies voor deze oefening minstens één klankwoord met een prent.');
     }
     if (!eigenInhoud.has(id) && !b.woorden.length) throw new Error('Deze oefening heeft geen passende woorden in jouw selectie. Kies woorden bij de korte, lange of tweetekenklanken.');
     if (id === 'leestekens') b.vragen = [
@@ -268,12 +313,12 @@
     sorteren:['Lees de woorden.','Schrijf elk woord in de juiste kolom.'],
     buitenbeentje:['Lees de woorden in elke rij.','Schrijf het woord op dat niet in de rij past.','Kijk het woord nog eens goed na.'],
     code:['Kijk naar de lettercode.','Schrijf bij elk getal de juiste letter.','Kijk het woord nog eens goed na.'],
-    verbinden:['Lees de woorddelen.','Verbind de delen die samen een woord vormen.','Schrijf de gevonden woorden op.'],
+    verbinden:['Lees het begin van elk woord.','Verbind het met een passend einde.','Schrijf de gevonden woorden op.'],
     klinkers:['Lees het woord.','Schrijf alleen de klinker of de tweetekenklank.'],
-    symbolen:['Kijk naar het teken. Kies een woord uit het kader.','Schrijf het woord op.','Kijk het woord nog eens goed na.'],
+    symbolen:['Bekijk de prent. Vervang het teken door de juiste klank.','Schrijf het hele woord op.'],
     klankzin:['Lees de zin.','Kies de juiste klank.','Schrijf het woord op.'],
-    woordzin:['Lees de zin.','Kies het juiste woord.','Schrijf het op de streep.'],
-    invulzin:['Lees de zin.','Kies een woord uit het kader.','Schrijf het op de streep.'],
+    woordzin:['Lees de zin.','Kies het juiste woord.','Schrijf het woord naast de zin.'],
+    invulzin:['Lees de zin.','Kies een woord uit het kader.','Schrijf het woord op de lijn in de zin.'],
     prenten:['Kijk naar de prent.','Schrijf de of het en het woord op.','Kijk het woord nog eens goed na.'],
     bedek:['Lees het woord goed en dek dan af.','Schrijf het woord op. Dek ook de vorige pogingen af.','Kijk de woorden goed na.'],
     tafereel:['Lees de vraag.','Schrijf het antwoord in een zin.'],
@@ -287,9 +332,9 @@
     switch(b.id) {
       case 'klankmix': return b.blokken.map((blok,i)=>{
         const tekst=blok.id==='klinkers'?(blok.woorden.some(w=>soort(w.tekst)===2)?'Lees het woord. Schrijf alleen de klinker of de tweetekenklank.':'Lees het woord. Schrijf alleen de klinker.')
-          :blok.id==='symbolen'?'Kies een woord uit het kader. Schrijf het woord op.'
+          :blok.id==='symbolen'?'Bedenk zelf een woord dat bij het teken past. Schrijf het hele woord op.'
           :'Lees de woorden. Schrijf het woord op dat niet in de rij past.';
-        return `<section class="to-mix-blok"><div class="ov01-stappen"><div class="ov01-stappen-label">Opdracht ${i+1}:</div><div class="ov01-stap-rij"><span class="ov01-vakje"></span><span>${tekst}</span></div></div>${inhoud(blok,opl,cfg)}</section>`;
+        return `<section class="to-mix-blok"><div class="ov01-stappen"><div class="ov01-stappen-label spelling-opdracht-doel">Opdracht ${i+1}:</div><div class="ov01-stap-rij"><span class="ov01-vakje"></span><span>${tekst}</span></div></div>${inhoud({...blok,open:true},opl,cfg)}</section>`;
       }).join('');
       case 'sorteren': return bank(ws.map(w=>w.tekst))+`<div class="to-kolommen" style="grid-template-columns:repeat(${b.soorten.length},1fr)">${b.soorten.map(i=>`<section><strong>${labels[i]}</strong>${ws.filter(w=>soort(w.tekst)===i).map(w=>lijn(w.tekst,opl,cfg)).join('')}</section>`).join('')}</div>`;
       case 'klinkers': return `<div class="to-tweekolommen to-klanklijnen">${ws.map(w=>`<div><span>${esc(w.tekst)}:</span>${lijn(klank(w.tekst),opl,cfg,76)}</div>`).join('')}</div>`;
@@ -300,13 +345,16 @@
         return `<div class="to-verbind"><div>${b.delen.map(r=>`<p>${esc(r.begin)} <b>●</b></p>`).join('')}</div><div>${rechts.map(r=>`<p><b>●</b> ${esc(r)}</p>`).join('')}</div></div>
           <small>Je mag een einde meer dan één keer gebruiken.</small>
           <div class="to-verbind-woorden">${b.delen.map(r=>lijn(r.woord,opl,cfg)).join('')}</div>
-          ${opl?'<small>Voorbeeldwoorden. Andere juiste woorden met deze woorddelen mogen ook.</small>':''}
+          ${opl?'<small>Voorbeeldwoorden. Een andere verbinding die een juist woord vormt, mag ook.</small>':'<small>Soms kun je met hetzelfde begin verschillende woorden maken.</small>'}
           <div class="to-verbind-extra"><div class="ov01-stappen"><div class="ov01-stappen-label">Extra opdracht:</div><div class="ov01-stap-rij"><span class="ov01-vakje"></span><span>Kies één woord. Gebruik het in een zin.</span></div></div>
-          ${lijn('',false,cfg)}${lijn('',false,cfg)}${opl?'<small>Eigen antwoord: de zin bevat een gevonden woord.</small>':''}</div>`;
+          ${lijn('',false,cfg)}${lijn('',false,cfg)}${opl?'<small>Eigen antwoord: de zin bevat een gevonden woord.</small>':'<small>Lees je zin nog eens na.</small>'}</div>`;
       }
-      case 'symbolen': return `<p>${[...new Set(ws.map(w=>soort(w.tekst)))].sort().map(i=>`${['●','━','▲'][i]} ${labels[i]}`).join(' &nbsp; ')}</p>${bank(b.bank)}<div class="to-tweekolommen">${b.rijen.map(([q,a])=>`<div>${esc(q)}${lijn(a,opl,cfg)}</div>`).join('')}</div>${opl?'<small>Een ander passend woord uit het kader is ook goed.</small>':''}`;
+      case 'symbolen': return tekenRooster(ws,opl,cfg,b.open);
       case 'klankzin': case 'woordzin': return vragen(b.rijen.map(([k,z,a])=>[`${k} — ${z}`,a]),opl,cfg);
-      case 'invulzin': return bank(b.bank)+vragen(b.rijen,opl,cfg);
+      case 'invulzin': return bank(b.bank)+b.rijen.map(([zin,antwoord])=>{
+        const plek=zin.indexOf('........');
+        return `<div class="to-invulrij">${esc(zin.slice(0,plek))}${lijn(antwoord,opl,cfg,152)}${esc(zin.slice(plek+8))}</div>`;
+      }).join('');
       case 'prenten': return `<div class="to-prenten">${ws.map(w=>`<div>${afbeelding(w)}${lijn(`${w.lidwoord} ${w.tekst}`,opl,cfg)}</div>`).join('')}</div>`;
       case 'tafereel': return (b.lossePrenten ? b.vragen.map(([q,a,src],i)=>`<div class="to-prentvraag">${lossePrent(src, `Prent ${i+1}`)}<div>${vragen([[q,a]],opl,cfg)}</div></div>`).join('') : `<img class="to-tafereel" src="${esc(b.src)}" alt="${esc(b.naam)}">${vragen(b.vragen,opl,cfg)}`)+(opl?'<small>Voorbeeldantwoorden; een andere juiste zin mag ook.</small>':'');
       case 'zelfzin': return [0,3].map(start=>`<div class="to-zinrij"><div class="to-zinprenten">${b.prenten.slice(start,start+3).map((p,i)=>lossePrent(p.src, `Keuze ${i+1}`)).join('')}</div>${lijn(b.prenten[start].antwoord,opl,cfg)}${lijn('',false,cfg)}</div>`).join('')+(opl?'<small>Voorbeeldzin bij de eerste prent van elke rij. Een andere juiste zin bij een gekozen prent mag ook.</small>':'');
@@ -320,14 +368,22 @@
   function render(id,opties,opl) {
     const o=opties['g1-'+id] || {};
     const cfg={lijntype:o.lijntype || 'type3',lijnhoogte:o.lijnhoogte || 'middel'};
-    const b=maakBlok(id,window._weekdictee_gekozenWoorden || [],o);
+    const ids=window._spellingCategorieIdsSnapshot;
+    const gekozen=window._weekdictee_gekozenWoorden || [];
+    const b=maakBlok(id,ids?.length ? gekozen.filter(w=>ids.includes(w.categorie)) : gekozen,o);
     const heeftTwee=b.woorden.some(w=>soort(w.tekst)===2);
     const title=id==='klinkers'&&!heeftTwee?'Klinker opschrijven':forms.find(f=>f.id===id).naam;
+    const doel = id==='symbolen' ? 'Je oefent de ontbrekende klank in een woord bij een prent.'
+      : id==='invulzin' ? 'Je vult elke zin aan met een woord uit het kader.'
+      : id==='klinkers' ? 'Je zoekt de klank in elk woord.'
+      : id==='verbinden' ? 'Je maakt woorden door het begin met het einde te verbinden.'
+      : id==='woordzin' ? 'Je oefent het verschil tussen korte en lange klanken.'
+      : id==='klankzin' ? 'Je kiest tussen een korte en een lange klank.' : '';
     const stappen=id==='klinkers'&&!heeftTwee?['Lees het woord.','Schrijf alleen de klinker.']:opdrachten[id];
     return `<div class="werkblad to-blad lijnhoogte-${esc(cfg.lijnhoogte)}" data-oefenvorm="${id}" ${niveaus[id]?`data-niveau="${niveaus[id]}"`:''}>
       <div class="ov01-header"><div class="ov01-naam-rij"><span>Naam:</span><span class="ov01-lijn-naam"></span><span>Datum:</span><span class="ov01-lijn-datum"></span></div>
       <h2 class="ov01-titel">${esc(title)}${opl?'<span class="oplossingen-badge">OPLOSSINGEN</span>':''}</h2></div>
-      ${id==='klankmix'?'':`<div class="ov01-stappen"><div class="ov01-stappen-label">Opdracht:</div>${[...stappen,...(b.klankgroep?[zinOpdracht(b.klankgroep)]:[])].map(t=>`<div class="ov01-stap-rij"><span class="ov01-vakje"></span><span>${esc(t)}</span></div>`).join('')}</div>`}
+      ${id==='klankmix'?'':`<div class="ov01-stappen"><div class="ov01-stappen-label">Opdracht:</div>${doel?`<div class="spelling-opdracht-doel">${doel}</div>`:''}${[...stappen,...(b.klankgroep?[zinOpdracht(b.klankgroep)]:[])].map(t=>`<div class="ov01-stap-rij"><span class="ov01-vakje"></span><span>${esc(t)}</span></div>`).join('')}</div>`}
       <div class="to-inhoud">${inhoud(b,opl,cfg)}</div><div class="ov01-voettekst">www.jufzisa.be — Juf Zisa's spellinggenerator</div></div>`;
   }
   function instellingen(id,state) {
@@ -356,5 +412,5 @@
   const definities=forms.map(f=>({id:'g1-'+f.id,label:f.naam,korteUitleg:f.uitleg,
     niveaus:niveaus[f.id]?[niveaus[f.id]]:[],...(!['code','verbinden'].includes(f.id)?{graad:1}:{}),defaultAantal:f.max,thema:f.id,
     ...(['tafereel','zelfzin','volgorde'].includes(f.id)?{enkelVoor:['zinnen-klankzuiver']}:{})}));
-  window.SpellingThemaOefeningen={maakBlok,forms,scenes,zinKlanken,prentKeuzes,definities,pastBijDoelen,instellingen};
+  window.SpellingThemaOefeningen={tekenWoorden,maakBlok,forms,scenes,zinKlanken,prentKeuzes,definities,pastBijDoelen,instellingen};
 })();

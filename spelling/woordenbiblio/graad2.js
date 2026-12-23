@@ -1393,9 +1393,9 @@ window.SpellingWoordenbibliotheek.registreerGraad(2, {
   },
 
   "leestekens-eind-g2": {
-    naam: "Leestekens: punt, vraagteken en uitroepteken",
+    naam: "Punt, vraagteken en uitroepteken",
     groep: "hoofdletters",
-    hoofdgroep: "regelwoord",
+    hoofdgroep: "leestekens",
     beschrijving: "Oefen de eindtekens . ? en ! in volledige zinnen.",
     woorden: [
       { tekst: "punt", teken: ".", afbeelding: false },
@@ -1423,9 +1423,9 @@ window.SpellingWoordenbibliotheek.registreerGraad(2, {
   },
 
   "leestekens-binnen-g2": {
-    naam: "Leestekens: komma en dubbele punt",
+    naam: "Komma en dubbele punt",
     groep: "hoofdletters",
-    hoofdgroep: "regelwoord",
+    hoofdgroep: "leestekens",
     beschrijving: "Oefen de komma en de dubbele punt binnen een zin.",
     woorden: [
       { tekst: "komma", teken: ",", afbeelding: false },

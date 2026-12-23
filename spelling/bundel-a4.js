@@ -22,7 +22,7 @@ window.SpellingA4 = (() => {
   };
 
   function losseRijen(blad) {
-    if (blad.querySelector(".to-bank,.ov40-bank,.ov22-woordbank,.ov15-woordbank,.ov32-woordbank")) return [];
+    if (blad.querySelector(".to-mix-blok,.to-bank,.ov40-bank,.ov22-woordbank,.ov15-woordbank,.ov32-woordbank")) return [];
     return lijst(blad, rijen).filter(r => !r.parentElement.closest(rijen));
   }
 
@@ -173,6 +173,9 @@ window.SpellingA4 = (() => {
   // Gebruik bij losse woordrijen ook de rest van de oorspronkelijke selectie.
   // Een extra rij en haar oplossing worden samen gemaakt. De vorige blijven intact.
   function volgende(item, deel) {
+    if (item.categorie === "g1-symbolen") {
+      return window.SpellingThemaOefeningen.tekenWoorden(item.gekozenWoordenSnapshot).slice(deel.regels.length);
+    }
     if (!["ov01","ov02","ov05","ov06","ov07","ov08"].includes(item.categorie)
         || item.a4.length !== 1 || !deel.regels.length
         || deel.bronnen[0].querySelector(".ov06-woordbank,.pagina-break-voor")) return [];
@@ -185,7 +188,7 @@ window.SpellingA4 = (() => {
   function extraRij(item, deel, bundel) {
     const rest = volgende(item,deel);
     if (!rest.length) return false;
-    const proef = {...item, a4:null, gekozenWoordenSnapshot:rest, opties:structuredClone(item.opties)};
+    const proef = {...item, a4:null, gekozenWoordenSnapshot:item.categorie === "g1-symbolen" ? rest.slice(0,1) : rest, opties:structuredClone(item.opties)};
     const o = proef.opties[item.categorie];
     o.aantalWoorden = o.aantalZinnen = 1;
     delete o.woordVolgorde;

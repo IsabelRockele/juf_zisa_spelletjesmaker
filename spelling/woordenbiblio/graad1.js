@@ -1263,9 +1263,9 @@ window.SpellingWoordenbibliotheek.registreerGraad(1, {
     woorden: [{ tekst: "zin", afbeelding: false }]
   },
   "leestekens-eind-g1": {
-    naam: "Eindtekens: punt, vraagteken en uitroepteken",
+    naam: "Punt, vraagteken en uitroepteken",
     groep: "leestekens",
-    hoofdgroep: "regelwoord",
+    hoofdgroep: "leestekens",
     beschrijving: "Kies achter een zin het juiste eindteken: punt, vraagteken of uitroepteken.",
     woorden: [
       { tekst: "punt", teken: ".", afbeelding: false },
@@ -1276,7 +1276,7 @@ window.SpellingWoordenbibliotheek.registreerGraad(1, {
   "leestekens-binnen-g1": {
     naam: "Komma en dubbele punt",
     groep: "leestekens",
-    hoofdgroep: "regelwoord",
+    hoofdgroep: "leestekens",
     beschrijving: "Plaats een komma in een opsomming en een dubbele punt voor een opsomming.",
     woorden: [
       { tekst: "komma", teken: ",", afbeelding: false },

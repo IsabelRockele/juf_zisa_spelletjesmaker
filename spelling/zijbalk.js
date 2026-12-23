@@ -577,12 +577,14 @@ window.SpellingZijbalk = (function() {
           || (wasGroepOpen.size === 0 && groepAan > 0 && !eersteGekozenGroepGeopend);
         if (groepOpen && groepAan > 0) eersteGekozenGroepGeopend = true;
         
-        html += `<details class="zb-groep" data-groep="${groepId}" ${groepOpen ? 'open' : ''}>
+        const direct = hgId === "leestekens";
+        if (!direct) html += `<details class="zb-groep" data-groep="${groepId}" ${groepOpen ? 'open' : ''}>
           <summary class="zb-groep-titel">
             <span>${groepLabel}</span>
             <span class="zb-groep-teller">${groepAan > 0 ? `${groepAan} gekozen` : `${cats.length} ${cats.length === 1 ? 'keuze' : 'keuzes'}`}</span>
           </summary>
-          <div class="zb-groep-keuzes">
+        `;
+        html += `<div class="zb-groep-keuzes">
             <label class="zb-groep-alles">
               <input type="checkbox" class="zb-groep-master" data-groep="${groepId}"
                      ${groepAlles ? 'checked' : ''}
@@ -600,7 +602,8 @@ window.SpellingZijbalk = (function() {
               <span class="zb-cat-aantal">(${cat.woorden.length})</span>
             </label>`;
         }
-        html += `</div></div></details>`;
+        html += `</div></div>`;
+        if (!direct) html += `</details>`;
       }
       
       html += `</div></details>`;

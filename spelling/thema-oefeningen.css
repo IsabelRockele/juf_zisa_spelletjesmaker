@@ -67,3 +67,27 @@
 .to-verbind-extra{margin-top:18px;break-inside:avoid}
 
 .to-mix-blok{break-inside:avoid;margin-bottom:18px}.to-mix-blok .ov01-stappen{margin-bottom:10px}.to-mix-blok .to-bank{margin:6px 0 8px;padding:6px 10px}.to-mix-blok .to-tweekolommen{gap:10px 20px}.to-mix-blok .to-tweekolommen>div{padding:2px 6px}.to-mix-blok .to-afwijkend{margin-bottom:10px}.to-mix-blok>p{margin:4px 0;font-size:14px}
+
+.to-legenda{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin:10px 0}
+.to-tekens .to-tekenrooster{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.to-tekens .to-tekenrooster .to-tekenkaart{flex-direction:row;gap:8px;align-items:center;padding:8px;min-width:0}
+.to-tekenantwoord{flex:1;min-width:0;font-size:21px;letter-spacing:1px}
+.to-tekenantwoord .to-lijn{letter-spacing:normal;text-align:left}
+.to-tekenkaart .woord-prent-met-tekst{width:80px;max-width:32%}
+.to-mix-blok .to-tekenrooster .to-tekenkaart{padding:3px}
+.to-tekens:not(:has([data-teken="0"])) [data-uitleg="0"]{display:none}
+.to-tekens:not(:has([data-teken="1"])) [data-uitleg="1"]{display:none}
+.to-tekens:not(:has([data-teken="2"])) [data-uitleg="2"]{display:none}
+.to-tekens:not(:has([data-teken="3"])) [data-uitleg="3"]{display:none}
+
+.to-blad:is([data-oefenvorm="woordzin"],[data-oefenvorm="klankzin"]) .to-vraag{
+  display:grid;grid-template-columns:minmax(0,1fr) 175px;gap:14px;align-items:center
+}
+.to-blad:is([data-oefenvorm="woordzin"],[data-oefenvorm="klankzin"]) .to-vraag .to-lijn{width:175px}
+
+.to-invulrij{break-inside:avoid;margin:10px 0;line-height:1.55}
+.to-invulrij .to-lijn{display:inline-block;width:152px;vertical-align:middle}
+.to-verbind-woorden .to-lijn{width:175px;max-width:100%;justify-self:center}
+
+.to-mix-blok .to-tekenantwoord{display:flex;align-items:center;justify-content:space-evenly;font-size:17px}
+.to-mix-blok .to-tekenantwoord .to-lijn{width:155px;margin:0}

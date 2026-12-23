@@ -100,13 +100,15 @@ window.SpellingWoordenbibliotheek = {
   categorieenPerHoofdgroep: function(leerjaar, aangevinkt) {
     const data = this[`graad${leerjaar}`];
     if (!data) return {};
-    const ruw = { hoorwoord: {}, onthoudwoord: {}, regelwoord: {}, werkwoord: {}, samenstelling: {}, overig: {} };
+    const ruw = { hoorwoord: {}, onthoudwoord: {}, regelwoord: {}, leestekens: {}, werkwoord: {}, samenstelling: {}, overig: {} };
     for (const [id, cat] of Object.entries(data)) {
       if (typeof cat !== "object" || !cat.groep) continue;
       if (aangevinkt && !aangevinkt.has(id)) continue;
       const hoofdgroep = cat.hoofdgroep || "overig";
-      if (!ruw[hoofdgroep][cat.groep]) ruw[hoofdgroep][cat.groep] = [];
-      ruw[hoofdgroep][cat.groep].push({ id, ...cat });
+      // Graad 2 gebruikt intern de module hoofdletters. Houd de menukeuzes gescheiden.
+      const menuGroep = hoofdgroep === "leestekens" ? "leestekens" : cat.groep;
+      if (!ruw[hoofdgroep][menuGroep]) ruw[hoofdgroep][menuGroep] = [];
+      ruw[hoofdgroep][menuGroep].push({ id, ...cat });
     }
     // Sorteer groepen binnen elke hoofdgroep volgens pedagogische volgorde
     const result = {};
@@ -138,6 +140,7 @@ window.SpellingWoordenbibliotheek = {
     "hoorwoord": "🎵 Hoorwoorden",
     "onthoudwoord": "🧠 Onthoudwoorden",
     "regelwoord": "📋 Regelwoorden",
+    "leestekens": "❓ Leestekens",
     "werkwoord": "✍️ Werkwoorden",
     "samenstelling": "🧩 Samenstellingen",
     "overig": "📦 Overig"
@@ -148,6 +151,7 @@ window.SpellingWoordenbibliotheek = {
     "hoorwoord": "Woorden waar je gewoon schrijft wat je hoort.",
     "onthoudwoord": "Woorden waar je de spelling moet onthouden (geen luisterregel).",
     "regelwoord": "Woorden waarbij je een regel moet toepassen (verlengen, verkleinen, meervoud).",
+    "leestekens": "Kies welke leestekens je wilt oefenen.",
     "werkwoord": "Werkwoorden in verschillende tijden (tegenwoordige tijd, verleden tijd, voltooid).",
     "samenstelling": "Woorden die uit twee delen bestaan die je aan elkaar plakt (klok + huis = klokhuis).",
     "overig": "Andere categorieën."
@@ -187,7 +191,7 @@ window.SpellingWoordenbibliotheek = {
     "werkwoorden-vvt": "Voltooid verleden tijd (VVT)",
     "teit-heid": "Woorden op -teit en -heid",
     "leenwoorden": "Leenwoorden",
-    "hoofdletters": "Hoofdletters & leestekens",
+    "hoofdletters": "Hoofdletters",
     "samenstellingen": "Samengestelde woorden",
     "klinker-eind": "Woorden eindigend op een klinker"
   }
