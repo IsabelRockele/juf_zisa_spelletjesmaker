@@ -375,7 +375,7 @@
     return `<div class="zb-oef-rij"><label for="klanken-g1-tafereel">Welke klanken?</label>
       <select id="klanken-g1-tafereel" class="zb-zin-klankgroep" data-oef="g1-tafereel">
       ${Object.entries(kijkGroepen).map(([id,naam])=>`<option value="${id}" ${id===groep?'selected':''}>${esc(naam)}</option>`).join('')}</select></div>
-      <p class="zb-oef-info">De klankkeuze geldt voor de oefenwoorden in de antwoorden. De vragen en andere woorden in de zin mogen ook andere klanken bevatten.</p>
+      <p class="zb-oef-info">De prenten, vragen en voorbeeldzinnen passen bij je klankkeuze. Alleen vaste hulpwoorden zoals de, het, is en op mogen afwijken.</p>
       <fieldset class="to-scene-keuze"><legend>Kies één of meer kijkprenten</legend>
       <p>Elke prent krijgt een eigen A4 met drie vragen.</p>
       <div class="to-scene-kaarten">${prenten.map(s=>`<label><input type="checkbox" class="zb-prent-keuze" data-oef="g1-tafereel" value="${s.id}" ${gekozen.includes(s.id)?'checked':''}><img src="${s.src}" alt=""><span>${esc(s.naam)}</span></label>`).join('')}</div>
@@ -386,11 +386,11 @@
       <div class="ov01-header"><div class="ov01-naam-rij"><span>Naam:</span><span class="ov01-lijn-naam"></span><span>Datum:</span><span class="ov01-lijn-datum"></span></div>
       <h2 class="ov01-titel">${esc(s.naam)}${opl?'<span class="oplossingen-badge">OPLOSSINGEN</span>':''}</h2></div>
       <div class="ov01-stappen"><div class="ov01-stappen-label">Opdracht:</div>
-      <div class="spelling-opdracht-doel">Bekijk de prent. Beantwoord elke vraag met een hele zin.</div>
-      Begin met een hoofdletter en zet een punt aan het einde.</div>
+      <div class="spelling-opdracht-doel">Let op de prent. Vorm een zin.</div>
+      Start met een hoofdletter. Zet een punt.</div>
       <img class="kijk-beeld" src="${s.src}" width="500" height="414" alt="${esc(s.naam)}">
       ${s.vragen.map(([q,a],i)=>`<div class="kijk-vraag"><strong>${i+1}.</strong> ${esc(q)}${lijn(a,opl,cfg,658)}</div>`).join('')}
-      <small>${opl?'Voorbeeldantwoorden. Een andere juiste zin bij de prent mag ook.':'Lees je zinnen nog eens na.'}</small>
+      <small>${opl?'Ook een ander passend antwoord mag.':'Controleer elke zin.'}</small>
       <div class="ov01-voettekst">www.jufzisa.be — Juf Zisa's spellinggenerator</div></div>`;
   }
   function render(id,opties,opl) {
