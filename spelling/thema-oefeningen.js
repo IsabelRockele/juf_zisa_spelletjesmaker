@@ -132,7 +132,7 @@
     ['invulzin','Zinnen aanvullen met een woordbank','Gebruik je gekozen woorden in korte zinnen',6],
     ['prenten','Lidwoord en woord bij een prent','Schrijf de of het en het gekozen woord bij de prent',6],
     ['bedek','Kijk, bedek, schrijf en kijk na','Oefen je gekozen woorden in drie schrijfrondes',6],
-    ['tafereel','Hele zinnen schrijven bij een prent','Kies de klanken en de prent. Leerlingen beantwoorden de vragen met een zin',3],
+    ['tafereel','Hele zinnen schrijven bij een prent','Kies één of meer kijkprenten. Bij elke prent horen drie vragen.',3],
     ['zelfzin','Kies een prent en schrijf een zin','Leerlingen kiezen uit elke rij een prent en schrijven zelf een zin',2],
     ['volgorde','Woorden in de juiste volgorde','Orden de woorden en schrijf een volledige zin',4],
     ['leestekens','Punt, vraagteken en uitroepteken','Kies het juiste teken op het einde van de zin',6],
@@ -365,9 +365,43 @@
       default: throw new Error('Onbekend oefenblok');
     }
   }
+  const kijkGroepen = {
+    kort:'Enkel korte klanken',lang:'Enkel lange klanken',twee:'Enkel tweetekenklanken',...zinKlanken
+  };
+  function kijkInstellingen(state) {
+    const groep=Object.hasOwn(kijkGroepen,state.klankgroep)?state.klankgroep:'kort';
+    const prenten=window.SpellingKijkprenten[groep];
+    const gekozen=state.kijkKeuze?.[groep] || [];
+    return `<div class="zb-oef-rij"><label for="klanken-g1-tafereel">Welke klanken?</label>
+      <select id="klanken-g1-tafereel" class="zb-zin-klankgroep" data-oef="g1-tafereel">
+      ${Object.entries(kijkGroepen).map(([id,naam])=>`<option value="${id}" ${id===groep?'selected':''}>${esc(naam)}</option>`).join('')}</select></div>
+      <p class="zb-oef-info">De klankkeuze geldt voor de oefenwoorden in de antwoorden. De vragen en andere woorden in de zin mogen ook andere klanken bevatten.</p>
+      <fieldset class="to-scene-keuze"><legend>Kies één of meer kijkprenten</legend>
+      <p>Elke prent krijgt een eigen A4 met drie vragen.</p>
+      <div class="to-scene-kaarten">${prenten.map(s=>`<label><input type="checkbox" class="zb-prent-keuze" data-oef="g1-tafereel" value="${s.id}" ${gekozen.includes(s.id)?'checked':''}><img src="${s.src}" alt=""><span>${esc(s.naam)}</span></label>`).join('')}</div>
+      <p role="status" class="kijk-aantal">${gekozen.length} van 6 gekozen</p></fieldset>`;
+  }
+  function kijkBlad(s,opl,cfg){
+    return `<div class="werkblad to-blad lijnhoogte-${esc(cfg.lijnhoogte)}" data-oefenvorm="tafereel" data-kijkprent="${s.id}">
+      <div class="ov01-header"><div class="ov01-naam-rij"><span>Naam:</span><span class="ov01-lijn-naam"></span><span>Datum:</span><span class="ov01-lijn-datum"></span></div>
+      <h2 class="ov01-titel">${esc(s.naam)}${opl?'<span class="oplossingen-badge">OPLOSSINGEN</span>':''}</h2></div>
+      <div class="ov01-stappen"><div class="ov01-stappen-label">Opdracht:</div>
+      <div class="spelling-opdracht-doel">Bekijk de prent. Beantwoord elke vraag met een hele zin.</div>
+      Begin met een hoofdletter en zet een punt aan het einde.</div>
+      <img class="kijk-beeld" src="${s.src}" width="500" height="414" alt="${esc(s.naam)}">
+      ${s.vragen.map(([q,a],i)=>`<div class="kijk-vraag"><strong>${i+1}.</strong> ${esc(q)}${lijn(a,opl,cfg,658)}</div>`).join('')}
+      <small>${opl?'Voorbeeldantwoorden. Een andere juiste zin bij de prent mag ook.':'Lees je zinnen nog eens na.'}</small>
+      <div class="ov01-voettekst">www.jufzisa.be — Juf Zisa's spellinggenerator</div></div>`;
+  }
   function render(id,opties,opl) {
     const o=opties['g1-'+id] || {};
     const cfg={lijntype:o.lijntype || 'type3',lijnhoogte:o.lijnhoogte || 'middel'};
+    // Bewaarde bundels met oude prentnamen blijven via de bestaande route werken.
+    if(id==='tafereel' && o.prent?.startsWith('kijk-')) {
+      const scene=window.SpellingKijkprenten[o.klankgroep]?.find(s=>s.id===o.prent);
+      if(!scene) throw new Error('Kies een kijkprent bij de gekozen klanken.');
+      return kijkBlad(scene,opl,cfg);
+    }
     const ids=window._spellingCategorieIdsSnapshot;
     const gekozen=window._weekdictee_gekozenWoorden || [];
     const b=maakBlok(id,ids?.length ? gekozen.filter(w=>ids.includes(w.categorie)) : gekozen,o);
@@ -389,11 +423,10 @@
   function instellingen(id,state) {
     const def=forms.find(f=>f.id===id);
     if(id==='klankmix') return '<p class="zb-oef-info">Eén werkblad met korte opdrachten bij je gekozen woorden. Het afwijkende woord komt erbij als er voldoende woorden met verschillende klanken of klanksoorten gekozen zijn.</p>';
-    if(['tafereel','zelfzin','volgorde'].includes(id)) {
-      const groep=zinGroep(state.klankgroep),prenten=prentKeuzes(groep);
-      const gekozen=prenten[state.prent] ? state.prent : Object.keys(prenten)[0];
+    if(id==='tafereel') return kijkInstellingen(state);
+    if(['zelfzin','volgorde'].includes(id)) {
+      const groep=zinGroep(state.klankgroep);
       const keuze=`<div class="zb-oef-rij"><label for="klanken-g1-${id}">Welke klanken?</label><select id="klanken-g1-${id}" class="zb-zin-klankgroep" data-oef="g1-${id}">${Object.entries(zinKlanken).map(([key,label])=>`<option value="${key}" ${key===groep?'selected':''}>${label}</option>`).join('')}</select></div>`;
-      if(id==='tafereel') return keuze+`<fieldset class="to-scene-keuze"><legend>Kies de prent of prentenreeks</legend><div class="to-scene-kaarten">${Object.entries(prenten).map(([key,s])=>`<label><input type="radio" class="zb-prent-keuze" name="g1-prent" data-oef="g1-tafereel" value="${key}" ${gekozen===key?'checked':''}><img src="${s.src}" alt="${s.naam}"><span>${s.naam}</span></label>`).join('')}</div><p>De vragen en de opdracht passen bij de gekozen klanken.</p></fieldset>`;
       return keuze+`<p class="zb-oef-info">${id==='zelfzin'?'Twee rijen met telkens drie prenten. De leerling kiest uit elke rij één prent.':'De zinnen passen bij de gekozen klanken.'}</p>`;
     }
     if(eigenInhoud.has(id)) return '<p class="zb-oef-info">Deze oefening gebruikt vaste, eenvoudige zinnen bij het gekozen doel.</p>';

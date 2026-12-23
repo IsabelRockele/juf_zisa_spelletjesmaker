@@ -68,6 +68,16 @@ window.SpellingBundel = {
 
   /* === Multi-mode: 1 of meer oefenvormen aangevinkt in zijbalk === */
   _voegToeMulti: function(aangevinkteOefenvormen) {
+    // Bewaar elke gekozen prent als zelfstandig werkblad met eigen antwoordsleutel.
+    const taken = [];
+    for (const oef of aangevinkteOefenvormen) {
+      if (oef.id !== "g1-tafereel") { taken.push(oef); continue; }
+      const klankgroep = oef.klankgroep || "kort";
+      const selectie = oef.kijkKeuze?.[klankgroep] || [];
+      const gekozen = window.SpellingKijkprenten[klankgroep].filter(p => selectie.includes(p.id));
+      if (!gekozen.length) { alert("Kies eerst minstens één kijkprent bij Hele zinnen schrijven bij een prent."); return; }
+      for (const p of gekozen) taken.push({...oef, klankgroep, prent:p.id});
+    }
     const huidigeGekozen = window._weekdictee_gekozenWoorden || [];
     if (huidigeGekozen.length === 0) {
       alert("Nog geen woorden gekozen. Klik in de zijbalk op 'Open woordenkiezer' om woorden te selecteren.");
@@ -94,7 +104,7 @@ window.SpellingBundel = {
 
     let aantalToegevoegd = 0;
 
-    for (const oef of aangevinkteOefenvormen) {
+    for (const oef of taken) {
       const module = window.SpellingModules?.[oef.id];
       if (!module) {
         console.warn("Module niet gevonden:", oef.id);

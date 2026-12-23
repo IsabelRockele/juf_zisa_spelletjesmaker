@@ -1316,18 +1316,21 @@ window.SpellingZijbalk = (function() {
       else if (e.target.matches(".zb-zin-klankgroep")) {
         const state = _getOrCreateState(e.target.dataset.oef);
         const api = window.SpellingThemaOefeningen;
-        if (state && Object.hasOwn(api.zinKlanken, e.target.value)) {
+        if (state && Object.hasOwn(state.id === "g1-tafereel" ? window.SpellingKijkprenten : api.zinKlanken, e.target.value)) {
           state.klankgroep = e.target.value;
-          const prenten = api.prentKeuzes(state.klankgroep);
-          if (!prenten[state.prent]) state.prent = Object.keys(prenten)[0];
           bewaarState();
           renderOefenvormen();
         }
       }
       else if (e.target.matches(".zb-prent-keuze")) {
         const state = _getOrCreateState(e.target.dataset.oef);
-        if (state && window.SpellingThemaOefeningen?.prentKeuzes(state.klankgroep)[e.target.value]) {
-          state.prent = e.target.value;
+        if (state) {
+          const groep = state.klankgroep || "kort";
+          const vak = e.target.closest("fieldset");
+          const keuzes = Array.from(vak.querySelectorAll(".zb-prent-keuze:checked"), k => k.value);
+          state.kijkKeuze ??= {};
+          state.kijkKeuze[groep] = keuzes;
+          vak.querySelector(".kijk-aantal").textContent = keuzes.length + " van 6 gekozen";
           bewaarState();
         }
       }

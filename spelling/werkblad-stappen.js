@@ -28,10 +28,18 @@
     return gekozen.length > 0 && gekozen.every(id => zinDoelen.has(id));
   }
 
+  function kiestKijkprent() {
+    return !!document.querySelector('#oefenvorm-selector .zb-oef-checkbox[data-oef="g1-tafereel"]:checked');
+  }
+
   function gekozenCombinaties() {
     let totaal = 0;
     document.querySelectorAll("#oefenvorm-selector .zb-oef-checkbox:checked").forEach(cb => {
       const blok = cb.closest(".zb-oefenvorm");
+      if (cb.dataset.oef === "g1-tafereel") {
+        totaal += blok.querySelectorAll(".zb-prent-keuze:checked").length;
+        return;
+      }
       const niveaus = blok?.querySelectorAll(".zb-niveau-cb:checked").length || 0;
       totaal += blok?.querySelectorAll(".zb-niveau-cb").length ? niveaus : 1;
     });
@@ -93,9 +101,12 @@
     const aantal = gekozenCombinaties();
     const maak = $("#bundel-voeg-toe");
     if (maak && inWerkbladModus() && huidigeStap === 3) {
-      maak.disabled = aantal === 0;
+      const prentNodig = kiestKijkprent() && !document.querySelector(".zb-prent-keuze:checked");
+      maak.disabled = aantal === 0 || prentNodig;
       const toevoegen = werkbladAantal() > 0;
-      if (aantal <= 1) maak.textContent = toevoegen
+      if (prentNodig) maak.textContent = "Kies eerst een kijkprent";
+      else if (kiestKijkprent() && aantal > 1) maak.textContent = toevoegen ? "＋ Voeg " + aantal + " werkbladen toe" : "Maak " + aantal + " werkbladen";
+      else if (aantal <= 1) maak.textContent = toevoegen
         ? "＋ Voeg dit werkblad toe"
         : "📋 Maak volledig werkblad";
       else maak.textContent = toevoegen
@@ -225,7 +236,7 @@
       // container. Herken de checkbox daarom ook rechtstreeks.
       if (e.target.closest("#hoofdgroep-selector")
           || e.target.closest("#oefenvorm-selector")
-          || e.target.matches(".zb-oef-checkbox, .zb-niveau-cb")) {
+          || e.target.matches(".zb-oef-checkbox, .zb-niveau-cb, .zb-zin-klankgroep")) {
         setTimeout(updateKnoppen, 0);
       }
     });
@@ -246,10 +257,15 @@
         if (toegevoegd <= 0) return;
         const titel = $("#wb-resultaat-titel");
         const tekst = $("#wb-resultaat-tekst");
-        if (titel) titel.textContent = toegevoegd === 1 ? "Je werkblad is klaar" : `${toegevoegd} differentiatiebladen zijn klaar`;
-        if (tekst) tekst.textContent = gevraagd > 1
-          ? "Bekijk de niveaus rechts. Je kunt alles samen of per niveau downloaden."
-          : "Bekijk het volledige werkblad rechts en download de leerlingversie of oplossingen.";
+        if (kiestKijkprent() && toegevoegd > 1) {
+          if (titel) titel.textContent = toegevoegd + " werkbladen zijn klaar";
+          if (tekst) tekst.textContent = "Elke kijkprent heeft een eigen blad met drie vragen. Je kunt de werkbladen en oplossingen apart downloaden.";
+        } else {
+          if (titel) titel.textContent = toegevoegd === 1 ? "Je werkblad is klaar" : `${toegevoegd} differentiatiebladen zijn klaar`;
+          if (tekst) tekst.textContent = gevraagd > 1
+            ? "Bekijk de niveaus rechts. Je kunt alles samen of per niveau downloaden."
+            : "Bekijk het volledige werkblad rechts en download de leerlingversie of oplossingen.";
+        }
         toonStap(4);
       }, 80);
     });
