@@ -24,6 +24,7 @@
 .to-kolommen strong{display:block;font-size:15px;text-align:center;margin-bottom:10px}
 .to-vraag{margin:0 0 14px;break-inside:avoid;page-break-inside:avoid}
 .to-vraag>div:first-child{margin-bottom:3px}
+.to-blad[data-oefenvorm="volgorde"] .to-vraag:not(:last-of-type){margin-bottom:10mm}
 .to-blad[data-oefenvorm="tafereel"] .to-inhoud>.to-vraag{margin-bottom:26px}
 .to-blad[data-oefenvorm="tafereel"] .to-inhoud>.to-vraag:last-of-type{margin-bottom:0}
 .to-blad[data-oefenvorm="klankzin"] .to-vraag,
