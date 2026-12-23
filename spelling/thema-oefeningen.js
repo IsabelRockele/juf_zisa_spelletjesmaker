@@ -90,14 +90,32 @@
   const prentPad = (groep,woord) => window.SpellingPrentPad(`afbeeldingen/graad1/${groep}/${woord}.png`);
   const zinPrenten = {
     'kort-lang': [
-      ['mkm-a','kat','De kat zit op de mat.'],['lk-aa','maan','De maan is rond.'],['mkm-a','bal','De bal is rond.'],
+      ['mkm-a','kat','De kat zit.'],['lk-aa','maan','De maan is geel.'],['mkm-a','bal','Ik pak de bal.'],
       ['lk-oo','boom','De boom is hoog.'],['mkm-i','vis','De vis zwemt.'],['mkm-e','pen','Ik heb een pen.']],
     'kort-lang-twee': [
-      ['tw-oe','boek','Ik lees een boek.'],['tw-ui','huis','Ik woon in een huis.'],['tw-eu','neus','Dit is mijn neus.'],
-      ['tw-oe','voet','Dit is mijn voet.'],['tw-oe','koek','Ik eet een koek.'],['tw-ie','mier','Ik zie een mier.']],
+      ['tw-oe','boek','Ik lees een boek.'],['tw-ui','huis','Ik woon in een huis.'],['tw-eu','neus','Ik heb een neus.'],
+      ['tw-oe','voet','Ik zie een voet.'],['tw-oe','koek','Ik eet een koek.'],['tw-ie','mier','Ik zie een mier.']],
     'aai-ooi-oei': [
-      ['tw-aai','haai','De haai zwemt in de zee.'],['tw-ooi','hooi','Daar ligt hooi.'],['tw-oei','boei','De boei is rood en wit.'],
-      ['tw-aai','kraai','De kraai is zwart.'],['tw-ooi','gooi','Ik gooi de bal.'],['tw-oei','roei','Ik roei in een boot.']]
+      ['tw-aai','haai','Is dat een haai?'],['tw-ooi','hooi','Dat is hooi.'],['tw-oei','boei','Dit is een boei.'],
+      ['tw-oei','roei','Ik roei.'],['tw-ooi','gooi','Ik gooi.'],['tw-aai','kraai','Dat is een kraai.']]
+  };
+  // De getallen bepalen de vaste volgorde van de losse woorden, ook bij opnieuw afdrukken.
+  const volgordeZinnen = {
+    'kort-lang': [
+      ['De kat zit op de mat.', [2,4,0,3,1,5]],
+      ['De mus zit in de boom.', [5,1,3,0,2,4]],
+      ['De man zit op de bank.', [5,3,0,2,1,4]],
+      ['De kip staat op het hok.', [4,1,0,3,2,5]]],
+    'kort-lang-twee': [
+      ['Ik eet een koek.', [1,2,0,3]],
+      ['De muis zit in de tuin.', [2,4,0,3,1,5]],
+      ['Waar is het boek?', [2,0,3,1]],
+      ['De reus ziet een mier.', [4,1,3,0,2]]],
+    'aai-ooi-oei': [
+      ['De kraai is in de kooi.', [2,4,0,3,1,5]],
+      ['Ik roei om de boei.', [3,1,4,0,2]],
+      ['Is er hooi in de kooi?', [5,1,3,0,2,4]],
+      ['De haai is naast de boei.', [4,1,0,3,2,5]]]
   };
   function prentKeuzes(groep) {
     if(zinGroep(groep)==='aai-ooi-oei') return {
@@ -114,10 +132,14 @@
     }
     return opties;
   }
+  function schrijfZin(zin,opties) {
+    const tekst=opties.zinHoofdletter ? zin : zin[0].toLowerCase()+zin.slice(1);
+    return opties.zinLeesteken ? tekst : tekst.replace(/[.!?]$/,'');
+  }
   function zinOpdracht(groep) {
-    if(groep==='aai-ooi-oei') return 'Gebruik in elke zin een woord met aai, ooi of oei.';
+    if(groep==='aai-ooi-oei') return 'Gebruik alleen woorden met aai, ooi of oei. Kleine woorden zoals ik, de en is mogen ook.';
     if(groep==='kort-lang') return 'Gebruik alleen woorden met korte en lange klanken.';
-    return 'Je mag woorden met korte, lange en tweetekenklanken gebruiken.';
+    return 'Gebruik alleen korte en lange klanken en de klanken ie, eu, ui en oe.';
   }
   const forms = [
     ['klankmix','Klanken oefenen: gecombineerd werkblad','Klank opschrijven, ontbrekende klank invullen en waar mogelijk het afwijkende woord zoeken',8],
@@ -133,7 +155,7 @@
     ['prenten','Lidwoord en woord bij een prent','Schrijf de of het en het gekozen woord bij de prent',6],
     ['bedek','Kijk, bedek, schrijf en kijk na','Oefen je gekozen woorden in drie schrijfrondes',6],
     ['tafereel','Hele zinnen schrijven bij een prent','Kies één of meer kijkprenten. Bij elke prent horen drie vragen.',3],
-    ['zelfzin','Kies een prent en schrijf een zin','Leerlingen kiezen uit elke rij een prent en schrijven zelf een zin',2],
+    ['zelfzin','Schrijf een zin bij elke prent','Zes prenten met elk twee schrijflijnen, drie prenten per blad',6],
     ['volgorde','Woorden in de juiste volgorde','Orden de woorden en schrijf een volledige zin',4],
     ['leestekens','Punt, vraagteken en uitroepteken','Kies het juiste teken op het einde van de zin',6],
     ['dialoog','Soorten zinnen en een korte dialoog','Herken de zinsoort en vul de eindtekens in een gesprekje in',6]
@@ -263,7 +285,7 @@
       const prenten=prentKeuzes(b.klankgroep);
       Object.assign(b,JSON.parse(JSON.stringify(prenten[opties.prent] || Object.values(prenten)[0])));
     }
-    if (id === 'zelfzin') b.prenten=zinPrenten[b.klankgroep].map(([groep,woord,antwoord])=>({src:prentPad(groep,woord),antwoord}));
+    if (id === 'zelfzin') b.prenten=zinPrenten[b.klankgroep].map(([groep,woord,antwoord])=>({src:prentPad(groep,woord),antwoord:schrijfZin(antwoord,opties)}));
     if (id === 'klankzin' || id === 'woordzin') {
       b.rijen=keuzeRijen(id,alle).slice(0,n);
       if (!b.rijen.length) throw new Error('Kies bij Woorden ook woorden waarvoor een passende keuzezin bestaat, zoals kat, maan, boot of bus.');
@@ -281,15 +303,11 @@
     if (id === 'leestekens') b.vragen = [
       ['Waar is mijn boek','?'],['Mijn jas hangt aan de kapstok','.'],['Pas op voor die bal','!'],
       ['Kom je morgen spelen','?'],['Ik eet graag soep','.'],['Hoera, we winnen','!']];
-    if (id === 'volgorde') b.vragen = [
-      ['jij / een / Wil / koek?','Wil jij een koek?'],['zit / de / De / op / kat / mat.','De kat zit op de mat.'],
-      ['het / Waar / boek? / is','Waar is het boek?'],['boom. / mus / in / De / zit / de','De mus zit in de boom.']];
-    if (id === 'volgorde' && b.klankgroep==='kort-lang') b.vragen=[
-      ['zit / de / De / op / kat / mat.','De kat zit op de mat.'],['boom. / mus / in / De / zit / de','De mus zit in de boom.'],
-      ['bank. / op / De / zit / man / de','De man zit op de bank.'],['het / kip / De / op / staat / hok.','De kip staat op het hok.']];
-    if (id === 'volgorde' && b.klankgroep==='aai-ooi-oei') b.vragen=[
-      ['zee. / haai / De / in / zwemt / de','De haai zwemt in de zee.'],['ligt / Daar / hooi.','Daar ligt hooi.'],
-      ['een / roei / boot. / Ik / in','Ik roei in een boot.'],['de / Ik / bal. / gooi','Ik gooi de bal.']];
+    if (id === 'volgorde') b.vragen=volgordeZinnen[b.klankgroep].map(([zin,volgorde])=>{
+      const antwoord=schrijfZin(zin,opties);
+      const woorden=antwoord.split(' ');
+      return [volgorde.map(i=>woorden[i]).join(' / '),antwoord];
+    });
     return b;
   }
   function afbeelding(w) { return window.SpellingAfbHelper.html(w,{grootte:112,graad:1}); }
@@ -322,10 +340,10 @@
     prenten:['Kijk naar de prent.','Schrijf de of het en het woord op.','Kijk het woord nog eens goed na.'],
     bedek:['Lees het woord goed en dek dan af.','Schrijf het woord op. Dek ook de vorige pogingen af.','Kijk de woorden goed na.'],
     tafereel:['Lees de vraag.','Schrijf het antwoord in een zin.'],
-    zelfzin:['Kies uit elke rij een prent.','Schrijf een zin.'],
+    zelfzin:['Kijk naar elke prent.','Bedenk en schrijf bij elke prent één zin.','Is je zin lang? Schrijf verder op de tweede lijn.'],
     leestekens:['Lees elke zin.','Vul een punt, vraagteken of uitroepteken in: . ? !'],
     dialoog:['Schrijf het juiste leesteken bij elke zinsoort.','Lees het gesprekje. Vul de leestekens in.'],
-    volgorde:['Zet de woorden in de juiste volgorde.','Schrijf de zin op.']
+    volgorde:['Lees de woorden.','Zet de woorden in de juiste volgorde.','Schrijf de hele zin op.']
   };
   function inhoud(b,opl,cfg) {
     const ws=b.woorden;
@@ -357,7 +375,10 @@
       }).join('');
       case 'prenten': return `<div class="to-prenten">${ws.map(w=>`<div>${afbeelding(w)}${lijn(`${w.lidwoord} ${w.tekst}`,opl,cfg)}</div>`).join('')}</div>`;
       case 'tafereel': return (b.lossePrenten ? b.vragen.map(([q,a,src],i)=>`<div class="to-prentvraag">${lossePrent(src, `Prent ${i+1}`)}<div>${vragen([[q,a]],opl,cfg)}</div></div>`).join('') : `<img class="to-tafereel" src="${esc(b.src)}" alt="${esc(b.naam)}">${vragen(b.vragen,opl,cfg)}`)+(opl?'<small>Voorbeeldantwoorden; een andere juiste zin mag ook.</small>':'');
-      case 'zelfzin': return [0,3].map(start=>`<div class="to-zinrij"><div class="to-zinprenten">${b.prenten.slice(start,start+3).map((p,i)=>lossePrent(p.src, `Keuze ${i+1}`)).join('')}</div>${lijn(b.prenten[start].antwoord,opl,cfg)}${lijn('',false,cfg)}</div>`).join('')+(opl?'<small>Voorbeeldzin bij de eerste prent van elke rij. Een andere juiste zin bij een gekozen prent mag ook.</small>':'');
+      case 'zelfzin': return b.prenten.map((p,i)=>`<div class="to-zinrij">
+        ${lossePrent(p.src, `Prent ${i+1}`)}
+        <div>${lijn(p.antwoord,opl,cfg,520)}${lijn('',false,cfg,520)}</div>
+      </div>`).join('')+(opl?'<small>Dit zijn voorbeeldzinnen. Een andere zin die bij de prent en de gekozen klanken past, is ook goed.</small>':'');
       case 'leestekens': return b.vragen.map(([q,a])=>`<div class="to-tekenzin">${esc(q)} <span class="to-tekenvak">${opl?esc(a):''}</span></div>`).join('');
       case 'dialoog': return [['Een zin die iets vertelt','.'],['Een zin die iets vraagt','?'],['Een zin die iets roept','!']].map(([q,a])=>`<div class="to-tekenzin">${q} <span class="to-tekenvak">${opl?a:''}</span></div>`).join('')+'<p>Vul de eindtekens in.</p>'+[['Mila: Dag Noor','!'],['Noor: Ga je mee naar het park','?'],['Mila: Ja, dat is leuk','!']].map(([q,a])=>`<div class="to-tekenzin">${q} <span class="to-tekenvak">${opl?a:''}</span></div>`).join('')+(opl?'<small>Bij “Dag Noor” en “Ja, dat is leuk” kan ook een punt.</small>':'');
       case 'volgorde': return vragen(b.vragen,opl,cfg);
@@ -407,17 +428,23 @@
     const b=maakBlok(id,ids?.length ? gekozen.filter(w=>ids.includes(w.categorie)) : gekozen,o);
     const heeftTwee=b.woorden.some(w=>soort(w.tekst)===2);
     const title=id==='klinkers'&&!heeftTwee?'Klinker opschrijven':forms.find(f=>f.id===id).naam;
-    const doel = id==='symbolen' ? 'Je oefent de ontbrekende klank in een woord bij een prent.'
+    const zinOefening=id==='zelfzin'||id==='volgorde';
+    const doel = zinOefening ? zinOpdracht(b.klankgroep)
+      : id==='symbolen' ? 'Je oefent de ontbrekende klank in een woord bij een prent.'
       : id==='invulzin' ? 'Je vult elke zin aan met een woord uit het kader.'
       : id==='klinkers' ? 'Je zoekt de klank in elk woord.'
       : id==='verbinden' ? 'Je maakt woorden door het begin met het einde te verbinden.'
       : id==='woordzin' ? 'Je oefent het verschil tussen korte en lange klanken.'
       : id==='klankzin' ? 'Je kiest tussen een korte en een lange klank.' : '';
-    const stappen=id==='klinkers'&&!heeftTwee?['Lees het woord.','Schrijf alleen de klinker.']:opdrachten[id];
+    const stappen=id==='klinkers'&&!heeftTwee?['Lees het woord.','Schrijf alleen de klinker.']: [...opdrachten[id]];
+    if(zinOefening) {
+      if(o.zinHoofdletter) stappen.push('Begin elke zin met een hoofdletter.');
+      if(o.zinLeesteken) stappen.push('Zet een leesteken aan het einde van elke zin.');
+    }
     return `<div class="werkblad to-blad lijnhoogte-${esc(cfg.lijnhoogte)}" data-oefenvorm="${id}" ${niveaus[id]?`data-niveau="${niveaus[id]}"`:''}>
       <div class="ov01-header"><div class="ov01-naam-rij"><span>Naam:</span><span class="ov01-lijn-naam"></span><span>Datum:</span><span class="ov01-lijn-datum"></span></div>
-      <h2 class="ov01-titel">${esc(title)}${opl?'<span class="oplossingen-badge">OPLOSSINGEN</span>':''}</h2></div>
-      ${id==='klankmix'?'':`<div class="ov01-stappen"><div class="ov01-stappen-label">Opdracht:</div>${doel?`<div class="spelling-opdracht-doel">${doel}</div>`:''}${[...stappen,...(b.klankgroep?[zinOpdracht(b.klankgroep)]:[])].map(t=>`<div class="ov01-stap-rij"><span class="ov01-vakje"></span><span>${esc(t)}</span></div>`).join('')}</div>`}
+      <h2 class="ov01-titel">${esc(title)}${opl?'<span class="oplossingen-badge">'+(id==='zelfzin'?'VOORBEELDZINNEN':'OPLOSSINGEN')+'</span>':''}</h2></div>
+      ${id==='klankmix'?'':`<div class="ov01-stappen"><div class="ov01-stappen-label">Opdracht:</div>${doel?`<div class="spelling-opdracht-doel">${doel}</div>`:''}${[...stappen,...(!zinOefening && b.klankgroep?[zinOpdracht(b.klankgroep)]:[])].map(t=>`<div class="ov01-stap-rij"><span class="ov01-vakje"></span><span>${esc(t)}</span></div>`).join('')}</div>`}
       <div class="to-inhoud">${inhoud(b,opl,cfg)}</div><div class="ov01-voettekst">www.jufzisa.be — Juf Zisa's spellinggenerator</div></div>`;
   }
   function instellingen(id,state) {
@@ -427,7 +454,10 @@
     if(['zelfzin','volgorde'].includes(id)) {
       const groep=zinGroep(state.klankgroep);
       const keuze=`<div class="zb-oef-rij"><label for="klanken-g1-${id}">Welke klanken?</label><select id="klanken-g1-${id}" class="zb-zin-klankgroep" data-oef="g1-${id}">${Object.entries(zinKlanken).map(([key,label])=>`<option value="${key}" ${key===groep?'selected':''}>${label}</option>`).join('')}</select></div>`;
-      return keuze+`<p class="zb-oef-info">${id==='zelfzin'?'Twee rijen met telkens drie prenten. De leerling kiest uit elke rij één prent.':'De zinnen passen bij de gekozen klanken.'}</p>`;
+      const vinkje=(key,label)=>`<div class="zb-oef-rij"><label class="zb-oef-toggle">
+        <input type="checkbox" class="zb-zin-optie" data-oef="g1-${id}" value="${key}" ${state[key]===true?'checked':''}>
+        <span>${label}</span></label></div>`;
+      return keuze+vinkje('zinHoofdletter','Hoofdletters gebruiken')+vinkje('zinLeesteken','Leestekens gebruiken')+`<p class="zb-oef-info">${id==='zelfzin'?'Zes prenten, drie per blad. Bij elke prent staan twee schrijflijnen voor één zin.':'De zinnen passen bij de gekozen klanken.'}</p>`;
     }
     if(eigenInhoud.has(id)) return '<p class="zb-oef-info">Deze oefening gebruikt vaste, eenvoudige zinnen bij het gekozen doel.</p>';
     return `<div class="zb-oef-rij"><label for="aantal-g1-${id}">Aantal ${id==='buitenbeentje'?'rijen':'woorden'}:</label><input id="aantal-g1-${id}" type="number" class="zb-oef-aantal" data-oef="g1-${id}" min="${id==='verbinden'?3:id==='sorteren'?2:1}" max="${def.max}" value="${state.aantal || def.max}"></div><p class="zb-oef-info">Gebruikt passende woorden uit jouw selectie bij stap 2 (maximaal ${def.max}${id==='buitenbeentje'?' rijen':''}).</p>`;

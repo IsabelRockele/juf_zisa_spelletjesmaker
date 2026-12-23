@@ -47,6 +47,11 @@
 .to-prentvraag>img{display:block;width:auto;height:auto;max-width:100%;max-height:40mm;margin:auto}
 .to-prentvraag .to-vraag{margin:0}
 .to-zinrij{margin-bottom:8mm;break-inside:avoid}
+.to-zinrij:has(>img,>.woord-prent-met-tekst){display:grid;grid-template-columns:34mm minmax(0,1fr);align-items:center;gap:6mm;min-height:44mm}
+.to-zinrij .woord-prent-bijschrift{display:none}
+.to-zinrij .woord-prent-beeld{width:100%}
+.to-zinrij>img{display:block;max-width:100%;max-height:34mm;margin:auto}
+.to-zinrij>div>.to-lijn+.to-lijn{margin-top:4px}
 .to-zinprenten{display:flex;justify-content:space-around;align-items:center;gap:6mm;margin-bottom:3mm}
 .to-zinprenten img{width:auto;height:auto;max-width:44mm;max-height:36mm}
 .to-zinprenten>.woord-prent-met-tekst{flex:0 1 44mm;min-width:0}

@@ -213,6 +213,11 @@ window.SpellingBundel = {
         subOpties.klankgroep = oef.klankgroep || "kort-lang-twee";
       }
 
+    if (oef.id === "g1-zelfzin" || oef.id === "g1-volgorde") {
+      subOpties.zinHoofdletter = oef.zinHoofdletter === true;
+      subOpties.zinLeesteken = oef.zinLeesteken === true;
+    }
+
     // OV02-specifiek: plaatje-toggle uit zijbalk-state
     if (oef.id === "ov02") {
       subOpties.metPlaatje = oef.metPlaatje === true;

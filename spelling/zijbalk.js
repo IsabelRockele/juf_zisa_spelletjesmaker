@@ -1313,6 +1313,13 @@ window.SpellingZijbalk = (function() {
           }
         }
       }
+      else if (e.target.matches(".zb-zin-optie")) {
+        const state = _getOrCreateState(e.target.dataset.oef);
+        if (state && ["zinHoofdletter", "zinLeesteken"].includes(e.target.value)) {
+          state[e.target.value] = e.target.checked;
+          bewaarState();
+        }
+      }
       else if (e.target.matches(".zb-zin-klankgroep")) {
         const state = _getOrCreateState(e.target.dataset.oef);
         const api = window.SpellingThemaOefeningen;

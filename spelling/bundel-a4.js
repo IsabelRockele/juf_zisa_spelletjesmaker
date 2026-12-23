@@ -150,6 +150,11 @@ window.SpellingA4 = (() => {
     if (werk.length !== antwoorden.length) return;
     item.a4 = werk.map((blad,i) => paar(blad, antwoorden[i]));
     for (const deel of item.a4) {
+      // Alle zes de prenten behouden, met twee schrijflijnen per prent.
+      if (deel.bronnen[0].matches('[data-oefenvorm="zelfzin"]') && deel.regels.length) {
+        deel.capaciteit = 3;
+        continue;
+      }
       // Neem de drukste van opgave en antwoord als grens voor één vel.
       let aantal = deel.actief.length;
       if (aantal > 1 && !deel.bronnen[0].querySelector(".pagina-break-voor")) {
