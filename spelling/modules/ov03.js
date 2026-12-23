@@ -229,7 +229,7 @@ window.SpellingModules.ov03 = {
         }
         poolDitNiveau = metAfb;
       }
-      const woorden = this._kiesWoorden(poolDitNiveau, aantalVoor(niveau));
+      const woorden = o.volgorde || this._kiesWoorden(poolDitNiveau, aantalVoor(niveau));
       return this._renderEenBlad(niveau, woorden, lijntype, lijnhoogte, ondertitel, metAntwoorden);
     }).join("");
   },

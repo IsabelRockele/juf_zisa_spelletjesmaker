@@ -346,10 +346,14 @@
   window.SpellingModules=window.SpellingModules || {};
   for(const f of forms) window.SpellingModules['g1-'+f.id]={
     naam:f.naam,...(!['code','verbinden'].includes(f.id)?{graad:1}:{}),gebruiktEigenOefeninhoud:eigenInhoud.has(f.id)||f.id==='buitenbeentje',
+    // Het oude, verborgen instellingenpaneel wordt bij heropenen nog aangeroepen.
+    // Deze vormen tonen hun instellingen al in stap 3 van de zijbalk.
+    oefenvormenPerNiveau:{},
+    renderInstellingen(){return '';},
     genereerBlad(opties,opl){return render(f.id,opties,opl);}
   };
-  // Oude modules blijven beschikbaar voor reeds opgeslagen bundels.
-  const definities=forms.filter(f=>!['klinkers','symbolen','buitenbeentje','prenten','bedek'].includes(f.id)).map(f=>({id:'g1-'+f.id,label:f.naam,korteUitleg:f.uitleg,
+  // pastBijDoelen bepaalt welke vormen bij de gekozen woorden passen.
+  const definities=forms.map(f=>({id:'g1-'+f.id,label:f.naam,korteUitleg:f.uitleg,
     niveaus:niveaus[f.id]?[niveaus[f.id]]:[],...(!['code','verbinden'].includes(f.id)?{graad:1}:{}),defaultAantal:f.max,thema:f.id,
     ...(['tafereel','zelfzin','volgorde'].includes(f.id)?{enkelVoor:['zinnen-klankzuiver']}:{})}));
   window.SpellingThemaOefeningen={maakBlok,forms,scenes,zinKlanken,prentKeuzes,definities,pastBijDoelen,instellingen};

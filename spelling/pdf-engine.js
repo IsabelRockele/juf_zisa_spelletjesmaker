@@ -7,7 +7,7 @@
 
 window.SpellingPDF = {
 
-  bewaarPDF: function(element, opties) {
+  verdeelPaginas: function(element) {
     // De PDF-marge geldt op iedere pagina, ook na een automatische rijovergang.
     const margeMM = 10;
     const margePx = margeMM * 96 / 25.4;
@@ -66,6 +66,12 @@ window.SpellingPDF = {
         }
       }
     });
+    element.querySelectorAll(".werkblad[data-bundel-a4]").forEach(blad => window.SpellingA4.indeel(blad, margeMM));
+    return margeMM;
+  },
+
+  bewaarPDF: function(element, opties) {
+    const margeMM = this.verdeelPaginas(element);
     const exportOpties = { ...opties, margin: [margeMM, 0, margeMM, 0] };
     let canvas;
     let paginaHoogte;
@@ -109,6 +115,10 @@ window.SpellingPDF = {
     }));
     if (document.fonts) await document.fonts.ready;
 
+    this.groepeerRijen(element);
+  },
+
+  groepeerRijen: function(element) {
     // Een html2pdf-pagebreak-spacer mag geen losse gridcel worden.
     // Groepeer complete rijen binnen de exportkloon in verplaatsbare blokken.
     element.querySelectorAll(".ov03-rooster-2kol, .to-prenten, .to-codewoorden").forEach(grid => {

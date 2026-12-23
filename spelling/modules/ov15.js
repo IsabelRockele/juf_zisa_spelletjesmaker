@@ -111,7 +111,7 @@
         const wissels = { eau: ["oo", "o"], ette: ["et", "ete"], oir: ["oor", "or"], age: ["aazje", "asje"], tion: ["sion", "sjon"], gn: ["nj", "n"], ai: ["ei", "ij"], au: ["ou", "auw"], ou: ["au", "ouw"], ch: ["sj", "s"], ck: ["k", "kk"], ey: ["ij", "ie"], y: ["ie", "i"], zz: ["z", "s"], gh: ["g", "ch"], ao: ["au", "o"], io: ["ijo", "ieo"], oe: ["u", "ou"], ee: ["ie", "e"] };
         bron = [juist, ...(wissels[juist] || [juist.slice(0, 1), juist + juist.slice(-1)])];
       }
-      return [...new Set([juist, ...bron])].slice(0, 3).sort(() => Math.random() - 0.5);
+      return [...new Set([juist, ...bron])].slice(0, 3).sort(() => (window.SpellingA4?.lot() ?? Math.random()) - 0.5);
     },
     _markeer(w, toon) {
       const f = this._focus(w);

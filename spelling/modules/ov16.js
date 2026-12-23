@@ -40,7 +40,7 @@
     const kandidaten = [w.stam, w.stam.endsWith("t") ? w.stam : w.stam + "t", w.tekst];
     return kandidaten.find(x => x !== juist) || w.stam;
   }
-  function shuffle(a) { return [...a].sort(() => Math.random() - 0.5); }
+  function shuffle(a) { return [...a].sort(() => (window.SpellingA4?.lot() ?? Math.random()) - 0.5); }
   function varieer(lijst, sleutel, aantal, oplossingen) {
     if (!lijst.length) return [];
     const staat = window.__zisaWerkwoordVariatie || (window.__zisaWerkwoordVariatie = { volgende: {}, laatste: {} });

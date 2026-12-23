@@ -127,7 +127,7 @@ window.SpellingBundel = {
         // categorie-items bepalen alleen welke regels of tekens geoefend
         // worden en zijn dus geen woorden die geteld moeten worden.
         const gebruiktEigenOefeninhoud = oef.id === "ov13" || oef.id === "ov14" || module.gebruiktEigenOefeninhoud === true;
-        if (!gebruiktEigenOefeninhoud && gevraagd > uniekBeschikbaar && window.SpellingDedup) {
+        if (oef.id !== "ov03" && !gebruiktEigenOefeninhoud && gevraagd > uniekBeschikbaar && window.SpellingDedup) {
           const naam = (module.naam || oef.id)
             + " " + (niveau.charAt(0).toUpperCase() + niveau.slice(1));
           window.SpellingDedup.toonTekortMelding(gevraagd, uniekBeschikbaar, naam);
@@ -145,7 +145,9 @@ window.SpellingBundel = {
         };
 
         try {
+          if (item.categorie === "ov03") this._startLetterblad(item);
           item.html = this._renderItemHTML(item, false);
+          window.SpellingA4.start(item, this);
           this.items.push(item);
           aantalToegevoegd++;
         } catch (e) {
@@ -313,6 +315,7 @@ window.SpellingBundel = {
     };
     item.html = this._renderItemHTML(item, false);
 
+    window.SpellingA4.start(item, this);
     this.items.push(item);
     this._renderPreview();
     this._updateUI();
@@ -387,6 +390,108 @@ window.SpellingBundel = {
     this._exporteerPDF(bundelHTML, niveauFilter, metAntwoorden);
   },
 
+  // Meet buiten de geschaalde preview, met dezelfde A4-breedte en rijen als bij export.
+  _letterPaginas(html) {
+    const meetvak = document.createElement("div");
+    meetvak.style.cssText = "position:absolute;left:-99999px;top:0;width:21cm;visibility:hidden";
+    meetvak.innerHTML = html;
+    document.body.append(meetvak);
+    try {
+      window.SpellingSchrijflijnen?.tekenAlle(meetvak);
+      window.SpellingPDF.groepeerRijen(meetvak);
+      window.SpellingPDF.verdeelPaginas(meetvak);
+      return [...meetvak.querySelectorAll(".ov03-blad")];
+    } finally {
+      meetvak.remove();
+    }
+  },
+
+  _startLetterblad(item) {
+    const module = window.SpellingModules.ov03;
+    const opties = item.opties.ov03;
+    const pool = item.niveau === "basis"
+      ? window.SpellingDedup.filterMetAfbeelding(item.gekozenWoordenSnapshot)
+      : item.gekozenWoordenSnapshot;
+    if (!pool.length) return;
+    module._seed = item.seed;
+    item.letterPool = module._kiesWoorden(pool, pool.length);
+    opties.volgorde = item.letterPool.slice(0, opties.aantalWoorden);
+    // Alleen bij aanmaken automatisch inpassen. Een handmatig toegevoegd woord blijft staan.
+    while (opties.volgorde.length > 1) {
+      const bladen = this._letterPaginas(this._renderItemHTML(item, false));
+      if (bladen.length <= 1) break;
+      const passend = bladen[0].querySelectorAll(".ov03-cel").length;
+      opties.volgorde.length = Math.max(1, Math.min(passend, opties.volgorde.length - 1));
+    }
+    opties.aantalWoorden = opties.volgorde.length;
+  },
+
+  _toonLetterblad(wrap, item) {
+    const volgorde = item.opties.ov03.volgorde;
+    const bron = wrap.querySelector(".ov03-blad");
+    const bladen = this._letterPaginas(bron.outerHTML);
+    bron.remove();
+    wrap.classList.add("letter-preview");
+    const balk = document.createElement("div");
+    balk.className = "letter-balk";
+    const teller = document.createElement("strong");
+    teller.setAttribute("role", "status");
+    teller.textContent = volgorde.length + (volgorde.length === 1 ? " woord" : " woorden")
+      + (bladen.length === 1 ? " op 1 A4" : " op " + bladen.length + " A4’s");
+    const plus = wrap.querySelector(".bundel-item-plus-knop");
+    plus.disabled = volgorde.length >= item.letterPool.length;
+    plus.classList.toggle("is-uitgegrijsd", plus.disabled);
+    plus.textContent = "+ 1 woord erbij";
+    plus.title = plus.disabled ? "Alle gekozen woorden zijn gebruikt" : "Voeg een woord uit je selectie toe";
+    const min = document.createElement("button");
+    min.type = "button";
+    min.textContent = "− 1 woord";
+    min.disabled = volgorde.length <= 1;
+    min.title = "Verwijder het laatste woord";
+    min.onclick = () => this._bewerkLetterblad(item, volgorde.at(-1).tekst);
+    balk.append(teller, min, plus);
+    wrap.prepend(balk);
+    const tip = document.createElement("div");
+    tip.className = "letter-tip";
+    tip.textContent = plus.disabled ? "Alle gekozen woorden zijn gebruikt. Klik op × bij een woord om het weg te halen."
+      : "Klik op × bij een woord om het weg te halen.";
+    wrap.insertBefore(tip, balk.nextSibling);
+    bladen.forEach((blad, i) => {
+      const pagina = document.createElement("div");
+      pagina.className = "letter-a4";
+      if (bladen.length > 1) {
+        const label = document.createElement("div");
+        label.className = "letter-paginanummer";
+        label.textContent = "Pagina " + (i + 1) + " van " + bladen.length;
+        wrap.append(label);
+      }
+      blad.querySelectorAll(".rij-verwijder-knop").forEach(knop => {
+        knop.setAttribute("aria-label", "Verwijder " + knop.dataset.woord);
+      });
+      pagina.append(blad);
+      wrap.append(pagina);
+    });
+  },
+
+  _bewerkLetterblad(item, tekst) {
+    const opties = item.opties.ov03;
+    const lijst = opties.volgorde;
+    if (tekst !== undefined) {
+      if (lijst.length === 1) {
+        if (confirm("Dit is het laatste woord. Werkblad helemaal verwijderen?")) this.verwijder(item.id);
+        return;
+      }
+      opties.volgorde = lijst.filter(w => w.tekst !== tekst);
+    } else {
+      const nieuw = item.letterPool.find(w => !lijst.includes(w));
+      if (!nieuw) return;
+      lijst.push(nieuw);
+    }
+    opties.aantalWoorden = opties.volgorde.length;
+    item.html = this._renderItemHTML(item, false);
+    this._renderPreview();
+  },
+
   /* === Render alle items in preview === */
   _renderPreview: function() {
     const preview = document.querySelector("#preview");
@@ -444,6 +549,11 @@ window.SpellingBundel = {
         </div>`;
     }
     preview.innerHTML = html;
+    preview.querySelectorAll(".bundel-item-wrap").forEach((wrap, i) => {
+      const item = this.items[i];
+      if (item.letterPool) this._toonLetterblad(wrap, item);
+      else if (item.a4) window.SpellingA4.toon(wrap, item, this);
+    });
 
     // Teken canvases
     if (window.SpellingSchrijflijnen) {
@@ -515,9 +625,15 @@ window.SpellingBundel = {
       return;
     }
     huidigeWoorden[index] = uniek[Math.floor(Math.random() * uniek.length)];
+    if (item.a4) {
+      window.SpellingA4.vervangPrent(item,woordTekst,huidigeWoorden[index],this);
+      return;
+    }
     item.gekozenWoordenSnapshot = JSON.parse(JSON.stringify(huidigeWoorden));
     item.opties.ov01.woordVolgorde = huidigeWoorden.map(w => w.tekst);
+    delete item.a4;
     item.html = this._renderItemHTML(item, false);
+    window.SpellingA4.start(item, this);
     this._renderPreview();
   },
 
@@ -525,6 +641,7 @@ window.SpellingBundel = {
   voegEenWoordToe: function(itemId) {
     const item = this.items.find(i => i.id === itemId);
     if (!item) return;
+    if (item.letterPool) return this._bewerkLetterblad(item);
     
     const cat = item.categorie;
     const modOpties = item.opties[cat];
@@ -581,6 +698,7 @@ window.SpellingBundel = {
   verwijderWoordVanItem: function(itemId, woordTekst) {
     const item = this.items.find(i => i.id === itemId);
     if (!item) return;
+    if (item.letterPool) return this._bewerkLetterblad(item, woordTekst);
     
     const cat = item.categorie;
     const modOpties = item.opties[cat];
@@ -622,6 +740,7 @@ window.SpellingBundel = {
   /* === Render de HTML voor één bundel-item, met snapshot tijdelijk in plaats
        van de globale woordenpool === */
   _renderItemHTML: function(item, metAntwoorden) {
+    if (item.a4) return window.SpellingA4.bouw(item, metAntwoorden ? 1 : 0);
     const module = window.SpellingModules?.[item.categorie];
     if (!module) return "";
     module._seed = item.seed;
@@ -637,7 +756,7 @@ window.SpellingBundel = {
       : null;
     
     try {
-      const html = module.genereerBlad(item.opties, metAntwoorden);
+      const html = window.SpellingA4.metSeed(item.seed, () => module.genereerBlad(item.opties, metAntwoorden));
       return window.SpellingKlank.voegOpdrachtDoelToe(html, item.opties,
         window._weekdictee_gekozenWoorden || [], item.gekozenCategorieIdsSnapshot);
     } finally {

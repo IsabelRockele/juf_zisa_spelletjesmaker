@@ -237,7 +237,7 @@ window.SpellingAfleiders = (function() {
     const k = [...opties];
     // willekeurig 2 selecteren
     if (k.length <= 2) return k;
-    k.sort(() => Math.random() - 0.5);
+    k.sort(() => (window.SpellingA4?.lot() ?? Math.random()) - 0.5);
     return k.slice(0, 2);
   }
 
@@ -272,7 +272,7 @@ window.SpellingAfleiders = (function() {
       
       // Mix juiste + fouten in willekeurige volgorde
       const alle = [woord, ...gekozenFouten];
-      alle.sort(() => Math.random() - 0.5);
+      alle.sort(() => (window.SpellingA4?.lot() ?? Math.random()) - 0.5);
       return alle;
     },
     

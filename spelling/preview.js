@@ -55,6 +55,12 @@ window.SpellingPreviewSchaal = {
         doel.style.height = `${volleHoogte * schaal}px`;
         doel.style.marginLeft = "auto";
         doel.style.marginRight = "auto";
+        // Een breed A4 wordt bij een smal paneel anders rond het verkeerde midden geschaald.
+        if (doel.classList.contains("letter-preview")) {
+          doel.style.transformOrigin = "top left";
+          doel.style.marginLeft = Math.max(0, (beschikbareBreedte - volleBreedte * schaal) / 2) + "px";
+          doel.style.marginRight = "0";
+        }
       });
     });
   }

@@ -7334,3 +7334,56 @@ body.hb-bewerk-aan .hb-item-toevoeg-balk {
   padding: 8px 14px;
   margin-bottom: 12px;
 }
+
+/* Alleen de interactieve voorvertoning van Letters door elkaar. */
+#preview .letter-preview { width:21cm; color:#20413f; }
+.letter-balk { display:flex; align-items:center; gap:10px; padding:4px 48px 4px 0; font-size:19px; }
+.letter-balk strong { margin-right:auto; }
+.letter-balk button, .letter-balk .bundel-item-plus-knop {
+  position:static; padding:10px 16px; border:1px solid #236653;
+  background:white; color:#205c4e; border-radius:12px; font:inherit; font-weight:600;
+  box-shadow:none; cursor:pointer;
+}
+.letter-balk .bundel-item-plus-knop { background:#20644f; color:white; }
+.letter-balk button:enabled:hover { background:#113e32; color:white; transform:none; }
+.letter-balk button:disabled { background:#e5ebe9; border-color:#bccac5; color:#51605b; cursor:default; }
+.letter-preview .bundel-item-verwijder-knop { top:9px; right:0; }
+.letter-tip, .letter-paginanummer { font-size:17px; padding:6px 0 12px; }
+.letter-paginanummer { text-align:center; font-weight:bold; }
+.letter-a4 { width:21cm; height:29.7cm; box-sizing:border-box; padding-top:10mm; background:white;
+  box-shadow:0 2px 9px #132f3429; }
+.letter-a4 + .letter-paginanummer { margin-top:22px; }
+#preview .letter-a4 .ov03-cel .rij-verwijder-knop {
+  opacity:1; top:5px; left:5px; right:auto; width:30px; height:30px; font-size:17px;
+}
+#preview .letter-a4 .ov03-cel:hover .rij-verwijder-knop,
+#preview .letter-a4 .rij-verwijder-knop:focus-visible { background:#ad3333; color:white; }
+
+/* De A4-rand hoort alleen bij het voorbeeld. De PDF voegt de marge zelf toe. */
+.bundel-papier { position:relative; width:21cm; margin:0 auto; background:white; }
+.bundel-papier > .werkblad[data-bundel-a4] {
+  margin:0!important; box-shadow:none!important; position:absolute!important;
+  top:0; left:0; width:21cm!important; box-sizing:border-box;
+}
+.bundel-papier + .bundel-papier, .werkblad + .bundel-papier,
+.bundel-papier + .werkblad { break-before:page; page-break-before:always; }
+.bundel-voorbeeld .letter-a4 + .letter-balk { margin-top:28px; }
+.bundel-voorbeeld .letter-balk button:last-child:enabled { background:#20644f; color:white; }
+.bundel-voorbeeld [data-a4-rij] { position:relative; }
+.bundel-voorbeeld .a4-verwijder {
+  position:absolute; top:0; right:-32px; width:28px; height:28px; padding:0;
+  color:#a32525; border:1px solid #c47474; border-radius:50%; background:white;
+  font:700 19px/1 sans-serif; z-index:6; cursor:pointer;
+}
+.bundel-voorbeeld [data-a4-rij]:hover > .a4-verwijder,
+.bundel-voorbeeld .a4-verwijder:focus-visible { background:#a32525; color:white; }
+.bundel-voorbeeld :is(.ov01-cel,.ov07-cel,.ov09-basis-cel,.ov09-kern-cel,
+.ov11-kaart,.ov12-kaart,.ov15-kaart,.ov22-kaart,.ov28-kaart,.ov29-kaart,
+.ov30-kaart,.ov32-kaart,.ov35-kaart,.ov41-kaart,.g2-ov01-kern-cel,
+.to-prenten > div,.to-tweekolommen > div) > .a4-verwijder { right:0; top:-5px; }
+
+.bundel-voorbeeld .ov01-cel > .a4-verwijder { left:0; right:auto; }
+[data-bundel-a4] .ov11-sorteer:has(> section:nth-child(3):last-child) {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+[data-bundel-a4] .ov22-koppelen > div { margin-block:3px; padding-block:4px; }
