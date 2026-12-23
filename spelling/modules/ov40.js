@@ -26,8 +26,11 @@
     tafel:"Het bord staat op de ___.", appel:"Noor eet een rode ___.", vogel:"In de boom zingt een ___.", engel:"Boven in de kerstboom hangt een ___.", wortel:"Het konijn knabbelt aan een ___.", lepel:"Ik eet de soep met een ___.", winkel:"Mama koopt brood in de ___.", kabel:"De stekker zit aan een lange ___.", sleutel:"Met de ___ open ik de deur.", nagel:"Papa slaat een ___ in de plank.", dokter:"De ___ onderzoekt mijn zere keel.", vlinder:"Een kleurige ___ vliegt boven de bloemen.", vader:"Mijn ___ leest de krant.", moeder:"Mijn ___ maakt lekkere soep.", water:"Na het sporten drink ik ___.", boter:"Noor smeert ___ op haar boterham.", letter:"Elk woord bestaat uit minstens één ___.", meester:"De ___ geeft uitleg aan de klas.", bakker:"De ___ bakt verse broden.", havik:"Een ___ zweeft hoog boven het veld."
   };
 
-  function categorieen() {
-    const ids = window.SpellingZijbalk?.getAangevinkteCategorieIds?.() || [];
+  function categorieen(vastgelegdeIds) {
+    // Werkblad en antwoord gebruiken dezelfde doelen, ook na een andere selectie.
+    const ids = vastgelegdeIds?.length
+      ? vastgelegdeIds
+      : window.SpellingZijbalk?.getAangevinkteCategorieIds?.() || [];
     const data = window.SpellingWoordenbibliotheek?.graad2 || {};
     return ids.filter(id => data[id]?.hoofdgroep === "hoorwoord" && LABEL[id]);
   }
@@ -54,7 +57,7 @@
   function kiesGemengd(ids,aantal,sleutel,opl){const perCat=ids.map(id=>kies(woorden([id]),Math.ceil(aantal/ids.length)+1,`${sleutel}-${id}`,opl)),uit=[];for(let ronde=0;uit.length<aantal;ronde++){let toegevoegd=false;for(const lijst of perCat){if(lijst[ronde]&&uit.length<aantal){uit.push(lijst[ronde]);toegevoegd=true;}}if(!toegevoegd)break;}return uit;}
 
   function sorteren(cfg,opl){
-    const ids=categorieen(), groepen=[];
+    const ids=categorieen(window._spellingCategorieIdsSnapshot), groepen=[];
     for(let i=0;i<ids.length;i+=3)groepen.push(ids.slice(i,i+3));
     return groepen.map((deel,p)=>{
       const ws=deel.flatMap(id=>kies(woorden([id]),2,`ov40-${p}-${id}`,opl));

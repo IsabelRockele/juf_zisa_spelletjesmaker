@@ -105,3 +105,13 @@
 .to-scene-keuze .kijk-aantal{margin:8px 0 0;font-weight:700;color:#205d54}
 .to-scene-keuze .to-scene-kaarten img{height:134px}
 .to-scene-keuze .to-scene-kaarten input{accent-color:#206a5a}
+
+/* Geef aparte opdrachten meer ruimte dan de regels van één antwoord. */
+.to-mix-blok:not(:last-child) { margin-bottom: 30px; }
+.to-mix-blok small, .to-verbind-woorden + small, .to-verbind-extra small { margin-top: 22px; }
+.to-verbind { margin-block: 10px; }
+.to-verbind p { height: 32px; }
+.to-verbind-woorden { row-gap: 16px; }
+[data-kijkprent] .ov01-header { padding-top: 0; }
+.kijk-beeld { height: 360px; margin-block: 8px; }
+.kijk-vraag:has(+ .kijk-vraag) { margin-bottom: 10mm; }

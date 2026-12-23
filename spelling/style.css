@@ -7387,3 +7387,13 @@ body.hb-bewerk-aan .hb-item-toevoeg-balk {
   grid-template-columns:repeat(3,minmax(0,1fr));
 }
 [data-bundel-a4] .ov22-koppelen > div { margin-block:3px; padding-block:4px; }
+
+/* Houd de volgende opgave los van de onderste schrijflijn. */
+.ov04-eigen-zin + .ov04-eigen-zin { margin-top: 10mm; }
+.ov06-zinnen-lijst:has(> .ov06-zin-rij-basis) { gap: 24px; }
+.ov10-blad .ov10-ub-rooster { gap: 18px; margin-top: 0; }
+.ov10-blad .ov10-ub-inhoud { gap: 2px; }
+.ov10-blad .ov10-ub-rij:first-child { padding-top: 0; }
+.ov10-blad .ov10-ub-rij:last-child { padding-bottom: 0; border-bottom: none; }
+.ov40-blad .ov40-kolommen > div { min-height: 0; }
+.ov40-blad .ov40-extra-rooster { row-gap: 22px; }
