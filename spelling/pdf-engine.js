@@ -20,6 +20,52 @@ window.SpellingPDF = {
       blad.style.setProperty("padding-top", Math.max(0, boven - margePx) + "px", "important");
       blad.style.setProperty("padding-bottom", Math.max(0, onder - margePx) + "px", "important");
     });
+    // Letters door elkaar: verdeel de exportkloon vóór html2pdf spaties invoegt.
+    // Verplaats alleen complete rijen, met behoud van de getekende schrijflijnen.
+    element.querySelectorAll(".werkblad.ov03-blad").forEach(blad => {
+      const rooster = blad.querySelector(".ov03-rooster-2kol");
+      const voet = blad.querySelector(".ov01-voettekst");
+      if (!rooster || !voet) return;
+      const rijen = [...rooster.querySelectorAll(":scope > .spelling-pdf-rij")];
+      if (!rijen.length) return;
+
+      // Houd 3 mm speling voor afronding bij het omzetten naar canvaspixels.
+      const hoogte = (297 - 2 * margeMM - 3) * 96 / 25.4;
+      blad.style.setProperty("min-height", hoogte + "px", "important");
+      voet.style.bottom = "0";
+      const reserve = Math.ceil(voet.getBoundingClientRect().height) + 10;
+      blad.style.setProperty("padding-bottom", reserve + "px", "important");
+      // Behoud drie prentenrijen of vijf tekstrijen op de eerste pagina.
+      rijen.slice(0, -1).forEach(rij => { rij.style.marginBottom = "7px"; });
+      const extra = blad.querySelector(".ov01-uitbreiding-blok");
+      let pagina = blad;
+      let vakken = rooster;
+      function vervolg() {
+        const nieuw = blad.cloneNode(false);
+        nieuw.style.setProperty("padding-top", "10mm", "important");
+        vakken = rooster.cloneNode(false);
+        nieuw.append(vakken, voet.cloneNode(true));
+        pagina.after(nieuw);
+        pagina = nieuw;
+      }
+      function teLaag(blok) {
+        return blok.getBoundingClientRect().bottom - pagina.getBoundingClientRect().top > hoogte - reserve;
+      }
+      for (const rij of rijen) {
+        if (pagina !== blad) vakken.append(rij);
+        if (teLaag(rij) && (pagina === blad || rij.previousElementSibling)) {
+          vervolg();
+          vakken.append(rij);
+        }
+      }
+      if (extra) {
+        vakken.after(extra);
+        if (teLaag(extra)) {
+          vervolg();
+          vakken.after(extra);
+        }
+      }
+    });
     const exportOpties = { ...opties, margin: [margeMM, 0, margeMM, 0] };
     let canvas;
     let paginaHoogte;
