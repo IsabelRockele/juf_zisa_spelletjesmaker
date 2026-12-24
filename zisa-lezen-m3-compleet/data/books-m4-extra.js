@@ -93,4 +93,120 @@
       {title:'Wat leer je van het verhaal?', q:'Waarom past de laatste zin bij Muis?', focus:'Zelfs een klein dier kan een groot idee hebben.', a:['Muis wordt aan het eind veel groter.','Muis kan de stam alleen dragen.','Muis bedenkt hoe de stam kan rollen.'], correct:2, good:'Juist! Muis is klein, maar haar idee helpt iedereen.'}
     ]
   };
+
+// M4 · Twee verhalen van twaalf bladzijden voor midden tweede leerjaar.
+  // In de vragen tellen we vanaf bladzijde 1, de leesapp gebruikt een index vanaf 0.
+  const readingQuestion = (q, a, correct, hint, pageNumber) =>
+    choice(q, a, correct, hint, pageNumber == null ? undefined : pageNumber - 1);
+  const sea = 'm4-blauw-licht';
+  const post = 'm4-brief-draak';
+  const image = (id, n) => `images/${id}/${String(n).padStart(2, '0')}.png`;
+  function addBook(id, title, blurb, texts, tasks, endTask) {
+    const pages = texts.map((text, i) => ({
+      text, image:image(id, i + 1), ...(tasks[i + 1] ? {task:tasks[i + 1]} : {})
+    }));
+    window.ZISA_BOOKS.push({id, level:'M4', title, blurb, cover:image(id, 1), pages, endTask});
+  }
+  addBook(sea, 'Een lichtje voor oma', 'Milo zoekt een schat voor oma. Tussen de keien blinkt iets blauws.', [
+    'Morgen gaat Milo weer naar huis.\nVandaag is hij nog bij oma aan zee.\nZe lopen met een emmer langs de golven.\n‘Ik zoek een schat voor jou,’ zegt Milo.',
+    'Hij vindt een schelp met strepen.\n‘Is dat mijn schat?’ vraagt oma.\nMilo schudt zijn hoofd.\n‘Die is voor mij.’\nOma lacht en raapt wat witte stenen op.',
+    'Tussen de keien blinkt iets blauws.\nMilo gaat op zijn knieën zitten.\nIs het een steen uit een ring?\nOf een tand van een haai met kiespijn?',
+    '‘Oma, kijk eens naar die blauwe steen!’\nOma bekijkt hem van alle kanten.\n‘Dat is zeeglas, Milo.\nMisschien was het ooit een stuk van een fles.’',
+    '‘Maar glas heeft toch scherpe randjes?’\n‘Kijk wat de golven doen,’ zegt oma.\n‘Ze rollen het glas door zand en grind.\nZo slijten de scherpe randjes langzaam weg.’',
+    'Op het duin staat de vuurtoren.\nElke nacht draait zijn licht langs het raam.\nDan zwaait Milo vanuit zijn bed.\n‘Wie zwaait er morgen naar de toren, oma?’',
+    '‘Dat doe ik wel,’ zegt oma thuis.\nZe keert de emmer om op tafel.\nMilo ziet de stenen naast het glas.\nOpeens weet hij wat hij wil maken.',
+    'Oma haalt een donkerblauwe plank uit de kast.\nMilo legt de witte stenen in een kring.\nHij stapelt ze op elkaar en plakt ze vast.\nZo groeit er een toren op de plank.',
+    'Zijn schelp wordt het dak van de toren.\nHet blauwe glas komt vlak onder het dak.\nMaar tegen de stenen lijkt het bijna zwart.\n‘Mijn toren geeft geen licht!’',
+    'Milo houdt het glas voor het raam.\nNu straalt het als een blauwe ster.\nHij kijkt naar de plank en dan naar oma.\n‘Heb jij een zaklamp?’',
+    'Ze laten een gat vrij onder het dak.\nMilo plakt het glas voor het gat.\nOma schijnt van achteren met haar zaklamp.\nHet raam van de toren straalt!',
+    'Die avond staan er twee torens bij de zee.\nIn de verte zwaait de grote met zijn licht.\nOma knipt de zaklamp aan en uit.\n‘Zie je, Milo?\nNu kan ik terugzwaaien!’'
+  ], {
+    2:readingQuestion('Voor wie wil Milo de schelp houden?', ['voor oma','voor zichzelf','voor een vriend'], 1, 'Wat zegt Milo als oma naar haar schat vraagt?', 2),
+    4:readingQuestion('Wat heeft Milo tussen de keien gevonden?', ['een stukje glas','een ring','een tand'], 0, 'Lees hoe oma de vondst noemt.', 4),
+    6:readingQuestion('Wat doet Milo als het licht voorbij komt?', ['Hij sluit zijn ogen.','Hij roept oma.','Hij zwaait vanuit bed.'], 2, 'Lees de derde zin.', 6),
+    9:readingQuestion('Waarom is Milo nog niet blij met zijn toren?', ['Het dak valt eraf.','Er komt geen licht uit.','Hij mist een steen.'], 1, 'Wat zegt Milo over zijn toren?', 9),
+    11:readingQuestion('Waar houdt oma de zaklamp?', ['achter de toren','voor het raam','op het dak'], 0, 'Van welke kant komt het licht?', 11)
+  }, readingQuestion('Hoe kan oma nu terugzwaaien naar de toren?', ['Ze gooit een schelp in zee.','Ze zwaait met een plank.','Ze laat het blauwe licht knipperen.'], 2, 'Wat doet oma met de zaklamp?', 12));
+
+  addBook(post, 'Een brief zonder naam', 'Draak brengt de post rond. Op zijn laatste brief staat alleen een tekening.', [
+    'Draak brengt de post rond in het bos.\nHij kent elk nest en ieder hol.\nBij de brug haalt hij de laatste brief op.\n‘Even snel nog,’ bromt hij.',
+    'Maar op de brief staat geen naam.\nEr staat ook geen adres op.\nEr staat een tekening van een afgezaagde boom op.\n‘Een boomstronk!\nDat is een makkie.’',
+    'Draak loopt het pad af en blijft staan.\nLinks van hem staat een stronk.\nRechts ziet hij er nog een.\nEn bij de beek staat er een derde.',
+    'Hij klopt op de eerste stronk.\nEgel steekt zijn snuit naar buiten.\n‘Post voor jou?’ vraagt Draak.\n‘Nee, ik wacht op iets met slagroom.’\nHij likt zijn lippen af.',
+    'Op de tweede stronk zit Eekhoorn.\n‘Voor wie is die brief?’ vraagt Draak.\n‘Dat weet Muis bij de beek.\nEn haast je, straks is de taart op!’',
+    'Draak stapt van steen naar steen.\nHij houdt de brief hoog in de lucht.\nGeen spatje water komt op het papier.\nDan hoort hij iets zoemen.',
+    'Een hommel landt op zijn neus.\nMet zes kleine pootjes stapt hij heen en weer.\nHet kriebelt tot diep in de snuit van Draak.\n‘Niet nu,’ piept Draak.\n‘Niet…’',
+    '‘HATSJOE!’\nDe hommel zoeft weg.\nEen vlam schiet uit de bek van Draak.\nDraak klapt zijn bek dicht.\nMaar een hoek van de brief is zwart.',
+    'Bij de derde stronk zakt Draak op de grond.\nMuis komt haar huis uit.\n‘Ik heb je brief geschroeid,’ zucht hij.\n‘Kijk, de hoek is helemaal zwart.’',
+    'Muis vouwt de brief open.\n‘Die zwarte hoek is nieuw.\nMaar de rest heb ik zelf getekend!’\nOp de kaart staan een taart en een draak.\n‘Je moest hem bij jezelf bezorgen!’',
+    'Achter de stronk staat een tafel vol lekkers.\nEgel en Eekhoorn zijn er al.\n‘Hoera voor onze postbode!’ roepen ze.\n‘Vandaag breng je al een jaar de post rond!’',
+    'Op de taart staan drie kaarsjes.\n‘Wil jij ze aansteken?’ vraagt Muis.\nDraak neemt voor de zekerheid een lucifer.\n‘En wie blaast ze uit?’ vraagt Egel.\n‘Ik niet!’ roept Draak.\n‘Dan gaan ze weer aan!’'
+  ], {
+    2:readingQuestion('Wat ziet Draak op de brief?', ['een naam','een brug','een boomstronk'], 2, 'Kijk naar de tekening.', 2),
+    4:readingQuestion('Waar wacht Egel op?', ['iets met slagroom','een pakje','een warme jas'], 0, 'Waarom likt hij zijn lippen af?', 4),
+    6:readingQuestion('Waarom houdt Draak de brief zo hoog?', ['Hij wil beter zien.','De brief moet droog blijven.','Hij wil de weg wijzen.'], 1, 'Wat mag er niet op het papier komen?', 6),
+    8:readingQuestion('Hoe komt de zwarte hoek aan de brief?', ['Door modder.','Door een poot van de hommel.','Door het vuur van Draak.'], 2, 'Wat gebeurt er als Draak niest?', 8),
+    10:readingQuestion('Wie heeft de brief gemaakt?', ['Draak','Muis','Egel'], 1, 'Wie heeft de kaart getekend?', 10)
+  }, readingQuestion('Waarom geven de dieren een feest?', ['Draak brengt al een jaar de post rond.','Muis heeft een nieuw huis.','Egel is jarig.'], 0, 'Waarvoor roepen de dieren hoera?', 11));
+
+  const quiz = (title, ...args) => ({...readingQuestion(...args), title, icon:'📖'});
+  const sequence = items => ({
+    type:'sequence', icon:'⏳', title:'Eerst en dan', q:'Zet de zinnen in de goede volgorde.',
+    items, hint:'Denk aan het begin en het eind.'
+  });
+  const sentence = (id, n, who, verb, what, where) => ({
+    type:'sentence', icon:'🧩', title:'Bouw de zin', q:'Zet de delen in de goede volgorde.',
+    image:image(id, n), imageAlt:[who,verb,what,where].join(' '),
+    parts:[{text:who, role:'wie'}, {text:verb, role:'doet'}, {text:what, role:'wat'}, {text:where, role:'waar'}]
+  });
+  const article = (word, correct) => ({
+    type:'article', icon:'🏷️', title:'De of het?', q:`Welk lidwoord hoort bij ${word}?`, word, correct
+  });
+  window.ZISA_LEVEL_GAMES[sea] = [
+    quiz('Denk na', 'Waarom zit er een gat in de toren?', ['Zo kan de toren drijven.','Zo kan het licht door het glas.','Zo past de schelp erop.'], 1, 'Wat doet oma met de zaklamp?', 11),
+    sequence(['Milo vindt een schelp.','Oma vertelt over zeeglas.','Milo bouwt een toren.','Oma pakt haar zaklamp.']),
+    sentence(sea, 10, 'Milo', 'houdt', 'het glas', 'voor het raam'),
+    {...quiz('Woordenschat', 'Wat betekent slijten hier?', ['langzaam minder scherp worden','in twee stukken breken','steeds groter worden'], 0, 'Denk aan het zand dat langs het glas schuurt.', 5), context:'De scherpe randjes slijten weg.'},
+    {...quiz('Zoek het werkwoord', 'Wat doet Milo?', ['stenen','plank','legt'], 2, 'Welk woord zegt wat hij doet?'), context:'Milo legt de stenen op de plank.'},
+    article('lichtje', 'het'),
+    sound('In welk woord hoor je een korte klank?', 'Het licht staat aan bij zee.', ['zee','licht','staat'], 1, 'korte klank i'),
+    sound('In welk woord hoor je een lange klank?', 'De zon valt op het raam.', ['zon','valt','raam'], 2, 'lange klank aa'),
+    sound('In welk woord zie je een tweetekenklank?', 'Milo ziet zand op de plank.', ['ziet','zand','plank'], 0, 'tweetekenklank ie'),
+    sound('In welk woord hoor je een doffe e?', 'De golven slaan op het strand.', ['slaan','golven','strand'], 1, 'doffe e')
+  ];
+  window.ZISA_LEVEL_GAMES[post] = [
+    quiz('Denk na', 'Waarom likt Egel zijn lippen af?', ['Hij denkt aan de taart.','Hij wil de brief opeten.','Hij heeft dorst.'], 0, 'Waar wacht Egel op?', 4),
+    sequence(['Draak ziet drie stronken.','Eekhoorn wijst de weg.','Draak niest.','Muis opent de brief.']),
+    sentence(post, 6, 'Draak', 'houdt', 'de brief', 'in de lucht'),
+    {...quiz('Woordenschat', 'Wat betekent geschroeid?', ['heel nat','net getekend','een beetje verbrand'], 2, 'Hoe komt de hoek zwart?', 8), context:'De hoek van de brief is geschroeid.'},
+    {...quiz('Zoek de woordsoort', 'Welk woord is een zelfstandig naamwoord?', ['landt','neus','op'], 1, 'Je kunt er het woordje ‘de’ voor zetten.'), context:'Een hommel landt op zijn neus.'},
+    article('brief', 'de'),
+    sound('In welk woord hoor je een korte klank?', 'Draak loopt door het bos.', ['Draak','loopt','bos'], 2, 'korte klank o'),
+    sound('In welk woord hoor je een lange klank?', 'De taart ligt op een bord.', ['taart','ligt','bord'], 0, 'lange klank aa'),
+    sound('In welk woord zie je een tweetekenklank?', 'Een beest zit op zijn neus.', ['op','neus','zit'], 1, 'tweetekenklank eu'),
+    sound('In welk woord hoor je een doffe e?', 'Een hommel vliegt langs de beek.', ['vliegt','beek','hommel'], 2, 'doffe e')
+  ];
+  window.ZISA_SPEED_GAMES[sea] = {words:'Milo morgen emmer golven schelp strepen witte stenen slierten ring tand haai zeeglas fles scherpe grind slijten duin vuurtoren zwaait plank dak kring zaklamp licht'.split(' ')};
+  window.ZISA_SPEED_GAMES[post] = {words:'Draak post brug adres tekening boomstronk beek derde snuit slagroom taart steen water zoemen hommel landt kriebelt vlam hoek geschroeid kaart postbode kaarsjes aansteken'.split(' ')};
+  const practice = (title, q, focus, a, correct, good) => ({title, q, focus, a, correct, good});
+  const question = focus => ({
+    ...practice('Kies het leesteken', 'Welk teken hoort achter de vraag?', focus, ['.','?','!'], 1, 'Juist! Een vraag eindigt met een vraagteken.'),
+    punctuation:true
+  });
+  window.ZISA_FLUENCY_BOOKS[sea] = [
+    practice('Lees in groepjes', 'Welke groepjes lezen vlot?', 'Milo houdt het glas voor het raam.', ['Milo houdt / het glas / voor het raam.','Milo houdt het / glas voor / het raam.','Milo / houdt het glas voor het / raam.'], 0, 'Goed! Het glas hoort bij elkaar.'),
+    practice('Zoek de delen', 'Welke woorden vormen samen zeeglas?', 'zeeglas', ['ze en glas','zee en glas','zeeg en las'], 1, 'Juist! Zee en glas.'),
+    practice('Lees de delen', 'Hoe splits je dit woord?', 'stenen', ['sten-en','st-enen','ste-nen'], 2, 'Juist! ste-nen.'),
+    practice('Kies de klanksoort', 'Wat hoor je in duin?', 'duin', ['een lange klank','een korte klank','een tweetekenklank'], 2, 'Juist! De ui is een tweetekenklank.'),
+    question('Wie zwaait er morgen'),
+    practice('Lees tussen de regels', 'Wat geeft Milo aan oma?', 'Ik zoek een schat voor jou.', ['een toren met licht','een ring met een steen','een tand van een haai'], 0, 'Ja! Hij maakt zelf een schat voor oma.')
+  ];
+  window.ZISA_FLUENCY_BOOKS[post] = [
+    practice('Lees in groepjes', 'Welke groepjes lezen vlot?', 'Bij de beek woont een muis.', ['Bij de / beek woont / een muis.','Bij de beek / woont een muis.','Bij de beek woont een / muis.'], 1, 'Goed! Bij de beek hoort bij elkaar.'),
+    practice('Zoek de delen', 'Welke woorden vormen samen boomstronk?', 'boomstronk', ['booms en tronk','bo en omstronk','boom en stronk'], 2, 'Juist! Boom en stronk.'),
+    practice('Lees de delen', 'Hoe splits je dit woord?', 'hommel', ['hom-mel','ho-mmel','homm-el'], 0, 'Juist! hom-mel.'),
+    practice('Kies de klanksoort', 'Wat hoor je in zoem?', 'zoem', ['een korte klank','een tweetekenklank','een lange klank'], 1, 'Juist! De oe is een tweetekenklank.'),
+    question('Voor wie is de brief'),
+    practice('Denk na', 'Waarom laat Draak de anderen blazen?', 'Wie blaast de kaarsjes uit?', ['Hij ziet geen taart.','Hij wil naar huis.','Uit zijn bek komt vuur.'], 2, 'Precies! Hij zou de kaarsjes weer aansteken.')
+  ];
 })();
