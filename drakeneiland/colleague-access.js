@@ -1,3 +1,4 @@
+import '../school-sessie.mjs';
 // Uses the same Firebase project and persisted session as the colleague menu.
 import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js';

@@ -1,3 +1,4 @@
+import '../school-sessie.mjs';
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js';
 import {getFirestore,doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js';

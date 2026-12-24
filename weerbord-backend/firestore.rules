@@ -1,7 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
-  function own(uid) { return request.auth != null && request.auth.uid == uid; }
+  function own(uid) { return request.auth != null && request.auth.uid == uid
+    && request.auth.token.firebase.sign_in_provider == 'custom'
+    && request.auth.token.schoolTot is number && request.time.toMillis() < request.auth.token.schoolTot; }
   function numberOrNull(d,k,lo,hi) { return !(k in d) || d[k] == null || (d[k] is number && d[k] >= lo && d[k] <= hi); }
   function text(d,k,n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
   function choice(d,k,values) { return !(k in d) || d[k] == null || d[k] in values; }
