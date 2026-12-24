@@ -88,3 +88,118 @@
     ]
   };
 })();
+// E3 · Kim 8–9 en 10–11. Elke pagina heeft een eigen prent.
+(() => {
+  const sock = 'e3-spoor-sok';
+  const lion = 'e3-brul-leeuw';
+  const image = (id, n) => `images/${id}/${String(n).padStart(2, '0')}.png`;
+  const choice = (q, a, correct, hint, reviewPage) =>
+    ({type:'choice', q, a, correct, hint, reviewPage});
+  function addBook(id, title, blurb, texts, tasks, endTask) {
+    const pages = texts.map((text, i) => ({
+      text, image:image(id, i + 1), ...(tasks[i + 1] ? {task:tasks[i + 1]} : {})
+    }));
+    window.ZISA_BOOKS.push({id, level:'E3', title, blurb, cover:image(id, 1), pages, endTask});
+  }
+  addBook(sock, 'Het spoor van de sok', 'Een sok gaat op reis. Noor volgt een spoor van wol.', [
+    'Noor hangt de was aan de lijn.\nTwee sokken met stippen.\nEén voor links en één voor rechts.\n‘Blijf bij elkaar, hoor!’',
+    'Daar komt een windvlaag.\nEén sok vliegt over het hek.\nNoor grijpt mis.\n‘Hé, dat is mijn sok voor links!’',
+    'Ligt de sok soms onder de bank?\nNoor bukt en kijkt.\nZe ziet een bruin blad.\nDaar past haar voet niet in.',
+    'Aan het hek hangt een draadje.\nHet is rood en zacht.\nNet als de wol van haar sok!\nNoor volgt het spoor.',
+    'Er schiet iets langs de struik.\nHet is Pluim, de eekhoorn!\n‘Wat heb jij in je bek, Pluim?’\nDe sok met stippen!',
+    'Pluim klimt in de eik.\nDe sok sleept langs de stam.\n‘Wat moet jij met één sok?\nJe hebt vier poten!’',
+    'Pluim legt de sok op twee takken.\nHij trekt aan de teen.\nDe hiel glipt weg.\nDan trekt hij aan de hiel…',
+    'Plof! Daar valt de sok.\nNoor vangt hem met twee handen.\nPluim kijkt van tak naar tak.\n‘Wil jij soms een bed?’',
+    'Noor pakt twee lintjes.\nZe strikt de sok vast aan de takken.\nEén strik bij de teen.\nEén strik bij de hiel.',
+    'Pluim kruipt in zijn hangmat.\nDe sok wiegt zacht heen en weer.\n‘Slaap lekker,’ fluistert Noor.\n‘Dan draag ik wel twee gele sokken.’'
+  ], {
+    2:choice('Hoe raakt Noor haar sok kwijt?', ['De wind blaast hem weg.','De sok zakt in een put.','Noor gooit hem weg.'], 0, 'Lees wat er bij het hek gebeurt.', 2),
+    4:choice('Wat ziet Noor aan het hek?', ['een blad','een stip','een draadje'], 2, 'Het is rood en zacht.', 4),
+    5:choice('Wie heeft de sok nu?', ['Noor','Pluim','een mus'], 1, 'Wie roept Noor?', 5),
+    7:choice('Wat glipt weg als Pluim trekt?', ['de hiel','de tak','de teen'], 0, 'Lees de derde zin.', 7),
+    9:choice('Hoe maakt Noor de sok vast?', ['met wol','met lintjes','met lijm'], 1, 'Wat pakt ze?', 9)
+  }, choice('Waar wil Pluim de sok voor gebruiken?', ['om in te slapen','om in te klimmen','om aan te trekken'], 0, 'Kijk naar de hangmat.', 10));
+
+  addBook(lion, 'Een brul voor de leeuw', 'Sam speelt een leeuw. Maar waar is zijn brul gebleven?', [
+    'Sam past zijn nieuwe pak.\nHij schudt zijn manen voor de spiegel.\n‘Ik ben de koning van het bos!’\nHij brult zo hard dat papa schrikt.',
+    'Op school speelt de klas toneel.\nFien speelt een muis met grote oren.\nSamen zetten ze een boom klaar.\n‘Jij brult en ik ren weg,’ zegt Fien.',
+    'Sam gluurt door een spleet in het doek.\nDe zaal zit vol!\nZal hij naar papa zwaaien?\nOei, zelfs de buren zijn er.',
+    'Zijn buik voelt vreemd.\n‘Ik ben mijn brul kwijt,’ zegt Sam.\n‘Waar heb je hem nog gehad?’\n‘Vanmorgen nog, voor de spiegel.’',
+    'Het doek gaat open.\nMuis maakt een buiging voor de koning.\nLeeuw wil brullen.\nEr komt geen zuchtje uit.',
+    'Muis gaat op haar tenen staan.\nZe fluistert iets in zijn oor.\n‘Wil je mijn piep even lenen?\nDan doe ik jouw brul.’',
+    'Muis haalt diep adem.\n‘BRUL!’\nHet klinkt net als onweer.\nLeeuw vergeet van schrik zijn angst.',
+    'Nu is Leeuw aan de beurt.\nHij loopt op zijn tenen.\n‘Piep,’ zegt hij heel deftig.\nPapa rolt bijna van zijn stoel.',
+    '‘Ik voel iets kriebelen!’ roept Leeuw.\n‘Daar is mijn brul weer!’\nZe brullen samen zo hard als ze kunnen.\nDe hele zaal klapt mee.',
+    'Sam en Fien maken een buiging.\n‘Wie is nu de koning?’ vraagt papa.\nSam lacht naar Fien.\n‘Die met de grootste oren!’'
+  ], {
+    2:choice('Wat moet Muis doen als Leeuw brult?', ['buigen','wegrennen','zwaaien'], 1, 'Wat zegt Fien bij de boom?', 2),
+    3:choice('Hoe ziet Sam de mensen in de zaal?', ['door een raam','in de spiegel','door een spleet'], 2, 'Kijk naar het doek.', 3),
+    5:choice('Wat hoort de zaal van Leeuw?', ['een brul','helemaal niets','een piep'], 1, 'Lees de laatste zin.', 5),
+    6:choice('Wat stelt Muis voor?', ['Ze ruilen van stem.','Ze gaan naar huis.','Ze ruilen van pak.'], 0, 'Wie zal nu brullen?', 6),
+    8:choice('Waarom moet papa zo lachen?', ['De boom valt om.','Muis rent weg.','Een grote leeuw piept.'], 2, 'Welk geluid maakt Leeuw?', 8)
+  }, choice('Hoe helpt Fien als Sam bang is?', ['Ze sluit het doek.','Ze durft eerst te brullen.','Ze roept papa.'], 1, 'Wie brult het eerst op het toneel?', 7));
+
+  const quiz = (title, ...args) => ({...choice(...args), title, icon:'📖'});
+  const article = (word, correct) => ({
+    type:'article', icon:'🏷️', title:'De of het?', q:`Wat hoort bij ${word}?`, word, correct
+  });
+  const sentence = (id, n, who, verb, what, role) => ({
+    type:'sentence', icon:'🧩', title:'Bouw de zin', q:'Zet de delen in de goede volgorde.',
+    image:image(id, n), imageAlt:[who,verb,what].join(' '),
+    parts:[{text:who, role:'wie'}, {text:verb, role:'doet'}, {text:what, role}]
+  });
+  const sequence = items => ({
+    type:'sequence', icon:'⏳', title:'Eerst en dan', q:'Zet de zinnen in de goede volgorde.',
+    items, hint:'Denk aan het begin en het eind.'
+  });
+  window.ZISA_LEVEL_GAMES[sock] = [
+    quiz('Wat weet je nog?', 'Wat hangt Fien op?', ['een jas','sokken','een broek'], 1, 'Kijk naar de lijn.', 1),
+    sentence(sock, 3, 'Fien', 'kijkt', 'onder de bank', 'waar'),
+    quiz('Woordenschat', 'Wat is een spoor?', ['een soort sok','een tak','een teken dat de weg wijst'], 2, 'Hoe vindt Fien de weg?', 4),
+    article('draadje','het'),
+    quiz('Lees en kies', 'Hoe draagt Pluim de sok?', ['in zijn bek','op zijn rug','aan zijn poot'], 0, 'Wat vraagt Fien?', 5),
+    sequence(['De sok vliegt weg.','Fien ziet wol aan het hek.','Pluim klimt in de eik.','Fien maakt een hangmat.']),
+    sentence(sock, 8, 'Fien', 'vangt', 'de sok', 'wat'),
+    quiz('Denk na', 'Waarom gebruikt Fien lintjes?', ['De sok is vuil.','De sok moet vastzitten.','Pluim wil een strik om zijn staart.'], 1, 'Wat ging er mis op de takken?', 9),
+    article('hangmat','de'),
+    quiz('Zoek de klank', 'Waar zie je nk?', ['wind','bank','tak'], 1, 'Kijk achter de a.', 3)
+  ];
+  window.ZISA_LEVEL_GAMES[lion] = [
+    quiz('Wat weet je nog?', 'Waar lukt het brullen meteen?', ['voor de spiegel','op school','in de zaal'], 0, 'Denk aan papa die schrikt.', 1),
+    sentence(lion, 1, 'Sam', 'past', 'zijn nieuwe pak', 'wat'),
+    quiz('Woordenschat', 'Wat doet Sam als hij gluurt?', ['Hij stampt hard.','Hij kijkt stiekem.','Hij roept luid.'], 1, 'Denk aan de spleet in het doek.', 3),
+    article('toneel','het'),
+    quiz('Lees en kies', 'Hoe voelt Sam zich voor het spel?', ['boos','slaperig','bang'], 2, 'Wat voelt hij in zijn buik?', 4),
+    sequence(['Sam past zijn pak.','Sam ziet de volle zaal.','Muis leent haar piep uit.','Ze brullen samen.']),
+    sentence(lion, 10, 'Sam en Fien', 'maken', 'een buiging', 'wat'),
+    quiz('Denk na', 'Wie bedoelt Sam met de grote oren?', ['Fien','papa','de buren'], 0, 'Wie speelt de muis?', 2),
+    article('koning','de'),
+    quiz('Lees de delen', 'Welk woord eindigt op -ig?', ['koning','buiging','deftig'], 2, 'Kijk naar de laatste twee letters.', 8)
+  ];
+  window.ZISA_SPEED_GAMES[sock] = {words:'was lijn sokken stippen links rechts windvlaag vliegt grijpt bank blad draadje zacht spoor struik staart Pluim stam takken hiel vangt lintjes strik hangmat'.split(' ')};
+  window.ZISA_SPEED_GAMES[lion] = {words:'nieuw leeuw manen spiegel koning brult schrikt toneel oren boom spleet zaal zwaaien buren buiging tenen lenen adem onweer deftig bijna samen klappen grootste'.split(' ')};
+
+  const practice = (title, q, focus, a, correct) => ({
+    title, q, focus, a, correct, good:'Juist! ' + a[correct]
+  });
+  const sign = focus => ({
+    ...practice('Leesteken','Welk teken hoort achter de vraag?',focus,['.','?','!'],1),
+    punctuation:true
+  });
+  window.ZISA_FLUENCY_BOOKS[sock] = [
+    practice('Lees de delen','Hoe splits je dit woord?', 'sokken', ['so-kken','sok-ken','sokk-en'],1),
+    practice('Rijm','Wat rijmt op bank?', 'bank', ['band','bak','plank'],2),
+    practice('Kijk goed','Tik hetzelfde woord aan.', 'strik', ['strik','strak','stok'],0),
+    practice('Vul aan','Wat past hier?', 'Pluim klimt in de …', ['beek','eik','wol'],1),
+    practice('Lees de delen','Wat krijg je samen?', 'hang + mat', ['hangmat','handvat','hangman'],0),
+    sign('Waar is mijn sok')
+  ];
+  window.ZISA_FLUENCY_BOOKS[lion] = [
+    practice('Lees de delen','Hoe splits je dit woord?', 'manen', ['man-en','ma-nen','m-anen'],1),
+    practice('Rijm','Wat rijmt op leeuw?', 'leeuw', ['meel','wiel','sneeuw'],2),
+    practice('Kijk goed','Tik hetzelfde woord aan.', 'buiging', ['buiging','buigen','buien'],0),
+    practice('Vul aan','Wat past hier?', 'Sam en Fien spelen …', ['oren','toneel','manen'],1),
+    practice('Lees de delen','Wat krijg je samen?', 'on + weer', ['oneer','onder','onweer'],2),
+    sign('Wie is de koning')
+  ];
+})();
