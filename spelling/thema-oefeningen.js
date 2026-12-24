@@ -355,9 +355,9 @@
         return `<section class="to-mix-blok"><div class="ov01-stappen"><div class="ov01-stappen-label spelling-opdracht-doel">Opdracht ${i+1}:</div><div class="ov01-stap-rij"><span class="ov01-vakje"></span><span>${tekst}</span></div></div>${inhoud({...blok,open:true},opl,cfg)}</section>`;
       }).join('');
       case 'sorteren': return bank(ws.map(w=>w.tekst))+`<div class="to-kolommen" style="grid-template-columns:repeat(${b.soorten.length},1fr)">${b.soorten.map(i=>`<section><strong>${labels[i]}</strong>${ws.filter(w=>soort(w.tekst)===i).map(w=>lijn(w.tekst,opl,cfg)).join('')}</section>`).join('')}</div>`;
-      case 'klinkers': return `<div class="to-tweekolommen to-klanklijnen">${ws.map(w=>`<div><span>${esc(w.tekst)}:</span>${lijn(klank(w.tekst),opl,cfg,76)}</div>`).join('')}</div>`;
-      case 'buitenbeentje': return b.rijen.map(r=>`<div class="to-afwijkend"><div>${r.woorden.map(w=>`<span>${esc(w)}</span>`).join('')}</div>${lijn(r.antwoord,opl,cfg,145)}</div>`).join('');
-      case 'code': return `<table class="to-code"><tr>${Array.from('abcdefghijklmnopqrstuvwxyz',c=>`<td>${c}</td>`).join('')}</tr><tr>${Array.from({length:26},(_,i)=>`<td>${i+1}</td>`).join('')}</tr></table><div class="to-tweekolommen to-codewoorden">${ws.map(w=>`<div><span>${Array.from(w.tekst,c=>c.charCodeAt(0)-96).join(' – ')}</span>${lijn(w.tekst,opl,cfg)}</div>`).join('')}</div>`;
+      case 'klinkers': return `<div class="to-tweekolommen to-klanklijnen">${ws.map(w=>`<div data-woord="${esc(w.tekst)}"><span>${esc(w.tekst)}:</span>${lijn(klank(w.tekst),opl,cfg,76)}</div>`).join('')}</div>`;
+      case 'buitenbeentje': return b.rijen.map(r=>`<div class="to-afwijkend" data-reeks="${esc(r.woorden.join('|'))}"><div>${r.woorden.map(w=>`<span>${esc(w)}</span>`).join('')}</div>${lijn(r.antwoord,opl,cfg,145)}</div>`).join('');
+      case 'code': return `<table class="to-code"><tr>${Array.from('abcdefghijklmnopqrstuvwxyz',c=>`<td>${c}</td>`).join('')}</tr><tr>${Array.from({length:26},(_,i)=>`<td>${i+1}</td>`).join('')}</tr></table><div class="to-tweekolommen to-codewoorden">${ws.map(w=>`<div data-woord="${esc(w.tekst)}"><span>${Array.from(w.tekst,c=>c.charCodeAt(0)-96).join(' – ')}</span>${lijn(w.tekst,opl,cfg)}</div>`).join('')}</div>`;
       case 'verbinden': {
         const rechts=[...new Set(b.delen.map(r=>r.eind))].reverse();
         return `<div class="to-verbind"><div>${b.delen.map(r=>`<p>${esc(r.begin)} <b>●</b></p>`).join('')}</div><div>${rechts.map(r=>`<p><b>●</b> ${esc(r)}</p>`).join('')}</div></div>
@@ -368,7 +368,7 @@
           ${lijn('',false,cfg)}${lijn('',false,cfg)}${opl?'<small>Eigen antwoord: de zin bevat een gevonden woord.</small>':'<small>Lees je zin nog eens na.</small>'}</div>`;
       }
       case 'symbolen': return tekenRooster(ws,opl,cfg,b.open);
-      case 'klankzin': case 'woordzin': return vragen(b.rijen.map(([k,z,a])=>[`${k} — ${z}`,a]),opl,cfg,b.id==="klankzin");
+      case 'klankzin': case 'woordzin': return vragen(b.rijen.map(([k,z,a])=>[`${k} — ${z}`,a]),opl,cfg,true);
       case 'invulzin': return bank(b.bank)+b.rijen.map(([zin,antwoord])=>{
         const plek=zin.indexOf('........');
         return `<div class="to-invulrij" data-woord="${esc(antwoord)}">${esc(zin.slice(0,plek))}${lijn(antwoord,opl,cfg,152)}${esc(zin.slice(plek+8))}</div>`;

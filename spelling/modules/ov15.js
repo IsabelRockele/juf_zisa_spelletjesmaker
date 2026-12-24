@@ -56,7 +56,7 @@
             ? `<div class="ov15-sorteeroplossing">${ws.filter(w => w.tekst.endsWith(g.slice(1))).map(w => w.tekst).join("<br>")}</div>`
             : Array.from({ length: Math.max(4, Math.ceil(ws.length / 2)) }, () => this._lijn(cfg)).join("")}</section>`).join("")}</div>`;
       }
-      return `<div class="ov15-grid ov15-leen-herkennen">${ws.map(w => `<div class="ov15-kaart"><b>${this._markeer(w, opl)}</b><div class="ov15-hint">Kleur het moeilijke stuk.</div>${opl ? "" : this._lijn(cfg)}</div>`).join("")}</div>`;
+      return `<div class="ov15-grid ov15-leen-herkennen">${ws.map(w => `<div class="ov15-kaart" data-woord="${w.tekst}"><b>${this._markeer(w, opl)}</b><div class="ov15-hint">Kleur het moeilijke stuk.</div>${opl ? "" : this._lijn(cfg)}</div>`).join("")}</div>`;
     },
 
     _kiezen(ws, cats, cfg, opl) {
@@ -64,7 +64,7 @@
         const juist = this._focus(w);
         const keuzes = this._keuzes(w, cats);
         const gat = this._vervangEerste(w.tekst, juist, "___");
-        return `<div class="ov15-kaart"><b>${gat}</b><div class="ov15-keuzes">${keuzes.map(x => `<span class="${opl && x === juist ? "juist" : ""}">${x}</span>`).join("")}</div>${opl ? `<div class="ov15-oplossing">${w.tekst}</div>` : this._lijn(cfg)}</div>`;
+        return `<div class="ov15-kaart" data-woord="${w.tekst}"><b>${gat}</b><div class="ov15-keuzes">${keuzes.map(x => `<span class="${opl && x === juist ? "juist" : ""}">${x}</span>`).join("")}</div>${opl ? `<div class="ov15-oplossing">${w.tekst}</div>` : this._lijn(cfg)}</div>`;
       }).join("")}</div>`;
     },
 
@@ -72,7 +72,7 @@
       return `<div class="ov15-zinnen">${ws.map((w, i) => {
         const focus = this._focus(w);
         const zin = this._context(w.tekst).replace(`{${w.tekst}}`, this._vervangEerste(w.tekst, focus, "___"));
-        return `<div class="ov15-zin"><b>${i + 1}.</b> ${zin}${opl ? `<div class="ov15-oplossing">${w.tekst}</div>` : this._lijn(cfg)}</div>`;
+        return `<div class="ov15-zin" data-woord="${w.tekst}"><b>${i + 1}.</b> ${zin}${opl ? `<div class="ov15-oplossing">${w.tekst}</div>` : this._lijn(cfg)}</div>`;
       }).join("")}</div>`;
     },
 

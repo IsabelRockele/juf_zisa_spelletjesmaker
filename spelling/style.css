@@ -7397,3 +7397,17 @@ body.hb-bewerk-aan .hb-item-toevoeg-balk {
 .ov10-blad .ov10-ub-rij:last-child { padding-bottom: 0; border-bottom: none; }
 .ov40-blad .ov40-kolommen > div { min-height: 0; }
 .ov40-blad .ov40-extra-rooster { row-gap: 22px; }
+
+.a4-extra{padding-top:12px;break-inside:avoid;font:16px/1.35 Arial,sans-serif;overflow-wrap:anywhere}
+.a4-extra strong{display:block;margin-bottom:6px}
+.a4-extra canvas{display:block;max-width:100%}
+.a4-extra div{color:#176239}
+.a4-aanvullen{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.a4-aanvullen form:not([hidden]){flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.a4-aanvullen label{flex:1 1 235px}
+.a4-aanvullen input{display:block;width:100%;padding:8px;border:1px solid #91ada6;border-radius:6px}
+.a4-aanvullen button{padding:7px 12px;border:1px solid #20644f;color:#20644f;background:white;border-radius:8px;cursor:pointer}
+.a4-aanvullen button:hover,.a4-aanvullen button[type=submit]{color:white;background:#20644f}
+.a4-aanvullen [role=status]{flex-basis:100%;color:#932525}
+
+.a4-aanvullen button:disabled{background:#e5ebe9;color:#51605b;border-color:#bccac5;cursor:default}

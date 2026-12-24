@@ -421,6 +421,12 @@ window.SpellingBundel = {
     }
   },
 
+  _pastLetterblad(item, volgorde) {
+    const ov03 = {...item.opties.ov03, volgorde, aantalWoorden:volgorde.length};
+    const proef = {...item, opties:{...item.opties, ov03}};
+    return [false,true].every(kant => this._letterPaginas(this._renderItemHTML(proef,kant)).length === 1);
+  },
+
   _startLetterblad(item) {
     const module = window.SpellingModules.ov03;
     const opties = item.opties.ov03;
@@ -431,10 +437,10 @@ window.SpellingBundel = {
     module._seed = item.seed;
     item.letterPool = module._kiesWoorden(pool, pool.length);
     opties.volgorde = item.letterPool.slice(0, opties.aantalWoorden);
-    // Alleen bij aanmaken automatisch inpassen. Een handmatig toegevoegd woord blijft staan.
+    // Controleer ook de ruimte voor de oplossingen.
     while (opties.volgorde.length > 1) {
       const bladen = this._letterPaginas(this._renderItemHTML(item, false));
-      if (bladen.length <= 1) break;
+      if (bladen.length <= 1 && this._pastLetterblad(item, opties.volgorde)) break;
       const passend = bladen[0].querySelectorAll(".ov03-cel").length;
       opties.volgorde.length = Math.max(1, Math.min(passend, opties.volgorde.length - 1));
     }
@@ -454,10 +460,12 @@ window.SpellingBundel = {
     teller.textContent = volgorde.length + (volgorde.length === 1 ? " woord" : " woorden")
       + (bladen.length === 1 ? " op 1 A4" : " op " + bladen.length + " A4’s");
     const plus = wrap.querySelector(".bundel-item-plus-knop");
-    plus.disabled = volgorde.length >= item.letterPool.length;
+    const nieuw = item.letterPool.find(w => !volgorde.includes(w));
+    const vol = nieuw && !this._pastLetterblad(item, [...volgorde,nieuw]);
+    plus.disabled = !nieuw || vol;
     plus.classList.toggle("is-uitgegrijsd", plus.disabled);
     plus.textContent = "+ 1 woord erbij";
-    plus.title = plus.disabled ? "Alle gekozen woorden zijn gebruikt" : "Voeg een woord uit je selectie toe";
+    plus.title = vol ? "Dit A4 is vol" : plus.disabled ? "Alle gekozen woorden zijn gebruikt" : "Voeg een woord uit je selectie toe";
     const min = document.createElement("button");
     min.type = "button";
     min.textContent = "− 1 woord";
@@ -468,7 +476,7 @@ window.SpellingBundel = {
     wrap.prepend(balk);
     const tip = document.createElement("div");
     tip.className = "letter-tip";
-    tip.textContent = plus.disabled ? "Alle gekozen woorden zijn gebruikt. Klik op × bij een woord om het weg te halen."
+    tip.textContent = vol ? "Dit A4 is vol. Haal eerst een woord weg met ×." : plus.disabled ? "Alle gekozen woorden zijn gebruikt. Klik op × bij een woord om het weg te halen."
       : "Klik op × bij een woord om het weg te halen.";
     wrap.insertBefore(tip, balk.nextSibling);
     bladen.forEach((blad, i) => {
@@ -499,7 +507,7 @@ window.SpellingBundel = {
       opties.volgorde = lijst.filter(w => w.tekst !== tekst);
     } else {
       const nieuw = item.letterPool.find(w => !lijst.includes(w));
-      if (!nieuw) return;
+      if (!nieuw || !this._pastLetterblad(item,[...lijst,nieuw])) return;
       lijst.push(nieuw);
     }
     opties.aantalWoorden = opties.volgorde.length;
