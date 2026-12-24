@@ -251,7 +251,7 @@
   function maakBlok(id, pool, opties = {}) {
     const def = forms.find(f=>f.id===id);
     if (!def) throw new Error('Onbekende oefenvorm');
-    const n = Math.max(id==='verbinden'?3:1,Math.min(def.max,Number(opties.aantalWoorden)||def.max));
+    const n = Math.max(id==='verbinden'?3:1,Math.min(opties.extraRijen ? pool.length : def.max,Number(opties.aantalWoorden)||def.max));
     const alle = klankPool(pool || []);
     const b = {...def, woorden:meng(alle).slice(0,n)};
     if(id==='klankmix') {
@@ -322,8 +322,8 @@
     // Antwoord op dezelfde basislijn als de bestaande schrijflijn-canvas.
     return `<div class="to-lijn">${sl ? sl.htmlCanvas(cfg.lijntype,cfg.lijnhoogte,breedte) : '<div class="to-lijn-fallback"></div>'}${opl?`<span style="top:${5+h*2-22}px">${esc(antwoord)}</span>`:''}</div>`;
   }
-  function vragen(rijen,opl,cfg) {
-    return rijen.map(([q,a])=>`<div class="to-vraag"><div>${esc(q)}</div>${lijn(a,opl,cfg)}</div>`).join('');
+  function vragen(rijen,opl,cfg,metWoord=false) {
+    return rijen.map(([q,a])=>`<div class="to-vraag"${metWoord?` data-woord="${esc(a)}"`:""}><div>${esc(q)}</div>${lijn(a,opl,cfg)}</div>`).join('');
   }
   const bank = woorden => `<div class="to-bank">${woorden.map(esc).join(' · ')}</div>`;
   const opdrachten = {
@@ -368,12 +368,12 @@
           ${lijn('',false,cfg)}${lijn('',false,cfg)}${opl?'<small>Eigen antwoord: de zin bevat een gevonden woord.</small>':'<small>Lees je zin nog eens na.</small>'}</div>`;
       }
       case 'symbolen': return tekenRooster(ws,opl,cfg,b.open);
-      case 'klankzin': case 'woordzin': return vragen(b.rijen.map(([k,z,a])=>[`${k} — ${z}`,a]),opl,cfg);
+      case 'klankzin': case 'woordzin': return vragen(b.rijen.map(([k,z,a])=>[`${k} — ${z}`,a]),opl,cfg,b.id==="klankzin");
       case 'invulzin': return bank(b.bank)+b.rijen.map(([zin,antwoord])=>{
         const plek=zin.indexOf('........');
-        return `<div class="to-invulrij">${esc(zin.slice(0,plek))}${lijn(antwoord,opl,cfg,152)}${esc(zin.slice(plek+8))}</div>`;
+        return `<div class="to-invulrij" data-woord="${esc(antwoord)}">${esc(zin.slice(0,plek))}${lijn(antwoord,opl,cfg,152)}${esc(zin.slice(plek+8))}</div>`;
       }).join('');
-      case 'prenten': return `<div class="to-prenten">${ws.map(w=>`<div>${afbeelding(w)}${lijn(`${w.lidwoord} ${w.tekst}`,opl,cfg)}</div>`).join('')}</div>`;
+      case 'prenten': return `<div class="to-prenten">${ws.map(w=>`<div data-woord="${esc(w.tekst)}">${afbeelding(w)}${lijn(`${w.lidwoord} ${w.tekst}`,opl,cfg)}</div>`).join('')}</div>`;
       case 'tafereel': return (b.lossePrenten ? b.vragen.map(([q,a,src],i)=>`<div class="to-prentvraag">${lossePrent(src, `Prent ${i+1}`)}<div>${vragen([[q,a]],opl,cfg)}</div></div>`).join('') : `<img class="to-tafereel" src="${esc(b.src)}" alt="${esc(b.naam)}">${vragen(b.vragen,opl,cfg)}`)+(opl?'<small>Voorbeeldantwoorden; een andere juiste zin mag ook.</small>':'');
       case 'zelfzin': return b.prenten.map((p,i)=>`<div class="to-zinrij">
         ${lossePrent(p.src, `Prent ${i+1}`)}
@@ -382,7 +382,7 @@
       case 'leestekens': return b.vragen.map(([q,a])=>`<div class="to-tekenzin">${esc(q)} <span class="to-tekenvak">${opl?esc(a):''}</span></div>`).join('');
       case 'dialoog': return [['Een zin die iets vertelt','.'],['Een zin die iets vraagt','?'],['Een zin die iets roept','!']].map(([q,a])=>`<div class="to-tekenzin">${q} <span class="to-tekenvak">${opl?a:''}</span></div>`).join('')+'<p>Vul de eindtekens in.</p>'+[['Mila: Dag Noor','!'],['Noor: Ga je mee naar het park','?'],['Mila: Ja, dat is leuk','!']].map(([q,a])=>`<div class="to-tekenzin">${q} <span class="to-tekenvak">${opl?a:''}</span></div>`).join('')+(opl?'<small>Bij “Dag Noor” en “Ja, dat is leuk” kan ook een punt.</small>':'');
       case 'volgorde': return vragen(b.vragen,opl,cfg);
-      case 'bedek': return `<table class="to-bedek"><thead><tr><th>Woord</th><th>Ronde 1</th><th>Ronde 2</th><th>Ronde 3</th></tr></thead><tbody>${ws.map(w=>`<tr><th>${esc(w.tekst)}</th>${[1,2,3].map(()=>`<td>${lijn(w.tekst,opl,cfg)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      case 'bedek': return `<table class="to-bedek"><thead><tr><th>Woord</th><th>Ronde 1</th><th>Ronde 2</th><th>Ronde 3</th></tr></thead><tbody>${ws.map(w=>`<tr data-woord="${esc(w.tekst)}"><th>${esc(w.tekst)}</th>${[1,2,3].map(()=>`<td>${lijn(w.tekst,opl,cfg)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
       default: throw new Error('Onbekend oefenblok');
     }
   }
@@ -413,6 +413,22 @@
       ${s.vragen.map(([q,a],i)=>`<div class="kijk-vraag"><strong>${i+1}.</strong> ${esc(q)}${lijn(a,opl,cfg,658)}</div>`).join('')}
       <small>${opl?'Ook een ander passend antwoord mag.':'Controleer elke zin.'}</small>
       <div class="ov01-voettekst">www.jufzisa.be — Juf Zisa's spellinggenerator</div></div>`;
+  }
+  function letterBallonnen(opl) {
+    const letters = 'mafsouktiebradop';
+    return '<section class="to-ballonnen"><strong>Kleur alle ballonnen met een medeklinker.</strong><div>' +
+      Array.from(letters, (letter,i) => {
+        const kleur = opl && !'aeiou'.includes(letter) ? '#99d6bf' : 'white';
+        return `<svg viewBox="0 0 74 105" xmlns="http://www.w3.org/2000/svg" aria-label="${letter}">
+          <g stroke="#222" stroke-width="1.6" fill="${kleur}" transform="translate(0 ${i%2*6})">
+            <path fill="none" d="M37 73q-8 6 0 13t0 12"/>
+            <path d="M37 68l-5 7h10z"/>
+            <path d="M37 70C23 70 7 48 7 32a30 30 0 0 1 60 0C67 48 51 70 37 70Z"/>
+            <path d="M15 27Q17 17 26 13" stroke-linecap="round" fill="none"/>
+          </g>
+          <text x="37" y="${44+i%2*6}" text-anchor="middle" font-family="Arial" font-size="29">${letter}</text>
+        </svg>`;
+      }).join('') + '</div></section>';
   }
   function render(id,opties,opl) {
     const o=opties['g1-'+id] || {};
@@ -445,7 +461,7 @@
       <div class="ov01-header"><div class="ov01-naam-rij"><span>Naam:</span><span class="ov01-lijn-naam"></span><span>Datum:</span><span class="ov01-lijn-datum"></span></div>
       <h2 class="ov01-titel">${esc(title)}${opl?'<span class="oplossingen-badge">'+(id==='zelfzin'?'VOORBEELDZINNEN':'OPLOSSINGEN')+'</span>':''}</h2></div>
       ${id==='klankmix'?'':`<div class="ov01-stappen"><div class="ov01-stappen-label">Opdracht:</div>${doel?`<div class="spelling-opdracht-doel">${doel}</div>`:''}${[...stappen,...(!zinOefening && b.klankgroep?[zinOpdracht(b.klankgroep)]:[])].map(t=>`<div class="ov01-stap-rij"><span class="ov01-vakje"></span><span>${esc(t)}</span></div>`).join('')}</div>`}
-      <div class="to-inhoud">${inhoud(b,opl,cfg)}</div><div class="ov01-voettekst">www.jufzisa.be — Juf Zisa's spellinggenerator</div></div>`;
+      <div class="to-inhoud">${inhoud(b,opl,cfg)}${id==='klinkers'?letterBallonnen(opl):''}</div><div class="ov01-voettekst">www.jufzisa.be — Juf Zisa's spellinggenerator</div></div>`;
   }
   function instellingen(id,state) {
     const def=forms.find(f=>f.id===id);

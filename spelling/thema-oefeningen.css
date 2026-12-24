@@ -115,3 +115,12 @@
 [data-kijkprent] .ov01-header { padding-top: 0; }
 .kijk-beeld { height: 360px; margin-block: 8px; }
 .kijk-vraag:has(+ .kijk-vraag) { margin-bottom: 10mm; }
+
+.to-blad[data-oefenvorm="klankzin"] .to-vraag{
+  grid-template-columns:fit-content(60%) 225px;gap:22px
+}
+.to-blad[data-oefenvorm="klankzin"] .to-vraag .to-lijn{width:225px}
+.to-bedek tbody td:last-child{position:relative}
+.to-ballonnen{margin-top:24px;break-inside:avoid}
+.to-ballonnen>div{display:grid;grid-template-columns:repeat(8,1fr);gap:4px 8px;margin-top:12px}
+.to-ballonnen svg{width:100%;display:block}

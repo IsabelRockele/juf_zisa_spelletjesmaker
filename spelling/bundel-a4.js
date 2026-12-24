@@ -11,7 +11,7 @@ window.SpellingA4 = (() => {
     ".ov27-zin", ".ov28-kaart", ".ov29-kaart", ".ov30-kaart", ".ov31-zin",
     ".ov32-kaart", ".ov35-kaart", ".ov38-rij", ".ov39-zin", ".ov41-kaart",
     ".ov42-foutkaart", ".ov43-zin", ".g2-ov01-kern-cel", ".g2-ov01-zin",
-    ".to-afwijkend", ".to-prenten > div", ".to-zinrij", ".to-vraag", ".to-tekenzin",
+    ".to-invulrij", ".to-bedek tbody tr", ".to-afwijkend", ".to-prenten > div", ".to-zinrij", ".to-vraag", ".to-tekenzin",
     ".to-codewoorden > div", ".to-klanklijnen > div"
   ].join(",");
   const lijst = (el, selector) => [...el.querySelectorAll(selector)];
@@ -22,7 +22,8 @@ window.SpellingA4 = (() => {
   };
 
   function losseRijen(blad) {
-    if (blad.querySelector(".to-mix-blok,.to-bank,.ov40-bank,.ov22-woordbank,.ov15-woordbank,.ov32-woordbank")) return [];
+    if (blad.querySelector(".to-bank") && !blad.matches('[data-oefenvorm="invulzin"]')) return [];
+    if (blad.querySelector(".to-mix-blok,.ov40-bank,.ov22-woordbank,.ov15-woordbank,.ov32-woordbank")) return [];
     return lijst(blad, rijen).filter(r => !r.parentElement.closest(rijen));
   }
 
@@ -48,6 +49,8 @@ window.SpellingA4 = (() => {
           rij.remove();
         } else rij.dataset.a4Rij = i;
       });
+      const woordbank = blad.querySelector(".to-bank");
+      if (woordbank) woordbank.textContent = lijst(blad, ".to-invulrij").map(r => r.dataset.woord).reverse().join(" · ");
       // Verdeel prenten opnieuw zodat er geen gaten in het rooster vallen.
       const rooster = blad.querySelector(".ov01-rooster");
       if (rooster && regels.length) {
@@ -177,10 +180,8 @@ window.SpellingA4 = (() => {
 
   // Gebruik bij losse woordrijen ook de rest van de oorspronkelijke selectie.
   // Een extra rij en haar oplossing worden samen gemaakt. De vorige blijven intact.
+  const themaRijen = new Set(["g1-klankzin","g1-symbolen","g1-prenten","g1-invulzin","g1-bedek"]);
   function volgende(item, deel) {
-    if (item.categorie === "g1-symbolen") {
-      return window.SpellingThemaOefeningen.tekenWoorden(item.gekozenWoordenSnapshot).slice(deel.regels.length);
-    }
     if (!["ov01","ov02","ov05","ov06","ov07","ov08"].includes(item.categorie)
         || item.a4.length !== 1 || !deel.regels.length
         || deel.bronnen[0].querySelector(".ov06-woordbank,.pagina-break-voor")) return [];
@@ -193,7 +194,7 @@ window.SpellingA4 = (() => {
   function extraRij(item, deel, bundel) {
     const rest = volgende(item,deel);
     if (!rest.length) return false;
-    const proef = {...item, a4:null, gekozenWoordenSnapshot:item.categorie === "g1-symbolen" ? rest.slice(0,1) : rest, opties:structuredClone(item.opties)};
+    const proef = {...item, a4:null, gekozenWoordenSnapshot:rest, opties:structuredClone(item.opties)};
     const o = proef.opties[item.categorie];
     o.aantalWoorden = o.aantalZinnen = 1;
     delete o.woordVolgorde;
@@ -216,6 +217,23 @@ window.SpellingA4 = (() => {
     return true;
   }
 
+  // Genereer steeds met dezelfde selectie en seed, zodat de klanken blijven afwisselen.
+  function volgendeThemaRij(item, deel, bundel) {
+    if (!deel.reserve.length) {
+      const opties = structuredClone(item.opties);
+      opties[item.categorie] = {...opties[item.categorie], extraRijen:true, aantalWoorden:deel.regels.length+1};
+      const proef = {...item, a4:null, opties};
+      const nieuw = [false,true].map(kant => losseRijen(lees(bundel._renderItemHTML(proef,kant))[0])[deel.regels.length]);
+      if (!nieuw[0]?.dataset.woord || nieuw[0].dataset.woord !== nieuw[1]?.dataset.woord) return "op";
+      nieuw.forEach((rij,kant) => deel.regels.at(-1)[kant].after(rij));
+      deel.reserve.push(deel.regels.length);
+      deel.regels.push(nieuw);
+    }
+    const selectie = [...deel.actief,deel.reserve.at(-1)];
+    return [0,1].every(kant => Number(meet(maakBlad(deel,kant,selectie).outerHTML)[0].dataset.schaal) >= 0.975)
+      ? "past" : "vol";
+  }
+
   function verander(item, deel, id, bundel) {
     if (id === undefined) {
       if (!deel.reserve.length && !extraRij(item,deel,bundel)) {
@@ -223,6 +241,7 @@ window.SpellingA4 = (() => {
         return;
       }
       deel.actief.push(deel.reserve.pop());
+      if (themaRijen.has(item.categorie)) deel.capaciteit = deel.actief.length;
       deel.actief.sort((a,b) => a-b);
     } else {
       if (deel.actief.length <= 1) return;
@@ -259,23 +278,25 @@ window.SpellingA4 = (() => {
         const teller = document.createElement("strong");
         teller.setAttribute("role","status");
         const naam = deel.regels[0]?.[0].matches(".ov06-zin-rij,.ov13-zin,.ov14-zin,.ov16-zin,.ov27-zin,.ov31-zin,.ov39-zin,.ov43-zin,.to-tekenzin")
-          ? ["zin","zinnen"] : deel.regels[0]?.[0].dataset.woord ? ["woord","woorden"] : ["opdracht","opdrachten"];
+          ? ["zin","zinnen"] : item.categorie === "g1-invulzin" ? ["opdracht","opdrachten"] : deel.regels[0]?.[0].dataset.woord ? ["woord","woorden"] : ["opdracht","opdrachten"];
         const vellen = paginas.filter(p => Number(p.firstElementChild.dataset.a4Deel) === index).length;
         teller.textContent = (aantal ? aantal + " " + naam[Number(aantal !== 1)] + " op " : "") + vellen + (vellen === 1 ? " A4" : " A4’s");
         balk.append(teller);
-        if (deel.regels.length > 1 || volgende(item,deel).length) {
+        const status = themaRijen.has(item.categorie) && aantal ? volgendeThemaRij(item,deel,bundel) : null;
+        if (status || deel.regels.length > 1 || volgende(item,deel).length) {
           const min = knop("− 1 " + naam[0], naam[0] === "woord" ? "Verwijder het laatste woord" : "Verwijder de laatste " + naam[0], () => verander(item,deel,deel.actief.at(-1),bundel));
           min.disabled = aantal === 1;
           const plus = knop("+ 1 " + naam[0], "Voeg een " + naam[0] + " toe", () => verander(item,deel,undefined,bundel));
-          plus.disabled = !deel.reserve.length && !volgende(item,deel).length;
-          if (plus.disabled) plus.title = "Alle beschikbare " + naam[1] + " staan op dit blad";
+          plus.disabled = status ? status !== "past" : !deel.reserve.length && !volgende(item,deel).length;
+          if (status === "vol") plus.title = "Er past geen extra rij meer op dit A4.";
+          else if (plus.disabled) plus.title = "Alle beschikbare " + naam[1] + " staan op dit blad";
           balk.append(min,plus);
         }
         wrap.append(balk);
         const tip = document.createElement("div");
         tip.className = "letter-tip";
         tip.textContent = balk.children.length > 1
-          ? "Klik op × om een " + naam[0] + " weg te halen." + (balk.lastChild.disabled ? " Alle beschikbare " + naam[1] + " zijn gebruikt." : "")
+          ? "Klik op × om een " + naam[0] + " weg te halen." + (status === "vol" ? " Dit A4 is vol." : balk.lastChild.disabled ? " Alle beschikbare " + naam[1] + " zijn gebruikt." : "")
           : "Deze opdracht vormt één geheel.";
         wrap.append(tip);
       }
@@ -292,7 +313,7 @@ window.SpellingA4 = (() => {
         const k = knop("×","Verwijder " + (r.dataset.woord || "opdracht " + (deel.actief.indexOf(id)+1)),
           () => verander(item,deel,id,bundel));
         k.className = "a4-verwijder";
-        r.append(k);
+        (r.matches("tr") ? r.lastElementChild : r).append(k);
       });
       const vel = document.createElement("div");
       vel.className = "letter-a4";
