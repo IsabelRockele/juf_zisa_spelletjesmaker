@@ -1,4 +1,4 @@
-// Twee oorspronkelijke M3-verhalen. Elke bladzijde heeft een eigen illustratie.
+// Oorspronkelijke M3-verhalen. Elke bladzijde heeft een eigen illustratie.
 (()=>{
   const loes="images/m3-loes-doos/";
   const rik="images/m3-rik-kar/";
@@ -84,5 +84,80 @@
     {title:"Lees heel goed",q:"Wie stopt het wiel?",focus:"het wiel",a:["mam","Pa","Boef"],correct:2,good:"Juist! Boef stopt het wiel."},
     {title:"Korte klanken",q:"Klik in elk woord met een korte klank op die klank. Laat het woord met een lange klank staan.",shortVowels:[{word:"kar",index:1},{word:"peer",index:null},{word:"hek",index:1},{word:"pin",index:1}],good:"Goed gedaan! Je liet het woord met de lange klank staan."},
     {title:"Kies het leesteken",q:"Welk leesteken hoort bij de uitroep?",focus:"het wiel rolt weg",punctuation:true,a:["?","!","."],correct:1,good:"Juist! Rik roept dit hard."}
+  ];
+})();
+
+// Kim, eind kern 6 en kern 7. De kleine letters in kern 6 zijn bewust gekozen.
+(()=>{
+  const choice=(q,a,correct,hint)=>({type:"choice",q,a,correct,hint});
+  const pet="m3-pet-geit", sop="m3-big-zingt";
+  const image=(id,n)=>`images/${id}/0${n}.png`;
+  const page=(id,n,text,task)=>({text,image:image(id,n),task});
+  window.ZISA_BOOKS.push(
+    {
+      id:pet,level:"M3",title:"de pet van geit",cover:image(pet,1),
+      blurb:"de pet van geit is weg. wie zit er nu in?",
+      pages:[
+        page(pet,1,"geit is in de wei.\nze zet een pet op.\n‘kijk, kip! wat zeg je van mijn pet?’\n‘die pet is top!’"),
+        page(pet,2,"wat is dat?\n‘o nee! weg is mijn pet!’\nde pet gaat op en neer.\n‘gauw, kip! ren!’",
+          choice("wat is weg?",["de kip","de pet","de zon"],1,"lees wat geit roept.")),
+        page(pet,3,"daar is de pet!\nmaar wie zit in de pet?\n‘kip! ik wil mijn pet op!’\n‘nog niet, geit. tel tot tien.’",
+          choice("wie zit in de pet?",["kip","geit","een muis"],0,"wie zit bij geit?")),
+        page(pet,4,"‘… tien!’\n‘tok! kijk nu maar, geit!’\n‘hee, er zit een ei in!’\n‘ja! je pet is net een wieg!’")
+      ],
+      endTask:choice("wat zag geit in de pet?",["een pit","een noot","een ei"],2,"kijk in de pet.")
+    },
+    {
+      id:sop,level:"M3",title:"Wie zingt daar?",cover:image(sop,1),
+      blurb:"Big zingt in het sop. Wie zingt mee in het riet?",
+      pages:[
+        page(sop,1,"Big zit in een teil vol sop.\nHij zingt een lied.\n‘La la la!’\nEn dan, uit het riet… ‘Kwa!’"),
+        page(sop,2,"Big is stil. Het riet is stil.\nBig zingt nog een keer. ‘La?’\n‘Kwa?’\n‘Wie zingt daar met mij mee?’",
+          choice("Waar hoort Big ‘kwa’?",["in de boom","in de teil","in het riet"],2,"Lees de zin met het riet.")),
+        page(sop,3,"Hup! Daar is Kik.\n‘Ken jij mijn lied, Kik?’\n‘Ja, maar ik kan geen la.\nIk kan wel kwa!’",
+          choice("Wat kan Kik goed?",["kwa","la","boe"],0,"Lees wat Kik zegt.")),
+        page(sop,4,"Kik zit op de kop van Big.\n‘Zing maar mee, Kik!’\n‘La la la!’ zingt Kik.\nEn Big? Die zingt ‘kwa kwa kwa!’")
+      ],
+      endTask:choice("Wie zingt nu ‘kwa’?",["Kik","Big","een mus"],1,"Lees de zin na ‘En Big?’")
+    }
+  );
+  const sentence=(id,n,who,verb,where)=>({
+    type:"sentence",icon:"🧩",title:"Bouw de zin",q:"Maak de zin.",
+    image:image(id,n),imageAlt:[who,verb,where].join(" "),
+    parts:[{text:who,role:"wie"},{text:verb,role:"doet"},{text:where,role:"waar"}]
+  });
+  const article=(word,correct)=>({type:"article",icon:"🏷️",title:"De of het?",q:"De of het?",word,correct});
+  const order=items=>({type:"sequence",icon:"⏳",title:"Eerst en dan",q:"Zet de zinnen in de goede volgorde.",items,hint:"Denk aan de vier prenten."});
+  const quiz=(q,a,correct,hint)=>({icon:"📖",title:"Lees en kies",...choice(q,a,correct,hint)});
+  window.ZISA_LEVEL_GAMES[pet]=[
+    quiz("waar is geit?",["in de wei","in zee","in huis"],0,"lees de zin met wei."),
+    sentence(pet,3,"kip","zit","in de pet"),article("ei","het"),
+    order(["geit zet de pet op.","de pet is weg.","kip zit in de pet.","geit ziet een ei."]),
+    quiz("tot waar moet geit van kip tellen?",["tot zes","tot tien","tot vier"],1,"wat zei kip?"),
+    article("pet","de"),sentence(pet,1,"geit","is","in de wei"),
+    quiz("wat is de pet nu voor kip?",["een tas","een pot","een wieg"],2,"kijk naar het ei.")
+  ];
+  window.ZISA_LEVEL_GAMES[sop]=[
+    quiz("Wat zit er in de teil?",["melk","sop","sap"],1,"Big zit erin."),
+    sentence(sop,1,"Big","zit","in een teil"),article("riet","het"),
+    order(["Big zingt een lied.","Het is stil.","Daar is Kik.","Kik zit op de kop van Big."]),
+    quiz("Wat hoort Big uit het riet?",["kwa","boem","tik"],0,"Het is de stem van Kik."),
+    article("teil","de"),sentence(sop,4,"Kik","zit","op de kop van Big"),
+    quiz("Wie kan nu ook ‘la’?",["een vis","een kat","Kik"],2,"Wie zit op de kop van Big?")
+  ];
+  window.ZISA_SPEED_GAMES[pet]={words:"geit wei zet pet op kijk kip mijn top ruk weg gaat neer ren daar zit wil nog tel tien tok ei net wieg".split(" ")};
+  window.ZISA_SPEED_GAMES[sop]={words:"Big zit teil vol sop hij zingt lied uit riet stil nog keer wie daar met mij mee Kik ken kan wel kop zing".split(" ")};
+  const match=(title,q,focus,a,correct)=>({title,q,focus,a,correct,good:"Juist! "+a[correct]});
+  window.ZISA_FLUENCY_BOOKS[pet]=[
+    match("Kijk goed","Tik dit woord aan.","geit",["geit","geel","gaat"],0),
+    match("Rijm","Wat rijmt op pet?","pet",["pit","net","kip"],1),
+    match("Lees de zin","Wat past hier?","kip zit in de …",["zee","tas","pet"],2),
+    match("Lees goed","Wat zit er op het eind in de pet?","de pet",["een ei","een bal","een sok"],0)
+  ];
+  window.ZISA_FLUENCY_BOOKS[sop]=[
+    match("Kijk goed","Tik dit woord aan.","zing",["zin","zing","ring"],1),
+    match("Rijm","Wat rijmt op sop?","sop",["kop","sip","som"],0),
+    match("Lees de zin","Wat past hier?","Big zingt een …",["riet","teil","lied"],2),
+    match("Lees goed","Waar zit Kik op het eind?","Kik",["in het riet","op de kop van Big","in een boom"],1)
   ];
 })();
