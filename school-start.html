@@ -4,38 +4,82 @@
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js';
 import {initializeAuth,inMemoryPersistence,signInWithCustomToken,signOut} from 'https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js';
-const code=location.hash.slice(1),status=document.querySelector('#status'),s=sessionStorage;
+const fragment=location.hash.slice(1),status=document.querySelector('#status'),s=sessionStorage;
 history.replaceState(null,'','school-start.html');
 const b64=data=>btoa(String.fromCharCode(...new Uint8Array(data))).replaceAll('/','_').replaceAll('+','-').replaceAll('=','');
+const prefix='zisa.gratis.poging.',duur=5*60*1000;
+const vraagVan=async bewijs=>b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bewijs)));
+// Chrome kan de app in een ander venster hervatten. Deel alleen de korte
+// aanvraag, nooit de Firebase-aanmelding of het sessiepakket van de Worker.
+function opruimen(){
+ try{
+   for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+     let tot;
+     try{tot=JSON.parse(localStorage.getItem(key))?.tot}catch{}
+     if(!(tot>Date.now()&&tot<=Date.now()+duur))localStorage.removeItem(key);
+   }
+ }catch{} // Als opslag geblokkeerd is, blijft dezelfde tab bruikbaar.
+}
+function neem(vraag){
+ const key=prefix+vraag;
+ let tekst=s.getItem(key);
+ s.removeItem(key);
+ try{
+   tekst??=localStorage.getItem(key);
+   localStorage.removeItem(key);
+ }catch{}
+ return JSON.parse(tekst||'null');
+}
 try{
- if(!code||['start','proef','favoriet'].includes(code)){
-   if(code!=='favoriet')s.removeItem('terugGratis');
-   s.setItem('testGratis',code==='proef'?'ja':'nee');
+ opruimen();
+ if(!fragment||['start','proef','favoriet'].includes(fragment)){
+   if(fragment!=='favoriet')s.removeItem('terugGratis');
    const bewijs=b64(crypto.getRandomValues(new Uint8Array(32)));
-   s.setItem('bewijsGratis',bewijs);
-   const stap=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(bewijs)));
+   const stap=await vraagVan(bewijs);
+   const poging=JSON.stringify({bewijs,tot:Date.now()+duur,proef:fragment==='proef',terug:s.getItem('terugGratis')});
+   const vorige=s.getItem('vraagGratis');
+   if(vorige)neem(vorige);
+   for(const k of ['bewijsGratis','testGratis','terugGratis'])s.removeItem(k);
+   s.setItem('vraagGratis',stap);
+   try{localStorage.setItem(prefix+stap,poging)}
+   catch{s.setItem(prefix+stap,poging)}
    location.replace('https://isabelrockele.github.io/opvolging_huistaken/zisa-start.html?stap='+stap);
  }else{
-   const bewijs=s.getItem('bewijsGratis');s.removeItem('bewijsGratis');
-   if(!bewijs||!/^[a-zA-Z0-9_-]{43}$/.test(code))throw Error();
+   const antwoord=/^([a-zA-Z0-9_-]{43})(?:\.([a-zA-Z0-9_-]{43}))?$/.exec(fragment);
+   if(!antwoord)throw Error();
+   const [,code,vraag]=antwoord;
+   const eigen=s.getItem('vraagGratis');
+   const sleutel=vraag||eigen;
+   // Ondersteun ook een lopende aanmelding uit de vorige versie.
+   const poging=sleutel?neem(sleutel):{
+     bewijs:s.getItem('bewijsGratis'),proef:s.getItem('testGratis')==='ja',terug:s.getItem('terugGratis'),tot:Date.now()+duur
+   };
+   if(!vraag||vraag===eigen){
+     for(const k of ['vraagGratis','bewijsGratis','testGratis','terugGratis'])s.removeItem(k);
+   }
+   if(!poging?.bewijs||!(poging.tot>Date.now()&&poging.tot<=Date.now()+duur)||
+      (sleutel&&await vraagVan(poging.bewijs)!==sleutel)){
+     throw new Error('poging');
+   }
+   const {bewijs}=poging;
    const r=await fetch('https://delinde-zisa-gratis.rockele.workers.dev/wissel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bewijs,code}),redirect:'error',signal:AbortSignal.timeout(20000)});
    if(!r.ok)throw Error();
    const {token,uid,tot,pakket}=await r.json();
    const auth=initializeAuth(initializeApp({apiKey:'AIzaSyCYkB9CSNahs1UNv9pduNC7TTsj0LNNHSU',projectId:'zisa-collegas'},'brug'),{persistence:inMemoryPersistence});
    const user=(await signInWithCustomToken(auth,token)).user;
    if(user.uid!==uid)throw Error();
-   if(s.getItem('testGratis')==='ja'){
+   if(poging.proef){
      await signOut(auth);
      status.textContent='Gelukt! Schooltools heeft je aangemeld bij je eigen gratis Zisa-profiel. Je mag dit venster sluiten.';
    }else{
      s.setItem('schoolGratis',JSON.stringify({uid,tot,pakket}));
-     const terug=new URL(s.getItem('terugGratis')||'index.html',location.href);
-     s.removeItem('terugGratis');
+     const terug=new URL(poging.terug||'index.html',location.href);
      location.replace(terug.origin===location.origin&&!terug.username&&!terug.password?terug.href:'index.html');
    }
  }
 }catch(e){
- status.textContent='De verbinding met Gratis is niet gelukt. '+(String(e.code||'').startsWith('auth/')?e.code:'Probeer opnieuw via Schooltools.');
+ status.textContent=e.message==='poging'?'Deze aanmeldpoging is verlopen of werd in een andere browser gestart. Kies hieronder opnieuw voor Schooltools.':
+ 'De verbinding met Gratis is niet gelukt. '+(String(e.code||'').startsWith('auth/')?e.code:'Probeer opnieuw via Schooltools.');
  document.querySelector('#herstart').hidden=false;
 }
 </script></html>
