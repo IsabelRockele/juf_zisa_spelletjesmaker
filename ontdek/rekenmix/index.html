@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zisa’s Rekenmix</title>
-<link rel="stylesheet" href="stijl.css">
+<link rel="stylesheet" href="stijl.css?v=getal2">
 <script defer src="../rekenbundel/modules/optellen-tot20.js"></script>
 <script defer src="../rekenbundel/modules/aftrekken-tot20.js"></script>
 <script defer src="../rekenbundel/modules/optellen-tot100.js"></script>
@@ -20,7 +20,7 @@
 <script defer src="bundel-sjabloon.js"></script>
 <script defer src="bundel.js"></script>
 <script defer src="getallen-sjabloon.js"></script>
-<script defer src="getalinzicht.js"></script>
+<script defer src="getalinzicht.js?v=2"></script>
 <script defer src="geld-sjabloon.js"></script>
 <script defer src="geld.js"></script>
 <script defer src="klok-sjabloon.js"></script>
@@ -48,7 +48,7 @@
 <script defer src="vraagstukken-sjabloon.js"></script>
 <script defer src="vraagstukken-lokaal.js"></script>
 <script defer src="vraagstukken.js"></script>
-<script defer src="app.js?v=download1"></script>
+<script defer src="app.js?v=getal2"></script>
 <script defer src="../leesbooster/vendor/jspdf.umd.min.js"></script>
 
 <link rel="stylesheet" href="../ontdek/rekenmix/proef.css">
@@ -75,6 +75,18 @@
     <small class="note">Je wijzigingen blijven tot je de pagina sluit of vernieuwt.</small>
   </div>
   <form hidden id="settings"></form>
+  <div id="getallen" hidden>
+    <div class="bundle-nav">
+      <button id="getalTerug" data-icon="back">Alle onderdelen</button>
+      <strong>Getalinzicht</strong>
+    </div>
+    <label class="bundle-label">Leerjaren
+      <select id="getalDeel"><option value="onder">1e t.e.m. 3e leerjaar</option><option value="boven">4e t.e.m. 6e leerjaar</option></select>
+    </label>
+    <label class="page-choice"><input id="getalPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div id="getalTip" role="status"></div>
+    <div id="getalEditor"></div>
+  </div>
   <div id="bundle" hidden>
     <div class="bundle-nav">
       <button id="leaveBundle" data-icon="back">Alle onderdelen</button>
@@ -138,16 +150,6 @@
   <footer><span id="status" aria-live="polite"></span><span>Oplossingen vind je in PRO.</span></footer>
 </section>
 </main>
-<dialog id="getallen" aria-label="Getalinzicht">
-  <div class="getalbar">
-    <button id="getalTerug" data-icon="back">Alle onderdelen</button><strong>Getalinzicht</strong>
-    <select id="getalDeel" aria-label="Deel van de bundel"><option value="onder">1e t.e.m. 3e leerjaar</option><option value="boven">4e t.e.m. 6e leerjaar</option></select>
-    <label><input id="getalPagina" type="checkbox"> Nieuwe pagina</label>
-    <button class="primary" id="getalKlaar" data-icon="check"><span></span></button>
-  </div>
-  <div id="getalTip" role="status"></div>
-  <div id="getalEditor"></div>
-</dialog>
 <div id="melding" role="status" hidden></div>
 <dialog id="confirm"><form method="dialog"><h2></h2><p>Je kunt deze stap ongedaan maken.</p><button value="cancel">Annuleren</button> <button class="primary" value="ok">Doorgaan</button></form></dialog>
 </body></html>

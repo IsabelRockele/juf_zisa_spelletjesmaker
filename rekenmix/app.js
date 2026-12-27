@@ -35,7 +35,7 @@ async function example(){return {titelPlaats:state.titelPlaats,title:'Mijn herha
 let state={title:'Mijn rekenblad',space:'Normaal',titelPlaats:'all',blocks:[]},answers=false,zoom=null,selected=-1;
 const past=[],future=[];
 function library(){
-  Bundel.close();Geld.close();Klok.close();Kalender.close();Vraagstukken.close();Meetkunde.close();
+  Getalinzicht.close();Bundel.close();Geld.close();Klok.close();Kalender.close();Vraagstukken.close();Meetkunde.close();
   selected=-1;
   $('settings').hidden=true;
   $('library').hidden=false;

@@ -5,10 +5,20 @@ const Getalinzicht=(()=>{
   const editorStyle=`
     header,#btnDownloadPdf,#btnDownloadSolutions{display:none!important}
     #sheet{width:684px!important;max-width:none!important;margin:auto!important;padding:0!important}
-    .werkblad-zone{overflow:auto}
-    .sidebar-footer{display:flex!important;flex-wrap:wrap}
-    .sidebar-footer button{flex:1}
-    @media(max-width:780px){.main{flex-direction:column}.sidebar{width:100%!important;height:60%;flex:none}.werkblad-zone{min-height:0}}
+    .main,.sidebar{width:100%!important;height:100%!important;min-height:0}
+    .sidebar{border:0!important;flex:1}
+    .sidebar-content{min-height:0}
+    .sidebar-footer,.tabs-scroll-hint,#toast{display:none!important}
+    .sidebar-tabs{flex-wrap:wrap;overflow:auto;max-height:26vh;flex:none}
+    .sidebar-tab{padding:7px 9px}
+    .btn-toevoegen{cursor:pointer}
+    @media(max-height:500px){
+      .sidebar{overflow-y:auto!important;display:block!important}
+      .sidebar-tabs{max-height:none}
+      .sidebar-content{overflow:visible;height:auto!important}
+    }
+    /* De generator meet hier nog steeds de breedte en de verbindingslijnen. */
+    .werkblad-zone{position:fixed!important;left:-2000px!important;top:0;width:800px!important;overflow:visible!important;pointer-events:none}
   `;
   const omit='.gi4-block-controls,.sheetHeader,.title-add-btn,.title-delete-btn,.delete-btn,.row-delete-btn,.sheet-title-hint,.basis-tools,.ruler-warning,.edit-hint-btn,button,script';
   const actions='.title-add-btn,.row-delete-btn,.delete-btn';
@@ -42,13 +52,17 @@ const Getalinzicht=(()=>{
     if(first&&!doc.body.classList.contains('modus-toets'))(first.closest('.title-row')||first).remove();
     return {classes:doc.body.className,html:sheet.outerHTML,task:doc.body.classList.contains('modus-toets')?'Getalinzicht · Toets':task};
   }
-  async function save(s,automatisch=false){
+  const keuzes=steps=>steps.filter(step=>!step.addBlock&&step.id!=='sheet'&&step.id!=='btnClearSheet'&&!step.id.startsWith('btnAdd'));
+  function tip(s){
+    $('getalTip').textContent=s.index<0?'':'Je past een blok aan. Kies je oefeningen om dit blok te vervangen.';
+  }
+  async function save(s){
     if(s!==current||s.busy)return;
     const win=s.frame.contentWindow,doc=win.document,sheet=doc.getElementById('sheet');
     if(!sheet.querySelector(':scope > :not(.sheetHeader,.title-row,style)')){
       $('getalTip').textContent='Voeg eerst een oefening toe met de knop in het keuzepaneel.';return;
     }
-    s.busy=true;$('getalKlaar').disabled=true;
+    s.busy=true;s.frame.inert=true;
     try{
       const views=[];
       for(const mode of [false,true]){
@@ -63,28 +77,29 @@ const Getalinzicht=(()=>{
       const source={part:s.part,steps:s.steps.slice(),seed:s.seed,extra,classes:views.map(v=>v.classes),sheet:views[0].html,solution:views[1].html};
       const b={type:0,task:views[0].task,source,newPage:$('getalPagina').checked};
       const idx=s.index<0?state.blocks.length:s.index;
-      change(()=>state.blocks[idx]=b,idx,!automatisch);
-      if(automatisch){$('getallen').close();return}
+      if(s.index>=0&&state.blocks[idx]!==s.original)return;
+      change(()=>state.blocks[idx]=b,idx,true);
       // De editor heeft een eigen werkblad. Begin het volgende blok met dezelfde keuzes.
       win.GI4SetSolutionsMode(false);
       doc.getElementById('btnClearSheet').click();
       // Bewaar de keuzes zonder de oude invoeg- en verwijderacties opnieuw af te spelen.
-      s.steps=s.steps.filter(step=>step.id!=='sheet'&&step.id!=='btnClearSheet'&&!step.id.startsWith('btnAdd'));
+      s.steps=keuzes(s.steps);
       s.seed=s.random;
       s.index=-1;
       $('getalPagina').checked=false;
-      $('getalKlaar').querySelector('span').textContent='Plaats in Rekenmix';
-      $('getalTip').textContent='Geplaatst in Rekenmix. Je kunt nu een volgend blok maken.';
+      tip(s);
+      for(const btn of doc.querySelectorAll('[data-mix-label]'))btn.textContent=btn.dataset.mixLabel;
     }catch(error){$('getalTip').textContent=error.message;console.error(error)}
-    finally{s.busy=false;$('getalKlaar').disabled=false}
+    finally{s.busy=false;s.frame.inert=false}
   }
   function start(b,index,part,refresh,action){
     const previous=b.source?.part===part?b.source:null;
     const frame=document.createElement('iframe');
     const seed=(!refresh&&previous?.seed)||Math.floor(Math.random()*2147483646)+1;
-    const s=current={frame,index,part,getal:true,seed,steps:structuredClone(previous?.steps||[]),replaying:true};
-    $('getalTip').textContent='Kies je oefeningen, bekijk ze rechts en plaats ze samen als één blok in Rekenmix.';
-    $('getalKlaar').disabled=true;
+    const s=current={frame,index,part,original:state.blocks[index],getal:true,seed,steps:structuredClone(previous?.steps||[]),replaying:true};
+    if(!action&&!refresh)s.steps=keuzes(s.steps);
+    tip(s);
+    frame.inert=true;
     frame.title='Bundel getalinzicht';
     frame.onload=async()=>{
       if(s!==current)return;
@@ -93,6 +108,7 @@ const Getalinzicht=(()=>{
       // Bewaar dezelfde getallen bij opnieuw openen. Vernieuwen krijgt een nieuw startgetal.
       s.random=seed;
       win.Math.random=()=>((s.random=s.random*16807%2147483647)-1)/2147483646;
+      doc.querySelector('.werkblad-zone').inert=true;
       Bundel.record(doc,s);
       try{
         for(const step of s.steps){
@@ -105,11 +121,31 @@ const Getalinzicht=(()=>{
         s.restored=true;
       }catch(err){$('getalTip').textContent=err.message;refresh=false}
       if(s!==current)return;
-      s.replaying=false;frame.dataset.ready='true';$('getalKlaar').disabled=false;
+      s.replaying=false;frame.dataset.ready='true';
+      if(index>=0&&!refresh&&!action){
+        for(const btn of doc.querySelectorAll('.btn-toevoegen')){
+          btn.dataset.mixLabel=btn.textContent;
+          btn.textContent='Wijzigingen toepassen · '+btn.textContent.replace(/^[^a-zA-Z]*Voeg\s+|\s+toe$/gi,'');
+        }
+      }
+      // De originele toevoegknop genereert het blok. Neem het na de klik direct over.
+      doc.addEventListener('click',async e=>{
+        if(!e.isTrusted||s!==current||s.busy||!e.target.closest('.sidebar .btn-toevoegen'))return;
+        const step=s.steps.at(-1);
+        if(step)step.addBlock=true;
+        frame.inert=true;
+        await tick();
+        if(s!==current)return;
+        if(!doc.querySelector('#sheet > :not(.sheetHeader,.title-row,style)')){
+          s.steps=keuzes(s.steps);frame.inert=false;return;
+        }
+        await save(s);
+      },true);
+      frame.inert=false;
       if(action&&s.restored){
         if(action.id===-1){
           const step={id:'btnAddToSheet',path:[],event:'click'};
-          s.steps.push(step);Bundel.replay(doc,step);await tick();await save(s,true);return;
+          s.steps.push(step);Bundel.replay(doc,step);await tick();await save(s);return;
         }
         const button=doc.querySelectorAll('#sheet :is('+actions+')')[action.id];
         if(!button||button.matches('.title-add-btn')!==action.add){
@@ -122,28 +158,36 @@ const Getalinzicht=(()=>{
         button.click();await tick();
         if(s!==current)return;
         if(!doc.querySelector('#sheet > :not(.sheetHeader,.title-row,style)')){
-          $('getallen').close();change(()=>state.blocks.splice(index,1));return;
+          change(()=>state.blocks.splice(index,1),null,true);s.index=-1;s.steps=keuzes(s.steps);tip(s);return;
         }
-        await save(s,true);
-      }else if(refresh)save(s,true);
+        await save(s);
+      }else if(refresh)save(s);
     };
     frame.srcdoc=getalSjablonen[part].replace('</head>','<style data-editor>'+editorStyle+'</style></head>');
     $('getalEditor').replaceChildren(frame);
   }
+  function close(){
+    current=null;
+    $('getallen').hidden=true;
+    $('getalDeel').onchange=null;
+    $('getalEditor').replaceChildren();
+  }
   function open(b,index,refresh,action){
-    const dialog=$('getallen'),part=$('getalDeel');
+    if(action)library();
+    const part=$('getalDeel');
+    $('library').hidden=true;
+    document.querySelector('.intro').hidden=true;
+    $('getallen').hidden=false;
+    document.body.classList.add('editing');
     part.value=b.source?.part||'onder';
-    $('getalKlaar').querySelector('span').textContent=index<0?'Plaats in Rekenmix':'Wijzigingen toepassen';
     $('getalPagina').checked=!!b.newPage;
-    $('getalTerug').onclick=()=>dialog.close();
-    $('getalKlaar').onclick=()=>save(current);
+    $('getalTerug').onclick=library;
     const drafts={};
     part.onchange=()=>{
       if(current?.frame.dataset.ready)drafts[current.part]={part:current.part,seed:current.seed,steps:current.steps};
       start({source:drafts[part.value]||b.source},current.index,part.value,false);
     };
-    dialog.onclose=()=>{if(!dialog.open){current=null;$('getalEditor').replaceChildren();library()}};
-    dialog.showModal();start(b,index,part.value,refresh,action);
+    start(b,index,part.value,refresh,action);fit();
   }
   const styles=new Map();
   function style(source){
@@ -227,5 +271,5 @@ const Getalinzicht=(()=>{
       offset=cut;page=makePage();
     }
   }
-  return {open,place};
+  return {open,close,place};
 })();
