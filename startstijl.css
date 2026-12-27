@@ -355,3 +355,116 @@ body :is(.sidebar a.help-btn[download],.sidebar #freeFeedbackOpen,.main .ontdek-
 .sidebar .sidebar-help>div {margin-top:11px!important}
 .sidebar :is(#zisa-mijn-statistieken,#admin-link,.btn-logout,.sidebar-help>div>button,.sidebar-bottom a.help-btn):hover {transform:translateY(-1px)}
 .sidebar :is(#zisa-mijn-statistieken,#admin-link,.btn-logout,.sidebar-help>div>button,.sidebar-bottom a.help-btn):active {transform:translateY(2px)}
+
+/* Navigatie en menu's boven de tegels */
+body.bovenmenu {display:grid;grid-template-columns:clamp(255px,21vw,322px) minmax(0,1fr);grid-template-rows:auto 1fr;row-gap:0;align-items:start}
+.bovenmenu .sidebar {grid-area:1/1/3/2}
+.bovenmenu .sidebar-help,.bovenmenu .sidebar-bottom,.bovenmenu .overview-welcome {display:none}
+.bovenmenu .main {grid-area:2/2;align-self:stretch;padding-top:12px}
+.bovenmenu>.overview-toolbar {grid-area:1/2;display:flex;flex-flow:row wrap;align-items:center;gap:8px;min-height:68px;padding:9px 0;margin:0;background:var(--papier);border:0;border-bottom:1px solid var(--lijn);border-radius:0;box-shadow:none;position:relative;z-index:10}
+.bovenmenu .tool-search-wrap {flex:1 1 190px;min-width:145px}
+.bovenmenu .tool-search {text-overflow:ellipsis}
+.bovenmenu .search-result-count {order:4;flex-basis:100%}
+.boven-keuze,.boven-acties {display:flex;align-items:center;gap:5px}
+.boven-keuze {background:#f3eee6;border:1px solid var(--lijn);border-radius:16px;padding:4px}
+.boven-acties {margin-left:auto}
+.boven-keuze button,.boven-menu summary,.boven-acties #updatesKnop {
+ cursor:pointer;white-space:nowrap;list-style:none;border-radius:12px;font:700 14px/1.35 "Nunito Zisa",sans-serif;
+ color:var(--inkt);padding:10px;border:0;margin:0;width:auto;background:transparent
+}
+.boven-menu summary::-webkit-details-marker {display:none}
+.boven-menu summary {background:white;border:1px solid #e1dcd3}
+.boven-hulp summary::before {content:"?";display:inline-grid;place-items:center;border:1.5px solid;border-radius:50%;width:17px;height:17px;margin-right:5px;line-height:1}
+.boven-account summary {background:#e2f1e9;border-color:#c3dfd8}
+.boven-account summary::after {content:" ▾"}
+.boven-acties #updatesKnop {background:#fff0c8;border:1px solid #f3d086}
+.boven-keuze button:hover,.boven-menu summary:hover {background:#cee8e0}
+.boven-keuze button[aria-pressed=true],body:not(:has(.toon-alle,.toon-favorieten)) .boven-keuze .cat-overview.active,.boven-menu[open] summary {background:var(--groen);color:white}
+.boven-lijst {position:absolute;right:0;top:calc(100% - 3px);width:min(310px,100%);background:var(--papier);padding:14px 14px 18px;box-shadow:0 12px 30px #54341626;border:1px solid #dfcfb9;border-radius:18px;max-height:65dvh;overflow:auto;display:grid;gap:12px}
+:is(.boven-lijst :is(a,button),.sidebar .ontdek-sidebar-actions a,.boven-keuze .cat-overview,.main .category-back) {
+ position:relative;isolation:isolate;width:100%;margin:0!important;
+ color:var(--inkt)!important;font:700 14px/1.4 var(--titel)!important;text-decoration:none;text-align:center;
+ padding:12px 9px!important;border-radius:14px!important;border:1px solid #875e3247!important;
+ background:linear-gradient(#fff5,#fff0),var(--hout,#cce9df)!important;
+ box-shadow:inset 0 2px 2px white,inset 0 -3px 4px #6839001c,0 2px #edcfa2,0 4px #b78a5f,0 6px 9px #60400d12
+}
+:is(.boven-lijst :is(a,button),.sidebar .ontdek-sidebar-actions a,.boven-keuze .cat-overview,.main .category-back)::before {content:"";position:absolute;inset:3px;z-index:-1;pointer-events:none;border-radius:11px;border:1px solid #fffa;background:url("https://zisa-startprenten.pages.dev/eik.webp") center/cover;mix-blend-mode:multiply;filter:grayscale(1);opacity:.38}
+:is(.boven-lijst :is(a,button),.sidebar .ontdek-sidebar-actions a,.boven-keuze .cat-overview,.main .category-back):hover {transform:translateY(-1px);filter:brightness(1.035)}
+:is(.boven-lijst :is(a,button),.sidebar .ontdek-sidebar-actions a,.boven-keuze .cat-overview,.main .category-back):active {transform:translateY(2px)}
+.boven-lijst :is(#admin-link,#zisa-mijn-statistieken) {--hout:#ddcbed}
+.boven-lijst :is(#logout,#ontdekLogout,div>button:not([data-auth])) {--hout:#f9ceba}
+.boven-lijst :is(.suggest-btn,#freeFeedbackOpen,.ontdek-feedback-top,.ontdek-pro-cta) {--hout:#ffe19c}
+.boven-lijst a[download] {--hout:#bce4ee}
+.boven-lijst .suggest-btn span {display:none!important}
+.boven-lijst :is(.ontdek-status,.ontdek-status-actions,.ontdek-account-zone) {display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0;gap:12px;background:none;border:0;overflow-wrap:anywhere}
+.boven-lijst .ontdek-account-zone a {display:block}
+.boven-lijst .user-pill {background:#f4efe6;color:var(--inkt)}
+.bovenmenu .toon-alle .section-panel {display:flex;margin-bottom:24px}
+.bovenmenu .toon-alle :is(.section-footer,.favorites-panel,.pro-start-welcome,.zisa-intro,.zisa-plank),.bovenmenu .toon-favorieten .pro-start-welcome {display:none!important}
+.bovenmenu .toon-favorieten .favorites-panel {display:block}
+.bovenmenu .toon-favorieten .favorites-grid {grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr))}
+.bovenmenu .toon-favorieten .favorite-shortcut span {white-space:normal}
+@media(min-width:741px) and (max-width:1120px){
+ .bovenmenu .tool-search-wrap {flex-basis:100%}
+ .bovenmenu>.overview-toolbar {gap:5px}
+ .boven-keuze button,.boven-menu summary,.boven-acties #updatesKnop {padding:8px;font-size:13px}
+}
+@media(max-width:740px) {
+ body.bovenmenu {display:flex;flex-direction:column;align-items:stretch;gap:9px}
+ body.bovenmenu:has(.category-open,#toolSearch) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
+ .bovenmenu>.overview-toolbar,.bovenmenu .main {grid-area:auto;grid-column:1/-1}
+ .bovenmenu>.overview-toolbar {order:-4;padding:0 0 9px}
+ .bovenmenu .sidebar-logo {order:-5;justify-content:flex-start}
+ .bovenmenu .tool-search-wrap {flex-basis:100%}
+ .boven-keuze {flex:1 0 100%;justify-content:space-evenly}
+ .boven-keuze button {flex:1;justify-content:center;padding:8px 4px;font-size:13px}
+ .boven-acties {width:100%;justify-content:flex-end}
+ .boven-menu summary,.boven-acties #updatesKnop {font-size:13px;padding:8px}
+ .bovenmenu .main {padding-top:0}
+ .bovenmenu .boven-lijst {max-height:calc(100dvh - 242px)}
+}
+@media(max-width:360px) {
+ .boven-menu summary,.boven-acties #updatesKnop {font-size:12px;padding:7px 5px}
+}
+/* Houten afsluiters bij elke categorie */
+#panel-reken {--prent:0 0}
+#panel-taal {--prent:33.333% 0}
+#panel-puzzels {--prent:66.667% 0}
+#panel-creatief {--prent:100% 0}
+#panel-spel {--prent:0 100%}
+#panel-wereld {--prent:33.333% 100%}
+#panel-tijd {--prent:66.667% 100%}
+#panel-klas,#panel-klasmanagement {--prent:100% 100%}
+.main .section-footer {margin:0;padding:18px 4px 12px}
+.main .footer-banner {
+ isolation:isolate;position:relative;gap:16px;padding:17px 24px;border-radius:19px;
+ background:linear-gradient(115deg,#fff3,#fffa),var(--tint)!important;
+ border:1px solid #875e3240;box-shadow:inset 0 2px 3px #fff,0 2px #edcfa2,0 4px #b78a5f,0 7px 12px #73480313
+}
+.main .footer-banner::before {content:"";position:absolute;inset:4px;border:1px solid #fffc;border-radius:15px;z-index:-1;background:url("https://zisa-startprenten.pages.dev/eik.webp") center/100% 100%;mix-blend-mode:multiply;filter:grayscale(1);opacity:.33}
+.main .footer-pattern {display:none}
+.main .footer-banner .footer-emoji {width:54px;height:54px;display:grid;place-items:center}
+.main .section-panel:not(#panel-digitaal) .footer-emoji {font-size:0;background:url("https://zisa-startprenten.pages.dev/blad.webp") var(--prent)/400% 200% no-repeat;mix-blend-mode:multiply}
+.main .footer-banner .footer-text strong {font:700 clamp(16px,1.35vw,21px)/1.4 var(--titel);color:var(--inkt)}
+.main .footer-banner .footer-text span {font:500 15px/1.4 "Nunito Zisa",sans-serif;color:#264a47}
+@media(max-width:600px){
+ .main .footer-banner {gap:10px;padding:14px;align-items:flex-start}
+ .main .footer-banner .footer-emoji {width:36px;height:36px;font-size:27px}
+ .main .footer-banner .footer-text span {font-size:14px}
+}
+body.bovenmenu {overflow-x:clip}
+.bovenmenu:has(#toolSearch:not(:placeholder-shown)) .main > :is(.zisa-plank,.zisa-intro) {display:none}
+.bovenmenu a.img-link.live-board-tool:is(.ontdek-beschikbaar,.ontdek-nog-niet)::before {top:32px}
+.bovenmenu .main .section-panel a.img-link.live-board-tool:is(.ontdek-beschikbaar,.ontdek-nog-niet) .tool-image-stage {padding-top:48px;height:158px;min-height:158px!important}
+
+.bovenmenu .sidebar .ontdek-sidebar-actions {grid-column:1/-1;gap:12px;padding-bottom:9px}
+.ontdek-sidebar-actions .ontdek-pro-cta {--hout:#ffdf8b}
+.ontdek-sidebar-actions a:last-child {--hout:#c8e7f6}
+
+.bovenmenu .boven-keuze .cat-overview,.bovenmenu .main .category-back {--hout:#bce4d9;width:auto;font-size:14px!important;padding:8px 11px!important}
+.bovenmenu .boven-keuze .cat-overview {margin-bottom:3px!important}
+.bovenmenu .main .category-back {margin:0 0 15px!important}
+body:not(:has(.toon-alle,.toon-favorieten)) .boven-keuze .cat-overview.active {outline:2px solid var(--groen)}
+@media(max-width:740px){
+ .bovenmenu .boven-keuze .cat-overview {font-size:12px!important;padding:8px 4px!important}
+}
