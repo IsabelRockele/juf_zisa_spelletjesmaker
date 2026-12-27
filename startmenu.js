@@ -224,6 +224,35 @@
       });
     }
     search.addEventListener('input',clear,true);
+    // Alleen de presentatie wisselt. Links, sterren en toegangsregels blijven intact.
+    const edition = free ? 'gratis' : demo ? 'ontdek' : 'pro';
+    for (const panel of main.querySelectorAll('.section-panel')) {
+      const header = panel.querySelector('.section-header');
+      if (!header) continue;
+      const key = 'zisa.weergave.' + edition + '.' + panel.id;
+      const group = make('div','categorie-weergave');
+      group.setAttribute('role','group');
+      group.setAttribute('aria-label','Weergave van ' + header.querySelector('h2').textContent.trim());
+      const cards = make('button','','Kaarten');
+      const compact = make('button','','Compact');
+      const render = small => {
+        panel.classList.toggle('is-compact',small);
+        cards.setAttribute('aria-pressed',String(!small));
+        compact.setAttribute('aria-pressed',String(small));
+      };
+      for (const button of [cards,compact]) {
+        button.type = 'button';
+        button.addEventListener('click',()=>{
+          render(button === compact);
+          try { localStorage.setItem(key,button === compact ? 'compact' : 'kaarten'); } catch {}
+        });
+        group.append(button);
+      }
+      let small = false;
+      try { small = localStorage.getItem(key) === 'compact'; } catch {}
+      render(small);
+      header.append(group);
+    }
     document.body.prepend(bar);
     document.body.classList.add('bovenmenu');
   }
