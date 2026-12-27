@@ -52,7 +52,10 @@
 <script defer src="vraagstukken-sjabloon.js"></script>
 <script defer src="vraagstukken-lokaal.js"></script>
 <script defer src="vraagstukken.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=download1"></script>
+<script defer src="../leesbooster/vendor/jspdf.umd.min.js"></script>
+
+<script type="module" src="download.js"></script>
 </head>
 <body>
 <header>
@@ -63,7 +66,7 @@
     <button id="undo" data-icon="undo" title="Ongedaan maken"></button>
     <button id="redo" data-icon="redo" title="Opnieuw uitvoeren"></button>
     <button id="empty" data-icon="plus">Nieuw</button>
-    <button id="print" class="primary" data-icon="print">Afdrukken / PDF</button>
+    <button id="print" class="primary" data-icon="print" aria-haspopup="dialog">Downloaden</button>
   </nav>
 </header>
 <main>
@@ -150,4 +153,13 @@
 </dialog>
 <div id="melding" role="status" hidden></div>
 <dialog id="confirm"><form method="dialog"><h2></h2><p>Je kunt deze stap ongedaan maken.</p><button value="cancel">Annuleren</button> <button class="primary" value="ok">Doorgaan</button></form></dialog>
+<dialog id="downloadMenu" aria-labelledby="downloadTitel">
+  <h2 id="downloadTitel">Wat wil je downloaden?</h2>
+  <form method="dialog" style="display:grid;gap:12px;margin-top:18px">
+    <button type="button" class="primary" data-file="sheet">Werkblad (PDF)</button>
+    <button type="button" data-file="answers">Oplossingen (PDF)</button>
+    <button type="button" data-file="zip">Werkblad + oplossingen (ZIP)</button>
+    <button value="close">Annuleren</button>
+  </form>
+</dialog>
 </body></html>

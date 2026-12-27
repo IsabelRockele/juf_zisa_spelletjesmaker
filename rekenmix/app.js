@@ -170,7 +170,6 @@ $('titelPlaats').onchange=e=>layoutChange('titelPlaats',e.target.value);
 $('space').onchange=e=>layoutChange('space',e.target.value);
 $('sheet').onclick=()=>{answers=false;render()};
 $('answers').onclick=()=>{answers=true;render()};
-if(!document.documentElement.hasAttribute('data-ontdek'))$('print').onclick=()=>window.print();
 function fit(){
   const width=$('desk').clientWidth;
   const margin=innerWidth<=790?70:innerWidth<=1100?104:140;

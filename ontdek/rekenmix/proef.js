@@ -1,3 +1,4 @@
+import { RekenmixPDF } from '../../rekenmix/pdf.js';
 import { getApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 import { startOntdekAuth } from '../ontdek-auth.js';
@@ -91,8 +92,6 @@ const printKnop=document.getElementById('print');
 const pages=document.getElementById('pages');
 const login=document.getElementById('proeflogin');
 login.onclick=()=>window.openOntdekAuth?.('registreren');
-const herstel=()=>document.documentElement.classList.remove('toegestaan');
-window.addEventListener('afterprint',herstel);
 let bezig=false, vorige=null;
 printKnop.onclick=async()=>{
   if(bezig||!state.blocks.length)return;
@@ -111,8 +110,7 @@ printKnop.onclick=async()=>{
       vorige={versie,uid:currentUser.uid,key:crypto.randomUUID()};
     await authorizeDownload(aantal,vorige.key);
     if(versie!==JSON.stringify(state)||aantal!==pages.childElementCount||vorige.uid!==currentUser?.uid)return;
-    document.documentElement.classList.add('toegestaan');
-    window.print();
+    await RekenmixPDF.download('sheet');
   }catch(e){if(e.code!=='ONTDEK_LOGIN')alert(e.message)}
-  finally{herstel();bezig=false;main.inert=false;document.querySelector('header').inert=false}
+  finally{bezig=false;main.inert=false;document.querySelector('header').inert=false}
 };
