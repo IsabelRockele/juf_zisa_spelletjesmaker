@@ -122,7 +122,15 @@
     if (start) {
       start.textContent='Overzicht';
       shortcuts.append(start);
-    } else action('Start',home);
+    } else action('Start',()=>{
+      home();
+      sidebar.querySelectorAll('.nav-btn.active').forEach(b=>b.classList.remove('active'));
+      main.querySelectorAll('.section-panel.active').forEach(p=>p.classList.remove('active'));
+      localStorage.removeItem('zisa-collegas-laatste-categorie');
+      if (location.hash && document.getElementById('panel-'+location.hash.slice(1))) {
+        history.replaceState(history.state,'',location.pathname+location.search);
+      }
+    });
     const all = action('Alle tools', () => {
       home();
       showDirectory();

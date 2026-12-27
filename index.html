@@ -10,7 +10,7 @@
 <link rel="icon" href="start_afbeeldingen/Zisa_spelgenerator-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="start_afbeeldingen/Zisa_spelgenerator-192.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#ffcf56">
+<meta name="theme-color" content="#c7e6db">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Juf Zisa">
@@ -343,7 +343,13 @@
 <style>a.img-link.live-board-tool:before{content:'↗ Opent apart';position:absolute;z-index:3;left:8px;top:8px;padding:4px 7px;border-radius:999px;background:#173f73;color:#fff;font-size:.58rem;font-weight:900;box-shadow:0 3px 9px rgba(23,63,115,.2)}</style>
 <style>.zisa-lezen-card{background:linear-gradient(145deg,#dff6ff,#fff5cb)!important;border:2px solid #47b7e8!important}.zisa-lezen-card .tool-image-stage{background:#fff!important}.zisa-lezen-card .img-label{color:#e91662;font-size:1rem!important}.zisa-lezen-card:after{content:'📚 LEES • DENK • SPEEL';color:#1768ac;font-size:.62rem;font-weight:900;text-align:center;margin-top:5px}</style>
 <link rel="stylesheet" href="startstijl.css?v=merk1">
-<script defer src="startintro.js"></script><script defer src="startmenu.js?v=merk1"></script>
+<style>
+ .main:has(.section-panel.active) > :is(.zisa-plank,.zisa-intro) {display:none!important}
+ @media(min-width:741px) {
+   .main:not(:has(.section-panel.active)) > .zisa-plank {width:min(92%,1020px,115vh);margin-top:5vh}
+ }
+</style>
+<script defer src="startintro.js"></script><script defer src="startmenu.js?v=mint1"></script>
 </head>
 <body>
 
@@ -360,7 +366,7 @@
 
   <div class="sidebar-divider"></div>
 
-  <button class="nav-btn cat-reken active" data-target="reken">
+  <button class="nav-btn cat-reken" data-target="reken">
     <span class="nav-icon">📐</span> Reken-oefeningen
   </button>
   <button class="nav-btn cat-taal" data-target="taal">
@@ -411,7 +417,7 @@
       <audio preload="auto" src="https://zisa-startprenten.pages.dev/deuntje.mp3"></audio>
     </div>
   <!-- REKEN-OEFENINGEN -->
-  <div class="section-panel active" id="panel-reken">
+  <div class="section-panel" id="panel-reken">
     <div class="section-header">
       <span class="section-icon">📐</span>
       <h2>Reken-oefeningen</h2>
@@ -783,7 +789,7 @@
     });
   }
   // Laatste categorie herstellen bij laden
-window.addEventListener('load', () => {
+(() => {
   const gevraagd = location.hash.slice(1);
   const bewaard = localStorage.getItem('zisa-collegas-laatste-categorie');
   // Herstel alleen de gratis categorie die de vorige versie mogelijk deelde.
@@ -792,10 +798,9 @@ window.addEventListener('load', () => {
   if (oudDigitaal) localStorage.removeItem('laatsteCategorie');
   const geldig = waarde => Array.from(document.querySelectorAll('.nav-btn')).some(btn => btn.dataset.target === waarde)
     && !!document.getElementById('panel-' + waarde);
-  const laatst = geldig(gevraagd) ? gevraagd : geldig(bewaard) ? bewaard : oudDigitaal ? 'digitaal' : 'reken';
-  localStorage.setItem('zisa-collegas-laatste-categorie', laatst);
-
+  const laatst = geldig(gevraagd) ? gevraagd : geldig(bewaard) ? bewaard : oudDigitaal ? 'digitaal' : null;
   if (laatst) {
+    localStorage.setItem('zisa-collegas-laatste-categorie', laatst);
     // juiste knop activeren
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     const btn = document.querySelector(`.nav-btn[data-target="${laatst}"]`);
@@ -806,7 +811,7 @@ window.addEventListener('load', () => {
     const panel = document.getElementById('panel-' + laatst);
     if (panel) panel.classList.add('active');
   }
-});
+})();
 </script>
 <div class="feedback-overlay" id="freeFeedbackOverlay"><div class="feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="freeFeedbackTitle"><h3 id="freeFeedbackTitle">💡 Foutje of idee melden</h3><p>Je feedback helpt om Zisa Tools beter te maken.</p><label for="freeFeedbackName">Naam (optioneel)</label><input id="freeFeedbackName" type="text"><label for="freeFeedbackMessage">Je bericht</label><textarea id="freeFeedbackMessage"></textarea><div class="feedback-status" id="freeFeedbackStatus"></div><div class="feedback-actions"><button type="button" id="freeFeedbackCancel">Annuleren</button><button type="button" class="feedback-send" id="freeFeedbackSend">Versturen</button></div></div></div>
 <script>
