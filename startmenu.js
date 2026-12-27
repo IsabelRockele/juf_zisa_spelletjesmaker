@@ -15,6 +15,24 @@
       if (label) node.textContent = label;
       return node;
     };
+    // Gebruik dezelfde houten letters als op de plank. Laat de leesbare
+    // tekst staan als een van de afbeeldingen niet kan laden.
+    const brand = find('.sidebar-logo .brand-main');
+    if (brand) {
+      const letters = Array.from('ZisaTools',(letter,index)=>{
+        const image = new Image();
+        image.alt='';
+        image.src='https://zisa-startprenten.pages.dev/'+(index+1)+'-'+letter+'-voor.webp';
+        return image;
+      });
+      Promise.all(letters.map(image=>image.decode())).then(()=>{
+        const word = make('span','merk-letters');
+        word.setAttribute('aria-hidden','true');
+        word.append(...letters);
+        brand.replaceChildren(make('span','merk-tekst',brand.textContent),word);
+      }).catch(()=>{});
+    }
+
     const shortcuts = make('div','boven-keuze');
     const actions = make('div','boven-acties');
     bar.setAttribute('role','navigation');
