@@ -1,0 +1,32 @@
+#settings .rkOpties [hidden],#settings label[hidden]{display:none!important}
+#settings .rkOpties label{margin:8px 0;font-size:14px}
+#settings .rkOpties select,#settings .rkOpties input,.rkOpties textarea{margin:4px 0;padding:7px;min-width:0;font:inherit}
+.rkOpties textarea{display:block;width:100%;border:1px solid #c9dce4;border-radius:8px;resize:vertical}
+#settings .rkOpties input[type=checkbox]{width:16px;height:16px;accent-color:var(--teal);display:inline-block;vertical-align:middle;margin:0 6px 0 0}
+.rkOpties fieldset{margin:12px 0;padding:6px 10px;border:1px solid #c9dce4;border-radius:10px;background:white;font-size:14px;min-width:0}
+#rkTafels>div{display:grid;grid-template-columns:repeat(5,1fr)}
+#rkMini{display:block;max-height:160px;max-width:100%;margin:12px auto}
+#rkEdit{font-size:14px;width:100%;padding:8px;border:1px solid var(--teal);color:var(--teal);border-radius:8px}
+.rkDialog{width:96vw;height:94vh;border:none;border-radius:16px;padding:0;overflow:hidden}
+.rkDialog::backdrop{background:#142c40aa}
+.rkDialog header{display:flex;align-items:center;gap:12px;height:60px;padding:0 16px}
+.rkDialog header b{margin-right:auto}
+.rkDialog iframe{width:100%;height:calc(100% - 60px);border:0}
+.rkBlok h3{margin:0 0 12px;padding-bottom:7px;border-bottom:3px solid #2877b8;color:#0f4f86;font-size:24px}
+.rkBlok h3 span:nth-child(2){flex:1;text-align:center}
+.rkBlad{color:#111;font:16px Arial,sans-serif;print-color-adjust:exact}
+.rkBlad p{margin:12px 0 18px;padding:10px 13px;border:1px solid #8ebbe0;border-radius:9px;background:#edf5ff;color:#174a73;font:italic 750 .82rem Nunito,Arial,sans-serif;overflow-wrap:anywhere}
+.rkBlad svg{display:block;max-width:100%;margin:auto;height:auto}
+.rkLegenda{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.rkLegenda b{grid-column:1/-1;color:#174a73;font-size:.9rem}
+.rkLegenda span{display:flex;align-items:center}
+.rkLegenda i{width:15px;height:15px;border:1px solid #333;margin-right:10px}
+.rkPlaat h3{font-size:29px;color:#111;border:none;margin-bottom:0}
+.rkPlaat .rkBlad{font:16px system-ui,sans-serif}
+.rkPlaat .instruction{font:14px system-ui,sans-serif;text-align:center;border:0;background:white;color:#111;margin:4px 0;padding:4px}
+.rkPlaat svg{width:100%}
+.rkPlaat .key{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.rkPlaat .key span{display:flex;align-items:center;gap:6px;font-size:14px}
+.rkPlaat .key i{width:18px;height:18px;border:1px solid #333;border-radius:50%}
+.rkPng{font:800 14px Nunito,Arial,sans-serif;color:var(--teal);white-space:nowrap;flex:none;padding:4px 8px}
+@media print{.rkPng{display:none!important}}

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="nl-BE">
+<head><style id="school-afscherming">html{visibility:hidden!important}</style><script type="module" src="/school-sessie.mjs"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zisa’s Rekenmix</title>
+<link rel="stylesheet" href="stijl.css">
+<script defer src="../rekenbundel/modules/optellen-tot20.js"></script>
+<script defer src="../rekenbundel/modules/aftrekken-tot20.js"></script>
+<script defer src="../rekenbundel/modules/optellen-tot100.js"></script>
+<script defer src="../rekenbundel/modules/aftrekken-tot100.js"></script>
+<script defer src="../rekenbundel/modules/optellen-tot1000.js"></script>
+<script defer src="../rekenbundel/modules/aftrekken-tot1000.js"></script>
+<script defer src="../rekenbundel/modules/optellen-tot10000.js"></script>
+<script defer src="../rekenbundel/modules/aftrekken-tot10000.js"></script>
+<script defer src="../rekenbundel/modules/tafels.js"></script>
+<script defer src="rekenen.js"></script>
+<script defer src="voorbeelden.js"></script>
+<script defer src="bundel-sjabloon.js"></script>
+<script defer src="bundel.js"></script>
+<script defer src="getallen-sjabloon.js"></script>
+<script defer src="getalinzicht.js"></script>
+<script defer src="geld-sjabloon.js"></script>
+<script defer src="geld.js"></script>
+<script defer src="klok-sjabloon.js"></script>
+<script defer src="klok.js"></script>
+<script defer src="../rekendriehoek/generator.js"></script>
+<script defer src="../rekendriehoek/preview.js"></script>
+<script defer src="puzzel-bron.js"></script>
+<script defer src="puzzels.js"></script>
+<script defer src="startblad.js"></script>
+<script defer src="werk-bron.js"></script>
+<link rel="stylesheet" href="spel-bron.css">
+<link rel="stylesheet" href="spellen.css">
+<script defer src="spel-bron.js"></script>
+<script defer src="spellen.js"></script>
+<link rel="stylesheet" href="kleur.css">
+<script defer src="../kleurplaten/catalogus-data.js"></script>
+<script defer src="kleur-bron.js"></script>
+<script defer src="kleur.js"></script>
+<script defer src="werkvormen.js"></script>
+<script defer src="meetkunde-sjabloon.js"></script>
+<script defer src="meetkunde.js"></script>
+<script defer src="meten.js"></script>
+<script defer src="kalender-sjabloon.js"></script>
+<script defer src="kalender.js"></script>
+<script defer src="vraagstukken-sjabloon.js"></script>
+<script defer src="vraagstukken-lokaal.js"></script>
+<script defer src="vraagstukken.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><a id="naarTools" data-icon="back" href="../index.html#reken">Rekenoefeningen</a><img src="../start_afbeeldingen/zisa.png" alt=""><h1>Zisa’s <span>Rekenmix</span></h1></div>
+  <div class="name"><input id="title" maxlength="46" aria-label="Titel van het werkblad"><label for="title" data-icon="edit"></label></div>
+  <select id="titelPlaats" aria-label="Titel tonen"><option value="all">Titel op elke pagina</option><option value="first">Titel enkel op pagina 1</option><option value="headFirst">Alles enkel op pagina 1</option><option value="none">Geen titel, naam of datum</option></select>
+  <nav>
+    <button id="undo" data-icon="undo" title="Ongedaan maken"></button>
+    <button id="redo" data-icon="redo" title="Opnieuw uitvoeren"></button>
+    <button id="empty" data-icon="plus">Nieuw</button>
+    <button id="print" class="primary" data-icon="print">Afdrukken / PDF</button>
+  </nav>
+</header>
+<main>
+<aside>
+  <div class="intro"><strong>Wat wil je oefenen?</strong><small>Kies het niveau per onderdeel.</small></div>
+  <div id="library">
+    <div id="tiles"></div>
+    <button id="sample" data-icon="refresh">Voorbeeldblad laden</button>
+    <small class="note">Je wijzigingen blijven tot je de pagina sluit of vernieuwt.</small>
+  </div>
+  <form hidden id="settings"></form>
+  <div id="bundle" hidden>
+    <div class="bundle-nav">
+      <button id="leaveBundle" data-icon="back">Alle onderdelen</button>
+      <strong id="cijferTitel" hidden>🧮 Cijferen</strong>
+      <button id="quick">Snelle keuze</button>
+    </div>
+    <label class="bundle-label">Onderdeel<select id="chapter"></select></label>
+    <label class="page-choice"><input type="checkbox" id="startPage"> Begin op een nieuwe pagina</label>
+    <div id="bundleError" role="alert"></div>
+    <div id="editor"></div>
+  </div>
+  <div id="meetPaneel" hidden>
+    <div class="bundle-nav"><button id="meetTerug" data-icon="back">Alle onderdelen</button><strong>📐 Meetkunde</strong></div>
+    <label class="bundle-label">Onderdeel<select id="meetOnderdeel"></select></label>
+    <label class="page-choice"><input id="meetPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div role="alert" id="meetTip" class="fout"></div>
+    <iframe id="meetEditor" title="Keuzes uit Bundel meetkunde"></iframe>
+    <button class="primary" id="meetKlaar" disabled>＋ Voeg toe aan werkblad</button>
+  </div>
+  <div id="klokPaneel" hidden>
+    <div class="bundle-nav"><button id="klokTerug" data-icon="back">Alle onderdelen</button><strong>🕐 Kloklezen</strong></div>
+    <label class="bundle-label">Onderdeel<select id="klokOnderdeel"></select></label>
+    <label class="page-choice"><input id="klokPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div id="klokTip" role="alert" class="fout"></div>
+    <iframe id="klokEditor" title="Keuzes voor Kloklezen"></iframe>
+    <button class="primary" id="klokKlaar" disabled></button>
+  </div>
+  <div id="kalPaneel" hidden>
+    <div class="bundle-nav"><button id="kalTerug" data-icon="back">Alle onderdelen</button><strong>📅 Kalender</strong></div>
+    <label class="bundle-label">Onderdeel<select id="kalOnderdeel"></select></label>
+    <label class="page-choice"><input id="kalPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div id="kalTip" role="alert" class="fout"></div>
+    <iframe id="kalEditor" title="Keuzes voor Kalender"></iframe>
+    <button class="primary" id="kalKlaar" disabled></button>
+  </div>
+  <div id="vsPaneel" hidden>
+    <div class="bundle-nav"><button id="vsTerug" data-icon="back">Alle onderdelen</button><strong>📖 Vraagstukken</strong></div>
+    <label class="page-choice"><input id="vsPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div id="vsTip" role="alert" class="fout"></div>
+    <iframe id="vsEditor" title="Keuzes voor Vraagstukken"></iframe>
+    <button class="primary" id="vsKlaar" disabled></button>
+  </div>
+  <div id="geldPaneel" hidden>
+    <div class="bundle-nav">
+      <button id="geldTerug" data-icon="back">Alle onderdelen</button>
+      <strong>💰 Geld</strong>
+    </div>
+    <label class="page-choice"><input id="geldPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div id="geldTip" role="alert"></div>
+    <iframe id="geldEditor" title="Keuzes voor Geld"></iframe>
+    <button class="primary" id="geldKlaar" disabled></button>
+  </div>
+</aside>
+<section>
+  <div class="toolbar">
+    <div class="switch"><button id="sheet" data-icon="paper">Werkblad</button><button id="answers" data-icon="check">Oplossingen</button></div>
+    <label>Witruimte <select id="space"><option>Compact</option><option>Normaal</option><option>Ruim</option></select></label>
+    <div class="zoom"><button id="minus" aria-label="Uitzoomen">−</button><button id="scale" title="Passend maken"></button><button id="plus" aria-label="Inzoomen">+</button></div>
+  </div>
+  <div id="desk"><div id="pages"></div></div>
+  <footer><span id="status" aria-live="polite"></span><span>Klik op een oefening om ze aan te passen.</span></footer>
+</section>
+</main>
+<dialog id="getallen" aria-label="Getalinzicht">
+  <div class="getalbar">
+    <button id="getalTerug" data-icon="back">Alle onderdelen</button><strong>Getalinzicht</strong>
+    <select id="getalDeel" aria-label="Deel van de bundel"><option value="onder">1e t.e.m. 3e leerjaar</option><option value="boven">4e t.e.m. 6e leerjaar</option></select>
+    <label><input id="getalPagina" type="checkbox"> Nieuwe pagina</label>
+    <button class="primary" id="getalKlaar" data-icon="check"><span></span></button>
+  </div>
+  <div id="getalTip" role="status"></div>
+  <div id="getalEditor"></div>
+</dialog>
+<div id="melding" role="status" hidden></div>
+<dialog id="confirm"><form method="dialog"><h2></h2><p>Je kunt deze stap ongedaan maken.</p><button value="cancel">Annuleren</button> <button class="primary" value="ok">Doorgaan</button></form></dialog>
+</body></html>

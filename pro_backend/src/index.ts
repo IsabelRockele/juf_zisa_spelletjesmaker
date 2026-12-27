@@ -1123,6 +1123,7 @@ const DISCOVER_SINGLE_USE_TOOLS = new Set([
 ]);
 const DISCOVER_LARGE_BUNDLE_PAGE_LIMIT = 3;
 const DISCOVER_LARGE_BUNDLE_TOOLS = new Set([
+  "rekenmix",
   "rekenbundel",
   "getalinzicht",
   "cijferen",

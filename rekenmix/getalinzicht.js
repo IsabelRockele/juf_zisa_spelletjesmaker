@@ -1,0 +1,231 @@
+// De originele editor genereert de opgaven en de oplossingen in hetzelfde document.
+const Getalinzicht=(()=>{
+  let current;
+  const tick=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const editorStyle=`
+    header,#btnDownloadPdf,#btnDownloadSolutions{display:none!important}
+    #sheet{width:684px!important;max-width:none!important;margin:auto!important;padding:0!important}
+    .werkblad-zone{overflow:auto}
+    .sidebar-footer{display:flex!important;flex-wrap:wrap}
+    .sidebar-footer button{flex:1}
+    @media(max-width:780px){.main{flex-direction:column}.sidebar{width:100%!important;height:60%;flex:none}.werkblad-zone{min-height:0}}
+  `;
+  const omit='.gi4-block-controls,.sheetHeader,.title-add-btn,.title-delete-btn,.delete-btn,.row-delete-btn,.sheet-title-hint,.basis-tools,.ruler-warning,.edit-hint-btn,button,script';
+  const actions='.title-add-btn,.row-delete-btn,.delete-btn';
+  function snapshot(doc){
+    const sheet=doc.getElementById('sheet').cloneNode(true);
+    const main=sheet.querySelector('.exercise-title')?.closest('.title-row');
+    sheet.querySelectorAll(actions).forEach((btn,i)=>{
+      if(btn.matches('.title-add-btn')){
+        const row=btn.closest('.title-row');
+        if(row)(row===main?sheet:row).dataset.plus=i;
+      }else{
+        const card=btn.closest('.row-delete-wrap,.exercise')||btn.parentElement;
+        if(!card.querySelector('.row-delete-btn')||btn.matches('.row-delete-btn'))card.dataset.minus=i;
+      }
+    });
+    if(!main&&sheet.querySelector('.exercise svg'))sheet.dataset.plus='-1';
+    sheet.querySelectorAll(omit).forEach(n=>n.remove());
+    sheet.querySelectorAll('*').forEach(el=>{
+      for(const attr of [...el.attributes])if(attr.name.startsWith('on'))el.removeAttribute(attr.name);
+      el.removeAttribute('contenteditable');
+      if(el.matches('input,textarea,select')){
+        el.tabIndex=-1;
+        if(el.matches('textarea'))el.textContent=el.value;
+        if(el.matches('input')){el.setAttribute('value',el.value);el.toggleAttribute('checked',el.checked)}
+        if(el.matches('select'))for(const opt of el.options)opt.toggleAttribute('selected',opt.selected);
+      }
+      if(el.matches('img[src]'))el.src=new URL(el.getAttribute('src'),doc.baseURI).href;
+    });
+    const first=sheet.querySelector('.exercise-title');
+    const task=first?.textContent.trim()||(sheet.querySelector('.exercise svg')?'Getallenlijn':'Getalinzicht');
+    if(first&&!doc.body.classList.contains('modus-toets'))(first.closest('.title-row')||first).remove();
+    return {classes:doc.body.className,html:sheet.outerHTML,task:doc.body.classList.contains('modus-toets')?'Getalinzicht · Toets':task};
+  }
+  async function save(s,automatisch=false){
+    if(s!==current||s.busy)return;
+    const win=s.frame.contentWindow,doc=win.document,sheet=doc.getElementById('sheet');
+    if(!sheet.querySelector(':scope > :not(.sheetHeader,.title-row,style)')){
+      $('getalTip').textContent='Voeg eerst een oefening toe met de knop in het keuzepaneel.';return;
+    }
+    s.busy=true;$('getalKlaar').disabled=true;
+    try{
+      const views=[];
+      for(const mode of [false,true]){
+        win.GI4SetSolutionsMode(mode);
+        await tick();
+        if(s!==current)return;
+        win.GI4DrawSolutionLines?.();await tick();
+        if(s!==current)return;
+        views.push(snapshot(doc));
+      }
+      const extra=[...doc.querySelectorAll('style:not([data-base],[data-editor])')].map(n=>n.textContent).join('\n');
+      const source={part:s.part,steps:s.steps.slice(),seed:s.seed,extra,classes:views.map(v=>v.classes),sheet:views[0].html,solution:views[1].html};
+      const b={type:0,task:views[0].task,source,newPage:$('getalPagina').checked};
+      const idx=s.index<0?state.blocks.length:s.index;
+      change(()=>state.blocks[idx]=b,idx,!automatisch);
+      if(automatisch){$('getallen').close();return}
+      // De editor heeft een eigen werkblad. Begin het volgende blok met dezelfde keuzes.
+      win.GI4SetSolutionsMode(false);
+      doc.getElementById('btnClearSheet').click();
+      // Bewaar de keuzes zonder de oude invoeg- en verwijderacties opnieuw af te spelen.
+      s.steps=s.steps.filter(step=>step.id!=='sheet'&&step.id!=='btnClearSheet'&&!step.id.startsWith('btnAdd'));
+      s.seed=s.random;
+      s.index=-1;
+      $('getalPagina').checked=false;
+      $('getalKlaar').querySelector('span').textContent='Plaats in Rekenmix';
+      $('getalTip').textContent='Geplaatst in Rekenmix. Je kunt nu een volgend blok maken.';
+    }catch(error){$('getalTip').textContent=error.message;console.error(error)}
+    finally{s.busy=false;$('getalKlaar').disabled=false}
+  }
+  function start(b,index,part,refresh,action){
+    const previous=b.source?.part===part?b.source:null;
+    const frame=document.createElement('iframe');
+    const seed=(!refresh&&previous?.seed)||Math.floor(Math.random()*2147483646)+1;
+    const s=current={frame,index,part,getal:true,seed,steps:structuredClone(previous?.steps||[]),replaying:true};
+    $('getalTip').textContent='Kies je oefeningen, bekijk ze rechts en plaats ze samen als één blok in Rekenmix.';
+    $('getalKlaar').disabled=true;
+    frame.title='Bundel getalinzicht';
+    frame.onload=async()=>{
+      if(s!==current)return;
+      const doc=frame.contentDocument,win=frame.contentWindow;
+      doc.querySelector('.sidebar').id||='getalSidebar';
+      // Bewaar dezelfde getallen bij opnieuw openen. Vernieuwen krijgt een nieuw startgetal.
+      s.random=seed;
+      win.Math.random=()=>((s.random=s.random*16807%2147483647)-1)/2147483646;
+      Bundel.record(doc,s);
+      try{
+        for(const step of s.steps){
+          if(s!==current)return;
+          Bundel.replay(doc,step);
+          // De onderbouwtool blokkeert dubbelklikken 350 ms na toevoegen.
+          if(part==='onder'&&step.id.startsWith('btnAdd'))await new Promise(resolve=>setTimeout(resolve,360));
+          else if(step.event==='click')await tick();
+        }
+        s.restored=true;
+      }catch(err){$('getalTip').textContent=err.message;refresh=false}
+      if(s!==current)return;
+      s.replaying=false;frame.dataset.ready='true';$('getalKlaar').disabled=false;
+      if(action&&s.restored){
+        if(action.id===-1){
+          const step={id:'btnAddToSheet',path:[],event:'click'};
+          s.steps.push(step);Bundel.replay(doc,step);await tick();await save(s,true);return;
+        }
+        const button=doc.querySelectorAll('#sheet :is('+actions+')')[action.id];
+        if(!button||button.matches('.title-add-btn')!==action.add){
+          $('getalTip').textContent='Controleer de oefeningen en pas ze hier aan.';return;
+        }
+        const path=[];
+        for(let node=button;node.id!=='sheet';node=node.parentElement)
+          path.unshift(Array.prototype.indexOf.call(node.parentElement.children,node));
+        s.steps.push({id:'sheet',path,event:'click'});
+        button.click();await tick();
+        if(s!==current)return;
+        if(!doc.querySelector('#sheet > :not(.sheetHeader,.title-row,style)')){
+          $('getallen').close();change(()=>state.blocks.splice(index,1));return;
+        }
+        await save(s,true);
+      }else if(refresh)save(s,true);
+    };
+    frame.srcdoc=getalSjablonen[part].replace('</head>','<style data-editor>'+editorStyle+'</style></head>');
+    $('getalEditor').replaceChildren(frame);
+  }
+  function open(b,index,refresh,action){
+    const dialog=$('getallen'),part=$('getalDeel');
+    part.value=b.source?.part||'onder';
+    $('getalKlaar').querySelector('span').textContent=index<0?'Plaats in Rekenmix':'Wijzigingen toepassen';
+    $('getalPagina').checked=!!b.newPage;
+    $('getalTerug').onclick=()=>dialog.close();
+    $('getalKlaar').onclick=()=>save(current);
+    const drafts={};
+    part.onchange=()=>{
+      if(current?.frame.dataset.ready)drafts[current.part]={part:current.part,seed:current.seed,steps:current.steps};
+      start({source:drafts[part.value]||b.source},current.index,part.value,false);
+    };
+    dialog.onclose=()=>{if(!dialog.open){current=null;$('getalEditor').replaceChildren();library()}};
+    dialog.showModal();start(b,index,part.value,refresh,action);
+  }
+  const styles=new Map();
+  function style(source){
+    const key=source.part+source.extra;
+    if(!styles.has(key)){
+      const css=new CSSStyleSheet();
+      const base=[...getalSjablonen[source.part].matchAll(/<style data-base>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
+      css.replaceSync((base+'\n'+source.extra).replaceAll(':root',':host').replaceAll('body.','.')+`
+        :host{display:block;color:#193553;font:16px "Segoe UI",sans-serif;print-color-adjust:exact}
+        #sheet{width:684px!important;max-width:none!important;padding:0!important;margin:0!important;display:flow-root}
+        .mixControl{display:block!important;pointer-events:auto;background:white;border-radius:20px;padding:3px 7px;border:1px solid #cad7de;color:#087971;cursor:pointer;font:bold 14px "Segoe UI";position:absolute;right:2px;top:2px;z-index:10}
+        .mixControl.del{background:#fff5f5;color:#ad2834;font-size:17px;padding:0;width:23px;height:23px}
+        @media (hover:hover){.mixControl.del{opacity:0}:host(:hover) .mixControl.del,.mixControl.del:focus{opacity:1}}
+        @media print{.mixControl{display:none!important}}
+      `);
+      if(styles.size>20)styles.clear();
+      styles.set(key,css);
+    }
+    return styles.get(key);
+  }
+  function place(b,index,page){
+    const src=b.source;
+    if(b.newPage&&page.querySelector('.block'))page=makePage();
+    let offset=0;
+    for(;;){
+      const el=makeBlock(b,index);
+      if(offset)el.querySelector('h3 span:last-child').textContent+=' (vervolg)';
+      page.append(el);
+      const host=el.querySelector('.native'),root=host.attachShadow({mode:'open'});
+      root.adoptedStyleSheets=[style(src)];
+      const wrap=document.createElement('div');
+      wrap.className=src.classes[answers?1:0];wrap.innerHTML=answers?src.solution:src.sheet;root.append(wrap);
+      const sheet=wrap.querySelector('#sheet');
+      host.style.pointerEvents='auto';
+      sheet.querySelectorAll('input,textarea,select').forEach(el=>el.inert=true);
+      for(const node of root.querySelectorAll('[data-plus],[data-minus]')){
+        const add=node.dataset.plus!=null;
+        const id=Number(add?node.dataset.plus:node.dataset.minus);
+        const btn=document.createElement('button');
+        btn.textContent=add?'+ Oefening':'×';
+        btn.title=add?'Voeg een oefening toe':'Verwijder deze oefening';
+        btn.setAttribute('aria-label',btn.title);
+        btn.onclick=e=>{e.stopPropagation();open(b,index,false,{id,add})};
+        if(node===sheet){
+          btn.className='extraOef';el.querySelector('h3').append(btn);
+        }else{
+          btn.className='mixControl'+(add?'':' del');
+          if(getComputedStyle(node).position==='static')node.style.position='relative';
+          node.append(btn);
+        }
+      }
+      // Bepaal de overgangen tussen volledige rijen, ook in geneste rasters.
+      const top=wrap.getBoundingClientRect().top;
+      const ranges=[...sheet.querySelectorAll('.exercise,.keep-together,.row-delete-wrap,.title-row,:scope > *')].filter(n=>n.offsetHeight&&!n.querySelector('.exercise,.keep-together,.row-delete-wrap')).map(n=>{
+        const r=n.getBoundingClientRect();return [Math.floor(r.top-top),Math.ceil(r.bottom-top),n.matches(".title-row")];
+      }).sort((a,b)=>a[0]-b[0]);
+      const stops=[];
+      for(const [a,z,title] of ranges){
+        if(title)continue;
+        if(!stops.length||a>=stops.at(-1)-1)stops.push(z);
+        else stops[stops.length-1]=Math.max(z,stops.at(-1));
+      }
+      const height=Math.max(wrap.scrollHeight,Math.ceil(wrap.getBoundingClientRect().height));
+      if(height-stops.at(-1)<40)stops.pop();
+      const scale=Math.min(1,host.clientWidth/Math.max(1,wrap.scrollWidth));
+      const room=1055-el.offsetTop-el.offsetHeight+host.offsetHeight;
+      const end=offset+room/scale;
+      let cut=height<=end?height:stops.filter(y=>y>offset&&y<=end).at(-1);
+      const grens=volgensBlad(!cut?-2:cut===height?-1:stops.indexOf(cut));
+      cut=grens===-2?undefined:grens===-1?height:stops[grens];
+      if(!cut&&page.querySelector('.block')!==el){el.remove();page=makePage();continue}
+      cut??=stops.find(y=>y>offset)||height;
+      const zoom=Math.min(scale,room/Math.max(1,cut-offset));
+      host.style.cssText='pointer-events:auto;overflow:hidden;height:'+Math.ceil((cut-offset)*zoom)+'px';
+      wrap.style.cssText='width:684px;transform-origin:top left;transform:scale('+zoom+') translateY(-'+offset+'px)';
+      for(const button of root.querySelectorAll('.mixControl')){
+        const rect=button.getBoundingClientRect(),box=host.getBoundingClientRect();
+        if(rect.top>=box.bottom||rect.bottom<=box.top)button.remove();
+      }
+      if(cut>=height-1||cut<=offset)return page;
+      offset=cut;page=makePage();
+    }
+  }
+  return {open,place};
+})();

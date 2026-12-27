@@ -6,6 +6,7 @@ const BESCHIKBAAR = new Map([
   ['Onze wereldbol', '../wereldbol/index.html?edition=ontdek&v=20261205-8'],
   ['Zon en planeten', '../zon-en-planeten/index.html?edition=ontdek&v=20261205-8'],
   ["Zisa's tekenwereld", "../tekenwereld/index.html?editie=ontdek"],
+  ['Zisa’s Rekenmix', './rekenmix/index.html'],
   ['Bundel bewerkingen', './rekenbundel/index.html'],
   ['Tempotoetsen', './tempotoetsen/index.html'],
   ['Bundel getalinzicht', './bundel_getallen/getalkeuze.html'],
@@ -81,6 +82,7 @@ const toolDescriptions = {
 };
 
 const DOWNLOAD_TOOL_IDS = new Map([
+  ['Zisa’s Rekenmix', 'rekenmix'],
   ['Bundel bewerkingen', 'rekenbundel'], ['Tempotoetsen', 'tempotoetsen'],
   ['Bundel getalinzicht', 'getalinzicht'], ['Werkblad cijferen', 'cijferen'],
   ['Geld oefenen', 'geldbundel'], ['Bundel meetkunde', 'meetkundebundel'],

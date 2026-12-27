@@ -251,12 +251,12 @@
     }
     // Houd de naam zelf intact voor favorieten, toegang en downloadtellers.
     const vormen = {
-      Werkblad: ['Tempotoetsen','Werkblad cijferen','Geld oefenen','Reken en kleur','Rekenweg','Rekenvierkant',
+      Werkblad: ['Zisa’s Rekenmix','Tempotoetsen','Werkblad cijferen','Geld oefenen','Reken en kleur','Rekenweg','Rekenvierkant',
         'Rekenpiramide','Rekendriehoek','Rekencirkel','Rekenrooster','Verliefde harten','Leesbooster','Handschrift',
         'Bundel spelling','Woordzoeker','Kruiswoordpuzzel','Geheime boodschap','Lettercode','Lettertetris','Sudoku',
         'Zoek de verschillen','Doolhof','Slangendoolhof','Pijlenpuzzel','Hexagonaal raster','Schaduw','Punttekening',
         'Pixelart','Coderen','Blokkenbouwsels','Plattegrond','Ons weerbord'],
-      Bundel: ['Bundel taalsystematiek','Bundel bewerkingen','Bundel getalinzicht','Bundel meetkunde',
+      Bundel: ['Zisa’s Rekenmix','Bundel taalsystematiek','Bundel bewerkingen','Bundel getalinzicht','Bundel meetkunde',
         'Bundel kloklezen','Bundel kalenders','Bundel spelling'],
       Digibord: ['Onze wereldbol','Zon en planeten','Stiltemeter','Bordklok','Rekenavonturen','Loopspel',
         'Leesspel – eigen woorden','Leesbooster','Galgje','Bingo','Rad','Timer','Planbord','Ons weerbord',

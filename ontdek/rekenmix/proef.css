@@ -1,0 +1,10 @@
+
+#answers,.rkPng{display:none!important}
+.proefinfo,.ontdek-download-toast{padding:10px 14px;background:#fff3ce;color:#513815;border-radius:12px;font-size:13px;margin:6px;line-height:1.55}
+.ontdek-download-toast{position:fixed;bottom:15px;right:15px;z-index:2000}
+.page::after{content:"VOORBEELD";position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-38deg);font:bold 88px Nunito,sans-serif;color:rgba(35,51,70,.19);pointer-events:none;z-index:99;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+@media print{
+ .ontdek-download-toast,.proefinfo,html:not(.toegestaan) #pages,.page:nth-child(n+4){display:none!important}
+ html.toegestaan .page::after{display:none!important}
+ html:not(.toegestaan) body::before{content:"Gebruik PDF zonder watermerk in Rekenmix om je bundel af te drukken."}
+}

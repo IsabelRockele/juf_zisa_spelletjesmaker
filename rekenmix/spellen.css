@@ -1,0 +1,32 @@
+#settings .spelKeuzes{font-size:14px;min-width:0}
+.spelKeuzes .hidden,.spelKeuzes [hidden]{display:none!important}
+.spelKeuzes .section-title,.spelKeuzes .sub-block-title{font-weight:850;color:#19495c;margin:15px 0 7px}
+.spelKeuzes .sub-block{border:1px solid #c9dce4;padding:10px;border-radius:12px;background:#f7fafc;margin:10px 0}
+#settings .spelKeuzes label{margin:6px 0;font-size:14px}
+#settings .spelKeuzes select,#settings .spelKeuzes input{padding:7px;margin:4px 0;font-size:14px;min-width:0}
+#settings .spelKeuzes :is(input[type=checkbox],input[type=radio]){width:16px;height:16px;flex:none;margin:0 6px 0 0;accent-color:var(--teal);display:inline-block;vertical-align:middle}
+#settings .spelKeuzes label:has(input){cursor:pointer;line-height:1.45}
+.spelKeuzes :is(#ro-configs,#sp-configs){grid-template-columns:minmax(0,1fr)!important}
+.spelKeuzes .field{min-width:0;flex:1 0 100%}
+.spelKeuzes .cb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.spelKeuzes #soort-grid{grid-template-columns:1fr}
+#settings .spelKeuzes .sub-block label:has([class^=ro-tafel-cb]){width:auto;margin:0}
+.spelKeuzes hr{margin:14px 0}
+.spelBlok h3{border:2px solid #7ab8e8;border-radius:8px;padding:7px 12px;background:#f0f7ff;color:#1a4e8a;font:900 20px Arial,sans-serif;margin:0}
+.spelBlok h3 span:nth-child(2){flex:1;text-align:center}
+.spelBlad{font:16px Arial,sans-serif;overflow-wrap:anywhere}
+.spelBlad svg{display:block;width:100%;height:auto}
+.spelBlad .ans-key{padding:8px 20px 12px;font-size:.8rem;color:#5a7fa8;font-weight:600;line-height:1.8;border-top:1px dashed #dde8f5}
+.spelRoosters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:70px;padding:8px 16px 16px;justify-content:center}
+.spelRoosters svg{max-width:100%;margin:auto}
+.spelRoosters svg:only-child{width:360px}
+.spelBlad .sp-worksheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;padding:10px 20px 18px;align-items:start}
+.spelKaart{border:1.5px solid #c8dff5;border-radius:10px;padding:10px 12px 14px;background:#fafcff;display:flex;flex-direction:column;min-width:0}
+.spelKaart:only-child,.spelRoosters svg:only-child{grid-column:1/-1}
+.spelZin{font-size:14pt;font-weight:700;color:#1a4e8a;font-style:italic;margin-bottom:8px;line-height:1.3}
+.spelKaart:not(:only-child) .gridRowWrapper{zoom:.76}
+.spelIcoon{white-space:nowrap;position:absolute;display:flex;flex-direction:column;text-align:center;font-size:17px;color:#222}
+.mazeEntry .spelIcoon{right:calc(100% + 6px)}
+.mazeExit .spelIcoon{left:calc(100% + 6px);flex-direction:column-reverse}
+.spelBlad .sp-worksheet .spelRoute{background:#a6e9c7!important}
+@media print{.spelBlad,.spelBlok h3{print-color-adjust:exact}}

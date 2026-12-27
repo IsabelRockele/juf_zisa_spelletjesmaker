@@ -1,0 +1,140 @@
+.sp-worksheet .sp-oef-header {
+  margin-bottom: 4px;
+}
+.sp-worksheet .sp-oef-uitleg {
+  font-size: 0.85rem;
+  color: #444;
+  margin-bottom: 2px;
+}
+.sp-worksheet .sp-oef-sprong {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1a4e8a;
+}
+.sp-worksheet .sp-oef-pijlen {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1a4e8a;
+  letter-spacing: 0.2rem;
+  margin-top: 2px;
+}
+/* Gelijke hoogte kolommen in het springpad-grid */
+.sp-worksheet .sp-card-grid {
+  align-items: stretch !important;
+}
+.sp-worksheet .sp-card-grid > div {
+  display: flex;
+  flex-direction: column;
+}
+.sp-worksheet .sp-card-grid > div .exerciseBlock {
+  flex: 1;
+}
+.sp-worksheet .gridRowWrapper {
+  justify-content: flex-start;
+  margin-left: 32px; /* ruimte voor start-label */
+}
+.sp-worksheet .exerciseBlock { margin-bottom: 0; }
+.sp-worksheet .sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.sp-worksheet .titles .mainTitle { font-size: 1.1rem; font-weight: bold; color: #1a4e8a; }
+.sp-worksheet .titles .subTitle  { font-size: 0.95rem; color: #3a6a9a; }
+.sp-worksheet .titles .explain   { font-size: 0.85rem; color: #555; margin-top: 0.3rem; max-width: 460px; }
+.sp-worksheet .legendBox {
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  height: fit-content;
+}
+.sp-worksheet .legendRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.sp-worksheet .arrowBox {
+  font-size: 1.05rem;
+  letter-spacing: 0.3rem;
+  margin: 0.3rem 0;
+  color: #1a4e8a;
+  font-weight: 700;
+}
+.sp-worksheet .gridRowWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: 0.4rem;
+  position: relative;
+}
+.sp-worksheet .grid {
+  display: grid;
+  position: relative;
+  background: #fff;
+  border: 2px solid #9da7ad;
+}
+.sp-worksheet .cellSprong,
+.sp-worksheet .cellMaze {
+  position: relative;
+  background: #fff;
+  border: 1px solid #9da7ad;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+}
+.sp-worksheet .cellSprong.startCell,
+.sp-worksheet .cellSprong.endCell { background: #f7f2e9; font-weight: bold; }
+.sp-worksheet .cellSprongNumber   { font-size: 0.95rem; color: #000; font-weight: normal; z-index: 10; position: relative; }
+.sp-worksheet .cellMazePlus       { display: none; }
+
+/* Poortjes */
+.sp-worksheet .gate {
+  position: absolute;
+  background: #fff;
+  z-index: 5;
+  pointer-events: none;
+}
+.sp-worksheet .gate-top    { width:12px; height:4px; left:50%; top:-2px; transform:translateX(-50%); }
+.sp-worksheet .gate-bottom { width:12px; height:4px; left:50%; bottom:-2px; transform:translateX(-50%); }
+.sp-worksheet .gate-left   { width:4px; height:12px; left:-2px; top:50%; transform:translateY(-50%); }
+.sp-worksheet .gate-right  { width:4px; height:12px; right:-2px; top:50%; transform:translateY(-50%); }
+
+/* Buitenrand: geen poortjes */
+.sp-worksheet .cellSprong[data-r="0"] .gate-top,
+.sp-worksheet .cellMaze[data-r="0"] .gate-top    { display:none; }
+.sp-worksheet .cellSprong[data-r="4"] .gate-bottom,
+.sp-worksheet .cellMaze[data-r="4"] .gate-bottom { display:none; }
+.sp-worksheet .cellSprong[data-c="0"] .gate-left,
+.sp-worksheet .cellMaze[data-c="0"] .gate-left   { display:none; }
+.sp-worksheet .cellSprong[data-c="4"] .gate-right,
+.sp-worksheet .cellMaze[data-c="4"] .gate-right  { display:none; }
+
+/* Ingang/uitgang */
+.sp-worksheet .cellMaze.mazeEntry[data-c="0"] .gate-left  { display:block !important; background:#fff; }
+.sp-worksheet .cellMaze.mazeExit[data-c="4"]  .gate-right { display:block !important; background:#fff; }
+.sp-worksheet .cellSprong.mazeEntry[data-c="0"] .gate-left  { display:block !important; background:#fff; }
+.sp-worksheet .cellSprong.mazeExit[data-c="4"]  .gate-right { display:block !important; background:#fff; }
+
+/* Labels naast het rooster */
+.sp-worksheet .mazeStartLabel,
+.sp-worksheet .mazeEndLabel {
+  position: absolute;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+  color: #000;
+  pointer-events: none;
+}
+.sp-worksheet .oefgrid { position: relative; }
+
