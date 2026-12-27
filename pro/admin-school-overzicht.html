@@ -524,6 +524,7 @@
       <section class="card" id="kopers" hidden aria-labelledby="kopers-titel">
         <h2 id="kopers-titel">Kopers</h2>
         <div class="kopers-totalen" aria-label="Totalen geldige Pro-abonnementen">
+          <button type="button" class="beheer-knop" id="kopers-samen" disabled>Geldig PRO · jaar en maand samen</button>
           <button type="button" class="beheer-knop" id="kopers-jaar" disabled>Geldige jaarabonnementen</button>
           <button type="button" class="beheer-knop" id="kopers-maand" disabled>Geldige maandabonnementen</button>
         </div>
@@ -533,6 +534,7 @@
         <label>Pro-abonnement
           <select id="kopers-geldig">
             <option value="">Alle kopers</option>
+            <option value="combined">Geldig PRO · jaar en maand samen</option>
             <option value="yearEnd">Geldig jaarabonnement</option>
             <option value="monthEnd">Geldig maandabonnement</option>
             <option value="expiredYear">Verlopen jaarabonnement</option>
@@ -647,7 +649,7 @@
     import { getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
-    import { setupBuyers } from "./admin-kopers.js?v=7";
+    import { setupBuyers } from "./admin-kopers.js?v=8";
 
     let alleSchoolData = []; // bewaar volledige dataset voor zoeken
 

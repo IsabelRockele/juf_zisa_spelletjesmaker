@@ -10,6 +10,7 @@ export function setupBuyers(loadBuyers) {
   const status = element("-status");
   const rows = element("-rijen");
   const year = element("-jaar");
+  const combined = element("-samen");
   const month = element("-maand");
   const formatDate = date => date ? new Date(date).toLocaleDateString("nl-BE") : "—";
   let buyers = [];
@@ -21,6 +22,11 @@ export function setupBuyers(loadBuyers) {
     for (const [button, field, plan] of [[year, "yearEnd", "jaar"], [month, "monthEnd", "maand"]]) {
       const count = buyers.filter(buyer => buyer[field] > now).length;
       button.textContent = count === 1 ? `1 geldig ${plan}abonnement` : `${count} geldige ${plan}abonnementen`;
+    }
+    const total = buyers.filter(buyer => matchesPlan(buyer, "combined", now)).length;
+    combined.textContent = "Geldig PRO · jaar en maand samen (" + total + ")";
+    for (const [button, field] of [[combined, "combined"], [year, "yearEnd"], [month, "monthEnd"]]) {
+      button.setAttribute("aria-pressed", String(active.value === field && !query && !filter.value));
     }
     visible = buyers.filter(buyer => (!filter.value || buyer.labels.has(filter.value)) &&
       matchesPlan(buyer, active.value, now) &&
@@ -62,18 +68,21 @@ export function setupBuyers(loadBuyers) {
       row.insertCell().append(history);
     }
     copy.disabled = !visible.length;
+    copy.textContent = active.value === "combined" && !query && !filter.value
+      ? "Kopieer alle geldige PRO-adressen voor BCC"
+      : "Kopieer e-mailadressen voor BCC";
     status.textContent = `${visible.length} van ${buyers.length} kopers`;
   }
 
   async function refreshBuyers() {
     if (refresh.disabled) return;
-    refresh.disabled = search.disabled = filter.disabled = active.disabled = copy.disabled = year.disabled = month.disabled = true;
+    refresh.disabled = search.disabled = filter.disabled = active.disabled = copy.disabled = combined.disabled = year.disabled = month.disabled = true;
     status.textContent = "Kopers ophalen…";
     try {
       const { data } = await loadBuyers();
       buyers = data.buyers.map(describeBuyer).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email, "nl-BE"));
       render();
-      year.disabled = month.disabled = false;
+      combined.disabled = year.disabled = month.disabled = false;
     } catch {
       buyers = [];
       render();
@@ -111,7 +120,7 @@ export function setupBuyers(loadBuyers) {
   });
   active.addEventListener("change", render);
   order.addEventListener("change", render);
-  for (const [button, field] of [[year, "yearEnd"], [month, "monthEnd"]]) {
+  for (const [button, field] of [[combined, "combined"], [year, "yearEnd"], [month, "monthEnd"]]) {
     button.addEventListener("click", () => {
       active.value = field;
       filter.value = search.value = "";
@@ -122,8 +131,9 @@ export function setupBuyers(loadBuyers) {
     render();
     if (!visible.length) return;
     try {
-      await navigator.clipboard.writeText(visible.map(buyer => buyer.email).join(", "));
-      status.textContent = "E-mailadressen gekopieerd. Plak ze in het BCC-veld.";
+      const addresses = new Set(visible.map(buyer => buyer.email.trim().toLowerCase()).filter(Boolean));
+      await navigator.clipboard.writeText([...addresses].join(", "));
+      status.textContent = addresses.size === 1 ? "1 adres gekopieerd voor BCC." : addresses.size + " unieke adressen gekopieerd voor BCC.";
     } catch {
       status.textContent = "Kopiëren is niet gelukt. Probeer opnieuw.";
     }
@@ -133,6 +143,7 @@ export function setupBuyers(loadBuyers) {
 
 function matchesPlan(buyer, selection, now) {
   if (!selection) return true;
+  if (selection === "combined") return buyer.yearEnd > now || buyer.monthEnd > now;
   if (selection === "yearEnd" || selection === "monthEnd") return buyer[selection] > now;
   const product = selection === "expiredYear" ? "Jaar" : "Maand";
   return buyer.proEnd <= now && buyer.purchases.some(purchase => purchase.product === product);
