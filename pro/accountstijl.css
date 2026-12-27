@@ -1,0 +1,144 @@
+/* Gedeelde opmaak voor facturen en schoolbeheer */
+@font-face {
+ font-family:"Nunito Zisa";
+ src:url("../assets/fonts/Nunito-Variable.ttf") format("truetype");
+ font-weight:200 1000;
+ font-display:swap
+}
+:root {
+ --paars:#1c5b58;--paars-donker:#123f40;--lilac:#badfd5;--lilac-licht:#e1f1ea;
+ --creme:#fffcf6;--creme-donker:#e9dfcf;--tekst:#163f40;--tekst-licht:#476464;
+ --groen:#246c4b;--rood:#af3838;--rand:#eae4da;
+ --shadow-zacht:0 6px 18px #6842110c;--shadow-medium:0 8px 22px #68421116
+}
+body {font:16px/1.5 "Nunito Zisa",sans-serif;background:var(--papier);color:var(--inkt);padding:0;margin:0 auto;overflow-wrap:anywhere}
+body :is(button,input,select,textarea,label,.teacher-info,.school-meta,.tab-btn,.btn-mini,.btn-action) {font-family:"Nunito Zisa",sans-serif}
+body :is(h1,h2,h3,.school-info h3,.request-header h3,.brand-main) {font-family:var(--titel);color:var(--inkt);line-height:1.32}
+h1 {display:flex;align-items:center;justify-content:center;text-align:center;gap:16px;font-size:clamp(23px,2.4vw,34px);margin:0 0 22px;letter-spacing:-.7px}
+h1::before,h1::after {content:"";flex:0 1 66px;height:2px;background:linear-gradient(90deg,transparent,#eeb468)}
+h1::after {transform:rotate(180deg)}
+h2,.card h2 {font-size:clamp(19px,2vw,23px);margin:0 0 12px}
+a {color:var(--paars)}
+a:hover,summary:hover {color:#824814}
+.pro-header {
+ display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center;
+ margin:0 auto;padding:10px 0 14px;width:min(1220px,94%);border-bottom:1px solid var(--lijn);
+ color:var(--inkt);background:none;box-shadow:none
+}
+.pro-header>div:not(.logo-wrap) {flex-wrap:wrap;justify-content:center}
+.logo-wrap {--woord:clamp(137px,12vw,176px);display:flex;align-items:center;gap:12px}
+.logo-wrap .logo {width:clamp(66px,6.2vw,88px);height:auto;flex:none}
+.logo-wrap .brand-main {position:relative;font-size:22px;font-weight:700}
+body :is(.container,main) {margin:26px auto 0;padding:0 clamp(12px,2.4vw,32px) 55px}
+.container:has(#kopers) {max-width:1220px}
+.facturen main {max-width:990px}
+body :is(.card,section:not(.card),.invoice) {
+ background:white;border:1px solid #e7ddcd;border-radius:22px;padding:clamp(16px,2vw,28px);
+ box-shadow:0 2px #ede1ce,0 6px 18px #7749160b;margin:0 0 22px
+}
+body :is(input:not([type=checkbox]),textarea,select,.kopers-filters input,.kopers-filters select) {
+ color:var(--inkt);background:#fff;border:1px solid #b9d5cf;border-radius:13px;
+ min-width:0;max-width:100%;padding:11px 12px;font:500 15px/1.4 "Nunito Zisa",sans-serif
+}
+body :is(input:not([type=checkbox]),select,textarea):focus {border-color:#277671;box-shadow:0 0 0 3px #ccece3;outline:none}
+body :is(a,button,summary,input[type=checkbox]):focus-visible {outline:3px solid #16615b;outline-offset:3px}
+body label,.kopers-filters label {font-weight:750;color:var(--inkt)}
+input[type=checkbox] {accent-color:#1c5b58}
+body :is(.terug-knop,.beheer-knop,.tab-btn,button.primary,.btn-mini,.btn-action),.facturen button {
+ position:relative;isolation:isolate;cursor:pointer;opacity:1;max-width:100%;
+ padding:11px 16px!important;text-align:center;text-decoration:none;
+ color:var(--inkt)!important;font:700 15px/1.32 "Nunito Zisa",sans-serif;
+ border:1px solid #875e3247!important;border-radius:14px!important;
+ background:linear-gradient(#fff5,#fff0),var(--hout,#c4e6d9)!important;
+ box-shadow:inset 0 2px 2px #fff,inset 0 -3px 4px #6839001c,0 2px #edcfa2,0 4px #b78a5f,0 6px 9px #60400d12;
+ transition:transform .15s,filter .15s
+}
+body :is(.terug-knop,.beheer-knop,.tab-btn,button.primary,.btn-mini,.btn-action)::before,.facturen button::before {
+ content:"";position:absolute;inset:3px;z-index:-1;pointer-events:none;border-radius:11px;
+ border:1px solid #fffa;background:url("https://zisa-startprenten.pages.dev/eik.webp") center/cover;
+ mix-blend-mode:multiply;filter:grayscale(1);opacity:.42
+}
+body :is(.terug-knop,.beheer-knop,.tab-btn,button.primary,.btn-mini,.btn-action,.facturen button):hover:not(:disabled) {transform:translateY(-1px);filter:brightness(1.035)}
+body :is(.terug-knop,.beheer-knop,.tab-btn,button.primary,.btn-mini,.btn-action,.facturen button):active:not(:disabled) {transform:translateY(2px)}
+body button:disabled {opacity:.6!important;cursor:default!important}
+body :is(#toon-scholen,#kopers-jaar,#kopers-vernieuw,#google,#verified,.btn-reset,.invoice button,.tab-btn) {--hout:#c6e8fa}
+body :is(#kopers-samen,#kopers-kopieer,.school-kop .beheer-knop,#btn-activate,.tab-btn.active) {--hout:#ffe19c}
+body :is(#kopers-maand,#reset,.btn-archive) {--hout:#e1d1ef}
+body :is(#logout,.btn-delete,.btn-delete-school,.btn-reject) {--hout:#ffc9bd;color:#822c20!important}
+body :is(.beheer-knop[aria-pressed=true],.tab-btn.active) {outline:2px solid #1c5b58;outline-offset:1px}
+body :is(.beheer-knop[aria-pressed=true],.tab-btn.active):focus-visible {outline-offset:5px}
+body :is(.beheer-knoppen,.kopers-totalen,.school-kop,.tabs,.teacher-actions,.request-actions,.actions) {gap:14px;flex-wrap:wrap}
+nav.beheer-knoppen {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;margin:0 auto 26px}
+nav.beheer-knoppen .beheer-knop {font:700 clamp(14px,1.3vw,18px)/1.4 var(--titel);padding:13px 8px!important}
+.kopers-totalen {margin:16px 0 23px}
+.kopers-totalen button {flex:1 1 220px;align-self:stretch}
+.kopers-filters {margin:16px 0 20px}
+.kopers-filters label,.form-row>div,.school-info,.teacher-info,.invoice>div {min-width:0}
+#kopers-status {font-weight:700;color:#315b55}
+.kopers-tabel {border-spacing:0;border-collapse:separate;width:100%;min-width:740px;font-size:15px}
+.kopers-tabel th {background:#e4f2eb;color:#174e4b}
+.kopers-tabel th:first-child {border-radius:13px 0 0 13px}
+.kopers-tabel th:last-child {border-radius:0 13px 13px 0}
+.kopers-tabel td:first-child {width:25%}
+.kopers-tabel tr:nth-child(even) {background:#fffcf6}
+.kopers-tabel tr:hover {background:#f2f8f6}
+.kopers-tabel summary {font-weight:700;cursor:pointer;white-space:nowrap}
+.kopers-tabel ul {padding-left:16px}
+body .tabs {border:0;padding:0;margin:18px 0 28px}
+.school-card {border:1px solid #cfe2d9;background:#f3f9f6;border-radius:17px}
+.school-toggle,.stat {background:white;color:var(--paars)}
+body .btn-mini {font-size:13px;padding:8px 10px!important}
+.teacher-row {grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr)}
+.teacher-actions {justify-content:flex-end;padding-bottom:4px}
+.request-header,.top-bar,.stats {flex-wrap:wrap}
+body .btn-action {font-size:14px}
+body #btn-activate {font-size:17px}
+#school-admin-form .form-row {gap:14px}
+.facturen main>p:first-of-type {text-align:center;max-width:680px;margin:0 auto 24px;color:var(--tekst-licht)}
+.facturen #account {display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;background:#eff8f4}
+.facturen #identity {margin:0;font-weight:750}
+.facturen .invoice {border-left:6px solid #9ed5c4}
+.facturen .invoice:nth-child(even) {border-left-color:#a9d8ed}
+.facturen .invoice button {flex:none}
+.facturen .invoice p:last-child {font-weight:750}
+.facturen :is(#login,#verification) {max-width:590px;margin:0 auto 24px}
+.facturen :is(#status,#empty) {background:#fff2cf;padding:14px 18px;border:1px solid #f1dfb3;border-radius:15px;text-align:center}
+.facturen small {font-size:14px;color:var(--tekst-licht)}
+@media(max-width:850px) {
+ .teacher-row {grid-template-columns:minmax(0,1fr)}
+ .teacher-actions {justify-content:flex-start}
+ .pro-header {justify-content:center;padding-bottom:18px}
+ .pro-header>div:not(.logo-wrap) {width:100%}
+ .kopers-totalen button {flex-basis:100%}
+}
+@media(max-width:600px) {
+ .logo-wrap {--woord:clamp(122px,36vw,154px);gap:9px}
+ .logo-wrap .logo {width:clamp(54px,16vw,68px)}
+ body :is(.container,main) {margin-top:19px}
+ .pro-header {gap:8px}
+ .pro-header .terug-knop {font-size:14px;padding:9px 10px!important}
+ .pro-header>div:not(.logo-wrap) {gap:10px!important}
+ :is(.beheer-knoppen:not(nav),.tabs,.school-kop,.actions,.request-actions)>:is(button,a),.invoice button {width:100%}
+ nav.beheer-knoppen {gap:9px}
+ nav.beheer-knoppen .beheer-knop {padding:12px 3px!important;font-size:13px}
+ #kopers-status {margin-inline-start:0}
+ .school-card,.request-card {padding:13px}
+ .facturen .actions {width:100%}
+ .facturen .invoice {gap:12px}
+ body :is(input:not([type=checkbox]),textarea,select,.kopers-filters input,.kopers-filters select) {font-size:16px}
+}
+body .school-meta span,body .btn-mini {white-space:normal;overflow-wrap:anywhere;min-width:0}
+body .school-meta span {max-width:100%}
+@media(max-width:850px) {
+ .top-bar .zoek-veld {flex-basis:100%}
+ .kopers-tabel,.kopers-tabel tbody,.kopers-tabel td {display:block;min-width:0;width:100%}
+ .kopers-tabel thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .kopers-tabel tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--rand);border-radius:15px;margin-bottom:12px}
+ .kopers-tabel td {padding:8px 10px}
+ .kopers-tabel td:first-child,.kopers-tabel td:nth-child(2),.kopers-tabel td:last-child {width:auto;grid-column:1/-1}
+ .kopers-tabel td:first-child {font-weight:700;background:#e4f2eb;border-radius:14px 14px 0 0}
+ .kopers-tabel td:nth-child(3)::before,.kopers-tabel td:nth-child(4)::before {display:block;font:750 13px "Nunito Zisa",sans-serif;color:var(--paars)}
+ .kopers-tabel td:nth-child(3)::before {content:"Pro tot"}
+ .kopers-tabel td:nth-child(4)::before {content:"Lezen tot"}
+ .kopers-tabel td:last-child {border-bottom:0}
+}

@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>School-licenties beheren — juf Zisa Admin</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700;900&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-
   <style>
     :root {
       --paars: #6B4E9B;
@@ -267,6 +263,10 @@
       text-align: center;
     }
   </style>
+<meta name="theme-color" content="#c7e6db">
+  <link rel="stylesheet" href="../startstijl.css?v=inlogmerk1">
+  <link rel="stylesheet" href="./accountstijl.css?v=1">
+  <script defer src="../startmenu.js?v=inlogmerk1"></script>
 </head>
 
 <body>
@@ -275,7 +275,11 @@
   <div id="app" style="display:none;">
 
     <header class="pro-header">
-      <h1>🦓 School-licenties beheren</h1>
+      <div class="logo-wrap">
+        <img class="logo" src="../start_afbeeldingen/zisa.png" alt="Zisa logo">
+        <div class="brand-main">Zisa Tools</div>
+        <span class="pro-badge merk-pro">PRO</span>
+      </div>
       <div style="display:flex; gap:14px; align-items:center;">
         <a href="./admin-school-overzicht.html" class="terug-knop"
            style="background:rgba(255,255,255,0.15); padding:7px 14px; border-radius:8px;">
@@ -286,6 +290,7 @@
     </header>
 
     <div class="container">
+      <h1>Schoollicenties beheren</h1>
 
       <div class="card">
         <h2>Nieuwe schoolbestelling activeren</h2>
