@@ -544,7 +544,7 @@ body.bovenmenu .main.toon-alle {grid-column:1/-1;min-width:0;padding:16px 2px 24
 }
 .main.toon-alle .verkenner .section-panel a.img-link:last-child {border-bottom:0!important}
 .main.toon-alle .verkenner .section-panel a.img-link:hover {background:#f1f6ef!important;border-radius:6px}
-.verkenner a.img-link>:not(.tool-image-stage,.drukknop-afbeelding,.img-label,.favorite-toggle,.ipad-label),
+.verkenner a.img-link>:not(.tool-image-stage,.drukknop-afbeelding,.img-label,.favorite-toggle,.tool-labels),
 .verkenner .tool-image-stage>:not(.drukknop-afbeelding) {display:none!important}
 .verkenner a.img-link::before,.verkenner a.img-link:not(.ontdek-nog-niet)::after,.verkenner a.img-link .img-label::after {content:none!important}
 .verkenner a.img-link.ontdek-nog-niet::after {position:static;margin-left:auto}
@@ -668,7 +668,7 @@ body:not(:has(.tool-search:not(:placeholder-shown))) .main:not(.toon-alle) .sect
   border-radius:13px;padding:6px 9px!important;box-shadow:0 2px #e6d6c3;
   background:linear-gradient(105deg,#fffcf6,color-mix(in srgb,var(--tint) 46%,white))!important
  }
- & a.img-link>:not(.tool-image-stage,.drukknop-afbeelding,.img-label,.favorite-toggle,.ipad-label),
+ & a.img-link>:not(.tool-image-stage,.drukknop-afbeelding,.img-label,.favorite-toggle,.tool-labels),
  & .tool-image-stage>:not(.drukknop-afbeelding) {display:none!important}
  & a.img-link::before,& a.img-link:not(.ontdek-nog-niet)::after,& .img-label::after {content:none!important}
  & a.img-link.ontdek-nog-niet::after {position:static;margin-left:auto}
@@ -701,7 +701,21 @@ body:not(:has(.tool-search:not(:placeholder-shown))) .main:not(.toon-alle) .sect
 .leskeuzes button:active {transform:translateY(3px)}
 @media(max-width:600px){.leskeuzes button {display:grid;grid-template-columns:70px 1fr;gap:6px;padding:12px;text-align:left}.leskeuzes img {width:64px;height:70px}}
 .ipad-label {display:inline-flex!important;align-items:center;justify-content:center;align-self:center;gap:6px;max-width:max-content;padding:4px 11px;background:linear-gradient(#e7f8ef,#bfe8dc);color:#144e49;border:1px solid #90c6b7;border-radius:20px;box-shadow:inset 0 1px #fffd,0 1px 2px #285b4a12;font:800 13px/1.2 "Nunito Zisa",sans-serif!important}
-a.img-link .ipad-label{margin:6px auto 2px}
+/* Ook in favorieten blijven de labels los van de titel. */
+.bovenmenu :is(a.img-link,.favorite-shortcut) .tool-labels {
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;
+ margin:6px auto 2px;padding:0 4px;max-width:100%;box-sizing:border-box
+}
+.bovenmenu :is(a.img-link,.favorite-shortcut) .tool-labels > span {
+ display:inline-flex;align-items:center;padding:4px 8px;border-radius:20px;
+ font:800 13px/1.2 "Nunito Zisa",sans-serif;box-shadow:inset 0 1px #fffd,0 1px 2px #285b4a12
+}
+.bovenmenu .tool-labels > span:not(.ipad-label) {
+ color:#594127;background:linear-gradient(#fffdf7,#ffedca);border:1px solid #dbbb8d
+}
+.bovenmenu .tool-labels > span.digibord:not(.ipad-label) {
+ color:#204964;background:linear-gradient(#f2faff,#cee7fa);border-color:#9bbfda
+}
 .ipad-label svg {width:13px;height:16px}
 
 .leskeuzes img {mix-blend-mode:multiply}
@@ -718,5 +732,14 @@ a.img-link .ipad-label{margin:6px auto 2px}
  .leskeuzes:not([hidden]):has(> :nth-child(4)) {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
-body:not(:has(.tool-search:not(:placeholder-shown))) .main :is(.is-compact,.verken-kop ~ .button-grid) .ipad-label,
-.main.toon-alle .ipad-label {flex:none;font-size:0!important;padding:3px 5px;gap:0;margin:0}
+/* In smalle rijen staat het materiaal onder de naam en blijft het tableticoon zichtbaar. */
+.main.toon-alle .verkenner .section-panel,
+body:not(:has(.tool-search:not(:placeholder-shown))) .main:not(.toon-alle) .section-panel.is-compact {
+ & a.img-link .tool-labels {margin:0;padding:0;flex:none}
+ & a.img-link .tool-labels:not(:has(.ipad-label)), & a.img-link .tool-labels > span:not(.ipad-label) {display:none}
+ & a.img-link .tool-labels .ipad-label {font-size:0!important;padding:3px 5px;gap:0;margin:0}
+ & a.img-link .img-label[data-vormen]::after {
+  content:attr(data-vormen)!important;display:block;margin:2px 0 0!important;padding:0!important;text-align:left!important;
+  color:#45635f!important;font:700 12px/1.2 "Nunito Zisa",sans-serif!important
+ }
+}

@@ -90,20 +90,6 @@
       directory.remove();
     }
     const favorites = find('#favoritesGrid');
-    if (favorites && !demo) {
-      function styleFavorites() {
-        for (const button of favorites.querySelectorAll('.favorite-shortcut')) {
-          const link = find('a.img-link[data-tool-id="'+CSS.escape(button.dataset.openTool)+'"]');
-          if (!link) continue;
-          button.style.setProperty('--tint',getComputedStyle(link).getPropertyValue('--tint'));
-          if (link.querySelector('.ipad-label') && !button.querySelector('.ipad-label')) button.append(ipadLabel());
-          const description = link.querySelector('.tool-description,.wo-description');
-          if (description) button.append(make('small','',description.textContent));
-        }
-      }
-      new MutationObserver(styleFavorites).observe(favorites,{childList:true});
-      styleFavorites();
-    }
 
     const clear = () => {
       keuzes.hidden = true;
@@ -257,19 +243,65 @@
     ];
     const normaal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-–]/g,' ').trim();
     // Alleen activiteiten met een leerlingweergave op tablet.
-    const tabletTools = new Set(['Geld oefenen','Zisa Lezen','Zisa Spelen','Takenbord','Pentomino Studio','Zisa Muziekatelier','Zisa’s Digitale Missies']);
+    const tabletTools = new Set(['MAB en schema','Geld oefenen','Zisa Lezen','Zisa Spelen','Takenbord','Pentomino Studio','Zisa Muziekatelier','Zisa’s Digitale Missies']);
     function ipadLabel() {
       const badge=make('span','ipad-label');
       badge.innerHTML='<svg viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="1.5" width="16" height="21" rx="3"/><path d="M8 19h4" stroke-linecap="round"/></svg>Op iPad';
       return badge;
     }
+    // Houd de naam zelf intact voor favorieten, toegang en downloadtellers.
+    const vormen = {
+      Werkblad: ['Tempotoetsen','Werkblad cijferen','Geld oefenen','Reken en kleur','Rekenweg','Rekenvierkant',
+        'Rekenpiramide','Rekendriehoek','Rekencirkel','Rekenrooster','Verliefde harten','Leesbooster','Handschrift',
+        'Bundel spelling','Woordzoeker','Kruiswoordpuzzel','Geheime boodschap','Lettercode','Lettertetris','Sudoku',
+        'Zoek de verschillen','Doolhof','Slangendoolhof','Pijlenpuzzel','Hexagonaal raster','Schaduw','Punttekening',
+        'Pixelart','Coderen','Blokkenbouwsels','Plattegrond','Ons weerbord'],
+      Bundel: ['Bundel taalsystematiek','Bundel bewerkingen','Bundel getalinzicht','Bundel meetkunde',
+        'Bundel kloklezen','Bundel kalenders','Bundel spelling'],
+      Digibord: ['Onze wereldbol','Zon en planeten','Stiltemeter','Bordklok','Rekenavonturen','Loopspel',
+        'Leesspel – eigen woorden','Leesbooster','Galgje','Bingo','Rad','Timer','Planbord','Ons weerbord',
+        'Het kompas','Wiskanjers instructielessen 2de leerjaar'],
+      Kaartjes: ['Leeskaartjes per AVI'],
+      Bouwkaarten: ['Bouwplaten','Pentomino Studio'],
+      Spelblad: ['Rekenspellen','Vier op een rij'],
+      'Online spel': ['Zisa Spelen'],
+      Klanken: ['Zisa Muziekatelier'],
+      Tekenbord: ["Zisa's tekenwereld"],
+      Leesboeken: ['Zisa Lezen'],
+      'QR-code': ['QR-generator'],
+      Overzicht: ['Opvolging huistaken'],
+      Taakkaart: ['Takenbord'],
+      Opdrachten: ['Zisa’s Digitale Missies']
+    };
     const tools = new Map();
     for (const link of main.querySelectorAll('a.img-link')) {
       const label=link.querySelector('.img-label');
       if (!label) continue;
       const naam=label.textContent.trim();
       tools.set(naam,link);
-      if (tabletTools.has(naam)) label.after(ipadLabel());
+      const titel=label.querySelector('br') ? link.querySelector('img')?.alt : naam;
+      const soorten=Object.keys(vormen).filter(vorm=>vormen[vorm].includes(titel));
+      const groep=make('span','tool-labels');
+      if (soorten.length) label.dataset.vormen=soorten.join(' · ');
+      for (const vorm of soorten) groep.append(make('span',vorm==='Digibord'?'digibord':'',vorm));
+      if (tabletTools.has(naam)) groep.append(ipadLabel());
+      if (groep.childElementCount) label.after(groep);
+    }
+
+    if (favorites && !demo) {
+      function styleFavorites() {
+        for (const button of favorites.querySelectorAll('.favorite-shortcut')) {
+          const link = find('a.img-link[data-tool-id="'+CSS.escape(button.dataset.openTool)+'"]');
+          if (!link) continue;
+          button.style.setProperty('--tint',getComputedStyle(link).getPropertyValue('--tint'));
+          const labels=link.querySelector('.tool-labels');
+          if (labels && !button.querySelector('.tool-labels')) button.append(labels.cloneNode(true));
+          const description = link.querySelector('.tool-description,.wo-description');
+          if (description && !button.querySelector("small")) button.append(make('small','',description.textContent));
+        }
+      }
+      new MutationObserver(styleFavorites).observe(favorites,{childList:true});
+      styleFavorites();
     }
 
     // De gewone tegel blijft verantwoordelijk voor toegang, vensters en favorieten.
