@@ -91,4 +91,114 @@
       {title:'Werkelijkheid en fantasie', q:'Waardoor herken je dit als een fantasieverhaal?', a:['Er staan bomen naast een huis.','De dieren praten en geven samen met een reus een feest.','Er hangen slingers aan takken.'], correct:1, good:'Juist! Pratende dieren die met een reus feesten, horen bij fantasie.'}
     ]
   };
+
+  // E4 · De paginanummers in het verhaal beginnen bij 1.
+  const storm = 'e4-storm-klas';
+  const monster = 'e4-monster-bed';
+  const picture = (id, n) => `https://zisa-leesprenten-2.pages.dev/images/${id}/${String(n).padStart(2, '0')}.png`;
+  const ask = (q, a, correct, hint, number) =>
+    choice(q, a, correct, hint, number === undefined ? undefined : number - 1);
+  function story(id, title, blurb, texts, tasks, endTask) {
+    const pages = texts.map((text, i) => page(text, picture(id,i+1), tasks[i+1]));
+    window.ZISA_BOOKS.push({id, level:'E4', title, blurb, cover:picture(id,1), pages, endTask});
+  }
+  story(storm, 'Storm in de klas', 'Hoe laat je het stormen op een zonnige dag? Tess en Finn proberen het met een doos vol erwten.', [
+    'Elke vrijdag klinkt de schoolradio door de gangen.\nVandaag zijn Tess en Finn aan de beurt.\nTess toont haar tekening aan Finn.\n‘Ons verhaal gaat over een boot in een storm.’',
+    'Finn tuurt door het raam van de klas.\nBuiten beweegt geen enkel blaadje.\n‘Hoe nemen we nu een storm op?’\nTess pakt de microfoon.\n‘Laat dat maar aan mij over.’',
+    '‘Het regent heel hard!’ roept ze.\n‘En nu komt er een enorme klap!’\nFinn houdt zijn handen tegen zijn oren.\n‘Ik hoor alleen een meisje dat heel hard roept.’',
+    'Finn stoot met zijn arm tegen een doosje.\nEr rollen droge erwten over de bodem.\nTess buigt zich over de tafel.\n‘Wacht eens even.\nDoe dat nog eens, maar dan zachtjes.’',
+    'Tess houdt het doosje een beetje schuin.\nFinn doet zijn ogen dicht.\n‘Het tikt op het dak van de boot!’\nTess schudt wat harder.\n‘En nu giet het!’ roept Finn.',
+    '‘We missen nog de wind,’ zegt Tess.\nFinn pakt een lege fles uit de kast.\nHij blaast langs de rand van de fles.\nEen lage toon vult de klas.\n‘Daar gaat mijn pet!’ roept Tess.',
+    'Tess vindt een groot vel van dun metaal.\nZe pakt het met beide handen vast.\nAls ze het heen en weer beweegt, rommelt het.\n‘De donder!’ roept Finn.\n‘Nu hebben we alles.’',
+    'Ze oefenen de storm nog één keer.\nFinn schudt de doos zo hard als hij kan.\nPlots schiet het deksel los.\nDe erwten stuiteren alle kanten op.\nHet regent erwten in de klas!',
+    'Onder de kast liggen wel twintig erwten.\nTess veegt ze op met een kleine borstel.\n‘Weet je wat gek is?’ vraagt Finn.\n‘Dit klinkt net als golven op het strand.’',
+    'Finn plakt het deksel vast met rood plakband.\nTess legt de borstel bij de fles.\nZe zet haar tekening achter de microfoon.\nNog tien tellen en dan begint de schoolradio.',
+    '‘De boot danst op de golven,’ begint Tess.\nFinn veegt met de borstel over de tafel.\nDan rollen de erwten en loeit de wind.\nTess laat het donderen.\nNa een luide klap gaat de deur open.',
+    'Daar staat Lotte uit de klas ernaast.\nZe houdt een grote paraplu boven haar hoofd.\n‘Mag ik hier even schuilen?’ vraagt ze.\n‘Bij ons in de klas stormt het zo!’'
+  ], {
+    2:ask('Waarom kunnen ze buiten geen storm opnemen?', ['Er is geen wind.','Het is al donker.','De deur zit op slot.'], 0, 'Wat doen de blaadjes?', 2),
+    4:ask('Welk geluid brengt Tess op een idee?', ['de stem van Finn','de erwten die rollen','de bel van de school'], 1, 'Wat hoort ze als Finn tegen de doos stoot?', 4),
+    6:ask('Hoe maakt Finn het geluid van de wind?', ['Hij schuift met een stoel.','Hij schudt de doos.','Hij blaast langs een fles.'], 2, 'Wat pakt Finn uit de kast?', 6),
+    8:ask('Waardoor vallen de erwten op de grond?', ['De doos breekt.','Het deksel schiet los.','Tess laat de doos vallen.'], 1, 'Lees wat er na het schudden gebeurt.', 8),
+    11:ask('Waarmee maakt Finn de golven?', ['met de borstel','met de fles','met de erwten'], 0, 'Wat doet hij op de tafel?', 11)
+  }, ask('Wat bedoelt Lotte met haar grapje?', ['Haar raam staat open.','Het dak is stuk.','De storm klinkt heel echt.'], 2, 'Denk aan de schoolradio en de paraplu.', 12));
+
+  story(monster, 'Het monster onder mijn bed', 'Er klinkt geritsel onder mijn bed. Dan vraagt een piepstem of ik even wil helpen.', [
+    'Ik lig nog maar net in bed.\nOnder mijn matras ritselt iets.\nIk houd mijn adem in.\nHet is weer stil.\nDan hoor ik een beleefd stemmetje.\n‘Mag ik erbij?’',
+    'Ik pak mijn zaklamp en kijk onder het bed.\nAchter mijn rode pantoffel glimmen twee ogen.\n‘Wie ben jij?’ vraag ik.\n‘Het monster onder je bed natuurlijk.\nWie anders?’',
+    'Er komt een paars bolletje tevoorschijn.\nHet heeft twee horens en een paar kleine poten.\n‘Hoor jij het ook?’ vraagt het monster.\nIk moet goed luisteren om het te verstaan.',
+    'Uit de kast klinkt een vreemd geluid.\nKrak, piep, krak, piep.\n‘Daar zit een monster,’ fluistert het bolletje.\n‘Maar jij bent toch een monster?’\n‘Ja, maar ik ben een kleintje.’',
+    'Samen sluipen we naar de kast.\nTussen de deuren steekt iets groens uit.\nHet heeft strepen en het is heel lang.\n‘Een slang,’ zegt het monster.\n‘Ik wist het wel.’',
+    'Ik trek de deur een stukje verder open.\nHet groene ding glijdt langs mijn been.\nHet monster deinst van schrik achteruit.\nIk pak de slang bij haar kop.',
+    '‘Deze slang heeft oma voor mij gebreid.’\nIk sla de sjaal om mijn nek.\nHet monster voelt aan de zachte wol.\n‘Gelukkig,’ zucht het.\n‘Ik ben nogal bang voor slangen.’',
+    'Dan kraakt en piept het weer.\nDe deur van de kast schuift een stukje dicht.\nVlak bij mijn laars zie ik twee oogjes.\n‘Nu ben ik ook een beetje bang,’ zeg ik.',
+    '‘Wat zou een monster in een kast eten?’\nHet paarse bolletje denkt even na.\n‘Zelf lust ik graag kaas.’\nIk haal een stukje uit de keuken.\nWe wachten samen op het kleed.',
+    'Een bruin kopje komt uit mijn laars.\nEen muisje sleept een houten wiel mee.\n‘Dat is van mijn wagen!’ roep ik.\nHet muisje laat het wiel los en snuffelt.',
+    'Ik haal mijn wagen uit de kast.\nIk duw het wiel weer op zijn plek.\nDe muis klimt met de kaas in de wagen.\nHet monster trekt aan het touwtje.\nKrak, piep, krak, piep.\nWe kijken elkaar aan.',
+    'De muis slaapt nu in de wagen.\nHet monster ligt in mijn pantoffel.\nNet als ik mijn ogen sluit, hoor ik iets.\n‘Mag ik er toch bij?\nJe pantoffel ruikt naar voeten.’'
+  ], {
+    2:ask('Waar ziet het kind twee ogen?', ['in de kast','achter een pantoffel','op het kussen'], 1, 'Waar schijnt de zaklamp?', 2),
+    4:ask('Waarom wil het monster bij het kind in bed?', ['Het denkt dat er iets engs in de kast zit.','Het wil spelen.','Het heeft honger.'], 0, 'Wat fluistert het bolletje?', 4),
+    7:ask('Wat hield het monster voor een slang?', ['een touw','een groene sok','een sjaal'], 2, 'Wat heeft oma gebreid?', 7),
+    9:ask('Hoe komt het kind op het idee om kaas te halen?', ['Het ziet een muis eten.','Het monster vertelt wat het lust.','Oma geeft een tip.'], 1, 'Wie denkt er na over eten?', 9),
+    11:ask('Welk geluid horen ze als de wagen rijdt?', ['een luide knal','een zacht gesnurk','hetzelfde gekraak en gepiep'], 2, 'Lees ook nog eens wat ze bij de kast hoorden.', 11)
+  }, ask('Waarom vraagt het monster op het einde weer om een plekje?', ['Het vindt de pantoffel stinken.','Het ziet weer een slang.','De muis neemt de pantoffel in.'], 0, 'Lees de laatste zin.', 12));
+
+  const quiz = (title, ...args) => ({...ask(...args), title, icon:'📖'});
+  const sequence = items => ({
+    type:'sequence', icon:'⏳', title:'Eerst en dan', q:'Zet de zinnen in de goede volgorde.',
+    items, hint:'Bedenk hoe het probleem ontstaat en hoe het wordt opgelost.'
+  });
+  const sentence = (id, n, who, verb, what, where) => ({
+    type:'sentence', icon:'🧩', title:'Bouw de zin', q:'Zet de delen in de goede volgorde.',
+    image:picture(id,n), imageAlt:[who,verb,what,where].join(' '),
+    parts:[{text:who, role:'wie'}, {text:verb, role:'doet'}, {text:what, role:'wat'}, {text:where, role:'waar'}]
+  });
+  window.ZISA_LEVEL_GAMES[storm] = [
+    quiz('Het probleem', 'Waarom lukt het eerst niet om een storm te maken?', ['De microfoon is stuk.','Tess vertelt alleen wat er gebeurt.','Ze zijn te laat.'], 1, 'Wat hoort Finn als Tess roept?', 3),
+    sequence(['Finn stoot tegen de doos.','Tess maakt regen.','De erwten vallen op de grond.','Lotte komt binnen.']),
+    sentence(storm, 9, 'Tess', 'zoekt', 'de erwten', 'onder de kast'),
+    {...quiz('Woordenschat', 'Wat betekent het giet?', ['Het regent hard.','De zon schijnt.','De wind gaat liggen.'], 0, 'Tess schudt harder dan eerst.', 5), context:'En nu giet het!'},
+    {...quiz('Woordsoorten', 'Welk woord zegt hoe de erwten zijn?', ['doos','liggen','droge'], 2, 'Zoek het bijvoeglijk naamwoord.'), context:'In de doos liggen droge erwten.'},
+    {...quiz('Woordsoorten', 'Wat is het voorzetsel?', ['kast','onder','liggen'], 1, 'Welk woord vertelt waar de erwten liggen?'), context:'Onder de kast liggen erwten.'},
+    sound('In welk woord hoor je een korte klank?', 'Finn pakt een doos uit de kast.', ['doos','uit','kast'], 2, 'korte klank a'),
+    sound('In welk woord hoor je een lange klank?', 'De wind loeit langs het raam.', ['raam','wind','langs'], 0, 'lange klank aa'),
+    sound('In welk woord zie je een tweetekenklank?', 'De boot ligt bij de sluis.', ['boot','sluis','ligt'], 1, 'tweetekenklank ui'),
+    quiz('Oorzaak en gevolg', 'Wat levert het ongeluk met de doos op?', ['Lotte vindt de doos.','De storm is voorbij.','Ze ontdekken het geluid van golven.'], 2, 'Wat hoort Finn bij het opruimen?', 9)
+  ];
+  window.ZISA_LEVEL_GAMES[monster] = [
+    quiz('Wie vertelt?', 'Wie is de ik in dit verhaal?', ['het kind in bed','de muis','het paarse monster'], 0, 'Wie pakt de zaklamp?', 2),
+    sequence(['Een stem vraagt om een plekje.','Er valt een sjaal uit de kast.','Het kind haalt kaas.','De muis maakt een ritje.']),
+    sentence(monster, 11, 'Het monster', 'trekt', 'de wagen', 'over het kleed'),
+    {...quiz('Woordenschat', 'Wat doen ze als ze sluipen?', ['Ze lopen met veel lawaai.','Ze lopen heel stil.','Ze blijven zitten.'], 1, 'Ze willen het dier in de kast niet laten schrikken.', 5), context:'Samen sluipen we naar de kast.'},
+    {...quiz('Woordsoorten', 'Welk woord is een bijvoeglijk naamwoord?', ['wiel','muisje','houten'], 2, 'Welk woord vertelt iets meer over het wiel?'), context:'Het muisje heeft een houten wiel.'},
+    {...quiz('Woordsoorten', 'Wat is het voorzetsel?', ['achter','ogen','glimmen'], 0, 'Welk woord vertelt waar de ogen zijn?'), context:'Achter de pantoffel glimmen twee ogen.'},
+    sound('In welk woord hoor je een korte klank?', 'De muis pakt een stuk kaas.', ['muis','stuk','kaas'], 1, 'korte klank u'),
+    sound('In welk woord hoor je een lange klank?', 'De sjaal ligt in de kast.', ['kast','ligt','sjaal'], 2, 'lange klank aa'),
+    sound('In welk woord zie je een tweetekenklank?', 'Het wiel rolt door de kast.', ['wiel','rolt','kast'], 0, 'tweetekenklank ie'),
+    quiz('Lees tussen de regels', 'Wat maakte waarschijnlijk het geluid in de kast?', ['de sjaal','de wagen met het losse wiel','de zaklamp'], 1, 'Wat horen ze als de wagen rijdt?', 11)
+  ];
+  window.ZISA_SPEED_GAMES[storm] = {words:'vrijdag gangen tekening storm blaadje opnemen microfoon handen erwten bodem schuin regent harder blaast fles metaal donder deksel stuiteren borstel golven plakband paraplu schuilen'.split(' ')};
+  window.ZISA_SPEED_GAMES[monster] = {words:'matras ritselt beleefd zaklamp pantoffel glimmen monster horens oren vreemd fluistert sluipen strepen slang gebreid sjaal gelukkig laars keuken houten snuffelt wagen touwtje voeten'.split(' ')};
+  const practice = (title,q,focus,a,correct,good) => ({title,q,focus,a,correct,good});
+  const question = focus => ({
+    ...practice('Kies het leesteken','Welk teken hoort achter de vraag?',focus,['.','?','!'],1,'Juist! Een vraag eindigt met een vraagteken.'),
+    punctuation:true
+  });
+  window.ZISA_FLUENCY_BOOKS[storm] = [
+    practice('Lees in groepjes','Welke groepjes lezen vlot?', 'Finn blaast langs de rand van de fles.', ['Finn blaast / langs de rand / van de fles.','Finn blaast langs de / rand van de / fles.','Finn blaast langs / de rand van / de fles.'],0,'Goed! Langs de rand hoort bij elkaar.'),
+    practice('Zoek de delen','Welke woorden vormen samen schoolradio?', 'schoolradio', ['schoon en radio','school en radio','school en draad'],1,'Juist! School en radio.'),
+    practice('Lees de delen','Hoe splits je dit woord?', 'handen', ['ha-nden','hand-en','han-den'],2,'Juist! han-den.'),
+    practice('Kies de klanksoort','Wat hoor je in doos?', 'doos', ['een lange klank','een korte klank','een tweetekenklank'],0,'Goed! De oo is een lange klank.'),
+    question('Mag ik hier even schuilen'),
+    practice('Lees met gevoel','Hoe lees je de zin van Lotte?', 'Bij ons in de klas stormt het zo!', ['heel boos','alsof je in slaap valt','met een lach in je stem'],2,'Ja! Lotte speelt het spel mee.')
+  ];
+  window.ZISA_FLUENCY_BOOKS[monster] = [
+    practice('Lees in groepjes','Welke groepjes lezen vlot?', 'Onder mijn bed ritselt iets.', ['Onder mijn / bed ritselt iets.','Onder mijn bed / ritselt iets.','Onder / mijn bed ritselt / iets.'],1,'Goed! Onder mijn bed hoort bij elkaar.'),
+    practice('Zoek de delen','Welke woorden vormen samen zaklamp?', 'zaklamp', ['zak en lamp','zak en land','zal en kamp'],0,'Juist! Zak en lamp.'),
+    practice('Lees de delen','Hoe splits je dit woord?', 'kleintje', ['kle-intje','klei-ntje','klein-tje'],2,'Juist! klein-tje.'),
+    practice('Kies de klanksoort','Wat hoor je in muis?', 'muis', ['een korte klank','een tweetekenklank','een lange klank'],1,'Juist! De ui is een tweetekenklank.'),
+    question('Mag ik erbij'),
+    practice('Echt of bedacht?','Wat maakt dit een fantasieverhaal?', 'Een stem onder het bed', ['Een monster vraagt om een slaapplek.','Een muis eet kaas.','Een deur kraakt.'],0,'Juist! Het monster kan zelfs praten.')
+  ];
 })();
