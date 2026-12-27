@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zelf een rekenrooster maken voor je klas | Zisa Tools</title>
+  <meta name="description" content="Maak een rekenrooster voor optellen, aftrekken of de tafels. Kies je niveau en oefen met of zonder brug. Bekijk het voorbeeld en maak zelf een werkblad.">
+  <link rel="canonical" href="https://tools.jufzisa.be/rekenrooster-maken/">
+  <link rel="stylesheet" href="../ontdek/ontdek.css?v=4">
+  <style>
+    .ontdek-hero {align-items:center;grid-template-columns:1.15fr 1fr}
+    .ontdek-hero h1 {font-size:clamp(2rem,4vw,3.3rem);line-height:1.09;text-wrap:balance}
+    .ontdek-start {width:fit-content;padding:16px 21px}
+    .ontdek-start:hover {background:#123f73}
+    figure {margin:0;padding:clamp(12px,2vw,24px);background:#f3f8fc;border-radius:20px}
+    canvas {display:block;width:100%;height:auto;box-shadow:0 3px 14px #14365d1c}
+    figcaption {line-height:1.5;margin:12px 4px 0}
+    .ontdek-seo-grid h3 {margin-top:0}
+    .ontdek-voet {background:#fff3d4}
+    .ontdek-voet a {color:#14365d;font-weight:bold}
+    @media(max-width:800px){.ontdek-hero{grid-template-columns:minmax(0,1fr);padding:18px}.ontdek-top{align-items:center}.ontdek-top nav{text-align:right}}
+  </style>
+</head>
+<body>
+  <header class="ontdek-top">
+    <a class="ontdek-merk" href="../ontdek/">Zisa Tools · Ontdek</a>
+    <nav aria-label="Snelle links"><a href="https://www.jufzisa.be/zisa-tools">Info en prijzen</a><a href="../pro/index.html">Ik heb al PRO</a></nav>
+  </header>
+  <main class="ontdek-wrap">
+    <section class="ontdek-hero" aria-labelledby="titel">
+      <div>
+        <span class="ontdek-kicker">REKENEN · LAGERE SCHOOL</span>
+        <h1 id="titel">Zelf een rekenrooster maken</h1>
+        <p>Wil je met je klas optellen tot 20, aftrekken tot 100 of de tafels oefenen? Kies de bewerking en zet één tot vier roosters op je werkblad.</p>
+        <a class="ontdek-start" href="../ontdek/rekenrooster.html">Maak je eigen rekenrooster →</a>
+        <p>Je kunt het werkblad gratis samenstellen en bekijken. Voor een pdf heb je een gratis account nodig.</p>
+      </div>
+      <figure>
+        <canvas id="voorbeeldblad" width="1240" height="1754" role="img" aria-label="Werkblad met optellen, aftrekken, vermenigvuldigen en ontbrekende startgetallen">Vier roosters op één werkblad. Bovenaan oefen je optellen tot 20 en aftrekken tot 100. Linksonder komen de tafels van 2, 5 en 10 aan bod. Rechtsonder zoek je de ontbrekende startgetallen.</canvas>
+        <figcaption>Vier roosters op één werkblad. Bovenaan oefen je optellen tot 20 en aftrekken tot 100. Linksonder komen de tafels van 2, 5 en 10 aan bod. Rechtsonder zoek je de ontbrekende startgetallen.</figcaption>
+      </figure>
+    </section>
+    <section class="ontdek-seo" aria-labelledby="klas">
+      <h2 id="klas">Drie manieren om te oefenen in je klas</h2>
+      <div class="ontdek-seo-grid">
+        <article><h3>Met of zonder brug</h3><p>Kies bij optellen het getalbereik tot 20. Start zonder brug. Maak daarna een tweede rooster met brug en laat de kinderen telkens eerst aanvullen tot 10.</p></article>
+        <article><h3>De tafels door elkaar</h3><p>Kies een rooster van 4 × 4 en selecteer vermenigvuldigen. Laat alleen de tafels van 2, 5 en 10 aangevinkt. Laat leerlingen eerst de producten van 10 invullen en daarna die van 5 door te halveren.</p></article>
+        <article><h3>Zoek de startgetallen</h3><p>Draai de opdracht om. Kies optellen. Staat er 17 in het vak en 9 boven de kolom? Dan zoekt je leerling het getal links door 17 − 9 te rekenen.</p></article>
+      </div>
+      <p class="ontdek-seo-slot">Wil je ook vier verschillende roosters op één blad? Kies <strong>4 roosters</strong> en <strong>Ieder rooster apart instellen</strong>. Kies per rooster de bewerking en de opdracht. Klik daarna op <strong>Maak nieuw werkblad</strong>.</p>
+      <a class="ontdek-start" href="../ontdek/rekenrooster.html">Probeer de rekenroostergenerator →</a>
+    </section>
+    <aside class="ontdek-voet"><strong>Hoeveel kan ik gratis downloaden?</strong> Met Ontdek kun je tot 3 werkblad-pdf’s voor Rekenrooster downloaden, binnen de 15 downloads voor alle tools samen. De pdf met oplossingen hoort bij PRO. <a href="../ontdek/">Bekijk ook de andere tools voor je klas.</a></aside>
+  </main>
+  <script>
+(()=>{
+  const canvas=document.getElementById("voorbeeldblad"),ctx=canvas.getContext("2d");
+  const cfg=()=>({"titel":"Rekenen in een rooster","grid":4,"type":"klassiek","soort":"natuurlijk","bereik":20,"brug":"beide","op":"+"});
+  const toonOplossingen=false,puzzles=[{"display":[["+",5,10,4],[10,"","",""],[2,"","",""],[8,"","",""]],"op":"+","type":"klassiek"},{"display":[["-",3,81,10],[89,"","",""],[86,"","",""],[90,"","",""]],"op":"-","type":"klassiek"},{"display":[["×",5,7,8],[10,"","",""],[5,"","",""],[2,"","",""]],"op":"x","type":"klassiek"},{"display":[["+",2,"",9],["",3,"",""],["","","",17],[10,"",11,""]],"op":"+","type":"omgekeerd"}];
+  const format=(v,d=0)=>d?Number(v).toLocaleString('nl-BE',{minimumFractionDigits:d,maximumFractionDigits:d}):Number(v).toLocaleString('nl-BE');
+  function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+
+  function teken(){
+    const c=cfg(),W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#173f66';ctx.font='700 27px Arial';ctx.textAlign='left';ctx.fillText('Naam:',60,72);ctx.strokeStyle='#40566b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(145,76);ctx.lineTo(500,76);ctx.stroke();
+    ctx.fillText('Datum:',760,72);ctx.beginPath();ctx.moveTo(860,76);ctx.lineTo(1175,76);ctx.stroke();
+    ctx.textAlign='center';ctx.fillStyle='#0f4f86';ctx.font='800 42px Arial';ctx.fillText(c.titel,W/2,145);
+    ctx.strokeStyle='#2877b8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(60,170);ctx.lineTo(W-60,170);ctx.stroke();
+    roundRect(60,195,W-120,62,12,'#edf5ff','#8ebbe0');ctx.fillStyle='#174a73';ctx.font='italic 700 23px Arial';ctx.textAlign='left';
+    ctx.fillText('Vul de ontbrekende getallen in.',82,235);
+    if(!puzzles.length){ctx.textAlign='center';ctx.font='24px Arial';ctx.fillStyle='#8a3c2d';ctx.fillText('Kies voldoende tafels of pas de instellingen aan.',W/2,500);return}
+    const layout=puzzles.length===1?{cols:1,rows:1}:puzzles.length===2?{cols:2,rows:1}:{cols:2,rows:2};
+    const left=70,top=300,gapX=55,gapY=70,availW=W-left*2-gapX*(layout.cols-1),availH=H-top-85-gapY*(layout.rows-1);
+    const boxW=availW/layout.cols,boxH=availH/layout.rows;
+    puzzles.forEach((p,idx)=>{
+      const bx=left+(idx%layout.cols)*(boxW+gapX),by=top+Math.floor(idx/layout.cols)*(boxH+gapY);
+      const roosterOpdracht=p.type==='omgekeerd'?'Zoek startgetallen':'Vul uitkomsten in';
+      ctx.fillStyle='#55718b';ctx.font='700 19px Arial';ctx.textAlign='left';ctx.fillText(`Rooster ${idx+1} · ${roosterOpdracht}`,bx,by-13);
+      const size=Math.min(boxW,boxH),cell=size/c.grid,gx=bx+(boxW-size)/2,gy=by;
+      const data=toonOplossingen?p.solution:p.display;
+      for(let r=0;r<c.grid;r++)for(let col=0;col<c.grid;col++){
+        const x=gx+col*cell,y=gy+r*cell,isHead=r===0||col===0,isMissing=p.display[r][col]==='';
+        ctx.fillStyle=isHead?'#e6f2fb':toonOplossingen&&isMissing?'#e9f8ee':'#fff';ctx.fillRect(x,y,cell,cell);
+        ctx.strokeStyle=isHead?'#4389bd':'#7890a5';ctx.lineWidth=isHead?2.4:1.5;ctx.strokeRect(x,y,cell,cell);
+        const val=data[r][col];if(val!==null&&val!==''){
+          ctx.fillStyle=toonOplossingen&&isMissing?'#16834f':isHead?'#0c568e':'#172b3c';
+          const txt=(r===0&&col===0)?val:format(val,c.soort==='komma'&&p.op!=='x'?c.decimalen:0);
+          let fs=Math.min(cell*.37,28);if(txt.length>6)fs=Math.min(fs,cell*.25);ctx.font=`${isHead?'800':'700'} ${fs}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x+cell/2,y+cell/2);
+        }
+      }
+    });
+    ctx.fillStyle='#8b99a5';ctx.font='15px Arial';ctx.textAlign='left';ctx.fillText('Juf Zisa • Werkbladgenerator',60,H-34);
+  }
+
+  teken();
+})();
+  </script>
+</body>
+</html>
