@@ -563,17 +563,17 @@ body.bovenmenu .main.toon-alle {grid-column:1/-1;min-width:0;padding:16px 2px 24
 .bovenmenu .sidebar-logo .brand-main {position:relative;display:flex;align-items:center;justify-content:center}
 .merk-tekst {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .merk-letters {display:flex;align-items:center;gap:1%;width:var(--woord);height:calc(var(--woord) / 6.8);filter:drop-shadow(0 1px 0 #53320b69) drop-shadow(0 2px 1px #70431936)}
-.sidebar .sidebar-logo .merk-letters img {width:auto;min-width:0;height:100%;border-radius:0;background:none;object-fit:contain;flex:0 1 auto;padding:0}
+:is(.sidebar .sidebar-logo,.logo-wrap) .merk-letters img {width:auto;min-width:0;height:100%;border-radius:0;background:none;object-fit:contain;flex:0 1 auto;padding:0}
 .merk-letters img:nth-child(odd) {transform:rotate(-4deg)}
 .merk-letters img:nth-child(even) {transform:rotate(3deg)}
 .merk-letters img:nth-child(5) {margin-left:4%}
-.bovenmenu .sidebar-logo .pro-badge,.bovenmenu .sidebar-logo:not(:has(.pro-badge))::after {
+:is(.bovenmenu .sidebar-logo,.logo-wrap) .pro-badge,.bovenmenu .sidebar-logo:not(:has(.pro-badge))::after {
  position:relative;isolation:isolate;white-space:nowrap;flex:none;
  font:700 11px/1.1 var(--titel);letter-spacing:.5px;padding:8px 7px 7px;
  border:1px solid #9160375c;border-radius:10px;box-shadow:inset 0 2px 2px #fff9,0 2px #dca266,0 3px #a56637;
  background:linear-gradient(170deg,#ffefbb,#f8cd76)!important;color:#684119!important
 }
-.bovenmenu .sidebar-logo .pro-badge::before {content:"";position:absolute;inset:2px;z-index:-1;background:url("https://zisa-startprenten.pages.dev/eik.webp") center/cover;mix-blend-mode:multiply;opacity:.5;border:1px solid #fff9;border-radius:8px}
+:is(.bovenmenu .sidebar-logo,.logo-wrap) .pro-badge::before {content:"";position:absolute;inset:2px;z-index:-1;background:url("https://zisa-startprenten.pages.dev/eik.webp") center/cover;mix-blend-mode:multiply;opacity:.5;border:1px solid #fff9;border-radius:8px}
 .bovenmenu {--logo:clamp(62px,5.8vw,91px);--woord:clamp(113px,9.3vw,148px);--kophoogte:calc(var(--logo) + 16px)}
 @media(min-width:741px) {
  .bovenmenu>.overview-toolbar {min-height:var(--kophoogte)}
@@ -599,7 +599,7 @@ body.bovenmenu .main.toon-alle {grid-column:1/-1;min-width:0;padding:16px 2px 24
 @media(max-width:360px) {
  .bovenmenu {--logo:56px;--woord:128px;--kophoogte:68px}
 }
-.bovenmenu .sidebar-logo .pro-badge.merk-pro {
+:is(.bovenmenu .sidebar-logo,.logo-wrap) .pro-badge.merk-pro {
  font:900 15px/1.1 "Nunito Zisa",sans-serif;letter-spacing:1px;color:#164b49!important;
  text-shadow:0 1px #fff3cc;transform:rotate(-3deg)
 }

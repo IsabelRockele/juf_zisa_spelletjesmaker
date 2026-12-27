@@ -17,7 +17,7 @@
     };
     // Gebruik dezelfde houten letters als op de plank. Laat de leesbare
     // tekst staan als een van de afbeeldingen niet kan laden.
-    const brand = find('.sidebar-logo .brand-main');
+    const brand = find('.sidebar-logo .brand-main, .logo-wrap .brand-main');
     if (brand) {
       const letters = Array.from('ZisaTools',(letter,index)=>{
         const image = new Image();
@@ -33,6 +33,7 @@
       }).catch(()=>{});
     }
 
+    if (!bar || !main || !sidebar) return;
     const shortcuts = make('div','boven-keuze');
     const actions = make('div','boven-acties');
     bar.setAttribute('role','navigation');
