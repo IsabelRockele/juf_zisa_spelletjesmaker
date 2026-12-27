@@ -496,7 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if(showingSolution && imageIndex===0){x.strokeStyle='#24865b';x.lineWidth=3;x.beginPath();x.ellipse(cx,cy,87,91,0,0,Math.PI*2);x.stroke();}
             }); x.textAlign='left';
         }
-        x.fillStyle='#667b8c';x.font='13px Arial';x.fillText('Juf Zisa · Schaduwen · '+(s.variant+1),48,1085);
+        x.fillStyle='#667b8c';x.font='13px Arial';x.fillText('Gemaakt met Zisa Tools · www.jufzisa.be · '+(s.variant+1),48,1085);
         solutionButton.textContent=showingSolution ? 'Toon werkblad' : 'Toon oplossing';
     }
     themeSelect.addEventListener('change',cards);kindSelect.addEventListener('change',cards);

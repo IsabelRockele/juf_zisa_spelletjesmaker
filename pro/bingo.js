@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         @page { size: landscape; }
                         .bingokaart { width: 45%; height: 45vh; margin: 2%; }
                     }
-                </style>`;
+                @page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>`;
             const pdfScript = `
                 <script>
                     document.getElementById('download-pdf-knop').addEventListener('click', async () => {
@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 kaartenHTML += `</div></div>`;
             }
             
-            return `<html><head><title>Bingokaarten</title>${printStyles}<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script></head><body>${actieKnoppenHTML}<div id="kaarten-wrapper">${kaartenHTML}</div>${pdfScript}</body></html>`;
+            return `<html><head><title>Bingokaarten</title>${printStyles}<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="/afdruk-voet.js?v=1"></script></head><body>${actieKnoppenHTML}<div id="kaarten-wrapper">${kaartenHTML}</div>${pdfScript}</body></html>`;
         }
         
         kaartenKnop.addEventListener('click', () => {

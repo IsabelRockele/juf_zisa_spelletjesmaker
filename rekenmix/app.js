@@ -188,7 +188,7 @@ window.addEventListener('resize',fit);
 function makePage(){
   const page=document.createElement('article');
   page.className='page';page.dataset.space=state.space;
-  page.innerHTML='<div class="paperhead">Naam <i></i> Datum <i></i></div><h2></h2><div class="paperfoot"><span>Zisa’s Rekenmix</span><span></span></div>';
+  page.innerHTML='<div class="paperhead">Naam <i></i> Datum <i></i></div><h2></h2><div class="paperfoot"><span>Gemaakt met Zisa Tools · www.jufzisa.be</span><span></span></div>';
   page.querySelector('h2').textContent=state.title+(answers?' · Oplossingen':'');
   if(state.titelPlaats==='first'&&$('pages').childElementCount)page.querySelector('h2').remove();
   if(state.titelPlaats==='none'||state.titelPlaats==='headFirst'&&$('pages').childElementCount){

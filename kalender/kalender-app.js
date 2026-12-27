@@ -1200,7 +1200,7 @@ function downloadPdf(){
   for(let p=1;p<=n;p++){
     doc.setPage(p);
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(160,160,160);
-    doc.text("Juf Zisa's kalender generator  —  www.jufzisa.be",pageW/2,pageH-margin+3,{align:'center'});
+    doc.text("Gemaakt met Zisa Tools · www.jufzisa.be",pageW/2,pageH-margin+3,{align:'center'});
   }
   doc.save('kalender_bundel.pdf');
 }
@@ -1492,7 +1492,7 @@ function downloadAntwoordblad() {
   for (let p = 1; p <= n; p++) {
     doc.setPage(p);
     doc.setFontSize(8); doc.setFont(undefined, 'normal'); doc.setTextColor(160, 160, 160);
-    doc.text("Juf Zisa's kalender generator  --  www.jufzisa.be", pageW / 2, pageH - margin + 3, { align: 'center' });
+    doc.text("Gemaakt met Zisa Tools · www.jufzisa.be", pageW / 2, pageH - margin + 3, { align: 'center' });
   }
   doc.save('antwoordblad.pdf');
   document.getElementById('antwoordModaal').style.display = 'none';

@@ -870,7 +870,7 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.addImage(canvasOrigineel.toDataURL('image/png'), 'PNG', firstX, firstY, imageWidth, imageHeight); doc.rect(firstX, firstY, imageWidth, imageHeight);
             doc.addImage(exportDifferenceCanvas.toDataURL('image/png'), 'PNG', secondX, secondY, imageWidth, imageHeight); doc.rect(secondX, secondY, imageWidth, imageHeight);
             doc.setFontSize(8); doc.setTextColor(145, 145, 150);
-            doc.text("juf Zisa's werkbladgenerator - www.jufzisa.be", pageWidth / 2, 291, { align: 'center' });
+            doc.text("Gemaakt met Zisa Tools · www.jufzisa.be", pageWidth / 2, 291, { align: 'center' });
             doc.save(solutionMode?'oplossing-zoek-de-verschillen.pdf':'zoek-de-verschillen-puzzel.pdf');
         } else {
             const tempCanvas = document.createElement('canvas');

@@ -145,3 +145,5 @@
 .filled-paper .writing-set{position:relative}.solution-entry{position:absolute;left:7px;right:7px;top:0;bottom:0;display:flex;align-items:center;color:#2359a0;font:14px/1.25 Arial,sans-serif;overflow-wrap:anywhere}.comic-solution{padding:14px;color:#2359a0;font-size:14px;line-height:1.45}.solution-checked{background:#2359a0!important;box-shadow:inset 0 0 0 4px white}.filled-paper .part-space{color:#2359a0}.filled-paper mark{color:inherit}.filled-paper .ribbon-text{color:#2359a0}
 
 .wordsearch td{width:var(--search-cell,36px);height:var(--search-cell,36px)}
+
+@media print{.paper{position:relative}.paper::after{content:"Gemaakt met Zisa Tools · www.jufzisa.be";position:absolute;bottom:3mm;left:0;right:0;font:8pt/1 Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}

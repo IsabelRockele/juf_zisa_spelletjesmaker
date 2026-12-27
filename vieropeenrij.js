@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .vier-op-rij-bord.font-x-small .tekst {
                 font-size: clamp(6pt, 1.9vmin, 10pt); /* Nog kleiner voor de allerlangste woorden */
             }
-        </style>`;
+        @page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>`;
         
         const actieKnoppenHTML = `<div class="actie-balk"><button id="print-knop">🖨️ Afdrukken</button><button id="download-pdf-knop">📄 Download als PDF</button><button onclick="window.close()">❌ Sluiten</button></div>`;
         const watermerkHTML = isOntdek ? `<div id="ontdek-watermerk" style="position:absolute;inset:0;z-index:5;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;overflow:hidden">${'<span style="font:900 32px Arial;color:rgba(151,38,111,.32);transform:rotate(-25deg)">ONTDEK<br><small style="font-size:12px">voorbeeldweergave</small></span>'.repeat(9)}</div>` : '';
@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const policyScript = `<script>window.addEventListener("load",()=>{const p=document.getElementById("print-knop"),e=document.getElementById("download-pdf-knop"),w=document.getElementById("ontdek-watermerk"),policy=window.opener?.VierOpRijDownloadPolicy;p.addEventListener("click",async()=>{if(policy?.authorize&&!await policy.authorize("print"))return;if(w)w.style.display="none";window.addEventListener("afterprint",()=>{if(w)w.style.display="grid"},{once:true});window.print()});if(policy?.authorize)e.addEventListener("click",async event=>{if(e.dataset.toegestaan==="ja"){delete e.dataset.toegestaan;return}event.preventDefault();event.stopImmediatePropagation();if(!await policy.authorize("pdf"))return;if(w)w.style.display="none";e.dataset.toegestaan="ja";e.click();const herstel=setInterval(()=>{if(!e.disabled){clearInterval(herstel);if(w)w.style.display="grid"}},250)},true)})<\/script>`;
         // Voeg lang="nl" toe voor eventuele automatische woordafbreking door de browser
-        return `<html lang="nl"><head><title>4-op-een-Rij Spelbord</title>${printStyles}<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script></head><body>${actieKnoppenHTML}${containerHTML}${regelsHTML}${pdfScript}${policyScript}</body></html>`;
+        return `<html lang="nl"><head><title>4-op-een-Rij Spelbord</title>${printStyles}<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script><script src="/afdruk-voet.js?v=1"><\/script></head><body>${actieKnoppenHTML}${containerHTML}${regelsHTML}${pdfScript}${policyScript}</body></html>`;
     }
 
     // Helper: maak veilige ID zonder spaties/accents e.d.

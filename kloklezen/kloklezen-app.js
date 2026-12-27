@@ -3738,7 +3738,7 @@ const Bundel = (() => {
       doc.setFontSize(8);
       doc.setFont(undefined, 'normal');
       doc.setTextColor(160, 160, 160);
-      doc.text("Juf Zisa's kloklezen generator  —  www.jufzisa.be", pageW / 2, pageH - margin + 3, { align: 'center' });
+      doc.text("Gemaakt met Zisa Tools · www.jufzisa.be", pageW / 2, pageH - margin + 3, { align: 'center' });
       doc.setTextColor(0, 0, 0);
     }
 

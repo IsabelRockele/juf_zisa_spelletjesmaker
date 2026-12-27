@@ -85,6 +85,7 @@ window.SpellingPDF = {
       .get("pageSize", pagina => { paginaHoogte = Math.floor(canvas.width * pagina?.inner?.ratio); })
       .toPdf()
       .get("pdf", pdf => {
+        window.zisaPdfVoet?.(pdf);
         if (!(paginaHoogte > 0)) return;
         const ctx = canvas.getContext("2d");
         // Een rasterrest na de laatste bedrukte pagina kan volledig wit zijn.
@@ -356,6 +357,10 @@ window.SpellingPDF = {
 
   /* === Centrale exporteer-functie === */
   _exporteer: function(element, bestandsnaam, knop, opruimen) {
+    // De PDF-laag vervangt alleen de oude merkregel. Bewaar de gemeten hoogte.
+    element.querySelectorAll('.ov01-voettekst').forEach(voet => {
+      if (voet.textContent.trim() === "www.jufzisa.be — Juf Zisa's spellinggenerator") voet.style.visibility = 'hidden';
+    });
     const pdfOpties = {
       // GEEN extra marge — de .werkblad doet zelf de padding (1.5cm)
       margin: 0,

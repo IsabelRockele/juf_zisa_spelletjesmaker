@@ -481,7 +481,7 @@ window.GI_Pdf = (() => {
     pdf.setFont('helvetica', 'italic');
     pdf.setFontSize(8);
     pdf.setTextColor(160, 160, 160);
-    pdf.text("juf Zisa's werkbladgenerator — www.jufzisa.be", PW / 2, 292, { align: 'center' });
+    pdf.text("Gemaakt met Zisa Tools · www.jufzisa.be", PW / 2, 292, { align: 'center' });
     if (totaalPaginas > 1) {
       pdf.text(`${paginaNr} / ${totaalPaginas}`, PW - MR, 292, { align: 'right' });
     }

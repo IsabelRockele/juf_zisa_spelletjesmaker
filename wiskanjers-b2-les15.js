@@ -63,7 +63,7 @@ $('dictation-print').onclick=()=>{
   const popup=window.open('','_blank','width=650,height=700');
   if(!popup){$('dictation-prep-status').textContent='Sta het openen van het afdrukvenster toe en probeer opnieuw.';return;}
   const doc=popup.document;doc.title='Leerkrachtlijst · Getallendictee · Les 15';
-  const style=doc.createElement('style');style.textContent='body{font:22px Arial,sans-serif;padding:35px}li{padding:12px}p{font-size:17px}@media print{button{display:none}}';doc.head.append(style);
+  const style=doc.createElement('style');style.textContent='@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}body{font:22px Arial,sans-serif;padding:35px}li{padding:12px}p{font-size:17px}@media print{button{display:none}}';doc.head.append(style);
   const title=doc.createElement('h1');title.textContent='Getallendictee · Les 15';doc.body.append(title);
   const note=doc.createElement('p');note.textContent='Leerkrachtlijst — druk af vóór je projecteert. Klik daarna niet op Nieuwe reeks: dan veranderen de getallen.';doc.body.append(note);
   const list=doc.createElement('ol');series.forEach(n=>{const item=doc.createElement('li');item.textContent=`${n} — ${word(n)}`;list.append(item);});doc.body.append(list);

@@ -1616,7 +1616,7 @@ document.addEventListener('DOMContentLoaded', () => {
         doc.setFont('helvetica', 'italic');
         doc.setFontSize(8);
         doc.setTextColor(160, 160, 160);
-        doc.text("juf Zisa's werkbladgenerator — www.jufzisa.be", 105, 292, { align: 'center' });
+        doc.text("Gemaakt met Zisa Tools · www.jufzisa.be", 105, 292, { align: 'center' });
         doc.save('doolhof-werkblad.pdf');
     }
 

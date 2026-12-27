@@ -720,7 +720,7 @@ const puzzleTitleForBase=titleFor;titleFor=function(t){const extra={triangleClas
 const lineMeasureTitleBase=titleFor;titleFor=function(t){const extra={linesFloorplan:'Lijnstukken meten op een plattegrond',segmentsGrid:'Lijnstukken tekenen op een rooster',segmentsBlank:'Lijnstukken tekenen in een leeg tekenvak',perimeterMeasureFour:'Figuren meten en de omtrek berekenen'};return extra[t]||lineMeasureTitleBase(t)};
 const blockViewsTitleBase=titleFor;titleFor=function(t){return t==='blockViewsColor'?'Aanzichten van blokkenbouwsels inkleuren':blockViewsTitleBase(t)};
 const quadrilateralTitleBase=titleFor;titleFor=function(t){return t==='quadrilateralCompare'?'Twee vierhoeken vergelijken':quadrilateralTitleBase(t)};
-function footerHtml(pi){return `<div class="page-footer"><div class="scale-check">Controlelijn 5 cm <i></i></div>${$('#pageNumbers').checked?`<div>Pagina ${pi+1}</div>`:''}</div>`}
+function footerHtml(pi){return `<div class="page-footer"><div class="scale-check">Controlelijn 5 cm <i></i></div><span style="font:8pt Arial;color:#595959;white-space:nowrap">Gemaakt met Zisa Tools · www.jufzisa.be</span>${$('#pageNumbers').checked?`<div>Pagina ${pi+1}</div>`:''}</div>`}
 function makeMeasurePage(pi){
   const host=document.createElement('div');host.className='measure-host';
   const page=document.createElement('div');page.className='page';

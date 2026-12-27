@@ -2,3 +2,5 @@
 /*! tailwindcss v4.1.13 | MIT License | https://tailwindcss.com */
 
 @media print{body>#root{display:block!important}}
+
+@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}

@@ -1455,7 +1455,7 @@ async function genereerPdf({ titel, oefeningen, modus, kolommen = null, alleenVo
   doc.setFont('helvetica', 'italic');
   doc.setFontSize(8);
   doc.setTextColor(180, 180, 180);
-  doc.text('juf Zisa · jufzisa.be', marge, hoogte - 10);
+  doc.text('Gemaakt met Zisa Tools · www.jufzisa.be', marge, hoogte - 10);
 
   // Antwoorden-pagina (optioneel)
   if (window.ISPRO && (modus === 'papier' || modus === 'antwoordblad')) {
@@ -2566,7 +2566,7 @@ async function genereerWeekbladPdf(groepen, weekVan, isHuistaak, alleenVoorbeeld
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(7);
     doc.setTextColor(180, 180, 180);
-    doc.text('juf Zisa · jufzisa.be', marge, hoogte - 4);
+    doc.text('Gemaakt met Zisa Tools · www.jufzisa.be', marge, hoogte - 4);
   }
 
   // === Tekent één antwoordbladpagina ===

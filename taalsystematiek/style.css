@@ -184,3 +184,5 @@
 .exercise-intro .example:has(.alphabet-write-help){display:block}
 .alphabet-write-help{margin-bottom:.5em}
 .alphabet-write-help canvas{max-width:100%}
+
+@media print{.page{position:relative}.page::after{content:"Gemaakt met Zisa Tools · www.jufzisa.be";position:absolute;bottom:3mm;left:0;right:0;font:8pt/1 Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}

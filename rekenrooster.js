@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         }
       }
     });
-    ctx.fillStyle='#8b99a5';ctx.font='15px Arial';ctx.textAlign='left';ctx.fillText('Juf Zisa • Werkbladgenerator',60,H-34);
+    ctx.fillStyle='#8b99a5';ctx.font='15px Arial';ctx.textAlign='left';ctx.fillText('Gemaakt met Zisa Tools · www.jufzisa.be',60,H-34);
   }
 
   function toggleOplossing(){toonOplossingen=!toonOplossingen;$('oplossingBtn').textContent=toonOplossingen?'🙈 Verberg oplossingen':'👁 Toon oplossingen';teken()}

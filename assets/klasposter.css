@@ -68,3 +68,5 @@
   .klasposter .klasposter-instruction { margin: 7mm 0 2mm; font-size: 25pt; font-weight: 800; }
   .klasposter .klasposter-caption { margin: 0; font-size: 15pt; }
 }
+
+@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}

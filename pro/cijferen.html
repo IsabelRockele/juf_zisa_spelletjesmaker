@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#fffbe6">
 
   <!-- uw huidige PDF-bundel (we laten uw bestaande downloadPDF werken) -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script><script defer src="/afdruk-voet.js?v=1"></script>
 
   <style>
     /* ===== PRO-header (vast bovenaan, zoals bij getalinzicht) ===== */
@@ -538,6 +538,7 @@
   html2pdf()
     .from(element)
     .set(opt)
+    .toPdf().get('pdf', pdf => { window.zisaPdfVoet?.(pdf); })
     .save()
     .then(() => {
       element.classList.remove('pdf-mode');

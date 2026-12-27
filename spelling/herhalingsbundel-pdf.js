@@ -959,7 +959,7 @@ window.SpellingHerhalingsbundelPDF = (function() {
       pdf.setPage(p);
       const ph = pdf.internal.pageSize.getHeight();
       const pw = pdf.internal.pageSize.getWidth();
-      pdf.text("www.jufzisa.be - Juf Zisa's spellinggenerator", MARGE_LR_MM, ph - 8);
+      pdf.text("Gemaakt met Zisa Tools · www.jufzisa.be", MARGE_LR_MM, ph - 8);
       pdf.text(`${p} / ${totaal}`, pw - MARGE_LR_MM, ph - 8, { align: "right" });
     }
   }

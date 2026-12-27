@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cijferen Werkblad Generator</title>
   <script>location.replace('./cijferen-werkblad.html');</script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
   <style>
     body{font-family:sans-serif;background-color:#f0f2f5;margin:0;}
     .menu-knop{
@@ -298,6 +298,7 @@ function downloadPDF() {
   html2pdf()
     .from(element)
     .set(opt)
+    .toPdf().get('pdf', pdf => { window.zisaPdfVoet?.(pdf); })
     .save()
     .then(() => {
       element.classList.remove('pdf-mode');
