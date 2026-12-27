@@ -304,6 +304,48 @@
       styleFavorites();
     }
 
+    // Onthoud alleen de categorie, per tabblad en per versie. Een gewone
+    // aanmelding blijft op het overzicht starten.
+    const terugKey='zisa-terug-'+(free?'gratis':demo?'ontdek':'pro');
+    const categorieVan=link=>link?.closest('.section-panel')?.id.slice(6);
+    function onthoudTool(link) {
+      const categorie=categorieVan(link);
+      if (!categorie) return;
+      try { sessionStorage.setItem(terugKey,categorie); } catch {}
+      // Ook beschikbaar bij browser-Terug als de pagina opnieuw geladen wordt.
+      try { history.replaceState({...history.state,zisaTerug:categorie},''); } catch {}
+    }
+    function onthoudKlik(event) {
+      if (event.target.closest('.favorite-toggle')) return;
+      onthoudTool(event.target.closest('a.img-link'));
+    }
+    main.addEventListener('click',onthoudKlik,true);
+    main.addEventListener('auxclick',onthoudKlik,true);
+
+    window.addEventListener('pageshow',event=>{
+      let bewaard;
+      try {
+        bewaard=sessionStorage.getItem(terugKey);
+        sessionStorage.removeItem(terugKey);
+      } catch {}
+      const terug=event.persisted || performance.getEntriesByType('navigation')[0]?.type==='back_forward';
+      const vorige=document.referrer && new URL(document.referrer);
+      const uitTool=vorige && vorige.origin===location.origin &&
+        !/^\/(?:pro\/|ontdek\/)?(?:index\.html|app\.html)?$/.test(vorige.pathname);
+      const knopVoor=naam=>Array.from(sidebar.querySelectorAll('.nav-btn[data-target]'))
+        .find(knop=>knop.dataset.target===naam && document.getElementById('panel-'+naam));
+      let knop=terug && knopVoor(history.state?.zisaTerug);
+      if (!knop) knop=knopVoor(location.hash.slice(1));
+      if (!knop && uitTool) {
+        const bron=Array.from(tools.values()).find(link=>link.pathname===vorige.pathname && link.origin===location.origin);
+        knop=knopVoor(categorieVan(bron) || bewaard);
+      }
+      if (!knop) return;
+      if (search.value) search.value='';
+      knop.click();
+    });
+
+
     // De gewone tegel blijft verantwoordelijk voor toegang, vensters en favorieten.
     // Alleen Ontdek heeft openbare rechtstreekse links naar de voorbeeldspellen.
     const lesdoelen = [
@@ -372,7 +414,7 @@
         tekst.append(make('span','les-uitleg',uitleg));
         knop.append(img,tekst);
         knop.addEventListener('click',()=>{
-          if (demo && spel) location.assign('../spelen/games/'+spel);
+          if (demo && spel) { onthoudTool(link); location.assign('../spelen/games/'+spel); }
           else link.click();
         });
         keuzes.append(knop);
