@@ -1,0 +1,62 @@
+@font-face{font-family:Comfortaa;src:url("comfortaa-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Klas;src:url("assets/fonts/Nunito-Variable.ttf") format("truetype");font-weight:200 1000;font-display:swap}
+body[data-start] {
+ --bos:#123f40;
+ --hout:url("https://zisa-startprenten.pages.dev/eik.webp");
+ --rand:inset 0 0 0 3px #ffffff63,inset 0 2px 4px #fff9,0 3px #bc8959,0 7px 14px #71360414;
+ --titel-klas:Comfortaa,Klas,sans-serif;
+}
+body:is([data-start="klas"],[data-start="spel"]),body[data-start="boeken"]:has(.levels) {
+ background:#fffbf5;color:var(--bos);font-family:Klas,sans-serif;
+}
+body[data-start] :is(header.top,.play-header),body[data-start="klas"]>header,
+body[data-start="boeken"]:has(.levels) .topbar {
+ background:#fffbf5;color:var(--bos);border-bottom:1px solid #e8d9c7;box-shadow:none;
+}
+[data-start="klas"]>header {flex-wrap:wrap;gap:12px;padding:18px clamp(14px,4vw,60px)}
+[data-start="klas"]>header strong,[data-start] .play-header h1 {font:700 clamp(18px,2.4vw,30px) var(--titel-klas);color:var(--bos)}
+.houtnaam,[data-start="boeken"]:has(.levels) .brand .zisa {
+ display:inline-block;vertical-align:middle;width:2.9em;height:1.15em;color:transparent;text-shadow:none;background:
+ url("https://zisa-startprenten.pages.dev/1-Z-voor.webp") left center/30% auto no-repeat,
+ url("https://zisa-startprenten.pages.dev/2-i-voor.webp") 36% center/13% auto no-repeat,
+ url("https://zisa-startprenten.pages.dev/3-s-voor.webp") 61% center/23% auto no-repeat,
+ url("https://zisa-startprenten.pages.dev/4-a-voor.webp") right center/28% auto no-repeat;
+ filter:drop-shadow(0 2px 1px #673c2380);
+}
+[data-start="boeken"]:has(.levels) .brand,[data-start] .brand-mark {background:transparent;box-shadow:none;border:0}
+[data-start="boeken"]:has(.levels) .brand .lezen {color:var(--bos);font-family:var(--titel-klas);text-shadow:none}
+[data-start="klas"] .wrap .hero,[data-start="spel"] .welcome-card,[data-start="boeken"] .hero:has(.z) {
+ background:#ffe0ac var(--hout) center/100% 100%;color:var(--bos);border:1px solid #e8bd83;
+ border-radius:28px;box-shadow:inset 0 0 0 8px #fff2,inset 0 0 0 10px #b8742826,0 5px #b87b42,0 10px 20px #69350714;
+}
+[data-start="klas"] .hero :is(h1,p,small,.eyebrow),[data-start="spel"] .welcome-card :is(h2,p,.eyebrow),
+[data-start="boeken"] .hero:has(.z) :is(h1,p),[data-start] .grade-card :is(h3,p),[data-start] .card h2,[data-start] .grade h2 {
+ color:var(--bos);text-shadow:none;
+}
+[data-start="klas"] :is(h1,h2),[data-start="spel"] :is(h2,h3),[data-start="boeken"] .hero:has(.z) h1 {font-family:var(--titel-klas);line-height:1.3}
+[data-start="klas"] :is(.card,.grade,.notice,.how-box,.info-panel),[data-start="spel"] .state-card,
+[data-start="boeken"]:has(.levels) .choose-level {
+ border:1px solid #e6d3bc;background:#fffefa;border-radius:22px;color:var(--bos);box-shadow:0 3px #d2a779,0 8px 18px #68452710;
+}
+[data-start="klas"] .grade-head,[data-start="klas"] .check:has(input:checked) {background:#e2f2eb;color:var(--bos);border-color:#9fcfc0}
+[data-start="klas"] .grade:nth-child(2) .grade-head {background:#ffead0}
+[data-start="klas"] .grade:nth-child(3) .grade-head {background:#ede5fa}
+[data-start="klas"] .check input {accent-color:#1c5b58}
+[data-start="klas"]>header a,[data-start="klas"] :is(.btn,.play,.full),[data-start="spel"] :is(.grade-card,.teacher-exit),
+[data-start="boeken"]:has(.levels) :is(.library-btn,button.level) {
+ color:var(--bos);background:var(--tint,#bee6db) var(--hout) center/cover;background-blend-mode:soft-light;
+ border:1px solid #be9e7766;border-radius:16px;box-shadow:var(--rand);font-family:var(--titel-klas);font-weight:700;text-shadow:none;
+}
+[data-start="klas"]>header a {padding:10px 14px;text-decoration:none}
+[data-start="klas"] :is(.secondary,.play),[data-start] :is(.grade-card,button.level):nth-child(4n+1){--tint:#ffdc88}
+[data-start] :is(.grade-card,button.level):nth-child(4n+2){--tint:#f6cfd9}
+[data-start] :is(.grade-card,button.level):nth-child(4n+4){--tint:#dfd3f0}
+[data-start] :is(.btn,.play,.grade-card,button.level):enabled:hover,[data-start] button.level:is(.active,.selected,[aria-pressed=true]),[data-start="klas"] a:hover {outline:2px solid #236663;outline-offset:2px}
+@media(forced-colors:active){[data-start] .houtnaam,[data-start="boeken"]:has(.levels) .brand .zisa {color:CanvasText;filter:none}}
+[data-start="boeken"]:has(.levels) .brand .zisa::first-letter {color:inherit}
+[data-start="boeken"]:has(.levels) .brand .zisa {font-family:var(--titel-klas)}
+[data-start="boeken"]:has(.levels) button.level.active {background-color:#90cfbc}
+[data-start="klas"] .hero h1 {font-size:clamp(26px,4vw,48px);overflow-wrap:anywhere}
+[data-start="klas"] .hero img,[data-start="boeken"] .choose-level img {border-radius:24px}
+[data-start="spel"] .grade-card::before {display:none}
+[data-start="spel"] .grade-card b {color:#185853}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Zisa Tools PRO — €6 per maand — juf Zisa</title>
+  <title>Zisa Tools PRO — €6 voor één maand — juf Zisa</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -267,7 +267,7 @@
       <img src="start_afbeeldingen/zisa.png" alt="juf Zisa zebra" class="zisa" />
       <div class="hero-text">
         <h1>Zisa Tools PRO — Maandabonnement</h1>
-        <p>Flexibel, maandelijks opzegbaar</p>
+        <p>Eén maand toegang, inclusief Zisa Lezen</p>
       </div>
     </div>
   </header>
@@ -276,11 +276,11 @@
     <section class="card" role="main">
       <div class="prijs-strook">
         <span class="bedrag">€6</span>
-        <span class="periode">per maand</span>
+        <span class="periode">voor één maand</span>
       </div>
 
       <p class="intro">
-        Maandelijks opzegbaar — ideaal als je het eerst wil uittesten of voor korte periodes nodig hebt.
+        <strong>Je betaalt één keer €6 voor één maand.</strong> Je maandabonnement stopt vanzelf en wordt nooit automatisch verlengd. Je hoeft niets op te zeggen.
       </p>
 
       <div class="voordelig-tip">
@@ -294,7 +294,7 @@
       <input id="email" type="email" placeholder="je e-mailadres" autocomplete="email" required />
 
       <div class="row">
-        <button id="start">Start maandelijks abonnement</button>
+        <button id="start">Koop één maand voor €6</button>
         <a class="annuleer" href="./">← Annuleren</a>
       </div>
       <div id="err" role="alert"></div>
@@ -347,7 +347,7 @@
       } catch(e) {
         console.error(e); errEl.textContent = "Er ging iets mis. Probeer later opnieuw.";
       } finally {
-        startBtn.disabled = false; startBtn.textContent = "Start maandelijks abonnement";
+        startBtn.disabled = false; startBtn.textContent = "Koop één maand voor €6";
       }
     });
   </script>

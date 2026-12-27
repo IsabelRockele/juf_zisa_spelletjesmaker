@@ -238,7 +238,7 @@ search.addEventListener('input', () => {
   back.classList.add('visible');
   setActive('');
   document.querySelectorAll('a.img-link').forEach(link => {
-    const match = link.textContent.toLocaleLowerCase('nl').includes(query) || (link.querySelector('img')?.alt || '').toLocaleLowerCase('nl').includes(query);
+    const match = (window.zisaZoek?.(link,query) ?? (link.textContent.toLocaleLowerCase('nl').includes(query) || (link.querySelector('img')?.alt || '').toLocaleLowerCase('nl').includes(query)));
     link.classList.toggle('tool-hidden', !match);
     if (match) visible += 1;
   });

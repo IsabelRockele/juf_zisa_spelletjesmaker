@@ -105,6 +105,7 @@
     }
 
     const clear = () => {
+      keuzes.hidden = true;
       hideDirectory();
       main.classList.remove('toon-alle','toon-favorieten');
       shortcuts.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
@@ -223,7 +224,78 @@
         top();
       });
     }
-    search.addEventListener('input',clear,true);
+    // Zoek op lesdoelen en op de woorden die leerkrachten gebruiken.
+    const woorden = [
+      [/bewerkingen/, 'tafels maaltafels deeltafels tafel van keer delen maal vermenigvuldigen optellen aftrekken plus min splitsen splitsingen sommen hoofdrekenen brug werkblad rekenen'],
+      [/tempotoets/, 'tafels maaltafels deeltafels vermenigvuldigen delen optellen aftrekken automatiseren tempo toets hoofdrekenen rekenen op tijd'],
+      [/zisa spelen/, 'tafels maaltafels deeltafels bellen prikken splitsen splitsingen rekenbrug memory geld winkel spel spelen spelletjes'],
+      [/getalinzicht|getallen/, 'getallen getalbegrip getallenlijn ordenen getalas'],
+      [/mab/, 'tientallen eenheden honderdtallen plaatswaarde blokjes'],
+      [/verliefde harten/, 'splitsen splitsingen aanvullen tot 10'],
+      [/geld/, 'euro cent betalen munten biljetten geldrekenen'],
+      [/vlakke figuren|meetkunde/, 'vormen meetkunde driehoek vierkant cirkel'],
+      [/taalsystematiek/, 'grammatica werkwoorden lidwoorden woordsoorten zelfstandig naamwoord zinsdelen zinnen onderwerp alfabet'],
+      [/spelling/, 'dictee woorden schrijven spellingregels'],
+      [/handschrift/, 'schrijven letters schrijven schrijfletters'],
+      [/zisa lezen/, 'begrijpend lezen leesbegrip verhalen leesvragen boeken avi'],
+      [/leesbooster|leeskaartjes/, 'technisch lezen vlot lezen avi'],
+      [/leesspel/, 'flitsen woorden lezen'],
+      [/wereldbol/, 'aardrijkskunde landen wereldkaart continenten werelddelen'],
+      [/zon en planeten/, 'ruimte zonnestelsel heelal'],
+      [/klok/, 'klok lezen kloklezen tijd uur analoog digitaal uren minuten'],
+      [/kalender/, 'dagen weken maanden datum tijd'],
+      [/huistaken/, 'huiswerk huiswerkcontrole'],
+      [/timer/, 'aftellen tijd tijdklok'],
+      [/stiltemeter/, 'geluid lawaai volume stilte'],
+      [/planbord/, 'dagplanning daglijn weekplanning'],
+      [/rad$/, 'draairad namen kiezen loten']
+    ];
+    const normaal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-–]/g,' ').trim();
+    const opties = [
+      ['rekenbundel/', 'Werkblad maken', 'Bundel bewerkingen · Kies ‘Tafels oefenen’'],
+      ['tempotoetsen/', 'Tempotoets starten', 'Tempotoetsen · Kies je tafels'],
+      ['zisa-spelen.html', 'Spel spelen', demo ? 'Bellen prikken' : 'Zisa Spelen · Tweede leerjaar · Bellen prikken']
+    ];
+    const keuzes = make('div','tafelkeuzes');
+    keuzes.hidden = true;
+    keuzes.setAttribute('role','group');
+    keuzes.setAttribute('aria-label','Tafels oefenen');
+    const doelen = new Set();
+    for (const [pad,titel,uitleg] of opties) {
+      const link = main.querySelector('a.img-link[href*="'+pad+'"]');
+      if (!link) continue;
+      doelen.add(link);
+      const knop = make('button','');
+      knop.type='button';
+      const img = new Image();
+      img.src=link.querySelector('img').src;
+      img.alt='';
+      knop.append(img,make('strong','',titel),make('span','',uitleg));
+      knop.addEventListener('click',()=>{
+        if (demo && pad==='zisa-spelen.html') location.assign('../spelen/games/tafels.html?ontdek=1');
+        else link.click();
+      });
+      keuzes.append(knop);
+    }
+    main.querySelector('.section-panel').before(keuzes);
+    const index = new WeakMap();
+    window.zisaZoek = (link,q) => {
+      if (!keuzes.hidden) return doelen.has(link);
+      if (!index.has(link)) {
+        const naam = normaal(link.querySelector('img')?.alt || '');
+        const extra = woorden.filter(([patroon])=>patroon.test(naam)).map(([,tekst])=>tekst);
+        index.set(link,[naam,normaal(link.textContent),...extra].join(' '));
+      }
+      const termen = normaal(q).split(/\s+/);
+      return termen.every(w=>(w==='oefenen' && termen.length>1) || index.get(link).includes(w));
+    };
+    search.addEventListener('input',()=>{
+      clear();
+      if (doelen.size===3 && /^(maal|deel)?tafels?( oefenen)?$/.test(normaal(search.value))) {
+        keuzes.hidden=false;
+        main.scrollTop=0;
+      }
+    },true);
     // Alleen de presentatie wisselt. Links, sterren en toegangsregels blijven intact.
     const edition = free ? 'gratis' : demo ? 'ontdek' : 'pro';
     for (const panel of main.querySelectorAll('.section-panel')) {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Werkblad Cijferen — Juf Zisa Ontdek</title>
+  <title>Werkblad Cijferen — Zisa Tools Ontdek</title>
   <style>html,body{margin:0;height:100%;overflow:hidden;background:#f7f4ee}iframe{display:block;width:100%;height:100%;border:0}</style>
 </head>
 <body>
@@ -35,11 +35,11 @@
           @media(max-width:800px){#tab-cijferen .config-kaart:first-of-type .radio-groep{grid-template-columns:repeat(2,minmax(0,1fr))}}
         `;
         d.head.appendChild(stijl);
-        d.title='Werkblad Cijferen — Juf Zisa Ontdek';
+        d.title='Werkblad Cijferen — Zisa Tools Ontdek';
         d.querySelector('.tab-cijferen')?.click();
         const logo=d.querySelector('header .logo');if(logo)logo.innerHTML='🧮 Werkblad <span>Cijferen</span>';
         const sub=d.querySelector('header .subtitle');if(sub)sub.textContent='— maak, bekijk en download';
-        const banner=d.querySelector('.pro-banner span:nth-child(2)');if(banner)banner.textContent='Werkblad Cijferen — Juf Zisa Ontdek';
+        const banner=d.querySelector('.pro-banner span:nth-child(2)');if(banner)banner.textContent='Werkblad Cijferen — Zisa Tools Ontdek';
         const toolbar=d.querySelector('.toolbar-titel');if(toolbar)toolbar.textContent='📄 Werkblad preview';
         d.querySelectorAll('a[href="../app.html"]').forEach(link=>{
           link.href='/ontdek/app.html';
