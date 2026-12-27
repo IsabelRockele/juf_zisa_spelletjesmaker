@@ -138,7 +138,7 @@
     });
     all.classList.add('alle-knop');
     if (!free && !demo) {
-      const fav = action('☆ Favorieten', () => {
+      const fav = action('Favorieten', () => {
         home();
         main.classList.add('toon-favorieten');
         fav.setAttribute('aria-pressed','true');
@@ -153,6 +153,20 @@
     }
     const help = menu('Hulp','boven-hulp');
     const account = menu('Account','boven-account');
+    // Gebruik de aanwezige knoppen, zodat rechten en acties behouden blijven.
+    for(const [selector,label,d] of [
+     ['.boven-keuze button:first-child',null,'M3 10 12 3l9 7v11h-7v-7h-4v7H3z'],
+     ['.alle-knop',null,'M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2'],
+     ['.boven-keuze button:nth-child(3)',null,'M12 2l3 6.5 7 1-5 5 1 7-6-3.5L6 21.5l1-7-5-5 7-1z'],
+     ['#updatesKnop','Updates','M6 9a6 6 0 0 1 12 0c0 6 3 6 3 8H3c0-2 3-2 3-8M10 20q2 3 4 0M12 2v1'],
+     ['.boven-hulp summary',null,'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.1'],
+     ['.boven-account summary',null,'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2z']
+    ]){
+     const el=bar.querySelector(selector);
+     if(!el)continue;
+     if(label)el.textContent=label;
+     el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>');
+    }
     const menus = Array.from(actions.querySelectorAll('details'));
     function close(except) {
       for (const menu of menus) if (except!==menu) menu.open=false;
