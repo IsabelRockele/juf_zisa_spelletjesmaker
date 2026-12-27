@@ -114,12 +114,18 @@ body .main {padding:0 2px 32px}
  width:min(95%,1020px,115vh);aspect-ratio:2.9;margin:0 auto 6px;
  min-height:0;min-width:0;flex:none;contain:size;
  border-radius:3.4% / 10%;
- --pen:radial-gradient(circle at 30% 25%,#ac6529,#ffda99 52%,#ce8c4a 69%,transparent 71%);
- background:var(--pen) 4% 11% / 1.4% 4% no-repeat,var(--pen) 96% 11% / 1.4% 4% no-repeat,
- var(--pen) 4% 89% / 1.4% 4% no-repeat,var(--pen) 96% 89% / 1.4% 4% no-repeat,
- #ffdfa7 url("https://zisa-startprenten.pages.dev/eik.webp") center/100% 100%;
+ background:#ffdfa7 url("https://zisa-startprenten.pages.dev/eik.webp") center/100% 100%;
  box-shadow:inset 0 3px 4px #fff3d4,inset 0 -4px 6px #9f591e55,inset 0 0 0 1px #ae6e3280,0 4px #cb894a,0 7px #a56934,0 14px 14px -5px #7b47104d
 }
+.zisa-plank>.plank-pen {
+ position:absolute;width:1.28cqw;aspect-ratio:1;border-radius:50%;
+ background:linear-gradient(120deg,#b06a30,#ffce8b 52%,#cf8d4b);
+ box-shadow:inset 1px 2px 2px #7f471c88,0 1px #fff4d6
+}
+.plank-pen:nth-of-type(-n+2) {top:3.4cqw}
+.plank-pen:nth-of-type(n+3) {bottom:3.4cqw}
+.plank-pen:nth-of-type(odd) {left:3.4cqw}
+.plank-pen:nth-of-type(even) {right:3.4cqw}
 .zisa-plank:before {content:"";position:absolute;inset:5% 1.7%;border-radius:2% / 6%;border:2px solid #b779394f;box-shadow:inset 0 2px 3px #8e51143d,0 2px #fff4d4a0}
 .zisa-plank:after {content:"";position:absolute;bottom:9%;right:4%;width:9%;aspect-ratio:1;background:url("https://zisa-startprenten.pages.dev/brandstempel.png") center/contain no-repeat;mix-blend-mode:multiply;opacity:.62;transform:rotate(14deg)}
 .zisa-plank span {position:relative;display:flex;justify-content:center;gap:1%;height:40%;filter:drop-shadow(3px 6px 3px #49230470)}
