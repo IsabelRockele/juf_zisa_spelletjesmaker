@@ -1,0 +1,334 @@
+@font-face {
+ font-family:Comfortaa;
+ src:url("comfortaa-bold.woff2") format("woff2");
+ font-weight:700;
+ font-display:swap
+}
+:root {
+ --inkt:#123f40;
+ --groen:#1c5b58;
+ --papier:#fffcf6;
+ --lijn:#ece2d3;
+ --titel:Comfortaa,"Nunito Zisa",sans-serif
+}
+body,body .main,body .sidebar {background:var(--papier);color:var(--inkt)}
+body {max-width:1640px;margin:auto;padding:0 clamp(12px,2.4vw,40px);gap:clamp(16px,2vw,34px)}
+body .sidebar {width:clamp(255px,21vw,322px);padding:0 6px 24px;gap:10px;scrollbar-width:thin;scrollbar-color:#deceb5 transparent}
+.sidebar-logo {order:-2;flex-direction:row;justify-content:center;min-height:68px;margin:0;border-bottom:1px solid var(--lijn)}
+.sidebar-logo img {width:44px;height:44px;padding:0;content:url("https://zisa-startprenten.pages.dev/zisa.webp")}
+.sidebar-logo .brand-sub {display:none}
+.sidebar-logo .brand-main {font:700 clamp(19px,1.7vw,25px) var(--titel);color:var(--inkt);white-space:nowrap;letter-spacing:-.6px}
+.sidebar-logo:not(:has(.pro-badge)):after,.sidebar-logo .pro-badge {background:#ffe098;color:#684303;font:bold 11px "Nunito Zisa",sans-serif;border-radius:10px;padding:4px 8px}
+.sidebar-logo:not(:has(.pro-badge)):after {content:"GRATIS"}
+.sidebar-divider {display:block;width:100%;height:auto;background:none;margin:7px 0 2px;font:700 17px var(--titel)}
+.sidebar-divider:before {content:"Categorieën"}
+.sidebar .cat-overview {order:-1}
+.sidebar .nav-btn.cat-overview,.category-back {background:#e2f1e9;color:var(--inkt);border:1px solid #c6e2d9;border-radius:14px;justify-content:center;font-size:15px}
+.sidebar .nav-btn.cat-overview.active,.sidebar .nav-btn.cat-overview:hover {background:var(--groen);color:white}
+.cat-reken {--c:#ffdc91;--pos:0 0}
+.cat-taal {--c:#f4c9d1;--pos:33.333% 0}
+.cat-puzzels {--c:#bce0ce;--pos:66.667% 0}
+.cat-creatief {--c:#d8c8e9;--pos:100% 0}
+.cat-spel {--c:#ffcbaa;--pos:0 100%}
+.cat-wereld {--c:#bee4f5;--pos:33.333% 100%}
+.cat-tijd {--c:#ffe59d;--pos:66.667% 100%}
+.cat-klas,.cat-klasmanagement {--c:#b4e3d8;--pos:100% 100%}
+.cat-digitaal {--c:#c7daf7}
+:is(.sidebar .nav-btn:not(.cat-overview),:is(.sidebar a.help-btn[download],.sidebar #freeFeedbackOpen,.main .ontdek-status-actions button.ontdek-feedback-top,.sidebar .suggest-btn)) {
+  position: relative;
+  isolation: isolate;
+  border-radius: 16px;
+  border: 1px solid #875e3247;
+  background: linear-gradient(#ffffff45, #ffffff03), var(--c, #ffdc96);
+  box-shadow:
+    inset 0 2px 2px #fffc,
+    inset 0 -3px 4px #6839001c,
+    0 2px #edcfa2,
+    0 4px #b78a5f,
+    0 6px 9px #60400d12;
+  transition: transform 0.18s;
+}
+:is(.sidebar .nav-btn:not(.cat-overview),:is(.sidebar a.help-btn[download],.sidebar #freeFeedbackOpen,.main .ontdek-status-actions button.ontdek-feedback-top,.sidebar .suggest-btn)):before,
+:is(.sidebar .nav-btn:not(.cat-overview),:is(.sidebar a.help-btn[download],.sidebar #freeFeedbackOpen,.main .ontdek-status-actions button.ontdek-feedback-top,.sidebar .suggest-btn)):after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+:is(.sidebar .nav-btn:not(.cat-overview),:is(.sidebar a.help-btn[download],.sidebar #freeFeedbackOpen,.main .ontdek-status-actions button.ontdek-feedback-top,.sidebar .suggest-btn)):before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='110'%3E%3Cfilter id='w'%3E%3CfeTurbulence baseFrequency='.008 .18' numOctaves='3' seed='8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23w)' opacity='.85' d='M0 0H380V110H0z'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  opacity: 0.34;
+}
+:is(.sidebar .nav-btn:not(.cat-overview),:is(.sidebar a.help-btn[download],.sidebar #freeFeedbackOpen,.main .ontdek-status-actions button.ontdek-feedback-top,.sidebar .suggest-btn)):after {
+  inset: 3px;
+  border: 1px solid #fff5;
+}
+
+.sidebar .nav-btn:not(.cat-overview) {
+ width:100%;min-height:clamp(44px,6.5vh,55px);padding:4px 12px;gap:12px;
+ color:var(--inkt);font:700 clamp(14px,1.04vw,17px)/1.3 var(--titel);letter-spacing:-.3px;
+ background:linear-gradient(#ffffff45,#ffffff03),var(--c)
+}
+.sidebar .nav-btn:not(.cat-overview).active {outline:2px solid var(--groen);outline-offset:1px}
+.sidebar .nav-btn:hover {transform:translateY(-2px)}
+.sidebar .nav-btn:focus-visible,.tool-search:focus-visible {outline:3px solid #096394;outline-offset:2px}
+.sidebar .nav-btn:not(.cat-overview,.cat-digitaal) .nav-icon {
+ width:35px;height:35px;font-size:0;background:url("https://zisa-startprenten.pages.dev/blad.webp") var(--pos) / 400% 200% no-repeat;mix-blend-mode:multiply
+}
+.cat-digitaal .nav-icon {width:35px;justify-content:center}
+.sidebar :is(.sidebar-help,.sidebar-bottom,.ontdek-sidebar-actions) {width:100%;margin-top:8px;padding:12px 0 0;border-top:1px solid var(--lijn);flex-direction:column}
+.sidebar :is(.help-btn,.suggest-btn,.user-pill,.ontdek-terug,.feedback-btn) {background:#f4efe6;color:var(--inkt);border:1px solid #e8dfd1;font-size:14px}
+.sidebar :is(.help-btn,.suggest-btn,.ontdek-terug):hover {background:#dfefe8;color:var(--inkt)}
+body .main {padding:0 2px 32px}
+.main .overview-toolbar {
+ order:-2;min-height:68px;padding:9px 0;margin:0 0 16px;border:0;border-radius:0;
+ box-shadow:none;background:none;border-bottom:1px solid var(--lijn);flex-wrap:wrap
+}
+.overview-welcome strong,.overview-welcome span {color:var(--groen)}
+.tool-search-wrap {order:-1;min-width:200px}
+.tool-search-wrap .tool-search {font-size:16px;border:1px solid #bedbd4;border-radius:28px;padding:11px 16px 11px 42px;color:var(--inkt);background:white;box-shadow:0 3px 8px #2c534607}
+.tool-search-wrap:before {content:"";position:absolute;left:16px;top:45%;width:15px;height:15px;border:2px solid var(--inkt);border-radius:50%;pointer-events:none}
+.tool-search-wrap:after {content:"";position:absolute;left:28px;top:59%;width:8px;height:2px;background:var(--inkt);transform:rotate(45deg);pointer-events:none}
+.search-result-count:empty {display:none}
+.overview-toolbar .updates-knop {background:#fff0c8;color:var(--inkt);border:1px solid #ffd57f;border-radius:14px}
+.main .status.ontdek-status {align-items:center;flex-wrap:wrap;background:#f4efe6;border-color:var(--lijn);color:var(--inkt);margin-bottom:10px}
+.ontdek-status strong,.ontdek-status-actions button.ontdek-feedback-top {color:var(--inkt)}
+.ontdek-account-zone button[data-auth="registreren"] {background:var(--groen)}
+.main.category-open {padding-top:16px}
+.main .pro-start-welcome:not(.hidden) {display:flex;flex-direction:column;min-height:0;margin:8px 0 18px;padding:0;border:none;text-align:center;gap:14px}
+.pro-start-welcome>img {display:none}
+.pro-start-copy {display:contents}
+.pro-start-copy :is(h1,h2) {order:-1;color:var(--groen);font:700 clamp(21px,2.2vw,34px)/1.3 var(--titel);margin:0;letter-spacing:-.7px;text-wrap:balance}
+.pro-start-copy :is(h1,h2):before,.pro-start-copy :is(h1,h2):after {content:"";display:inline-block;width:4vw;height:2px;margin:0 16px;vertical-align:middle;background:linear-gradient(90deg,transparent,#eeb468)}
+.pro-start-copy :is(h1,h2):after {transform:rotate(180deg)}
+.pro-start-copy p {font-size:18px;line-height:1.4;max-width:65ch;color:var(--groen);text-wrap:balance;margin:10px auto}
+.pro-start-copy strong,.section-header h2,.favorites-title strong {color:var(--inkt)}
+.section-header h2 {font-family:var(--titel)}
+.main .favorites-panel {border-radius:18px;background:#fff9e9}
+.main a.img-link:hover {border-color:#72aca4}
+.zisa-plank {
+ position:relative;display:flex;flex-direction:column;justify-content:center;
+ width:min(95%,1020px,115vh);aspect-ratio:2.9;margin:0 auto 6px;
+ min-height:0;min-width:0;flex:none;contain:size;
+ border-radius:3.4% / 10%;
+ --pen:radial-gradient(circle at 30% 25%,#ac6529,#ffda99 52%,#ce8c4a 69%,transparent 71%);
+ background:var(--pen) 4% 11% / 1.4% 4% no-repeat,var(--pen) 96% 11% / 1.4% 4% no-repeat,
+ var(--pen) 4% 89% / 1.4% 4% no-repeat,var(--pen) 96% 89% / 1.4% 4% no-repeat,
+ #ffdfa7 url("https://zisa-startprenten.pages.dev/eik.webp") center/100% 100%;
+ box-shadow:inset 0 3px 4px #fff3d4,inset 0 -4px 6px #9f591e55,inset 0 0 0 1px #ae6e3280,0 4px #cb894a,0 7px #a56934,0 14px 14px -5px #7b47104d
+}
+.zisa-plank:before {content:"";position:absolute;inset:5% 1.7%;border-radius:2% / 6%;border:2px solid #b779394f;box-shadow:inset 0 2px 3px #8e51143d,0 2px #fff4d4a0}
+.zisa-plank:after {content:"";position:absolute;bottom:9%;right:4%;width:9%;aspect-ratio:1;background:url("https://zisa-startprenten.pages.dev/brandstempel.png") center/contain no-repeat;mix-blend-mode:multiply;opacity:.62;transform:rotate(14deg)}
+.zisa-plank span {position:relative;display:flex;justify-content:center;gap:1%;height:40%;filter:drop-shadow(3px 6px 3px #49230470)}
+.zisa-plank i {height:100%;width:auto;display:block}
+.zisa-plank span+span i:nth-child(2) {margin-left:-2%}
+.zisa-plank span,.zisa-plank i {min-height:0;min-width:0;flex-shrink:0}
+.main>.zisa-plank {width:min(52%,390px);margin-bottom:24px}
+.main:has(#toolSearch:not(:placeholder-shown))>.zisa-plank {display:none}
+.main .status.good {max-width:100%;color:#245e50;background:#e6f4eb;border-color:#cfe5d6}
+@media(max-width:900px){
+ .overview-welcome {display:none}
+ .pro-start-copy :is(h1,h2):before,.pro-start-copy :is(h1,h2):after {display:none}
+ .sidebar .ontdek-sidebar-actions {grid-template-columns:1fr}
+}
+@media(max-width:740px){
+ body {flex-direction:column;gap:9px;padding:0 12px 20px}
+ body .sidebar {display:contents}
+ .sidebar-logo {min-height:56px;justify-content:flex-start;order:-4}
+ .sidebar-logo img {width:38px;height:38px}
+ .sidebar-divider {display:none}
+ body .main {order:-3;flex:none;width:100%;padding:0 1px 5px;overflow:visible}
+ .main .overview-toolbar {min-height:0;flex-direction:row;align-items:center;margin-bottom:8px;gap:6px;padding:0 0 8px}
+ .tool-search-wrap {min-width:min(100%,205px)}
+ .tool-search-wrap .tool-search {font-size:16px;padding-right:6px}
+ .main .pro-start-welcome:not(.hidden) {gap:8px;margin:4px 0}
+ .pro-start-copy p {font-size:15px;margin:4px 0 0}
+ .zisa-plank,.main>.zisa-plank {width:min(84%,380px);aspect-ratio:2.45}
+ .sidebar .nav-btn:not(.cat-overview) {min-height:39px;font-size:15px;padding:2px 14px}
+ .sidebar .nav-btn:not(.cat-overview,.cat-digitaal) .nav-icon {width:31px;height:31px}
+ .sidebar .nav-btn:not(.cat-overview):after {content:"›";text-align:right;padding:5px 10px}
+ .main .status.ontdek-status {justify-content:center;text-align:center;gap:6px;font-size:12px;padding:7px}
+ .ontdek-status-actions,.ontdek-account-zone {justify-content:center}
+ .sidebar :is(.sidebar-bottom,.sidebar-help,.ontdek-sidebar-actions) {order:2}
+ body:has(.category-open,#toolSearch) .main {order:1}
+ body:has(.category-open,#toolSearch) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+ body:has(.category-open,#toolSearch)>:not(.sidebar),.sidebar>:not(.nav-btn),.sidebar .cat-overview,.sidebar .cat-digitaal {grid-column:1/-1}
+ body:has(.category-open,#toolSearch) .sidebar .nav-btn:not(.cat-overview) {font-size:13px;gap:5px;padding:3px 6px;overflow-wrap:anywhere}
+ body:has(.category-open,#toolSearch) .sidebar .nav-btn:after {content:""}
+ .main .button-grid {grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:10px}
+ .sidebar .cat-digitaal {justify-content:center}
+ .main .favorites-title {flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+ .sidebar .nav-btn {transition:none}
+}
+.zisa-plank {container-type:inline-size;pointer-events:none;z-index:1}
+.zisa-plank i {
+ position:relative;aspect-ratio:var(--ratio);transform-style:preserve-3d;
+ transform:rotateZ(var(--rz)) rotateX(17deg) rotateY(-9deg);
+ background:var(--front) center/100% 100% no-repeat
+}
+.zisa-plank i b {
+ position:absolute;inset:0;background:var(--side) center/100% 100% no-repeat;
+ transform:translateZ(calc(var(--z) * -.134cqw))
+}
+.zisa-plank i b:last-child {background-image:var(--front)}
+.zisa-plank i:has(b) {background:none}
+.zisa-plank .vonk {position:absolute;font:700 3cqw/1 sans-serif;color:#ffc251;text-shadow:0 2px 3px #ab681850;top:24%;left:10%}
+.zisa-plank .vonk:nth-of-type(2) {top:18%;left:16%;font-size:1.6cqw}
+.zisa-plank .vonk:nth-of-type(3) {left:87%;top:26%}
+.zisa-plank .vonk:nth-of-type(4) {left:82%;top:18%;font-size:1.6cqw}
+.zisa-intro:not([hidden]) {display:flex;justify-content:center;flex-wrap:wrap;gap:6px;order:1}
+.main>.zisa-intro:not([hidden]) {order:0;margin:-7px 0 16px}
+.main:has(#toolSearch:not(:placeholder-shown))>.zisa-intro:not([hidden]) {display:none}
+.zisa-intro button {cursor:pointer;font:700 14px/1.3 "Nunito Zisa",sans-serif;border:1px solid transparent;border-radius:22px;padding:8px 11px;background:transparent;color:#225957}
+.zisa-intro button:first-child:before {content:"↻ ";font-size:17px}
+.zisa-intro button:last-of-type {background:#e2f1e9;border-color:#c4ded8}
+.zisa-intro button:last-of-type:before {content:"♫  "}
+.zisa-intro button:hover {background:#f8eaca}
+.zisa-intro button:focus-visible {outline:3px solid #096394}
+.zisa-intro button:disabled {cursor:default}
+@media(max-width:360px){.zisa-intro button {padding:7px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.zisa-plank i b:not(:last-child){display:none}}
+@keyframes zisa-twinkle {
+  0% {
+    scale: 0;
+  }
+  65% {
+    scale: 1.24;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes zisa-glide {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--x), var(--y), 0) rotateZ(var(--turn))
+      rotateX(32deg) rotateY(var(--ry)) scale(1.17);
+  }
+  13% {
+    opacity: 1;
+  }
+  85% {
+    transform: translate3d(0, 0, 0) rotateZ(var(--rz)) rotateX(17deg)
+      rotateY(-9deg) scale(0.978);
+  }
+  94% {
+    transform: rotateZ(var(--rz)) rotateX(17deg) rotateY(-9deg) scale(1.013);
+  }
+  100% {
+    transform: rotateZ(var(--rz)) rotateX(17deg) rotateY(-9deg) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zisa-plank.loopt i {
+    animation: zisa-glide 1.62s cubic-bezier(0.27, 0.05, 0.22, 1) var(--wait)
+      backwards;
+  }
+  .zisa-plank.loopt .vonk {
+    animation: zisa-twinkle 0.6s ease-out 3.68s backwards;
+  }
+}
+.zisa-plank span:nth-child(1) i:nth-child(1) {
+ --front:url("https://zisa-startprenten.pages.dev/1-Z-voor.webp");--side:url("https://zisa-startprenten.pages.dev/1-Z-zijkant.webp");
+ --ratio:212/270;--x:-61cqw;--y:-43cqw;--turn:-36deg;--ry:-27.0deg;--rz:-5deg;--wait:0ms
+}
+.zisa-plank span:nth-child(1) i:nth-child(2) {
+ --front:url("https://zisa-startprenten.pages.dev/2-i-voor.webp");--side:url("https://zisa-startprenten.pages.dev/2-i-zijkant.webp");
+ --ratio:80/270;--x:44cqw;--y:-63cqw;--turn:54deg;--ry:40.5deg;--rz:3deg;--wait:242ms
+}
+.zisa-plank span:nth-child(1) i:nth-child(3) {
+ --front:url("https://zisa-startprenten.pages.dev/3-s-voor.webp");--side:url("https://zisa-startprenten.pages.dev/3-s-zijkant.webp");
+ --ratio:164/270;--x:-28cqw;--y:-68cqw;--turn:-48deg;--ry:-36.0deg;--rz:-3deg;--wait:484ms
+}
+.zisa-plank span:nth-child(1) i:nth-child(4) {
+ --front:url("https://zisa-startprenten.pages.dev/4-a-voor.webp");--side:url("https://zisa-startprenten.pages.dev/4-a-zijkant.webp");
+ --ratio:193/270;--x:66cqw;--y:-35cqw;--turn:38deg;--ry:28.5deg;--rz:3deg;--wait:719ms
+}
+.zisa-plank span:nth-child(2) i:nth-child(1) {
+ --front:url("https://zisa-startprenten.pages.dev/5-T-voor.webp");--side:url("https://zisa-startprenten.pages.dev/5-T-zijkant.webp");
+ --ratio:226/270;--x:-60cqw;--y:43cqw;--turn:-42deg;--ry:-31.5deg;--rz:-3deg;--wait:955ms
+}
+.zisa-plank span:nth-child(2) i:nth-child(2) {
+ --front:url("https://zisa-startprenten.pages.dev/6-o-voor.webp");--side:url("https://zisa-startprenten.pages.dev/6-o-zijkant.webp");
+ --ratio:199/270;--x:34cqw;--y:56cqw;--turn:40deg;--ry:30.0deg;--rz:-4deg;--wait:1280ms
+}
+.zisa-plank span:nth-child(2) i:nth-child(3) {
+ --front:url("https://zisa-startprenten.pages.dev/7-o-voor.webp");--side:url("https://zisa-startprenten.pages.dev/7-o-zijkant.webp");
+ --ratio:199/270;--x:-27cqw;--y:53cqw;--turn:-43deg;--ry:-32.25deg;--rz:5deg;--wait:1670ms
+}
+.zisa-plank span:nth-child(2) i:nth-child(4) {
+ --front:url("https://zisa-startprenten.pages.dev/8-l-voor.webp");--side:url("https://zisa-startprenten.pages.dev/8-l-zijkant.webp");
+ --ratio:111/270;--x:58cqw;--y:-44cqw;--turn:34deg;--ry:25.5deg;--rz:-3deg;--wait:2020ms
+}
+.zisa-plank span:nth-child(2) i:nth-child(5) {
+ --front:url("https://zisa-startprenten.pages.dev/9-s-voor.webp");--side:url("https://zisa-startprenten.pages.dev/9-s-zijkant.webp");
+ --ratio:164/270;--x:55cqw;--y:38cqw;--turn:44deg;--ry:33.0deg;--rz:5deg;--wait:2375ms
+}
+/* De bestaande links en hun tekst blijven de volledige kaart bedienen. */
+#panel-reken {--tint:#ffdf9f}
+#panel-taal {--tint:#f5ced6}
+#panel-puzzels {--tint:#c3e6cf}
+#panel-creatief {--tint:#e1d1ef}
+#panel-spel {--tint:#ffd3b7}
+#panel-wereld {--tint:#c6e8fa}
+#panel-tijd {--tint:#ffe8a6}
+#panel-klas,#panel-klasmanagement {--tint:#bfe7df}
+#panel-digitaal {--tint:#c7daf7}
+.main .section-panel .section-bar {background:var(--tint)!important}
+.main .section-panel .button-grid:not(.digital-tools-grid) {
+ grid-template-columns:repeat(auto-fill,minmax(min(168px,100%),1fr));gap:18px 14px;padding:4px 4px 12px
+}
+.main .section-panel a.img-link {
+ isolation:isolate;border-radius:17px;border:1px solid #82623e47!important;
+ background:linear-gradient(170deg,#fffc,#fff3),var(--tint)!important;
+ box-shadow:inset 0 1px 2px #fff,0 2px #ebd0ab,0 4px #b88b60,0 7px 12px #73480313;
+ color:var(--inkt);padding:0 0 12px!important;gap:0;min-width:0;
+}
+.main .section-panel a.img-link:not(.digital-mission-card) {grid-column:auto;align-items:stretch!important}
+.main .section-panel a.zisa-spelen-card:not(.tool-hidden) {display:flex!important;flex-direction:column}
+.main .section-panel a.img-link.tool-hidden {display:none!important}
+.main .section-panel a.img-link:hover {transform:translateY(-3px);border-color:#367672!important}
+.main .section-panel a.img-link:active {transform:translateY(2px);box-shadow:0 2px #b88b60}
+.main .section-panel a.img-link:focus-visible {outline:3px solid var(--groen);outline-offset:1px}
+.main .section-panel a.img-link:not(.digital-mission-card) .tool-image-stage {
+ height:132px;min-height:132px!important;flex:none;margin:0 0 9px!important;
+ border-radius:16px 16px 0 0;background:linear-gradient(135deg,#fff,#fff9e9)!important;
+ border:0!important;border-bottom:1px solid #90602333!important;padding:9px 5px 5px
+}
+.main .section-panel a.img-link:not(.digital-mission-card) .drukknop-afbeelding {
+ width:100%;height:100%;max-width:100%;max-height:116px;object-fit:contain;mix-blend-mode:multiply
+}
+.main .section-panel a.img-link .img-label {
+ display:block!important;min-height:0!important;font:700 15px/1.26 "Nunito Zisa",sans-serif!important;
+ color:var(--inkt)!important;text-align:center;padding:0 7px;overflow-wrap:anywhere
+}
+.main .section-panel a.img-link :is(.tool-description,.wo-description,small),.main .section-panel .zisa-spelen-card .img-label:after {
+ display:block;min-height:0!important;color:#374f4c!important;font:400 13px/1.26 "Nunito Zisa",sans-serif!important;
+ margin:4px 0 0!important;padding:0 8px!important;text-align:center!important;text-wrap:pretty
+}
+.main .section-panel .img-link .tool-description~.tool-description {display:none}
+.main .section-panel .img-link .favorite-toggle {border-radius:50%;background:#fffaf0;color:#68563d;font-size:21px;right:5px;top:5px}
+.main .section-panel .img-link .favorite-toggle.active {background:#fff0a8;color:#ad6500}
+.main .section-panel .ontdek-card-downloads {margin:8px 7px 0}
+.main .section-panel .digital-mission-card .tool-image-stage {border-radius:16px 16px 0 0}
+.main .section-panel .digital-open {margin:10px 8px 0}
+.sidebar a.help-btn[download] {--c:#bce4ee}
+.sidebar #freeFeedbackOpen,.main .ontdek-status-actions button.ontdek-feedback-top,.sidebar .suggest-btn {--c:#ffe098}
+body :is(.sidebar a.help-btn[download],.sidebar #freeFeedbackOpen,.main .ontdek-status-actions button.ontdek-feedback-top,.sidebar .suggest-btn) {
+ color:var(--inkt);font:700 14px/1.3 var(--titel);padding:11px 9px;min-height:43px;letter-spacing:-.3px;
+ background:linear-gradient(#fff5,#fff0),var(--c);border:1px solid #875e3247;border-radius:15px
+}
+.sidebar #freeFeedbackOpen {margin-top:11px}
+body :is(.sidebar a.help-btn[download],.sidebar #freeFeedbackOpen,.main .ontdek-status-actions button.ontdek-feedback-top,.sidebar .suggest-btn):active {transform:translateY(3px)}
+@media(max-width:740px) {
+ .main .section-panel .button-grid:not(.digital-tools-grid) {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+ .main .section-panel a.img-link:not(.digital-mission-card) .tool-image-stage {height:116px;min-height:116px!important;padding-top:18px}
+ .main .section-panel a.img-link:not(.digital-mission-card) .drukknop-afbeelding {max-height:92px}
+ .main .section-panel a.img-link .img-label {font-size:14px!important}
+ .main .section-panel .img-link .favorite-toggle {width:28px;height:28px}
+}

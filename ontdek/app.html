@@ -633,7 +633,8 @@
   <link rel="stylesheet" href="./ontdek-menu.css?v=3">
 <style>a.img-link.live-board-tool:before{content:'↗ Opent apart';position:absolute;z-index:3;left:8px;top:8px;padding:4px 7px;border-radius:999px;background:#173f73;color:#fff;font-size:.58rem;font-weight:900;box-shadow:0 3px 9px rgba(23,63,115,.2)}</style>
 <style>.nav-btn.active.cat-wereld{background:#168a78}.tool-image-stage.stage-wereld{background:#edf8f6;border-color:#168a78}</style>
-</head>
+<link rel="stylesheet" href="../startstijl.css">
+<script defer src="../startintro.js"></script></head>
 <body>
 
 <!-- ═══ ZIJBALK ═══ -->
@@ -763,6 +764,12 @@
   <button class="category-back" id="categoryBack" type="button">← Terug naar overzicht</button>
   <section class="pro-start-welcome" id="proStartWelcome">
     <img src="../pro/zisa-welkom-modern.png" alt="Zisa zwaait en nodigt je uit om links een categorie te kiezen">
+    <div class="zisa-plank" aria-hidden="true"><span><i></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i><i></i></span><em class="vonk">✦</em><em class="vonk">✦</em><em class="vonk">✦</em><em class="vonk">✦</em></div>
+    <div class="zisa-intro" hidden>
+      <button type="button">Opnieuw afspelen</button>
+      <button type="button">Geluid aan</button>
+      <audio preload="auto" src="https://zisa-startprenten.pages.dev/deuntje.mp3"></audio>
+    </div>
     <div class="pro-start-copy">
       <h1>Werkbladen maken met Zisa Tools · Ontdek</h1>
       <p>Maak gratis werkbladen voor rekenen en spelling op het niveau van je klas. Kies een <strong>categorie in de linkerbalk</strong> of zoek meteen naar een tool.</p>
@@ -777,24 +784,24 @@
       <div class="section-bar" style="background:#e67e00"></div>
     </div>
     <div class="button-grid">
-      <a class="img-link" href="./rekenbundel/index.html"><img alt="Bewerkingen" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/werkblad_bewerkingen.png" loading="eager"/><span class="img-label">Bundel bewerkingen</span></a>
-      <a class="img-link" href="./tempotoetsen/index.html"><img alt="Tempotoetsen" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/tempotoetsen.png" loading="eager"/><span class="img-label">Tempotoetsen</span></a>
-      <a class="img-link" href="./bundel_getallen/getalkeuze.html"><img alt="Getalinzicht" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/getalinzicht.png" loading="eager"/><span class="img-label">Bundel getalinzicht</span></a>
-      <a class="img-link" href="./cijferen.html"><img alt="Cijferen" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/cijferen.png" loading="eager"/><span class="img-label">Werkblad cijferen</span></a>
-      <a class="img-link" href="./geldrekenen/keuze.html"><img alt="Geld oefenen" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/geld.png" loading="eager"/><span class="img-label">Geld oefenen</span><small style="display:block;text-align:center;font-size:.68rem;line-height:1.4;color:#657062;margin-top:5px">Werkbladen en interactief winkeltje · klikken of barcodekaartjes scannen</small></a>
-      <a class="img-link" href="./meetkundebundelmaker/index.html"><img alt="Vlakke figuren voor de meetkundebundel" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/meetkundebundel.png" loading="eager"/><span class="img-label">Bundel meetkunde</span></a>
-      <a class="img-link" href="./reken_en_kleur.html"><img alt="Reken en kleur" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/reken_en_kleur.png" loading="eager"/><span class="img-label">Reken en kleur</span></a>
-      <a class="img-link" href="./rekenweg/rekenweg.html"><img alt="Rekenweg" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/rekenweg.png" loading="eager"/><span class="img-label">Rekenweg</span></a>
-      <a class="img-link" href="./rekenvierkanten/index.html"><img alt="Rekenvierkant" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/rekenvierkant.png" loading="eager"/><span class="img-label">Rekenvierkant</span></a>
-      <a class="img-link" href="./rekenpiramide/index.html"><img alt="Rekenpiramide" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/rekenpiramide.png" loading="eager"/><span class="img-label">Rekenpiramide</span></a>
-      <a class="img-link" href="./rekendriehoek/index.html"><img alt="Rekendriehoek" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/rekendriehoek.png" loading="eager"/><span class="img-label">Rekendriehoek</span></a>
-      <a class="img-link" href="./rekencirkels/rekencirkel.html"><img alt="Rekencirkel" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/rekencirkel.png" loading="eager"/><span class="img-label">Rekencirkel</span></a>
-      <a class="img-link" href="./rekenrooster.html"><img alt="Rekenrooster" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/rekenrooster.png" loading="eager"/><span class="img-label">Rekenrooster</span></a>
-      <a class="img-link" href="./reken-doolhof-generator.html"><img alt="Rekenspellen" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/rekenspellen.png" loading="eager"/><span class="img-label">Rekenspellen</span></a>
-      <a class="img-link" href="./loopspel.html"><img alt="Loopspel" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/loop.png" loading="eager"/><span class="img-label">Loopspel</span></a>
-      <a class="img-link live-board-tool" href="./drakeneiland/index.html" target="_blank" rel="noopener noreferrer" title="Rekenavonturen openen in een eigen venster" onclick="window.open(this.href, '_blank', 'popup=yes,width=1440,height=900,resizable=yes,scrollbars=yes,noopener,noreferrer'); return false;"><img alt="Rekenavonturen" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/rekenavonturen.png" loading="eager"/><span class="img-label">Rekenavonturen</span><span class="tool-description">Reken samen op het digibord. Met teams, verhalen en beweging.</span></a>
-      <a class="img-link" href="./harten.html"><img alt="Verliefde harten" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/harten.png" loading="eager"/><span class="img-label">Verliefde harten</span></a>
-      <a class="img-link" href="./keuze-hulpschema.html"><img alt="MAB en schema" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/MAB.png" loading="eager"/><span class="img-label">MAB en schema</span></a>
+      <a class="img-link" href="./rekenbundel/index.html"><img alt="Bewerkingen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/01-Bundel-bewerkingen.webp" loading="eager"/><span class="img-label">Bundel bewerkingen</span></a>
+      <a class="img-link" href="./tempotoetsen/index.html"><img alt="Tempotoetsen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/02-Tempotoetsen.webp" loading="eager"/><span class="img-label">Tempotoetsen</span></a>
+      <a class="img-link" href="./bundel_getallen/getalkeuze.html"><img alt="Getalinzicht" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/03-Bundel-getalinzicht.webp" loading="eager"/><span class="img-label">Bundel getalinzicht</span></a>
+      <a class="img-link" href="./cijferen.html"><img alt="Cijferen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/04-Werkblad-cijferen.webp" loading="eager"/><span class="img-label">Werkblad cijferen</span></a>
+      <a class="img-link" href="./geldrekenen/keuze.html"><img alt="Geld oefenen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/05-Geld-oefenen.webp" loading="eager"/><span class="img-label">Geld oefenen</span><small style="display:block;text-align:center;font-size:.68rem;line-height:1.4;color:#657062;margin-top:5px">Werkbladen en interactief winkeltje · klikken of barcodekaartjes scannen</small></a>
+      <a class="img-link" href="./meetkundebundelmaker/index.html"><img alt="Vlakke figuren voor de meetkundebundel" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/06-Bundel-meetkunde.webp" loading="eager"/><span class="img-label">Bundel meetkunde</span></a>
+      <a class="img-link" href="./reken_en_kleur.html"><img alt="Reken en kleur" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/07-Reken-en-kleur.webp" loading="eager"/><span class="img-label">Reken en kleur</span></a>
+      <a class="img-link" href="./rekenweg/rekenweg.html"><img alt="Rekenweg" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/08-Rekenweg.webp" loading="eager"/><span class="img-label">Rekenweg</span></a>
+      <a class="img-link" href="./rekenvierkanten/index.html"><img alt="Rekenvierkant" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/09-Rekenvierkant.webp" loading="eager"/><span class="img-label">Rekenvierkant</span></a>
+      <a class="img-link" href="./rekenpiramide/index.html"><img alt="Rekenpiramide" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/10-Rekenpiramide.webp" loading="eager"/><span class="img-label">Rekenpiramide</span></a>
+      <a class="img-link" href="./rekendriehoek/index.html"><img alt="Rekendriehoek" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/11-Rekendriehoek.webp" loading="eager"/><span class="img-label">Rekendriehoek</span></a>
+      <a class="img-link" href="./rekencirkels/rekencirkel.html"><img alt="Rekencirkel" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/12-Rekencirkel.webp" loading="eager"/><span class="img-label">Rekencirkel</span></a>
+      <a class="img-link" href="./rekenrooster.html"><img alt="Rekenrooster" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/13-Rekenrooster.webp" loading="eager"/><span class="img-label">Rekenrooster</span></a>
+      <a class="img-link" href="./reken-doolhof-generator.html"><img alt="Rekenspellen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/14-Rekenspellen.webp" loading="eager"/><span class="img-label">Rekenspellen</span></a>
+      <a class="img-link" href="./loopspel.html"><img alt="Loopspel" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/15-Loopspel.webp" loading="eager"/><span class="img-label">Loopspel</span></a>
+      <a class="img-link live-board-tool" href="./drakeneiland/index.html" target="_blank" rel="noopener noreferrer" title="Rekenavonturen openen in een eigen venster" onclick="window.open(this.href, '_blank', 'popup=yes,width=1440,height=900,resizable=yes,scrollbars=yes,noopener,noreferrer'); return false;"><img alt="Rekenavonturen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/16-Rekenavonturen.webp" loading="eager"/><span class="img-label">Rekenavonturen</span><span class="tool-description">Reken samen op het digibord. Met teams, verhalen en beweging.</span></a>
+      <a class="img-link" href="./harten.html"><img alt="Verliefde harten" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/17-Verliefde-harten.webp" loading="eager"/><span class="img-label">Verliefde harten</span></a>
+      <a class="img-link" href="./keuze-hulpschema.html"><img alt="MAB en schema" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/18-MAB-en-schema.webp" loading="eager"/><span class="img-label">MAB en schema</span></a>
     </div>
     <div class="section-footer">
       <div class="footer-banner" style="background:#e67e00">
@@ -819,19 +826,19 @@
       <div class="section-bar" style="background:#2980b9"></div>
     </div>
     <div class="button-grid">
-      <a class="img-link" href="./taalsystematiek/index.html"><img alt="Bundel taalsystematiek" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/taalsystematiek.svg" loading="eager"/><span class="img-label">Bundel taalsystematiek</span><span class="tool-description">Maak taalbundels per thema, van lidwoorden en zinssoorten tot werkwoorden en alfabetiseren. Kies extra steun, basis of uitbreiding.</span></a>
-      <a class="img-link" href="./spelling/index.html"><img alt="Bundel spelling" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/spelling.png" loading="eager"/><span class="img-label">Bundel spelling</span><span class="tool-description">Kies een spellingdoel per graad en combineer oefenvormen op verschillende niveaus tot een printklare bundel.</span></a>
-      <a class="img-link" href="./leesbooster/index.html"><img alt="Leesbooster technisch lezen" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/leesbooster.png" loading="eager"/><span class="img-label">Leesbooster</span><span class="tool-description">Maak leeswerkbladen, verhalen en een klassikaal smartboardspel.</span></a>
-      <a class="img-link" href="../zisa-lezen-m3-compleet/?ontdek=1"><img alt="Zisa Lezen" class="drukknop-afbeelding" src="https://zisa-leesprenten.pages.dev/images/zisa-leest.webp" loading="eager"/><span class="img-label">Zisa Lezen</span><span class="tool-description">Probeer één volledig verhaal per leesniveau, met leesvragen en leesmissies.</span></a>
-      <a class="img-link" href="./Leeskaartjes/leeskaartjes.html"><img alt="Leeskaartjes per AVI" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/leeskaartjes.png" loading="eager"/><span class="img-label">Leeskaartjes per AVI</span></a>
-      <a class="img-link" href="./lees.html"><img alt="Leesspel met eigen woorden voor het smartboard" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/lees.png" loading="lazy"/><span class="img-label">Leesspel – eigen woorden</span><span class="tool-description">Voer zelf woorden in en laat ze automatisch flitsen op het smartboard, met bewegingen tussendoor.</span></a>
-      <a class="img-link" href="./schrijfgenerator.html"><img alt="Handschrift" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/handschrift.png" loading="lazy"/><span class="img-label">Handschrift</span></a>
-      <a class="img-link" href="./woordzoeker.html"><img alt="Woordzoeker" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/woordzoeker.png" loading="lazy"/><span class="img-label">Woordzoeker</span></a>
-      <a class="img-link" href="./kruiswoordpuzzel.html"><img alt="Kruiswoordpuzzel" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/kruiswoordpuzzel.png" loading="lazy"/><span class="img-label">Kruiswoordpuzzel</span></a>
-      <a class="img-link" href="./geheimeboodschap.html"><img alt="Geheime boodschap" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/geheime_boodschap.png" loading="lazy"/><span class="img-label">Geheime boodschap</span></a>
-      <a class="img-link" href="./lettercode.html"><img alt="Lettercode" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/lettercode.png" loading="lazy"/><span class="img-label">Lettercode</span></a>
-      <a class="img-link" href="./lettertetris.html"><img alt="Lettertetris" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/lettertetris.png" loading="lazy"/><span class="img-label">Lettertetris</span></a>
-      <a class="img-link" href="./galgje.html"><img alt="Galgje" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/galgje.png" loading="lazy"/><span class="img-label">Galgje</span></a>
+      <a class="img-link" href="./taalsystematiek/index.html"><img alt="Bundel taalsystematiek" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/01-Bundel-taalsystematiek.webp" loading="eager"/><span class="img-label">Bundel taalsystematiek</span><span class="tool-description">Maak taalbundels per thema, van lidwoorden en zinssoorten tot werkwoorden en alfabetiseren. Kies extra steun, basis of uitbreiding.</span></a>
+      <a class="img-link" href="./spelling/index.html"><img alt="Bundel spelling" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/02-Bundel-spelling.webp" loading="eager"/><span class="img-label">Bundel spelling</span><span class="tool-description">Kies een spellingdoel per graad en combineer oefenvormen op verschillende niveaus tot een printklare bundel.</span></a>
+      <a class="img-link" href="./leesbooster/index.html"><img alt="Leesbooster technisch lezen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/03-Leesbooster.webp" loading="eager"/><span class="img-label">Leesbooster</span><span class="tool-description">Maak leeswerkbladen, verhalen en een klassikaal smartboardspel.</span></a>
+      <a class="img-link" href="../zisa-lezen-m3-compleet/?ontdek=1"><img alt="Zisa Lezen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/04-Zisa-Lezen.webp" loading="eager"/><span class="img-label">Zisa Lezen</span><span class="tool-description">Probeer één volledig verhaal per leesniveau, met leesvragen en leesmissies.</span></a>
+      <a class="img-link" href="./Leeskaartjes/leeskaartjes.html"><img alt="Leeskaartjes per AVI" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/05-Leeskaartjes-per-AVI.webp" loading="eager"/><span class="img-label">Leeskaartjes per AVI</span></a>
+      <a class="img-link" href="./lees.html"><img alt="Leesspel met eigen woorden voor het smartboard" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/06-Leesspel-eigen-woorden.webp" loading="lazy"/><span class="img-label">Leesspel – eigen woorden</span><span class="tool-description">Voer zelf woorden in en laat ze automatisch flitsen op het smartboard, met bewegingen tussendoor.</span></a>
+      <a class="img-link" href="./schrijfgenerator.html"><img alt="Handschrift" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/07-Handschrift.webp" loading="lazy"/><span class="img-label">Handschrift</span></a>
+      <a class="img-link" href="./woordzoeker.html"><img alt="Woordzoeker" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/08-Woordzoeker.webp" loading="lazy"/><span class="img-label">Woordzoeker</span></a>
+      <a class="img-link" href="./kruiswoordpuzzel.html"><img alt="Kruiswoordpuzzel" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/09-Kruiswoordpuzzel.webp" loading="lazy"/><span class="img-label">Kruiswoordpuzzel</span></a>
+      <a class="img-link" href="./geheimeboodschap.html"><img alt="Geheime boodschap" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/10-Geheime-boodschap.webp" loading="lazy"/><span class="img-label">Geheime boodschap</span></a>
+      <a class="img-link" href="./lettercode.html"><img alt="Lettercode" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/11-Lettercode.webp" loading="lazy"/><span class="img-label">Lettercode</span></a>
+      <a class="img-link" href="./lettertetris.html"><img alt="Lettertetris" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/12-Lettertetris.webp" loading="lazy"/><span class="img-label">Lettertetris</span></a>
+      <a class="img-link" href="./galgje.html"><img alt="Galgje" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/2-Taal-en-letters/13-Galgje.webp" loading="lazy"/><span class="img-label">Galgje</span></a>
     </div>
     <div class="section-footer">
       <div class="footer-banner" style="background:#2980b9">
@@ -856,13 +863,13 @@
       <div class="section-bar" style="background:#8e44ad"></div>
     </div>
     <div class="button-grid">
-      <a class="img-link" href="./sudoku.html"><img alt="Sudoku" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/sudoku.webp" loading="lazy"/><span class="img-label">Sudoku</span></a>
-      <a class="img-link" href="./zoekverschillen.html"><img alt="Zoek de verschillen" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/zoek_de_verschillen.webp" loading="lazy"/><span class="img-label">Zoek de verschillen</span></a>
-      <a class="img-link" href="./doolhof.html"><img alt="Doolhof" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/doolhof.webp" loading="lazy"/><span class="img-label">Doolhof</span></a>
-      <a class="img-link" href="./pijlenpuzzel.html"><img alt="Pijlenpuzzel" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/pijlenpuzzel.png" loading="lazy"/><span class="img-label">Pijlenpuzzel</span></a>
-      <a class="img-link" href="./slangendoolhof.html"><img alt="Slangendoolhof" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/slangendoolhof.webp" loading="lazy"/><span class="img-label">Slangendoolhof</span></a>
-      <a class="img-link" href="./hexagon.html"><img alt="Hexagonaal raster" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/hexagon.webp" loading="lazy"/><span class="img-label">Hexagonaal raster</span></a>
-      <a class="img-link" href="./schaduw.html"><img alt="Schaduw" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/schaduw.webp" loading="lazy"/><span class="img-label">Schaduw</span></a>
+      <a class="img-link" href="./sudoku.html"><img alt="Sudoku" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/3-Puzzels-en-logica/01-Sudoku.webp" loading="lazy"/><span class="img-label">Sudoku</span></a>
+      <a class="img-link" href="./zoekverschillen.html"><img alt="Zoek de verschillen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/3-Puzzels-en-logica/03-Zoek-de-verschillen.webp" loading="lazy"/><span class="img-label">Zoek de verschillen</span></a>
+      <a class="img-link" href="./doolhof.html"><img alt="Doolhof" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/3-Puzzels-en-logica/02-Doolhof.webp" loading="lazy"/><span class="img-label">Doolhof</span></a>
+      <a class="img-link" href="./pijlenpuzzel.html"><img alt="Pijlenpuzzel" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/3-Puzzels-en-logica/05-Pijlenpuzzel.webp" loading="lazy"/><span class="img-label">Pijlenpuzzel</span></a>
+      <a class="img-link" href="./slangendoolhof.html"><img alt="Slangendoolhof" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/3-Puzzels-en-logica/04-Slangendoolhof.webp" loading="lazy"/><span class="img-label">Slangendoolhof</span></a>
+      <a class="img-link" href="./hexagon.html"><img alt="Hexagonaal raster" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/3-Puzzels-en-logica/06-Hexagonaal-raster.webp" loading="lazy"/><span class="img-label">Hexagonaal raster</span></a>
+      <a class="img-link" href="./schaduw.html"><img alt="Schaduw" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/3-Puzzels-en-logica/07-Schaduw.webp" loading="lazy"/><span class="img-label">Schaduw</span></a>
     </div>
     <div class="section-footer">
       <div class="footer-banner" style="background:#8e44ad">
@@ -891,15 +898,15 @@
       <div class="section-bar" style="background:#27ae60"></div>
     </div>
     <div class="button-grid">
-      <a class="img-link" href="./punttekening.html"><img alt="Punttekening" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/punttekening.webp" loading="lazy"/><span class="img-label">Punttekening</span></a>
-      <a class="img-link" href="./pixelart.html"><img alt="Pixelart" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/pixelart.webp" loading="lazy"/><span class="img-label">Pixelart</span></a>
-      <a class="img-link" href="./bouwplaat.html"><img alt="Bouwplaten" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/bouwplaat.webp" loading="lazy"/><span class="img-label">Bouwplaten</span></a>
-      <a class="img-link" href="./coderen.html"><img alt="Coderen" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/coderen.webp" loading="lazy"/><span class="img-label">Coderen</span></a>
-      <a class="img-link" href="./blokkenbouwsels/index.html"><img alt="Blokkenbouwsels" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/blokkenbouwsels.webp" loading="eager"/><span class="img-label">Blokkenbouwsels</span></a>
-      <a class="img-link" href="../pentomino_studio_volledige_tool.html?ontdek=1&amp;teacher=1"><img alt="Pentomino Studio" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/pentomino-studio-v2.svg" loading="lazy"/><span class="img-label">Pentomino Studio</span></a>
-      <a class="img-link" href="./plattegrond.html"><img alt="Plattegrond" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/plattegrond.webp" loading="lazy"/><span class="img-label">Plattegrond</span></a>
-      <a class="img-link" href="../tekenwereld/index.html?editie=ontdek"><img alt="Zisa's tekenwereld" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/zisa-tekenwereld.svg" loading="lazy"/><span class="img-label">Zisa's tekenwereld</span></a>
-      <a class="img-link" href="../Zisa-Muziekatelier/tool/index.html?edition=ontdek" target="_blank" rel="noopener"><img alt="" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen_v3/zisa-muziekatelier.svg" loading="lazy"/><span class="img-label">Zisa Muziekatelier</span></a>
+      <a class="img-link" href="./punttekening.html"><img alt="Punttekening" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/4-Creatief-en-bouwen/05-Punttekening.webp" loading="lazy"/><span class="img-label">Punttekening</span></a>
+      <a class="img-link" href="./pixelart.html"><img alt="Pixelart" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/4-Creatief-en-bouwen/03-Pixelart.webp" loading="lazy"/><span class="img-label">Pixelart</span></a>
+      <a class="img-link" href="./bouwplaat.html"><img alt="Bouwplaten" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/4-Creatief-en-bouwen/08-Bouwplaten.webp" loading="lazy"/><span class="img-label">Bouwplaten</span></a>
+      <a class="img-link" href="./coderen.html"><img alt="Coderen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/4-Creatief-en-bouwen/04-Coderen.webp" loading="lazy"/><span class="img-label">Coderen</span></a>
+      <a class="img-link" href="./blokkenbouwsels/index.html"><img alt="Blokkenbouwsels" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/4-Creatief-en-bouwen/06-Blokkenbouwsels.webp" loading="eager"/><span class="img-label">Blokkenbouwsels</span></a>
+      <a class="img-link" href="../pentomino_studio_volledige_tool.html?ontdek=1&amp;teacher=1"><img alt="Pentomino Studio" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/4-Creatief-en-bouwen/07-Pentomino-Studio.webp" loading="lazy"/><span class="img-label">Pentomino Studio</span></a>
+      <a class="img-link" href="./plattegrond.html"><img alt="Plattegrond" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/4-Creatief-en-bouwen/09-Plattegrond.webp" loading="lazy"/><span class="img-label">Plattegrond</span></a>
+      <a class="img-link" href="../tekenwereld/index.html?editie=ontdek"><img alt="Zisa's tekenwereld" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/4-Creatief-en-bouwen/02-Zisa-s-tekenwereld.webp" loading="lazy"/><span class="img-label">Zisa's tekenwereld</span></a>
+      <a class="img-link" href="../Zisa-Muziekatelier/tool/index.html?edition=ontdek" target="_blank" rel="noopener"><img alt="" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/4-Creatief-en-bouwen/01-Zisa-Muziekatelier.webp" loading="lazy"/><span class="img-label">Zisa Muziekatelier</span></a>
     </div>
     <div class="section-footer">
       <div class="footer-banner" style="background:#27ae60">
@@ -925,11 +932,11 @@
       <div class="section-bar" style="background:#c0392b"></div>
     </div>
     <div class="button-grid">
-      <a class="img-link" href="./bingo.html"><img alt="Bingo" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/bingo.webp" loading="lazy"/><span class="img-label">Bingo</span></a>
-      <a class="img-link" href="./vieropeenrij.html"><img alt="Vier op een rij" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/vieropeenrij.webp" loading="lazy"/><span class="img-label">Vier op een rij</span></a>
-      <a class="img-link" href="./rad.html"><img alt="Rad" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/rad.webp" loading="lazy"/><span class="img-label">Rad</span></a>
-      <a class="img-link" href="./QR.html"><img alt="QR-generator" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/QR.webp" loading="lazy"/><span class="img-label">QR-generator</span></a>
-      <a class="img-link zisa-spelen-card" href="./zisa-spelen.html"><img alt="Zisa Spelen" class="drukknop-afbeelding" src="../start_afbeeldingen/zisa.png" loading="lazy"/><span class="img-label">Zisa Spelen</span></a>
+      <a class="img-link" href="./bingo.html"><img alt="Bingo" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/5-Spelvormen/01-Bingo.webp" loading="lazy"/><span class="img-label">Bingo</span></a>
+      <a class="img-link" href="./vieropeenrij.html"><img alt="Vier op een rij" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/5-Spelvormen/02-Vier-op-een-rij.webp" loading="lazy"/><span class="img-label">Vier op een rij</span></a>
+      <a class="img-link" href="./rad.html"><img alt="Rad" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/5-Spelvormen/03-Rad.webp" loading="lazy"/><span class="img-label">Rad</span></a>
+      <a class="img-link" href="./QR.html"><img alt="QR-generator" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/5-Spelvormen/04-QR-generator.webp" loading="lazy"/><span class="img-label">QR-generator</span></a>
+      <a class="img-link zisa-spelen-card" href="./zisa-spelen.html"><img alt="Zisa Spelen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/5-Spelvormen/05-Zisa-Spelen.webp" loading="lazy"/><span class="img-label">Zisa Spelen</span></a>
     </div>
     <div class="section-footer">
       <div class="footer-banner" style="background:#c0392b">
@@ -950,7 +957,7 @@
   </div>
 
   <!-- WERELDORIËNTATIE -->
-<div class="section-panel" id="panel-wereld"><div class="section-header"><span class="section-icon">🌍</span><h2>Wereldoriëntatie</h2><div class="section-bar" style="background:#168a78"></div></div><p>Samen kijken, ontdekken en vertellen. Open een kijktool op het digibord.</p><div class="button-grid"><a class="img-link live-board-tool" href="../wereldbol/index.html?edition=ontdek&amp;v=20261205-8" target="_blank" rel="noopener"><img class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/wereldorientatie/wereldbol.png" alt="Onze wereldbol" loading="lazy"><span class="img-label">Onze wereldbol</span><span class="tool-description">Ontdek landen, hoofdsteden en de lagen binnen in de aarde.</span></a><a class="img-link live-board-tool" href="../zon-en-planeten/index.html?edition=ontdek&amp;v=20261205-8" target="_blank" rel="noopener"><img class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/wereldorientatie/zon-en-planeten.png" alt="Zon en planeten" loading="lazy"><span class="img-label">Zon en planeten</span><span class="tool-description">Ontdek de planeten, dag en nacht, de maan en verduisteringen.</span></a></div></div>
+<div class="section-panel" id="panel-wereld"><div class="section-header"><span class="section-icon">🌍</span><h2>Wereldoriëntatie</h2><div class="section-bar" style="background:#168a78"></div></div><p>Samen kijken, ontdekken en vertellen. Open een kijktool op het digibord.</p><div class="button-grid"><a class="img-link live-board-tool" href="../wereldbol/index.html?edition=ontdek&amp;v=20261205-8" target="_blank" rel="noopener"><img class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/6-Wereldorientatie/01-Onze-wereldbol.webp" alt="Onze wereldbol" loading="lazy"><span class="img-label">Onze wereldbol</span><span class="tool-description">Ontdek landen, hoofdsteden en de lagen binnen in de aarde.</span></a><a class="img-link live-board-tool" href="../zon-en-planeten/index.html?edition=ontdek&amp;v=20261205-8" target="_blank" rel="noopener"><img class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/6-Wereldorientatie/02-Zon-en-planeten.webp" alt="Zon en planeten" loading="lazy"><span class="img-label">Zon en planeten</span><span class="tool-description">Ontdek de planeten, dag en nacht, de maan en verduisteringen.</span></a></div></div>
 <!-- TIJD EN KLOK -->
   <div class="section-panel" id="panel-tijd">
     <div class="section-header">
@@ -959,10 +966,10 @@
       <div class="section-bar" style="background:#16a085"></div>
     </div>
     <div class="button-grid">
-      <a class="img-link live-board-tool" href="../bordklok/index.html" target="_blank" rel="noopener noreferrer" title="Bordklok openen in een apart venster" onclick="window.open(this.href, '_blank', 'popup=yes,width=1280,height=900,resizable=yes,scrollbars=yes,noopener,noreferrer'); return false;"><img alt="Bordklok" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/bordklok.png" loading="lazy"/><span class="img-label">Bordklok</span></a>
-      <a class="img-link" href="./kloklezen/kloklezen.html"><img alt="Bundel kloklezen" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/werkblad_kloklezen.webp" loading="lazy"/><span class="img-label">Bundel kloklezen</span></a>
-      <a class="img-link" href="./kalender/kalender.html"><img alt="Bundel kalenders" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/kalender.webp" loading="lazy"/><span class="img-label">Bundel kalenders</span></a>
-      <a class="img-link" href="./timer.html?v=20260922-12"><img alt="Timer" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/timer.webp" loading="lazy"/><span class="img-label">Timer</span></a>
+      <a class="img-link live-board-tool" href="../bordklok/index.html" target="_blank" rel="noopener noreferrer" title="Bordklok openen in een apart venster" onclick="window.open(this.href, '_blank', 'popup=yes,width=1280,height=900,resizable=yes,scrollbars=yes,noopener,noreferrer'); return false;"><img alt="Bordklok" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/7-Tijd-en-klok/01-Bordklok.webp" loading="lazy"/><span class="img-label">Bordklok</span></a>
+      <a class="img-link" href="./kloklezen/kloklezen.html"><img alt="Bundel kloklezen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/7-Tijd-en-klok/02-Bundel-kloklezen.webp" loading="lazy"/><span class="img-label">Bundel kloklezen</span></a>
+      <a class="img-link" href="./kalender/kalender.html"><img alt="Bundel kalenders" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/7-Tijd-en-klok/03-Bundel-kalenders.webp" loading="lazy"/><span class="img-label">Bundel kalenders</span></a>
+      <a class="img-link" href="./timer.html?v=20260922-12"><img alt="Timer" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/7-Tijd-en-klok/04-Timer.webp" loading="lazy"/><span class="img-label">Timer</span></a>
     </div>
     <div class="section-footer">
       <div class="footer-banner" style="background:#16a085">
@@ -1016,17 +1023,17 @@
   </div>
 
   <div class="button-grid">
-<a class="img-link live-board-tool" href="./stiltemeter.html" target="_blank" rel="noopener noreferrer" title="Stiltemeter openen in een apart venster" onclick="window.open(this.href, '_blank', 'popup=yes,width=1280,height=900,resizable=yes,scrollbars=yes,noopener,noreferrer'); return false;"><img alt="Stiltemeter" class="drukknop-afbeelding" src="../stiltemeter/tegel.svg" loading="lazy"/><span class="img-label">Stiltemeter</span></a>
+<a class="img-link live-board-tool" href="./stiltemeter.html" target="_blank" rel="noopener noreferrer" title="Stiltemeter openen in een apart venster" onclick="window.open(this.href, '_blank', 'popup=yes,width=1280,height=900,resizable=yes,scrollbars=yes,noopener,noreferrer'); return false;"><img alt="Stiltemeter" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/8-Klasmanagement/01-Stiltemeter.webp" loading="lazy"/><span class="img-label">Stiltemeter</span></a>
     <a class="img-link" href="#" onclick="navigeerMetConsent(event, './opvolging_huistaken/opvolging_huistaken.html')">
-      <img alt="Opvolging huistaken" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/huistaken.webp" loading="lazy"/>
+      <img alt="Opvolging huistaken" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/8-Klasmanagement/04-Opvolging-huistaken.webp" loading="lazy"/>
       <span class="img-label">Opvolging huistaken</span>
     </a>
      <a class="img-link" href="#" onclick="navigeerMetConsent(event, './Takenbord_v2/welkomstbord.html', true)">
-      <img alt="Takenbord" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/takenbord.webp" loading="lazy"/>
+      <img alt="Takenbord" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/8-Klasmanagement/03-Takenbord.webp" loading="lazy"/>
       <span class="img-label">Takenbord</span>
     </a>
      <a class="img-link" href="#" onclick="navigeerMetConsent(event, './planbord/index.html', true)">
-      <img alt="Planbord" class="drukknop-afbeelding" src="https://zisa-drukknopprenten.pages.dev/drukknop_afbeeldingen/planbord.webp" loading="lazy"/>
+      <img alt="Planbord" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/8-Klasmanagement/02-Planbord.webp" loading="lazy"/>
       <span class="img-label">Planbord</span>
     </a>
   </div>
