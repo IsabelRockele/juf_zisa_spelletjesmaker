@@ -1,0 +1,116 @@
+/* Informatie, contact en privacy op de startpagina's */
+@font-face {
+ font-family:"Nunito Zisa";src:url("assets/fonts/Nunito-Variable.ttf") format("truetype");
+ font-weight:200 1000;font-display:swap
+}
+:root {--info-hout:url("https://zisa-startprenten.pages.dev/eik.webp")}
+:is(#updatesOverlay,#suggestOverlay,#freeFeedbackOverlay,#zisa-consent-overlay) {
+ background:rgba(14,48,48,.5);font:500 16px/1.5 "Nunito Zisa",sans-serif
+}
+:is(#updatesOverlay .updates-modal,#suggestOverlay .suggest-modal,#freeFeedbackOverlay .feedback-dialog,#zisa-consent-modal) {
+ box-sizing:border-box;color:var(--inkt);background:var(--papier);border:1px solid #d5b78d;
+ border-radius:23px;box-shadow:0 3px #edcda3,0 6px #b98250,0 18px 54px #102f3947;
+ font:inherit;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain
+}
+:is(#updatesOverlay .updates-modal,#suggestOverlay .suggest-modal,#freeFeedbackOverlay .feedback-dialog) {
+ padding:clamp(16px,3vw,28px);width:min(92vw,510px)
+}
+#updatesOverlay .updates-modal {width:min(92vw,710px)}
+:is(#updatesOverlay,#suggestOverlay,#freeFeedbackOverlay) h3 {
+ color:var(--groen);font:700 clamp(19px,3vw,24px)/1.35 var(--titel);margin:0 35px 14px 0
+}
+:is(#updatesOverlay,#suggestOverlay) :is(.modal-close,.updates-modal-close) {
+ display:grid;place-items:center;top:13px;right:13px;width:33px;height:33px;
+ border:1px solid #dccfbf;background:#f6eee2;border-radius:50%;color:var(--inkt);font-size:16px
+}
+#updatesOverlay ul {gap:16px}
+#updatesOverlay li[data-datum] {
+ display:flex;flex-direction:column;gap:7px;line-height:1.55;font-size:16px;
+ background:white;color:#274544;border:1px solid #e6d9c7;border-radius:16px;
+ padding:16px;box-shadow:0 2px #e6d6c3;overflow-wrap:anywhere
+}
+#updatesOverlay li[hidden] {display:none}
+#updatesOverlay li.nieuw-installeren {
+ background:linear-gradient(120deg,#f9fffd,#dcf1e8);border-color:#b4d7cc
+}
+#updatesOverlay .nieuw-installeren::before {
+ content:"";width:54px;height:54px;align-self:flex-end;margin-bottom:-43px;
+ background:url("https://zisa-startprenten.pages.dev/zisa-pro-192.png") center/contain no-repeat
+}
+#updatesOverlay .update-datum {font-size:13px;background:#ffedc8;color:#704310;margin:0 0 6px}
+#updatesOverlay .update-tool {display:block;font:700 18px/1.35 var(--titel);color:var(--groen);margin-bottom:5px}
+#updatesOverlay a,.contactmail a,.privacyblad a {color:#11635e;font-weight:800;text-underline-offset:3px}
+#updatesOverlay .installatiegids {display:block;margin-top:12px}
+:is(#suggestOverlay,#freeFeedbackOverlay) :is(p,label) {font-size:15px!important;color:#305553!important}
+:is(#suggestOverlay,#freeFeedbackOverlay) :is(input,textarea) {
+ width:100%;border:1px solid #adccc3;border-radius:12px;background:white;
+ font:500 16px/1.4 "Nunito Zisa",sans-serif;color:var(--inkt);padding:10px 12px
+}
+:is(#suggestOverlay,#freeFeedbackOverlay) :is(input,textarea):focus {outline:3px solid #bbe3d8;border-color:#1d6e68}
+:is(#suggestOverlay,#freeFeedbackOverlay) .contactmail {margin:12px 0 16px;overflow-wrap:anywhere}
+:is(.modal-btns,.feedback-actions),#zisa-consent-footer,#zisa-consent-footer>div {flex-wrap:wrap}
+:is(#suggestOverlay .modal-btns,#freeFeedbackOverlay .feedback-actions,#zisa-consent-footer) button,
+.privacyblad :is(.pv-terug,.pv-sectie-titel),#klas-blokkeer button {
+ background:linear-gradient(#fff5,#fff1),var(--info-hout) center/cover,var(--knop,#c6e7dc)!important;
+ background-blend-mode:normal,soft-light,normal!important;color:var(--inkt)!important;
+ font:700 15px/1.4 var(--titel);padding:10px 15px;border-radius:14px!important;
+ border:1px solid #97704250!important;box-shadow:inset 0 1px 3px white,0 2px #efcca3,0 4px #b88555
+}
+#suggestOverlay .btn-annuleer,#freeFeedbackCancel,#zisa-consent-niet-nu {--knop:#f5e5ce}
+:is(#suggestOverlay,#freeFeedbackOverlay,#updatesOverlay,#zisa-consent-footer,.privacyblad) button:hover:not(:disabled) {filter:brightness(.96)}
+#zisa-consent-header {background:var(--groen)}
+#zisa-consent-titel {font-family:var(--titel);color:white}
+#zisa-consent-footer {background:#f6efe3;gap:12px}
+#zisa-consent-vinkje-rij,.zisa-consent-blok {background:#e5f4ed;border-color:#afd8c8}
+#zisa-consent-link {color:var(--groen)}
+#klas-blokkeer {background:#fffcf6ef!important}
+.privacyblad {max-width:980px;font:500 16px/1.6 "Nunito Zisa",sans-serif;overflow-wrap:anywhere}
+.privacyblad .pv-header {
+ display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--lijn);background:none
+}
+.privacyblad .pv-header>img {width:clamp(58px,10vw,90px);height:auto;padding:0;background:none;border-radius:0}
+.privacyblad .pv-header-tekst {display:flex;align-items:center;gap:10px;flex:0 1 auto}
+.privacyblad .pv-header-sub {display:none}
+.privacyblad .pv-header-titel {--woord:clamp(115px,30vw,190px);color:var(--inkt)}
+.privacyblad .pv-badge {background:none;color:var(--inkt);font:700 clamp(18px,3vw,23px) var(--titel);padding:0;margin-left:auto}
+.privacyblad .pv-terug {margin:20px 0}
+.privacyblad .pv-content {max-width:none;padding:10px 0 28px}
+.privacyblad .pv-versie-balk {background:#fff0cd;border:1px solid #ebc882;font-size:15px}
+.privacyblad .pv-sectie-titel {font-size:18px;margin:26px 0 18px;break-after:avoid}
+.privacyblad .pv-sub-titel {background:#e1edf9;color:#204864;font:700 16px/1.4 var(--titel);break-after:avoid}
+.privacyblad .pv-content :is(p,li,.pv-dpa-tekst,.pv-nota) {font-size:16px;line-height:1.6}
+.privacyblad .pv-tabel {border-radius:14px;overflow:hidden;font-size:15px}
+.privacyblad .pv-tabel th,.privacyblad .pv-dpa-nr {background:var(--groen);color:white}
+.privacyblad .pv-tabel tr:nth-child(even) td {background:#edf6f1}
+.privacyblad :is(.pv-app-footer-balk,.pv-footer) {background:#e5f3ed;color:var(--inkt);padding:18px;border-radius:16px;margin-bottom:20px}
+.privacyblad .pv-footer strong {color:var(--inkt)!important}
+@media(max-width:640px) {
+ .privacyblad .pv-badge {margin:10px 0 0}
+ .privacyblad .pv-tabel {display:block;overflow:auto}
+ .privacyblad .pv-tabel :is(td,th) {min-width:120px;padding:8px}
+ .privacyblad .pv-rol-tabel :is(td,th) {min-width:145px}
+ #updatesOverlay .nieuw-installeren::before {width:40px;height:40px;margin-bottom:-36px}
+}
+@media print {
+ .privacyblad .pv-terug {display:none}
+ .privacyblad .pv-tabel {display:table;overflow:visible}
+ .privacyblad tr,.pv-dpa-item {break-inside:avoid}
+}
+
+/* Houd de sluitknop bereikbaar als er veel nieuws is. */
+#updatesOverlay .updates-modal {display:flex;flex-direction:column;overflow:hidden}
+#updatesOverlay ul {overflow:auto;overscroll-behavior:contain;padding:0 6px 6px 0}
+#updatesOverlay li[data-datum] {flex:none}
+#updatesOverlay :is(h3,.update-tool),#suggestOverlay h3,#freeFeedbackOverlay h3 {
+ font-family:var(--titel);letter-spacing:-.25px
+}
+#updatesOverlay .updates-modal-close:focus-visible,
+.contactmail a:focus-visible,.privacyblad button:focus-visible {outline:3px solid #197269;outline-offset:2px}
+.privacyblad :is(.pv-rol-badge-verwerker,.pv-rol-badge-vv) {white-space:normal}
+@media (max-width:480px) {
+ #updatesOverlay .updates-modal {padding-right:10px}
+ #updatesOverlay ul {padding-right:5px}
+ #updatesOverlay li[data-datum] {padding:13px;font-size:15px}
+ #zisa-consent-footer {padding:14px}
+ #zisa-consent-footer button {font-size:14px;padding:8px}
+}

@@ -655,6 +655,7 @@
 #pro-uitleg p {margin:12px 0}
 #pro-uitleg button {font:inherit;color:white;background:#205957;border:none;border-radius:12px;padding:8px 18px;cursor:pointer}
 </style>
+<link rel="stylesheet" href="../startinfo.css?v=1">
 </head>
 <body>
 
@@ -703,11 +704,11 @@
     <a href="./admin-school-overzicht.html" id="admin-link" class="btn-admin">Beheerdersaccount</a>
     <a href="./facturen.html" class="help-btn">📄 Mijn facturen</a>
     <button id="logout" class="btn-logout">↩ Uitloggen</button>
-    <a href="../Handleiding spelletjesmaker.pdf?v=20261227b" class="help-btn" download>❓ Handleiding</a>
+    <a href="../Handleiding spelletjesmaker.pdf?v=20261227c" class="help-btn" download>❓ Handleiding</a>
     <a href="./privacy.html" class="help-btn" target="_blank">🔒 Privacyverklaring</a>
     <button class="suggest-btn" onclick="document.getElementById('suggestOverlay').classList.add('open')">
     <span class="tooltip">Idee voor een nieuwe tool?</span>
-💡 Suggestie insturen <span style="background:#fff4;border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;margin-left:2px;">?</span>
+💡 Foutje of idee melden <span style="background:#fff4;border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;margin-left:2px;">?</span>
     </button>
   </div>
 </nav>
@@ -715,17 +716,18 @@
 <!-- ═══ SUGGESTIE MODAL ═══ -->
 <div class="suggest-overlay" id="suggestOverlay">
   <div class="suggest-modal">
-    <button class="modal-close" onclick="sluitModal()">✕</button>
-    <h3>💡 Jouw suggestie</h3>
-    <p class="modal-sub">Mis je een tool? Heb je een idee? Laat het weten!</p>
+    <button class="modal-close" aria-label="Sluiten" onclick="sluitModal()">✕</button>
+    <h3>💡 Foutje of idee melden</h3>
+    <p class="modal-sub">Werkt er iets niet of heb je een idee? Laat het gerust weten.</p>
 
     <label for="sug-naam">Jouw naam (optioneel)</label>
     <input type="text" id="sug-naam" placeholder="bv. Juf An"/>
 
-    <label for="sug-bericht">Jouw suggestie *</label>
-    <textarea id="sug-bericht" rows="4" placeholder="Ik zou graag een tool zien die…"></textarea>
+    <label for="sug-bericht">Jouw bericht *</label>
+    <textarea id="sug-bericht" rows="4" placeholder="Beschrijf wat er fout loopt of wat je graag zou zien…"></textarea>
 
     <p style="font-size:0.72rem;color:#999;margin-bottom:12px;">🔒 Je naam en suggestie worden enkel gebruikt om jouw vraag te beantwoorden en niet gedeeld met derden.</p>
+    <p class="contactmail">Contact via e-mail · <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a></p>
     <div class="modal-btns">
       <button class="btn-annuleer" onclick="sluitModal()">Annuleer</button>
       <button class="btn-verstuur" id="sug-verstuur" onclick="verstuurSuggestie()">✉ Verstuur</button>
@@ -751,9 +753,16 @@
   <!-- UPDATES MODAL -->
   <div class="updates-overlay" id="updatesOverlay">
     <div class="updates-modal">
-      <button class="updates-modal-close" onclick="document.getElementById('updatesOverlay').classList.remove('open')">✕</button>
+      <button class="updates-modal-close" aria-label="Sluiten" onclick="document.getElementById('updatesOverlay').classList.remove('open')">✕</button>
       <h3>🆕 Laatste updates</h3>
       <ul>
+        <li data-datum="2026-12-27" class="nieuw-installeren">
+          <span class="update-datum">27 december 2026</span>
+          <span><span class="update-tool">Zisa Tools PRO op je bureaublad</span>
+          Kies in PRO <strong>Account → Zisa Tools PRO installeren</strong> en volg de stappen in je browser.
+          Daarna open je PRO via het ronde zebralogo. Je hebt nog steeds internet en een geldig PRO-account nodig.
+          <a class="installatiegids" href="../Handleiding%20spelletjesmaker.pdf?v=20261227c#page=75" target="_blank" rel="noopener">Bekijk de stappen voor Chrome en Edge op pagina 75 ↗</a></span>
+        </li>
         <li data-datum="2026-12-06" id="update-wereldorientatie-20261206"><span class="update-datum">6 december 2026</span><span><span class="update-tool">Nieuw: Wereldoriëntatie</span> - Samen kijken, ontdekken en vertellen met twee kijktools voor het digibord. Met <strong>Onze wereldbol</strong> ontdek je landen, zet je hoofdsteden aan wanneer je ze wilt bespreken en bekijk je de lagen binnen in de aarde. Met <strong>Zon en planeten</strong> verken je de acht planeten, dag en nacht, de maan en zons- en maansverduisteringen. Je vindt beide tools bij <strong>Wereldoriëntatie</strong> in het keuzemenu.</span></li>
 
         <li data-datum="2026-11-29" id="update-geld-oefenen-20261129"><span class="update-datum">29 november 2026</span><span><span class="update-tool">Geld oefenen: werkbladen én een interactief winkeltje</span> - Bundel geld heet nu <strong>Geld oefenen</strong>. Kies werkbladen of zet in vier duidelijke stappen één van zes winkels klaar. Kinderen tikken producten aan op hun iPad of scannen afgedrukte productkaartjes en betalen met oefengeld op het scherm. Download de productkaartjes, druk ze af en knip ze uit. Met de <strong>QR-poster voor de klas</strong> opent ieder kind dezelfde oefening en speelt het apart. Met realistische productprenten en duidelijke uitleg voor de leerkracht. Beschikbaar in Gratis, Ontdek en Pro.</span></li>
