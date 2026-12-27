@@ -3,6 +3,10 @@ Allow: /ontdek/index.html
 Allow: /ontdek/$
 Disallow: /pro/
 Disallow: /ontdek/
-Disallow: /ontdek/app.html
+Allow: /ontdek/app.html$
+Allow: /ontdek/ontdek-menu.css
+Allow: /ontdek/ontdek-menu.js
+Allow: /ontdek/ontdek-auth.js
+Allow: /ontdek/ontdek-analytics.js
 
 Sitemap: https://tools.jufzisa.be/sitemap.xml
