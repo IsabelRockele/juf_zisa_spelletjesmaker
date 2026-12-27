@@ -332,3 +332,26 @@ body :is(.sidebar a.help-btn[download],.sidebar #freeFeedbackOpen,.main .ontdek-
  .main .section-panel a.img-link .img-label {font-size:14px!important}
  .main .section-panel .img-link .favorite-toggle {width:28px;height:28px}
 }
+
+/* Alleen de vormgeving. De bestaande accountcontrole bepaalt de zichtbaarheid. */
+.sidebar #zisa-mijn-statistieken {--hout:#ffdf98;margin:4px 0!important}
+.sidebar #admin-link {--hout:#d9c9ed;margin-bottom:3px}
+.sidebar .btn-logout,.sidebar-help>div>button {--hout:#f8cfbc}
+.sidebar .sidebar-bottom a.help-btn:not([download]) {--hout:#cce9df}
+.sidebar :is(#zisa-mijn-statistieken,#admin-link,.btn-logout,.sidebar-help>div>button,.sidebar-bottom a.help-btn:not([download])) {
+ position:relative;isolation:isolate;flex-shrink:0;
+ padding:11px 9px!important;min-height:43px;border-radius:15px!important;
+ color:var(--inkt)!important;font:700 14px/1.35 var(--titel)!important;letter-spacing:-.3px;
+ background:linear-gradient(#fff5,#fff0),var(--hout)!important;
+ border:1px solid #875e3247!important;
+ box-shadow:inset 0 2px 2px #fffc,inset 0 -3px 4px #6839001c,0 2px #edcfa2,0 4px #b78a5f,0 6px 9px #60400d12;
+}
+.sidebar :is(#zisa-mijn-statistieken,#admin-link,.btn-logout,.sidebar-help>div>button,.sidebar-bottom a.help-btn:not([download]))::before {
+ content:"";position:absolute;inset:3px;z-index:-1;pointer-events:none;border-radius:12px;
+ border:1px solid #fffa;background:url("https://zisa-startprenten.pages.dev/eik.webp") center/cover;
+ mix-blend-mode:multiply;filter:grayscale(1);opacity:.38
+}
+.sidebar .sidebar-bottom {gap:12px}
+.sidebar .sidebar-help>div {margin-top:11px!important}
+.sidebar :is(#zisa-mijn-statistieken,#admin-link,.btn-logout,.sidebar-help>div>button,.sidebar-bottom a.help-btn):hover {transform:translateY(-1px)}
+.sidebar :is(#zisa-mijn-statistieken,#admin-link,.btn-logout,.sidebar-help>div>button,.sidebar-bottom a.help-btn):active {transform:translateY(2px)}
