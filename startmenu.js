@@ -28,7 +28,65 @@
       shortcuts.append(button);
       return button;
     };
+    // Verplaats de bestaande panelen tijdelijk. Zo blijven ook de aanmeldcontrole,
+    // pop-upvensters, tellers en sterknoppen aan dezelfde elementen gekoppeld.
+    const directory = make('div','verkenner');
+    const slots = new Map();
+    function showDirectory() {
+      const columns = Array.from({length:4},()=>make('div','verken-kolom'));
+      const layout = {reken:0,taal:1,tijd:1,puzzels:2,creatief:2,spel:3,wereld:3,klas:3,klasmanagement:3,digitaal:3};
+      for (const nav of sidebar.querySelectorAll('.nav-btn[data-target]')) {
+        const key = nav.dataset.target;
+        const panel = document.getElementById('panel-'+key);
+        if (!panel) continue;
+        const slot = document.createComment(key);
+        panel.before(slot);
+        slots.set(panel,slot);
+        const title = panel.querySelector('h2').textContent.trim().replace('Reken-oefeningen','Rekenoefeningen');
+        const count = panel.querySelectorAll('a.img-link').length;
+        const head = make('button','verken-kop cat-'+key);
+        head.type='button';
+        const label = make('span','verken-naam',title);
+        label.append(make('small','',count+(count===1?' tool':' tools')));
+        head.append(nav.querySelector('.nav-icon').cloneNode(true),label,make('span','verken-pijl','›'));
+        head.addEventListener('click',()=>{
+          nav.click();
+          const back = find('#categoryBack');
+          (back?.offsetWidth ? back : nav).focus({preventScroll:true});
+        });
+        panel.prepend(head);
+        columns[layout[key] ?? 3].append(panel);
+      }
+      directory.replaceChildren(...columns);
+      main.append(directory);
+      main.classList.add('toon-alle');
+      top();
+    }
+    function hideDirectory() {
+      for (const [panel,slot] of slots) {
+        panel.querySelector('.verken-kop').remove();
+        slot.replaceWith(panel);
+      }
+      slots.clear();
+      directory.remove();
+    }
+    const favorites = find('#favoritesGrid');
+    if (favorites && !demo) {
+      function styleFavorites() {
+        for (const button of favorites.querySelectorAll('.favorite-shortcut')) {
+          const link = find('a.img-link[data-tool-id="'+CSS.escape(button.dataset.openTool)+'"]');
+          if (!link) continue;
+          button.style.setProperty('--tint',getComputedStyle(link).getPropertyValue('--tint'));
+          const description = link.querySelector('.tool-description,.wo-description');
+          if (description) button.append(make('small','',description.textContent));
+        }
+      }
+      new MutationObserver(styleFavorites).observe(favorites,{childList:true});
+      styleFavorites();
+    }
+
     const clear = () => {
+      hideDirectory();
       main.classList.remove('toon-alle','toon-favorieten');
       shortcuts.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
     };
@@ -48,9 +106,10 @@
     } else action('Start',home);
     const all = action('Alle tools', () => {
       home();
-      main.classList.add('toon-alle');
+      showDirectory();
       all.setAttribute('aria-pressed','true');
     });
+    all.classList.add('alle-knop');
     if (!free && !demo) {
       const fav = action('☆ Favorieten', () => {
         home();
@@ -123,7 +182,7 @@
         top();
       });
     }
-    search.addEventListener('input',clear);
+    search.addEventListener('input',clear,true);
     document.body.prepend(bar);
     document.body.classList.add('bovenmenu');
   }
