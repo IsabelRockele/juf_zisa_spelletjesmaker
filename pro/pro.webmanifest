@@ -1,0 +1,28 @@
+{
+  "name": "Zisa Tools PRO",
+  "short_name": "Zisa Tools PRO",
+  "lang": "nl",
+  "id": "/pro/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffcf6",
+  "theme_color": "#c7e6db",
+  "icons": [
+    {
+      "src": "https://zisa-startprenten.pages.dev/zisa-pro-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://zisa-startprenten.pages.dev/zisa-pro-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "https://zisa-startprenten.pages.dev/zisa-pro-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}
