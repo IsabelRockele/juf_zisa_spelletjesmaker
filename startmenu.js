@@ -96,6 +96,7 @@
           const link = find('a.img-link[data-tool-id="'+CSS.escape(button.dataset.openTool)+'"]');
           if (!link) continue;
           button.style.setProperty('--tint',getComputedStyle(link).getPropertyValue('--tint'));
+          if (link.querySelector('.ipad-label') && !button.querySelector('.ipad-label')) button.append(ipadLabel());
           const description = link.querySelector('.tool-description,.wo-description');
           if (description) button.append(make('small','',description.textContent));
         }
@@ -228,13 +229,17 @@
     const woorden = [
       [/bewerkingen/, 'tafels maaltafels deeltafels tafel van keer delen maal vermenigvuldigen optellen aftrekken plus min splitsen splitsingen sommen hoofdrekenen brug werkblad rekenen'],
       [/tempotoets/, 'tafels maaltafels deeltafels vermenigvuldigen delen optellen aftrekken automatiseren tempo toets hoofdrekenen rekenen op tijd'],
-      [/zisa spelen/, 'tafels maaltafels deeltafels bellen prikken splitsen splitsingen rekenbrug memory geld winkel spel spelen spelletjes'],
+      [/zisa spelen/, 'tafels maaltafels deeltafels bellen prikken splitsen splitsingen rekenbrug memory geld winkel winkeltje betalen spel spelen spelletjes splitsmachine'],
+      [/rekendriehoek/, 'splitsen splitsingen getalfamilies'],
+      [/woordzoeker|kruiswoord/, 'woorden woordenschat spelling'],
+      [/pentomino/, 'bouwen puzzelen figuren'],
+      [/leesbooster/, 'lezen leesbladen leeswerkbladen'],
       [/getalinzicht|getallen/, 'getallen getalbegrip getallenlijn ordenen getalas'],
       [/mab/, 'tientallen eenheden honderdtallen plaatswaarde blokjes'],
       [/verliefde harten/, 'splitsen splitsingen aanvullen tot 10'],
-      [/geld/, 'euro cent betalen munten biljetten geldrekenen'],
+      [/geld/, 'geld winkel winkeltje euro cent betalen munten biljetten geldrekenen'],
       [/vlakke figuren|meetkunde/, 'vormen meetkunde driehoek vierkant cirkel'],
-      [/taalsystematiek/, 'grammatica werkwoorden lidwoorden woordsoorten zelfstandig naamwoord zinsdelen zinnen onderwerp alfabet'],
+      [/taalsystematiek/, 'grammatica werkwoord werkwoorden lidwoorden woordsoorten zelfstandig naamwoord zinsdelen zinnen onderwerp alfabet'],
       [/spelling/, 'dictee woorden schrijven spellingregels'],
       [/handschrift/, 'schrijven letters schrijven schrijfletters'],
       [/zisa lezen/, 'begrijpend lezen leesbegrip verhalen leesvragen boeken avi'],
@@ -251,51 +256,121 @@
       [/rad$/, 'draairad namen kiezen loten']
     ];
     const normaal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-–]/g,' ').trim();
-    const opties = [
-      ['rekenbundel/', 'Werkblad maken', 'Bundel bewerkingen · Kies ‘Tafels oefenen’'],
-      ['tempotoetsen/', 'Tempotoets starten', 'Tempotoetsen · Kies je tafels'],
-      ['zisa-spelen.html', 'Spel spelen', demo ? 'Bellen prikken' : 'Zisa Spelen · Tweede leerjaar · Bellen prikken']
-    ];
-    const keuzes = make('div','tafelkeuzes');
-    keuzes.hidden = true;
-    keuzes.setAttribute('role','group');
-    keuzes.setAttribute('aria-label','Tafels oefenen');
-    const doelen = new Set();
-    for (const [pad,titel,uitleg] of opties) {
-      const link = main.querySelector('a.img-link[href*="'+pad+'"]');
-      if (!link) continue;
-      doelen.add(link);
-      const knop = make('button','');
-      knop.type='button';
-      const img = new Image();
-      img.src=link.querySelector('img').src;
-      img.alt='';
-      knop.append(img,make('strong','',titel),make('span','',uitleg));
-      knop.addEventListener('click',()=>{
-        if (demo && pad==='zisa-spelen.html') location.assign('../spelen/games/tafels.html?ontdek=1');
-        else link.click();
-      });
-      keuzes.append(knop);
+    // Alleen activiteiten met een leerlingweergave op tablet.
+    const tabletTools = new Set(['Geld oefenen','Zisa Lezen','Zisa Spelen','Takenbord','Pentomino Studio','Zisa Muziekatelier','Zisa’s Digitale Missies']);
+    function ipadLabel() {
+      const badge=make('span','ipad-label');
+      badge.innerHTML='<svg viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="1.5" width="16" height="21" rx="3"/><path d="M8 19h4" stroke-linecap="round"/></svg>Op iPad';
+      return badge;
     }
+    const tools = new Map();
+    for (const link of main.querySelectorAll('a.img-link')) {
+      const label=link.querySelector('.img-label');
+      if (!label) continue;
+      const naam=label.textContent.trim();
+      tools.set(naam,link);
+      if (tabletTools.has(naam)) label.after(ipadLabel());
+    }
+
+    // De gewone tegel blijft verantwoordelijk voor toegang, vensters en favorieten.
+    // Alleen Ontdek heeft openbare rechtstreekse links naar de voorbeeldspellen.
+    const lesdoelen = [
+      [/^(maal|deel)?tafels?$|^vermenigvuldigen$/, [
+        ['Bundel bewerkingen','Werkblad maken','Bundel bewerkingen · Kies ‘Tafels oefenen’'],
+        ['Tempotoetsen','Tempotoets starten','Tempotoetsen · Kies je tafels'],
+        ['Zisa Spelen','Spel spelen',demo?'Bellen prikken':'Zisa Spelen · Tweede leerjaar · Bellen prikken','tafels.html?ontdek=1']
+      ]],
+      [/^splits(en|ing|ingen|machine|sommen)?$/, [
+        ['Bundel bewerkingen','Werkblad maken','Bundel bewerkingen · Kies ‘Splits’'],
+        ['Rekendriehoek','Rekendriehoek maken','Oefen splitsingen en getalfamilies.'],
+        ['Zisa Spelen','Spel spelen',demo?'Vul het ontbrekende getal in bij de Splitsmachine.':'Zisa Spelen · Tweede leerjaar · Splitsmachine','splitsmachine/index.html?leerjaar=2&ontdek=1']
+      ]],
+      [/^(optellen|aftrekken|plus|min|plus en min|optellen en aftrekken|rekenbrug|brug tot 20)$/, [
+        ['Bundel bewerkingen','Werkblad maken','Kies plus of min en stel het getalbereik in.'],
+        ['Tempotoetsen','Tempotoets starten','Oefen optellen of aftrekken op tempo.'],
+        ['Zisa Spelen','Spel spelen',demo?'Zisa’s rekenbrug · Plus en min tot 20':'Zisa Spelen · Tweede leerjaar · Rekenbrug','rekenbrug-proef/index.html?leerjaar=2&ontdek=1']
+      ]],
+      [/^(klok|klok ?lezen|uur lezen|de klok)$/, [
+        ['Bundel kloklezen','Werkblad maken','Stel een bundel samen om de klok te leren lezen.'],
+        ['Bordklok','Bordklok openen','Oefen samen met de klas op het digibord.']
+      ]],
+      [/^(geld|geldrekenen|betalen|euro|winkeltje|winkel)$/, [
+        ['Geld oefenen','Geld oefenen','Maak werkbladen of open het interactieve winkeltje.'],
+        ['Zisa Spelen','Spel spelen',demo?'Zisa’s winkel · Betaal gepast tot 20 euro.':'Zisa Spelen · Tweede leerjaar · Zisa’s winkel','zebrawinkel.html?ontdek=1']
+      ]],
+      [/^(lezen|avi|avi lezen)$/, [
+        ['Zisa Lezen','Digitaal lezen','Lees een verhaal en beantwoord de vragen.'],
+        ['Leesbooster','Technisch lezen','Maak leeswerkbladen met de Leesbooster.'],
+        ['Leeskaartjes per AVI','Leeskaartjes maken','Kies het AVI-niveau dat bij je leerlingen past.'],
+        ['Leesspel – eigen woorden','Woorden flitsen','Speel met je eigen woorden op het digibord.']
+      ]],
+      [/^(spelling|woorden|woordjes|woordenschat)$/, [
+        ['Bundel spelling','Spelling oefenen','Kies een spellingdoel en maak een bundel.'],
+        ['Woordzoeker','Woordzoeker maken','Laat leerlingen woorden zoeken in een rooster.'],
+        ['Leesspel – eigen woorden','Woorden flitsen','Oefen je eigen woorden op het digibord.']
+      ]],
+      [/^(wereldorientatie|wereld orientatie|wo)$/, [
+        ['Onze wereldbol','De aarde verkennen','Zoek samen landen op de wereldbol.'],
+        ['Zon en planeten','Het zonnestelsel verkennen','Ontdek de zon en de planeten.']
+      ]]
+    ];
+    const keuzes=make('div','leskeuzes');
+    keuzes.hidden=true;
+    keuzes.setAttribute('role','group');
     main.querySelector('.section-panel').before(keuzes);
-    const index = new WeakMap();
-    window.zisaZoek = (link,q) => {
-      if (!keuzes.hidden) return doelen.has(link);
-      if (!index.has(link)) {
-        const naam = normaal(link.querySelector('img')?.alt || '');
-        const extra = woorden.filter(([patroon])=>patroon.test(naam)).map(([,tekst])=>tekst);
-        index.set(link,[naam,normaal(link.textContent),...extra].join(' '));
+    const doelen=new Set();
+    function toonKeuzes(q) {
+      doelen.clear();
+      keuzes.replaceChildren();
+      const groep=lesdoelen.find(([test])=>test.test(q));
+      if (!groep) return;
+      keuzes.setAttribute('aria-label','Keuzes voor '+q);
+      for (const [naam,titel,uitleg,spel] of groep[1]) {
+        const link=tools.get(naam);
+        if (!link || link.classList.contains('ontdek-nog-niet')) continue;
+        doelen.add(link);
+        const knop=make('button','');
+        knop.type='button';
+        const img=new Image();
+        img.src=link.querySelector('img.drukknop-afbeelding').src;
+        img.alt='';
+        const tekst=make('span','les-tekst');
+        tekst.append(make('strong','',titel));
+        if (tabletTools.has(naam)) tekst.append(ipadLabel());
+        tekst.append(make('span','les-uitleg',uitleg));
+        knop.append(img,tekst);
+        knop.addEventListener('click',()=>{
+          if (demo && spel) location.assign('../spelen/games/'+spel);
+          else link.click();
+        });
+        keuzes.append(knop);
       }
-      const termen = normaal(q).split(/\s+/);
-      return termen.every(w=>(w==='oefenen' && termen.length>1) || index.get(link).includes(w));
-    };
-    search.addEventListener('input',()=>{
-      clear();
-      if (doelen.size===3 && /^(maal|deel)?tafels?( oefenen)?$/.test(normaal(search.value))) {
+      if (doelen.size>=2) {
         keuzes.hidden=false;
         main.scrollTop=0;
       }
+    }
+    const index=new WeakMap();
+    window.zisaZoek=(link,q)=>{
+      if (!keuzes.hidden) return doelen.has(link);
+      if (!index.has(link)) {
+        const naam=normaal(link.querySelector('img')?.alt || '');
+        const extra=woorden.filter(([patroon])=>patroon.test(naam)).map(([,tekst])=>tekst);
+        index.set(link,[naam,normaal(link.textContent),...extra].join(' '));
+      }
+      const alle=normaal(q).replace(/\bi pad\b/g,'ipad').split(/\s+/);
+      const kern=alle.filter(w=>!/^(oefenen|op|met|de|een)$/.test(w));
+      const termen=kern.length?kern:alle;
+      return termen.every(w=>{
+        if (/^(ipad|ipads|tablet|tablets)$/.test(w)) return !!link.querySelector('.ipad-label');
+        return index.get(link).includes(w);
+      });
+    };
+    search.addEventListener('input',()=>{
+      clear();
+      toonKeuzes(normaal(search.value).replace(/\s+/g,' ').replace(/ oefenen$/,''));
     },true);
+
     // Alleen de presentatie wisselt. Links, sterren en toegangsregels blijven intact.
     const edition = free ? 'gratis' : demo ? 'ontdek' : 'pro';
     for (const panel of main.querySelectorAll('.section-panel')) {

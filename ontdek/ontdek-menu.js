@@ -166,6 +166,9 @@ function category(target, remember = true) {
   if (!panel) return;
   main.classList.add('category-open');
   main.classList.remove('search-open');
+  resultCount.textContent = '';
+  noResults.classList.remove('visible');
+  document.querySelectorAll('a.img-link.tool-hidden').forEach(link => link.classList.remove('tool-hidden'));
   document.querySelectorAll('.section-panel').forEach(item => { item.classList.remove('active'); item.style.display = ''; });
   panel.classList.add('active');
   welcome.classList.add('hidden');

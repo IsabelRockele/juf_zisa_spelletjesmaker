@@ -544,7 +544,7 @@ body.bovenmenu .main.toon-alle {grid-column:1/-1;min-width:0;padding:16px 2px 24
 }
 .main.toon-alle .verkenner .section-panel a.img-link:last-child {border-bottom:0!important}
 .main.toon-alle .verkenner .section-panel a.img-link:hover {background:#f1f6ef!important;border-radius:6px}
-.verkenner a.img-link>:not(.tool-image-stage,.drukknop-afbeelding,.img-label,.favorite-toggle),
+.verkenner a.img-link>:not(.tool-image-stage,.drukknop-afbeelding,.img-label,.favorite-toggle,.ipad-label),
 .verkenner .tool-image-stage>:not(.drukknop-afbeelding) {display:none!important}
 .verkenner a.img-link::before,.verkenner a.img-link:not(.ontdek-nog-niet)::after,.verkenner a.img-link .img-label::after {content:none!important}
 .verkenner a.img-link.ontdek-nog-niet::after {position:static;margin-left:auto}
@@ -668,7 +668,7 @@ body:not(:has(.tool-search:not(:placeholder-shown))) .main:not(.toon-alle) .sect
   border-radius:13px;padding:6px 9px!important;box-shadow:0 2px #e6d6c3;
   background:linear-gradient(105deg,#fffcf6,color-mix(in srgb,var(--tint) 46%,white))!important
  }
- & a.img-link>:not(.tool-image-stage,.drukknop-afbeelding,.img-label,.favorite-toggle),
+ & a.img-link>:not(.tool-image-stage,.drukknop-afbeelding,.img-label,.favorite-toggle,.ipad-label),
  & .tool-image-stage>:not(.drukknop-afbeelding) {display:none!important}
  & a.img-link::before,& a.img-link:not(.ontdek-nog-niet)::after,& .img-label::after {content:none!important}
  & a.img-link.ontdek-nog-niet::after {position:static;margin-left:auto}
@@ -690,13 +690,33 @@ body:not(:has(.tool-search:not(:placeholder-shown))) .main:not(.toon-alle) .sect
 .bovenmenu .zoekvraag {display:block;margin:0 0 5px 8px;color:var(--inkt);font:700 15px/1.35 Comfortaa,sans-serif}
 .bovenmenu .tool-search-wrap:before {top:auto;bottom:15px;transform:none}
 .bovenmenu .tool-search-wrap:after {top:auto;bottom:13px}
-.bovenmenu .overview-welcome,.main:has(.tafelkeuzes:not([hidden])) .section-panel {display:none!important}
-.tafelkeuzes:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:20px;margin:20px auto;width:min(100%,960px)}
-.tafelkeuzes button {display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 10px 24px;color:var(--inkt);font:inherit;cursor:pointer;background:linear-gradient(#fffdf9 40%,var(--kleur,#ffe7ae));border:1px solid #d5b995;border-radius:22px;box-shadow:inset 0 0 0 3px #ffffff80,0 4px #b98552,0 9px 16px #63391215}
-.tafelkeuzes button:nth-child(2){--kleur:#bde5dd}
-.tafelkeuzes button:nth-child(3){--kleur:#e4d7f0}
-.tafelkeuzes img {width:120px;height:110px;object-fit:contain}
-.tafelkeuzes strong {font:700 19px Comfortaa,sans-serif}
-.tafelkeuzes button:is(:hover,:focus-visible) {outline:2px solid var(--groen);outline-offset:2px}
-.tafelkeuzes button:active {transform:translateY(3px)}
-@media(max-width:600px){.tafelkeuzes button {display:grid;grid-template-columns:70px 1fr;gap:6px;padding:12px;text-align:left}.tafelkeuzes img {width:64px;height:70px;grid-row:span 2}}
+.bovenmenu .overview-welcome,.main:has(.leskeuzes:not([hidden])) .section-panel {display:none!important}
+.leskeuzes:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr));gap:20px;margin:20px auto;width:min(100%,960px)}
+.leskeuzes button {display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 10px 24px;color:var(--inkt);font:inherit;cursor:pointer;background:linear-gradient(#fffdf9 40%,var(--kleur,#ffe7ae));border:1px solid #d5b995;border-radius:22px;box-shadow:inset 0 0 0 3px #ffffff80,0 4px #b98552,0 9px 16px #63391215}
+.leskeuzes button:nth-child(2){--kleur:#bde5dd}
+.leskeuzes button:nth-child(3){--kleur:#e4d7f0}
+.leskeuzes img {width:120px;height:110px;object-fit:contain}
+.leskeuzes strong {font:700 19px Comfortaa,sans-serif}
+.leskeuzes button:is(:hover,:focus-visible) {outline:2px solid var(--groen);outline-offset:2px}
+.leskeuzes button:active {transform:translateY(3px)}
+@media(max-width:600px){.leskeuzes button {display:grid;grid-template-columns:70px 1fr;gap:6px;padding:12px;text-align:left}.leskeuzes img {width:64px;height:70px}}
+.ipad-label {display:inline-flex!important;align-items:center;justify-content:center;align-self:center;gap:6px;max-width:max-content;padding:4px 11px;background:linear-gradient(#e7f8ef,#bfe8dc);color:#144e49;border:1px solid #90c6b7;border-radius:20px;box-shadow:inset 0 1px #fffd,0 1px 2px #285b4a12;font:800 13px/1.2 "Nunito Zisa",sans-serif!important}
+a.img-link .ipad-label{margin:6px auto 2px}
+.ipad-label svg {width:13px;height:16px}
+
+.leskeuzes img {mix-blend-mode:multiply}
+.leskeuzes .les-tekst {display:flex;flex-direction:column;gap:12px;text-wrap:balance}
+.leskeuzes .les-uitleg {font-size:15px}
+.leskeuzes button:nth-child(4) {--kleur:#f5ccd6}
+.leskeuzes:not([hidden]):has(> :nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){
+ .leskeuzes .les-tekst {gap:6px}
+ .leskeuzes .ipad-label {align-self:flex-start}
+ .leskeuzes:not([hidden]):has(> :nth-child(4)) {grid-template-columns:1fr}
+}
+@media(min-width:1350px){
+ .leskeuzes:not([hidden]):has(> :nth-child(4)) {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+body:not(:has(.tool-search:not(:placeholder-shown))) .main :is(.is-compact,.verken-kop ~ .button-grid) .ipad-label,
+.main.toon-alle .ipad-label {flex:none;font-size:0!important;padding:3px 5px;gap:0;margin:0}
