@@ -855,7 +855,8 @@
             `⚠️ HELE SCHOOL DEFINITIEF VERWIJDEREN\n\n` +
             `School: ${schoolName}\n` +
             `Aantal leerkrachten: ${count}\n\n` +
-            `Dit verwijdert ALLE leerkrachten + accounts + bestellingen.\n` +
+            `Je verwijdert de PRO-accounts en licenties van deze leerkrachten.\n` +
+            `Bestelgegevens en facturen blijven bewaard.\n` +
             `Dit kan NIET ongedaan worden gemaakt.\n\n` +
             `Typ de schoolnaam exact om te bevestigen:`
           );
@@ -883,7 +884,7 @@
           }
 
           if (mislukt === 0) {
-            showToast(`✅ ${succes} leerkracht${succes === 1 ? '' : 'en'} verwijderd. School is weg.`, 'ok');
+            showToast(`✅ ${succes} leerkracht${succes === 1 ? '' : 'en'} verwijderd. Bestelgegevens en facturen blijven bewaard.`, 'ok');
           } else {
             showToast(`${succes} verwijderd, ${mislukt} mislukt. Check console.`, 'error');
           }
@@ -971,6 +972,8 @@
             `⚠️ DEFINITIEF VERWIJDEREN\n\n` +
             `Leerkracht: ${email}\n` +
             `Licentie: ${code}\n\n` +
+            `Je verwijdert het PRO-account en de licentie.\n` +
+            `Bestelgegevens en facturen blijven bewaard.\n` +
             `Dit kan NIET ongedaan worden gemaakt.\n\n` +
             `Typ VERWIJDER om te bevestigen:`
           );

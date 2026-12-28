@@ -2884,6 +2884,7 @@ export const adminListSchoolOrders = onCall(
         let licenseDoc: any = null;
 
         // Zoek in beide LICENSE_COLLECTIONS
+        let lookupFailed = false;
         for (const col of LICENSE_COLLECTIONS) {
           try {
             const qs = await db.collection(col).where("code", "==", code).limit(1).get();
@@ -2891,8 +2892,12 @@ export const adminListSchoolOrders = onCall(
               licenseDoc = qs.docs[0].data();
               break;
             }
-          } catch {}
+          } catch { lookupFailed = true; }
         }
+
+        // Een bewaarde bestelling zonder licentie is geen leerkracht meer.
+        // Bij leesproblemen blijft de bestaande status 'unknown' zichtbaar.
+        if (!licenseDoc && !lookupFailed) return null;
 
         // Bereken status
         const expMs = licenseDoc?.expiresAt?.toMillis?.() ?? 0;
@@ -2934,6 +2939,7 @@ export const adminListSchoolOrders = onCall(
     // 5) Groepeer per schoolnaam
     const schoolMap = new Map<string, any>();
     for (const t of teachersWithStatus) {
+      if (!t) continue;
       // ★ Filter gearchiveerde tenzij expliciet gevraagd
       if (!includeArchived && t.status === "archived") continue;
 
@@ -2982,7 +2988,7 @@ export const adminListSchoolOrders = onCall(
     logger.info("[adminListSchoolOrders] Resultaat", {
       callerEmail,
       schoolCount: schools.length,
-      teacherCount: teachersWithStatus.length,
+      teacherCount: teachersWithStatus.filter(Boolean).length,
     });
 
     return { ok: true, schools };
@@ -3292,20 +3298,9 @@ export const adminUnarchiveTeacher = onCall(
 );
 
 // ----------------------------------------------------------------------------
-// 6) adminDeleteTeacher — DEFINITIEF verwijderen (Auth + alle Firestore docs)
-// ----------------------------------------------------------------------------
-/**
- * Verwijdert ALLES van een leerkracht definitief:
- *  - Firebase Auth user
- *  - Licentie in beide LICENSE_COLLECTIONS
- *  - Bestelling-documenten in alle ORDER_COLLECTIONS
- *  - Apparaat-documenten in users/{uid}/devices
- * NIET ongedaan te maken!
- *
- * Input:
- *   - licenseCode (verplicht) — om de licentie te identificeren
- *   - confirmEmail (verplicht) — moet matchen met email van de licentie (extra veiligheid)
- */
+// 6) adminDeleteTeacher — definitief verwijderen van de PRO-toegang.
+// Bestellingen (ook de kopieën), factuurgegevens en pdf's blijven ongewijzigd.
+// Bevestiging vereist de licentiecode en het bijbehorende e-mailadres.
 export const adminDeleteTeacher = onCall(
   { region: REGION, enforceAppCheck: true },
   async (req) => {
@@ -3374,20 +3369,7 @@ export const adminDeleteTeacher = onCall(
       }
     }
 
-    // 2) Verwijder bestellingen (alle docs met deze licenseCode of email)
-    for (const col of ORDER_COLLECTIONS) {
-      try {
-        const qs = await db.collection(col).where("licenseCode", "==", licenseCode).get();
-        for (const doc of qs.docs) {
-          await doc.ref.delete();
-          deletedCounts.orders++;
-        }
-      } catch (e) {
-        logger.warn(`[adminDeleteTeacher] Order delete mislukt ${col}`, { error: String(e) });
-      }
-    }
-
-    // 3) Verwijder apparaat-documenten
+    // 2) Verwijder apparaat-documenten
     if (uid) {
       try {
         const devSnap = await db.collection("users").doc(uid).collection("devices").get();
@@ -3400,7 +3382,7 @@ export const adminDeleteTeacher = onCall(
       }
     }
 
-    // 4) Verwijder Auth user (als er andere leerkrachten dit uid niet meer gebruiken)
+    // 3) Verwijder Auth user (als er andere leerkrachten dit uid niet meer gebruiken)
     if (uid) {
       try {
         await auth.deleteUser(uid);
@@ -3420,7 +3402,7 @@ export const adminDeleteTeacher = onCall(
     return {
       ok: true,
       licenseCode,
-      message: `Leerkracht ${licenseEmail} definitief verwijderd. Alle data weg.`,
+      message: `Leerkracht ${licenseEmail} definitief verwijderd. Bestelgegevens en facturen blijven bewaard.`,
       deletedCounts,
     };
   }
