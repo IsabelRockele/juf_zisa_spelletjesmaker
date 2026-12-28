@@ -629,3 +629,7 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
   html body dialog.zt-menu[open] button.zt-pro-only::after {float:right}
   html body.zt-editor dialog.zt-menu[open] button[hidden][type=button] {display:none!important}
 }
+@media screen {
+  body.zt-dashboard:has(> .ontdek-trial-bar) {grid-template-rows:auto auto minmax(0,1fr)}
+  body.zt-dashboard > .ontdek-trial-bar {grid-column:1/-1;margin-left:0;width:100%;position:static;min-height:0}
+}
