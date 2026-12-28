@@ -497,7 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 a.click();
             } else if (type === 'pdf') {
                 const { jsPDF } = window.jspdf;
-                const doc = new jsPDF({ orientation: 'portrait', unit: 'px', format: [tempCanvas.width, tempCanvas.height] });
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'px', format: [tempCanvas.width, Math.max(tempCanvas.height, tempCanvas.width * 297 / 210)] });
                 doc.addImage(tempCanvas.toDataURL("image/png"), 'PNG', 0, 0, tempCanvas.width, tempCanvas.height);
                 doc.save("kruiswoordpuzzel.pdf");
             }
@@ -643,7 +643,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const verborgenWoordOplossing = isOplossing ? `<p>Het verborgen woord is: <strong>${verborgenWoordInput.value}</strong></p>` : `<p>Het verborgen woord is: <strong>${'_ '.repeat(verborgenWoordInput.value.length)}</strong></p>`;
 
             werkbladContainer.innerHTML = `
-                <h2>Verborgen Woord Puzzel</h2>
+                <div class="zt-identity"><span>Naam:</span><span>Datum:</span></div>
+                <h2 style="text-align:center;border-bottom:2px solid #264563;padding-bottom:8px">Het verborgen woord</h2>
                 <p>Vul de omschrijvingen in. Schrijf het woord in het rooster. Welk woord lees je in de gekleurde vakjes?</p>
                 ${omschrijvingenHTML}
                 ${roosterHTML}
@@ -769,7 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 a.click();
             } else if (type === 'pdf') {
                 const { jsPDF } = window.jspdf;
-                const doc = new jsPDF({ orientation: 'portrait', unit: 'px', format: [totalWidth, totalHeight] });
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'px', format: [totalWidth, Math.max(totalHeight, totalWidth * 297 / 210)] });
                 doc.addImage(tempCanvas.toDataURL("image/png"), 'PNG', 0, 0, totalWidth, totalHeight);
                 doc.save("verborgen-woord-puzzel.pdf");
             }
