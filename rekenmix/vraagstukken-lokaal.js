@@ -9,6 +9,12 @@ const LokaleVraag=(()=>{
     Winkel:['In de winkel','potloden'],Circus:['Bij het circus','kaartjes'],Kermis:['Op de kermis','jetons'],
     Sport:['In de sporthal','tennisballen'],Dieren:['In het dierenpark','zakjes voer'],Boerderij:['Op de boerderij','eieren']
   };
+  const enkelvoud={
+    paaseitjes:'paaseitje',kerstballen:'kerstbal',pakjes:'pakje',pepernoten:'pepernoot',
+    tulpen:'tulp',kastanjes:'kastanje',potloden:'potlood',kaartjes:'kaartje',jetons:'jeton',
+    tennisballen:'tennisbal','zakjes voer':'zakje voer',eieren:'ei',stickers:'sticker',
+    kleurpotloden:'kleurpotlood',bonnetjes:'bonnetje',boeken:'boek',knikkers:'knikker',minuten:'minuut'
+  };
   function brug(a,b,min){
     while(a||b){
       if(min?a%10<b%10:a%10+b%10>=10)return true;
@@ -36,8 +42,14 @@ const LokaleVraag=(()=>{
     }
     throw Error('Deze combinatie past niet binnen het bereik. Kies een groter bereik of twee getallen.');
   }
-  function maak(s){
-    const soort=s.berekening.toLowerCase(),naam=kies(['Noor','Mats','Lina','Amir','Jules','Yara','Finn','Aya']);
+  function maak(s,rows=[]){
+    // Verdeel de gekozen soorten ook bij het bijplaatsen van één vraagstuk.
+    const opties=(s.vraagsoorten||[]).map(({type})=>({
+      type,aantal:rows.filter(v=>v.vraagsoort===type).length
+    }));
+    const laagste=Math.min(...opties.map(o=>o.aantal));
+    const keuze=opties.length?kies(opties.filter(o=>o.aantal===laagste)).type:'';
+    const soort=keuze||(s.berekening||'').toLowerCase(),naam=kies(['Noor','Mats','Lina','Amir','Jules','Yara','Finn','Aya']);
     const [plek,dingen]=themas[s.thema.split(' met ')[0]]||(s.thema?['Voor het project “'+s.thema+'”','stickers']:kies([['In de klas','kleurpotloden'],['Op het schoolfeest','bonnetjes'],['In de bib','boeken'],['Op de speelplaats','knikkers']]));
     const drie=s.aantalGetallen==='3'||(s.aantalGetallen==='gemengd'&&Math.random()<.5);
     const winst=soort.startsWith('winst'),geld=soort.startsWith('geld')||winst;
@@ -50,7 +62,8 @@ const LokaleVraag=(()=>{
     const unit=geld?(cent?'cent':'euro'):soort.startsWith('tijd')?'minuten':soort.startsWith('gewicht')?'kg klei':komma?'meter lint':dingen;
     const intro=plek+' ';
     function kaart(vraag,lijnen,antwoord,waarde,steps=lijnen.length){
-      return {vraagstuk:vraag,berekening:lijnen.join('\n'),antwoordzin:antwoord,oplossing:antwoord.replace('________',waarde),stappen:steps};
+      if(waarde==='1'&&enkelvoud[unit])antwoord=antwoord.replace('________ '+unit,'________ '+enkelvoud[unit]);
+      return {vraagsoort:keuze,vraagstuk:vraag,berekening:lijnen.join('\n'),antwoordzin:antwoord,oplossing:antwoord.replace('________',waarde),stappen:steps};
     }
     if(soort.startsWith('percentages')){
       const pct=kies([10,25,50]),stap=100/pct;
@@ -120,18 +133,34 @@ const LokaleVraag=(()=>{
       const verlies=Math.random()<.5;
       return kaart(intro+'verkoopt '+naam+' een pakket. De inkoopprijs is '+(verlies?a:b)+' euro en de verkoopprijs is '+(verlies?b:a)+' euro. Hoeveel winst of verlies maakt '+naam+'?',lijnen,naam+' maakt ________.',uit+' euro '+(verlies?'verlies':'winst'));
     }
-    const bedrag=n=>fmt(n)+' '+unit;
+    const bedrag=n=>fmt(n)+' '+(n===factor?enkelvoud[unit]||unit:unit);
+    if(keuze==='meer'||keuze==='minder'){
+      const wie=c?'Lou':'Sam';
+      const verhaal=intro+'heeft '+naam+' '+bedrag(a)+'. Sam heeft '+bedrag(b)+' '+keuze+' dan '+naam+'. '+
+        (c?'Lou heeft '+bedrag(c)+' '+keuze+' dan Sam. ':'');
+      return kaart(verhaal+'Hoeveel '+unit+' heeft '+wie+'?',lijnen,wie+' heeft ________ '+unit+'.',fmt(totaal));
+    }
+    if(keuze==='aanvullen'){
+      const verhaal=intro+'heeft '+naam+' in totaal '+bedrag(a)+' nodig. '+naam+' heeft al '+bedrag(b)+'. '+
+        (c?'Sam geeft nog '+bedrag(c)+' aan '+naam+'. ':'');
+      return kaart(verhaal+'Hoeveel '+unit+' heeft '+naam+' nog nodig?',lijnen,naam+' heeft nog ________ '+unit+' nodig.',fmt(totaal));
+    }
+    if(keuze==='deel'){
+      const verhaal=intro+'verdeelt '+naam+' '+bedrag(a)+' over '+(c?'drie':'twee')+' dozen. In de eerste doos legt '+naam+' '+bedrag(b)+'. '+
+        (c?'In de tweede doos legt '+naam+' '+bedrag(c)+'. ':'');
+      return kaart(verhaal+'Hoeveel '+unit+' legt '+naam+' in de laatste doos?',lijnen,naam+' legt ________ '+unit+' in de laatste doos.',fmt(totaal));
+    }
     if(verschil)return kaart(intro+'heeft '+naam+' '+bedrag(a)+'. Sam heeft '+bedrag(b)+(c?' en krijgt er nog '+bedrag(c)+' bij':'')+'. Hoeveel '+unit+' heeft '+naam+' meer dan Sam?',lijnen,naam+' heeft ________ '+unit+' meer.',fmt(totaal));
     if(soort.startsWith('tijd')){
       const verhaal=min?naam+' heeft '+bedrag(a)+' tijd. De eerste opdracht duurt '+bedrag(b)+(c?' en de tweede duurt '+bedrag(c):'')+'. Hoeveel minuten blijven er over?':
         'De eerste opdracht duurt '+bedrag(a)+', de tweede '+bedrag(b)+(c?' en de derde '+bedrag(c):'')+'. Hoeveel minuten duurt alles samen?';
       return kaart(intro+'doet '+naam+' mee aan een wedstrijd. '+verhaal,lijnen,min?'Er blijven ________ minuten over.':'Alles samen duurt het ________ minuten.',fmt(totaal));
     }
-    if(!min&&Math.random()<.5){
+    if(!min&&(soort.startsWith('totaal')||(!keuze&&Math.random()<.5))){
       return kaart(intro+'telt '+naam+' '+bedrag(a)+'. Sam telt '+bedrag(b)+(c?' en Lou telt '+bedrag(c):'')+'. Hoeveel '+unit+' tellen ze samen?',lijnen,'Samen tellen ze ________ '+unit+'.',fmt(totaal));
     }
-    const actie=min?(geld?'betaalt':komma||soort.startsWith('gewicht')?'gebruikt':'geeft aan Sam'):'krijgt';
-    const tekst=intro+'heeft '+naam+' '+bedrag(a)+'. '+naam+' '+actie+' '+bedrag(b)+(c?' en daarna nog '+bedrag(c):'')+'. ';
+    const actie=min?(geld?'betaalt':komma||soort.startsWith('gewicht')?'gebruikt':'geeft'):'krijgt';
+    const tekst=intro+'heeft '+naam+' '+bedrag(a)+'. '+naam+' '+actie+' '+bedrag(b)+(c?' en daarna nog '+bedrag(c):'')+(actie==='geeft'?' aan Sam':'')+'. ';
     return kaart(tekst+'Hoeveel '+unit+' heeft '+naam+(min?' nog over?':' nu in totaal?'),lijnen,naam+' heeft '+(min?'nog ':'')+'________ '+unit+'.',fmt(totaal));
   }
   return {maak,brug};

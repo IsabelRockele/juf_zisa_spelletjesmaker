@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rekenbundel Generator — jufzisa.be</title>
   <link rel="stylesheet" href="style.css?v=132">
-  <link rel="stylesheet" href="vraagstukken.css?v=4">
+  <link rel="stylesheet" href="vraagstukken.css?v=vraagsoorten-1">
   <link rel="stylesheet" href="rekentaal.css?v=4">
   <style>
     /* Redeneren & Koppel: 2-koloms grid voor brede sommen */
@@ -2058,15 +2058,52 @@
         <!-- 6. Soort berekening -->
         <div class="vs-acc-blok">
           <div class="vs-acc-header" onclick="vsAccToggle(this)">
-            <span class="vs-acc-label">🧮 Soort berekening</span>
+            <span class="vs-acc-label">🧮 Soort vraagstuk</span>
             <span class="vs-acc-waarde" id="vs-val-berekening" style="color:#aaa;font-style:italic">geen</span>
             <span class="vs-acc-pijl">▼</span>
           </div>
           <div class="vs-acc-body" style="display:none">
-            <div class="vs-thema-chips" style="margin-bottom:6px">
-              <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('totaal berekenen (hoeveel samen)',this);vsSetWaarde('vs-val-berekening','Totaal')">➕ Totaal</button>
-              <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('verschil berekenen: vergelijkende vraag (hoeveel meer of hoeveel minder heeft de ene dan de andere)',this);vsSetWaarde('vs-val-berekening','Verschil')">➖ Verschil</button>
-              <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('rest berekenen: iemand heeft een hoeveelheid, geeft of verliest een deel, de vraag is hoeveel er nog overblijft. De vraagtekst eindigt altijd op een vraag als: Hoeveel blijft er nog over? of Hoeveel heeft hij/zij nog? De antwoordzin vermeldt het resterende aantal.',this);vsSetWaarde('vs-val-berekening','Hoeveel over?')">🔢 Hoeveel over?</button>
+            <div data-vraag-bew="optellen" style="display:block;margin-bottom:8px">
+              <strong>Kies één of meer soorten</strong>
+              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
+                <input type="checkbox" name="vs-vraagsoort" value="totaal" data-label="Samenvoegen · totaal" data-uitleg="Voeg afzonderlijke hoeveelheden samen. Niemand krijgt er iets bij." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
+                <span>Samenvoegen · totaal<small style="display:block;font-weight:400;line-height:1.35">Hoeveel hebben ze samen?</small></span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
+                <input type="checkbox" name="vs-vraagsoort" value="erbij" data-label="Erbij krijgen" data-uitleg="Er komt iets bij de beginhoeveelheid. Vraag naar het nieuwe totaal." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
+                <span>Erbij krijgen<small style="display:block;font-weight:400;line-height:1.35">Hoeveel heeft Aya nu?</small></span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
+                <input type="checkbox" name="vs-vraagsoort" value="meer" data-label="Vergelijken · meer dan" data-uitleg="Geef één hoeveelheid en hoeveel meer de volgende persoon heeft. Vraag naar het grotere aantal." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
+                <span>Vergelijken · meer dan<small style="display:block;font-weight:400;line-height:1.35">Sam heeft er 3 meer dan Aya. Hoeveel heeft Sam?</small></span>
+              </label>
+              <strong>Of kies een andere soort</strong>
+            </div>
+            <div data-vraag-bew="aftrekken" style="display:none;margin-bottom:8px">
+              <strong>Kies één of meer soorten</strong>
+              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
+                <input type="checkbox" name="vs-vraagsoort" value="rest" data-label="Verminderen · hoeveel over?" data-uitleg="Er gaat iets weg. Vraag wat overblijft. Geen vergelijking." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
+                <span>Verminderen · hoeveel over?<small style="display:block;font-weight:400;line-height:1.35">Aya geeft er 3 weg. Hoeveel heeft ze nog over?</small></span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
+                <input type="checkbox" name="vs-vraagsoort" value="verschil" data-label="Vergelijken · verschil bepalen" data-uitleg="Geef beide hoeveelheden. Vraag hoeveel meer of minder de ene heeft dan de andere." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
+                <span>Vergelijken · verschil bepalen<small style="display:block;font-weight:400;line-height:1.35">Hoeveel heeft Aya meer dan Sam?</small></span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
+                <input type="checkbox" name="vs-vraagsoort" value="minder" data-label="Vergelijken · minder dan" data-uitleg="Geef één hoeveelheid en hoeveel minder de volgende persoon heeft. Vraag naar het kleinere aantal." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
+                <span>Vergelijken · minder dan<small style="display:block;font-weight:400;line-height:1.35">Sam heeft er 3 minder dan Aya. Hoeveel heeft Sam?</small></span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
+                <input type="checkbox" name="vs-vraagsoort" value="aanvullen" data-label="Aanvullen" data-uitleg="Geef eerst het doel en daarna wat er al is. Vraag hoeveel nog ontbreekt om het doel te bereiken." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
+                <span>Aanvullen<small style="display:block;font-weight:400;line-height:1.35">Hoeveel heeft Aya nog nodig?</small></span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
+                <input type="checkbox" name="vs-vraagsoort" value="deel" data-label="Ontbrekend deel" data-uitleg="Geef het totaal en de bekende delen. Vraag naar het ontbrekende deel. Niemand geeft iets weg." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
+                <span>Ontbrekend deel<small style="display:block;font-weight:400;line-height:1.35">Hoeveel zitten er in de andere doos?</small></span>
+              </label>
+              <strong>Of kies een andere soort</strong>
+            </div>
+            <div class="vs-thema-chips" style="margin-bottom:6px" onclick="if(event.target.closest('button'))vsResetVraagsoorten()">
               <button type="button" class="vs-thema-chip" id="chip-geld" onclick="vsKiesGeld(this)">💶 Geld</button>
               <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('winst of verlies berekenen met de begrippen inkoopprijs en verkoopprijs',this);vsKiesWinstVerlies(this)">📈 Winst of verlies</button>
               <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('tijd berekenen',this);vsSetWaarde('vs-val-berekening','Tijd')">🕐 Tijd</button>
@@ -2098,7 +2135,7 @@
                 <button type="button" onclick="vsKiesProcentSub('percentages berekenen, kommagetallen zijn toegestaan','Komma mag',this)" style="padding:3px 8px;border-radius:12px;border:1.5px solid #ddd;background:#fff;color:#333;font-size:11px;font-weight:600;cursor:pointer">Komma mag</button>
               </div>
             </div>
-            <input type="text" id="vs-berekening" placeholder="Of typ zelf..." style="width:100%;padding:5px 8px;border:1.5px solid #ddd;border-radius:6px;font-size:12px" oninput="vsSetWaarde('vs-val-berekening',this.value||'geen')"/>
+            <input type="text" id="vs-berekening" placeholder="Of typ zelf..." style="width:100%;padding:5px 8px;border:1.5px solid #ddd;border-radius:6px;font-size:12px" oninput="vsResetVraagsoorten();vsSetWaarde('vs-val-berekening',this.value||'geen')"/>
           </div>
         </div>
 
@@ -2403,8 +2440,8 @@
 <script src="rekenverhalen-data.js?v=rekenverhalen-20261112"></script>
 <script src="rekenverhalen.js?v=rekenverhalen-20261112"></script>
 <script src="preview.js?v=vraagstuk-brug100-1"></script>
-<script src="pdf-engine.js?v=vraagstuk-brug100-1"></script>
-<script src="vraagstukken.js?v=vraagstuk-brug100-1"></script>
+<script src="pdf-engine.js?v=vraagsoorten-1"></script>
+<script src="vraagstukken.js?v=vraagsoorten-1"></script>
 
 <script src="modules/rekentaal.js?v=19"></script>
 
@@ -2635,6 +2672,27 @@ function vsToggleSchema(type){
   var r=document.getElementById('vs-schema-rooster').checked,c=document.getElementById('vs-schema-cijfer').checked;
   vsSetWaarde('vs-val-schema',[r?'Rooster':'',c?'Cijferend':''].filter(Boolean).join(' + ')||'geen');
   if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true);
+}
+function vsResetVraagsoorten(){
+  document.querySelectorAll('[name=vs-vraagsoort]').forEach(input=>input.checked=false);
+}
+function vsToonVraagsoorten(bewerking){
+  document.querySelectorAll('[data-vraag-bew]').forEach(group=>{
+    group.style.display=group.dataset.vraagBew===bewerking?'block':'none';
+    if(group.style.display==='none' && group.querySelector('input:checked')){
+      vsResetVraagsoorten();
+      vsSetWaarde('vs-val-berekening','geen');
+    }
+  });
+}
+function vsKiesVraagsoort(){
+  const input=document.getElementById('vs-berekening');
+  input.value='';
+  input.dataset.eigen='nee';
+  input.closest('.vs-acc-blok').querySelectorAll('.vs-thema-chip').forEach(el=>el.classList.remove('actief'));
+  vsHideAllSub();
+  const labels=Array.from(document.querySelectorAll('[name=vs-vraagsoort]:checked'),el=>el.dataset.label);
+  vsSetWaarde('vs-val-berekening',labels.length>1?labels.length+' soorten':labels[0]||'geen');
 }
 function vsHideAllSub(){['vs-geld-subkeuze','vs-helft-subkeuze','vs-procent-subkeuze'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}
 function vsKiesGeld(el){

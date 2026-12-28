@@ -129,6 +129,9 @@ window.VraagstukkenModule = (() => {
     const leerjaar = document.querySelector('input[name="vs-leerjaar"]:checked')?.value || '2';
     const aantalGetallen = document.querySelector('input[name="vs-aantalgetallen"]:checked')?.value || '2';
     const thema = document.getElementById('vs-thema')?.value.trim() || '';
+    const vraagsoorten = Array.from(document.querySelectorAll('[name=vs-vraagsoort]:checked'))
+      .filter(el => el.closest('[data-vraag-bew]').dataset.vraagBew === bewerking)
+      .map(el => ({type:el.value, uitleg:el.dataset.uitleg}));
     const berekening = document.getElementById('vs-berekening')?.value.trim() || '';
     const schema = [];
     document.querySelectorAll('input[name="vs-schema"]:checked').forEach(el => schema.push(el.value));
@@ -158,7 +161,7 @@ window.VraagstukkenModule = (() => {
     const deelBereik  = document.querySelector('input[name="vs-deel-bereik"]:checked')?.value  || 'tee';
     const deelRest    = document.querySelector('input[name="vs-deel-rest"]:checked')?.value    || 'nee';
 
-    return { bewerking, niveau, brug, leerjaar, aantalGetallen, thema, berekening, schema, antwoordzin, aantalBulk, cijferKolommen, kommaDecimalen, kommaPrefix, tafelsVerm, vermNotatie, vermBereik, tafelsDeel, deelVisie, deelBereik, deelRest };
+    return { bewerking, niveau, brug, leerjaar, aantalGetallen, thema, berekening, vraagsoorten, schema, antwoordzin, aantalBulk, cijferKolommen, kommaDecimalen, kommaPrefix, tafelsVerm, vermNotatie, vermBereik, tafelsDeel, deelVisie, deelBereik, deelRest };
   }
 
   // ── PROMPT BOUWEN ────────────────────────────────────────────
@@ -213,7 +216,10 @@ window.VraagstukkenModule = (() => {
       ? `- Thema: gebruik "${inst.thema}" als context voor het vraagstuk`
       : '- Gebruik een concrete, herkenbare situatie (school, dieren, speelgoed, eten, seizoenen...)';
 
-    const berekeningInstructie = inst.berekening
+    const soorten = inst.vraagsoorten || [];
+    const berekeningInstructie = soorten.length
+      ? '- Soort vraagstuk: ' + soorten[Math.floor(Math.random()*soorten.length)].uitleg
+      : inst.berekening
       ? `- Soort berekening: het vraagstuk moet gaan over "${inst.berekening}"`
       : '';
     const winstVerliesInstructie = inst.berekening?.includes('winst of verlies')
@@ -233,7 +239,7 @@ window.VraagstukkenModule = (() => {
         const [a,b] = inst.brugsom.vraag.match(/\d+/g);
         brugInstructie = `- Maak een vraagstuk met brug van het type ${inst.brugtype}. De leerling moet precies ${inst.brugsom.sleutel} berekenen.
 - Schrijf eerst ${a} en daarna ${b}, elk precies één keer in cijfers. Gebruik geen andere getallen.
-- Begin met ${a} en laat er ${b} ${inst.bewerking === 'optellen' ? 'bijkomen' : 'weggaan'}. Vraag hoeveel er dan zijn. Geef de som en uitkomst niet weg.`;
+- Gebruik de getallen in deze volgorde in de gekozen vraagsituatie. Geef de som en uitkomst niet weg.`;
       } else if (inst.brug === 'zonder') {
         brugInstructie = inst.bewerking === 'optellen'
           ? '- ZONDER BRUG: de som van de eenheden van beide getallen mag NIET groter zijn dan 9. Bv. 35 + 14 is OK (5+4=9), maar 35 + 17 is NIET OK (5+7=12 overschrijdt het tiental).'
@@ -727,6 +733,7 @@ Geef ALLEEN het vraagstuk terug, zonder uitleg, zonder titel, zonder berekening.
 
   // ── BEWERKING CHIP SELECTIE ──────────────────────────────────
   function kiesBewerking(waarde, el) {
+    vsToonVraagsoorten(waarde);
     document.querySelectorAll('.vs-bew-chip').forEach(c => c.classList.remove('geselecteerd'));
     el.classList.add('geselecteerd');
     el.querySelector('input').checked = true;

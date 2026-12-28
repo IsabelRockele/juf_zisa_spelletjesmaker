@@ -5972,8 +5972,12 @@ lijnKort(fx, formY);
     const brugsom = _metAntwoorden && inst.brugsom;
     const antTekst = brugsom ? brugsom.oplossing : (blok.antwoordzin || '').trim();
     const antLabel = brugsom ? 'Oplossing:' : 'Antwoordzin:';
-    const antRegels = antTekst ? doc.splitTextToSize('Antwoordzin:  ' + antTekst, CW - KADER_PAD * 2) : [];
-    const antH = Math.max(ANT_H, antRegels.length * 6 + 4 + (brugsom && antRegels.length > 1 ? 6 : 0));
+    doc.setFont('helvetica', 'bold');
+    const antLabelBreedte = doc.getTextWidth(antLabel + '  ');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(TEKST_FS);
+    const antRegels = antTekst ? doc.splitTextToSize(antTekst, CW - KADER_PAD * 2 - antLabelBreedte) : [];
+    const antH = Math.max(ANT_H, antRegels.length * TEKST_RH + 4);
     const losseBewerkingH = (!metRooster && !metCijfer) ? 14 : 0;
 
     // Totale kaderhoogte
@@ -6249,14 +6253,10 @@ lijnKort(fx, formY);
     doc.text(antLabel, kadX + KADER_PAD, antY + 5);
 
     if (antTekst) {
-      // Deels ingevuld: tekst naast het label
-      const labB = doc.getTextWidth('Antwoordzin:  ');
       doc.setFont('helvetica', 'normal');
+      doc.setFontSize(TEKST_FS);
       doc.setTextColor(30, 30, 50);
-      const antX = kadX + KADER_PAD + labB;
-      const antW = kadW - KADER_PAD * 2 - labB;
-      const antR = doc.splitTextToSize(antTekst, antW);
-      doc.text(brugsom ? antR : antR[0], antX, antY + 5);
+      antRegels.forEach((regel, i) => doc.text(regel, kadX + KADER_PAD + antLabelBreedte, antY + 5 + i * TEKST_RH));
     } else {
       // Lege lijn: volle breedte onder het label
       doc.setDrawColor(80, 80, 80);

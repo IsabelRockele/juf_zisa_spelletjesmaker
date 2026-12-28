@@ -7,6 +7,7 @@ const Vraagstukken=(()=>{
     :host{display:block;color:#233649;font:16px "Segoe UI",sans-serif;overflow-wrap:anywhere}
     .vs-kaart{position:relative;margin:0 0 8px;break-inside:avoid}
     .vs-kaart-tekst{padding-right:20px}
+    .vs-antw-tekst{font-size:14px}
     .vs-bew-lijn.ingevuld,.vs-antw-tekst.ingevuld{color:#087553;font-weight:700;white-space:pre-line}
     .vs-bew-lijn.ingevuld{font-size:13px;margin-bottom:6px;min-height:18px}
     .vs-schema-rechts{min-width:0;flex-shrink:1}
@@ -67,7 +68,7 @@ const Vraagstukken=(()=>{
     while(rows.length<n){
       let item;
       for(let i=0;i<30;i++){
-        item=LokaleVraag.maak(s);
+        item=LokaleVraag.maak(s,rows);
         if(!rows.some(v=>v.vraagstuk===item.vraagstuk))break;
       }
       rows.push(item);
