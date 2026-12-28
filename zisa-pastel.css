@@ -411,7 +411,7 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
  .zt-editor :is(#catalogModal .modal-content,#catalog-modal-overlay .dialog,.zt-catalog) {font-family:ZisaMenu,sans-serif;background:#fff!important;padding:20px!important;border-radius:18px!important;max-width:min(900px,92vw);box-sizing:border-box;max-height:88dvh;overflow:auto}
  .zt-editor :is(#catalogModal,#catalog-modal-overlay) h2 {font:700 21px ZisaRond,sans-serif;color:#233b50}
  .zt-editor .zt-head .zt-mode-back {order:-6}
- html[data-zisa-tool="spelling"] .zt-editor .topbar .terug {display:inline-flex!important}
+ html[data-zisa-tool="spelling"] .zt-editor .topbar .terug:not(.zt-duplicate) {display:inline-flex!important}
  html[data-zisa-tool="spelling"] .zt-editor .topbar #modus-uitleg-knop {background:#f1e7fa!important;color:#694087!important;border-radius:12px!important}
  html[data-zisa-tool="spelling"] .zt-editor .topbar #modus-wisselen {background:#fff0d6!important;color:#765121!important;border-radius:12px!important}
  html[data-zisa-tool="rekenbundel"] .zt-editor header:has(.zt-actions),html[data-zisa-tool="bundel_getallen"] .zt-editor header:has(.zt-actions) {height:auto!important;min-height:60px;padding-block:9px;box-sizing:border-box}
