@@ -6,22 +6,47 @@ let user=null,rows=[],busy=false;
 function cell(row,value){const td=document.createElement('td');td.textContent=value;row.append(td);}
 function visible(){return rows.filter(r=>$('site').value==='all'||r.site===$('site').value);}
 function paint(){
- const data=visible();$('cards').replaceChildren();
+ const data=visible();
+ let pro=document.getElementById('pro-dagtelling');
+if(!pro){pro=document.createElement('section');pro.id='pro-dagtelling';$('cards').before(pro)}
+const proDagen=data.filter(r=>r.site==='pro'&&(r.proStart!=null||r.proKlikken));
+pro.hidden=!proDagen.length;
+pro.replaceChildren();
+if(proDagen.length){
+  const kop=document.createElement('h2'),uitleg=document.createElement('p'),tabel=document.createElement('table');
+  const som=new Map();let totaal=0,kliks=0;
+  for(const rij of proDagen){
+    totaal+=rij.proStart||0;
+    for(const t of Object.values(rij.proKlikken||{})){som.set(t.naam,(som.get(t.naam)||0)+t.aantal);kliks+=t.aantal}
+  }
+  kop.textContent='PRO · '+totaal+' keer geladen · '+kliks+' toolklikken';
+  uitleg.textContent='Elke keer dat iemand het startscherm laadt telt mee, ook bij vernieuwen. Eén leerkracht kan dus meermaals meetellen. De tabellen hieronder met bezoeken en unieke browsers tonen voor PRO alleen de eerdere bezoekmeting.';
+  const rij=tabel.insertRow();for(const naam of ['Tool','Klikken']){const th=document.createElement('th');th.textContent=naam;rij.append(th)}
+  for(const [naam,n] of [...som].sort((a,b)=>b[1]-a[1])){const tr=tabel.insertRow();cell(tr,naam);cell(tr,n)}
+  pro.append(kop,uitleg,tabel);
+  const perDag=document.createElement('details'),label=document.createElement('summary'),dagen=document.createElement('table');
+  label.textContent='PRO per dag';perDag.append(label,dagen);
+  const head=dagen.insertRow();for(const naam of ['Datum','Startscherm geladen','Toolklikken']){const th=document.createElement('th');th.textContent=naam;head.append(th)}
+  for(const d of [...proDagen].sort((a,b)=>b.date.localeCompare(a.date))){
+    const tr=dagen.insertRow();cell(tr,d.date);cell(tr,d.proStart||0);cell(tr,Object.values(d.proKlikken||{}).reduce((n,t)=>n+t.aantal,0));
+  }
+  pro.append(perDag);
+}$('cards').replaceChildren();
  for(const [site,name] of Object.entries(names)){
   if($('site').value!=='all'&&$('site').value!==site)continue;
-  const values=data.filter(r=>r.site===site),card=document.createElement('article');card.className='card';
-  const title=document.createElement('h2');title.textContent=name;card.append(title);
+  const values=data.filter(r=>r.site===site&&(site!=='pro'||r.visits!=null||r.browsers!=null)),card=document.createElement('article');card.className='card';
+  const title=document.createElement('h2');if(site==='pro'&&!values.length)continue;title.textContent=site==='pro'?'PRO · eerdere bezoekmeting':name;card.append(title);
   const number=document.createElement('div');number.className='number';number.textContent=values.length?values.reduce((n,r)=>n+(r.visits||0),0):'—';card.append(number);
   const label=document.createElement('p');label.textContent='bezoeken in deze periode';card.append(label);
   const unique=document.createElement('p');unique.textContent=values.length?values.reduce((n,r)=>n+(r.browsers||0),0)+' unieke browsers per dag opgeteld':'Nog geen metingen';card.append(unique);$('cards').append(card);
  }
  const tools=new Map();for(const row of data)for(const tool of row.tools||[]){const key=row.site+'|'+tool.name;const previous=tools.get(key)||{name:tool.name,site:row.site,opens:0};previous.opens+=tool.opens;tools.set(key,previous);}
- $('tools').replaceChildren();for(const t of [...tools.values()].sort((a,b)=>b.opens-a.opens)){const tr=document.createElement('tr');[t.name,names[t.site],t.opens].forEach(v=>cell(tr,v));$('tools').append(tr);}
+ $('tools').replaceChildren();for(const t of [...tools.values()].sort((a,b)=>b.opens-a.opens)){const tr=document.createElement('tr');[t.name,t.site==='pro'?'PRO · eerder':names[t.site],t.opens].forEach(v=>cell(tr,v));$('tools').append(tr);}
  if(!tools.size){const tr=document.createElement('tr');cell(tr,'Nog geen toolopeningen gemeten.');$('tools').append(tr);}
- $('daily').replaceChildren();for(const r of [...data].sort((a,b)=>b.date.localeCompare(a.date)||a.site.localeCompare(b.site))){const tr=document.createElement('tr');[r.date,names[r.site],r.browsers||0,r.visits||0].forEach(v=>cell(tr,v));$('daily').append(tr);}
+ $('daily').replaceChildren();for(const r of data.filter(r=>r.site!=='pro'||r.visits!=null||r.browsers!=null).sort((a,b)=>b.date.localeCompare(a.date)||a.site.localeCompare(b.site))){const tr=document.createElement('tr');[r.date,r.site==='pro'?'PRO · eerder':names[r.site],r.browsers||0,r.visits||0].forEach(v=>cell(tr,v));$('daily').append(tr);}
 }
 async function load(){if(!user||busy)return;busy=true;$('status').textContent='Cijfers laden…';try{const token=await user.getIdToken();const response=await fetch('https://europe-west1-zisa-spelletjesmaker-pro.cloudfunctions.net/readZisaTraffic?days='+$('days').value,{headers:{Authorization:'Bearer '+token},cache:'no-store'});if(!response.ok)throw Error(response.status===403?'Dit overzicht is alleen voor Isabel.':'Cijfers laden lukt niet. Probeer opnieuw.');rows=(await response.json()).rows;paint();$('content').hidden=false;$('status').textContent='Bijgewerkt om '+new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});}catch(e){$('status').textContent=e.message;}finally{busy=false;}}
 onAuthStateChanged(auth,u=>{user=null;$('content').hidden=true;rows=[];if(!u){$('status').replaceChildren();const a=document.createElement('a');a.href='login_collega.html';a.textContent='Meld aan met je gratis collega-account om je statistieken te bekijken.';$('status').append(a);return;}if(u.email?.toLowerCase()!=='isabel.rockele@bsdelinde.net'){$('status').textContent='Dit overzicht is alleen voor Isabel.';return;}user=u;load();});
 $('days').onchange=load;$('site').onchange=paint;$('refresh').onclick=load;
-$('csv').onclick=()=>{const lines=[['Datum','Omgeving','Unieke browsers per dag','Bezoeken','Tool','Toolopeningen']];for(const r of visible()){lines.push([r.date,names[r.site],r.browsers||0,r.visits||0,'','']);for(const t of r.tools||[])lines.push([r.date,names[r.site],'','',t.name,t.opens]);}const csv='\ufeff'+lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='zisa-statistieken.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('csv').onclick=()=>{const breed=visible().some(r=>r.site==='pro'&&(r.proStart!=null||r.proKlikken));const lines=[['Datum','Omgeving','Unieke browsers per dag','Bezoeken','Tool','Toolopeningen','PRO startscherm geladen','PRO toolklikken']];if(!breed)lines[0].length=6;for(const r of visible()){if(r.site==='pro'&&(r.proStart!=null||r.proKlikken)){lines.push([r.date,'PRO','','','','',r.proStart||0,'']);for(const t of Object.values(r.proKlikken||{}))lines.push([r.date,'PRO','','',t.naam,'','',t.aantal]);if(r.visits==null&&r.browsers==null)continue}lines.push([r.date,r.site==='pro'?'PRO · eerder':names[r.site],r.browsers||0,r.visits||0,'','']);for(const t of r.tools||[])lines.push([r.date,r.site==='pro'?'PRO · eerder':names[r.site],'','',t.name,t.opens]);}const csv='\ufeff'+lines.map(row=>[...row,...Array(lines[0].length-row.length).fill('')].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='zisa-statistieken.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 setInterval(()=>{if(document.visibilityState==='visible')load();},30000);
