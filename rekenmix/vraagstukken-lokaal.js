@@ -84,7 +84,7 @@ const LokaleVraag=(()=>{
       return kaart(intro+'noteert '+naam+' hoeveel bezoekers er elke dag zijn. De aantallen zijn '+reeks.join(', ')+'. Hoeveel bezoekers zijn er gemiddeld per dag?',
         [reeks.join(' + ')+' = '+k*n,k*n+' : '+k+' = '+n],'Er zijn gemiddeld ________ bezoekers per dag.',n);
     }
-    const bewerking=soort.startsWith('totaal')?'optellen':winst||/^(verschil|rest)/.test(soort)?'aftrekken':s.bewerking;
+    const bewerking=keuze?s.bewerking:soort.startsWith('totaal')?'optellen':winst||/^(verschil|rest)/.test(soort)?'aftrekken':s.bewerking;
     if(bewerking==='vermenigvuldigen'||bewerking==='delen'){
       const maal=bewerking==='vermenigvuldigen';
       const tafels=(maal?s.tafelsVerm:s.tafelsDeel).map(Number);
@@ -110,19 +110,84 @@ const LokaleVraag=(()=>{
         }
         const lijnen=[a+' × '+b+' = '+a*b];
         if(extra)lijnen.push(a*b+' + '+extra+' = '+(a*b+extra));
-        return kaart(intro+'krijgen '+a+' '+groep+' elk '+b+' '+eenheid+'. '+(extra?naam+' krijgt daarnaast nog '+extra+' '+eenheid+'. ':'')+'Hoeveel '+eenheid+' zijn dat in totaal?',lijnen,'Dat zijn ________ '+eenheid+'.',a*b+extra);
+        const product=a*b+extra;
+        const verhaal=(tekst,vraag,zin)=>kaart(intro+tekst+' '+vraag,lijnen,zin,product);
+        const meer=extra?' Er komen nog '+extra+' losse '+eenheid+' bij.':'';
+        switch(keuze){
+          case 'rij':
+            return verhaal('liggen er '+a+' rijen van telkens '+b+' '+eenheid+'.'+meer,
+              'Hoeveel '+eenheid+' zijn er in totaal?','Er zijn ________ '+eenheid+'.');
+          case 'herhaal':
+            return verhaal('verzamelt '+naam+' gedurende '+a+' dagen elke dag '+b+' '+eenheid+'.'+
+              (extra?' Daarna verzamelt '+naam+' nog '+extra+' '+eenheid+'.':''),
+              'Hoeveel '+eenheid+' verzamelt '+naam+' in totaal?',naam+' verzamelt ________ '+eenheid+'.');
+          case 'prijs':
+            return verhaal('koopt '+naam+' '+a+' pakketten '+eenheid+' van '+b+' euro per pakket.'+
+              (extra?' De levering kost nog '+extra+' euro.':''),
+              'Hoeveel euro betaalt '+naam+' in totaal?',naam+' betaalt ________ euro.');
+          case 'keer':
+            return verhaal('heeft '+naam+' '+a+' '+eenheid+'. Sam heeft '+b+' keer zoveel '+eenheid+' als '+naam+'.'+
+              (extra?' Daarna krijgt Sam nog '+extra+' '+eenheid+' bij.':''),
+              'Hoeveel '+eenheid+' heeft Sam nu?','Sam heeft ________ '+eenheid+'.');
+          case 'combi':
+            return verhaal('kiest '+naam+' een prent van '+eenheid+' en een kader. Er zijn '+a+' verschillende prenten en '+b+' verschillende kaders.'+
+              (extra?' Daarnaast zijn er '+extra+' unieke kant-en-klare ontwerpen.':''),
+              'Uit hoeveel verschillende ontwerpen kan '+naam+' kiezen?',naam+' kan kiezen uit ________ ontwerpen.');
+          case 'oppervlak':
+            return verhaal('is een rechthoekig terrein '+a+' m lang en '+b+' m breed.'+
+              (extra?' Er komt een stuk grond van '+extra+' m² bij.':''),
+              'Hoeveel vierkante meter is het terrein in totaal?','De oppervlakte is ________ m².');
+          default:
+            return verhaal('krijgen '+a+' groepen elk '+b+' '+eenheid+'.'+meer,
+              'Hoeveel '+eenheid+' zijn dat in totaal?','Dat zijn ________ '+eenheid+'.');
+        }
       }
       const [laag,hoog,twee]={tee:[10,99],htee:[100,999],dhtee:[1000,9999],tete:[10,99,true],htete:[100,999,true]}[s.deelBereik];
-      const b=twee?getal(11,hoog===99?33:39):tafel,r=s.deelRest==='ja'?getal(1,b-1):0;
-      const q=getal(Math.max(2,Math.ceil((laag-r)/b)),Math.floor((hoog-r)/b)),a=q*b+r;
-      const verdelen=s.deelVisie==='verdelen',lijnen=[];
+      const b=twee?getal(11,hoog===99?30:39):tafel,r=s.deelRest==='ja'?getal(1,b-1):0;
+      const q=getal(Math.max(2,Math.ceil((laag-r)/b)),Math.floor((hoog-r-extra)/b)),a=q*b+r;
+      const lijnen=[];
       if(extra)lijnen.push((a+extra)+' − '+extra+' = '+a);
       lijnen.push(a+' : '+b+' = '+q+(r?' rest '+r:''));
-      const vraag=intro+'heeft '+naam+' '+(a+extra)+' '+eenheid+'. '+(extra?'Daarvan gaan er '+extra+' opzij. ':'')+
-        (verdelen?'Verdeel dit eerlijk over '+b+' '+groep+'. Hoeveel '+eenheid+' krijgt elke groep?':'Per groep zijn er '+b+' '+eenheid+' nodig. Hoeveel volledige groepen kun je maken?')+(r?' Hoeveel blijft er over?':'');
-      const item=kaart(vraag,lijnen,(verdelen?'Per groep zijn er ________ '+eenheid+'.':'Er zijn ________ volledige groepen.')+(r?' Er blijft ________ over.':''),q);
-      item.oplossing=item.oplossing.replace('________',r);
-      return item;
+      const voorraad='heeft '+naam+' '+(a+extra)+' '+eenheid+'. '+(extra?naam+' legt er '+extra+' opzij. ':'');
+      const verhaal=(tekst,zin,uit=q)=>kaart(intro+tekst,lijnen,zin,uit);
+      const soortDeel=keuze||(s.deelVisie==='aftrekking'?'groepjes':'verdelen');
+      switch(soortDeel){
+        case 'stuk':
+          return verhaal('betaalt '+naam+' '+(a+extra)+' euro voor '+b+' gelijke pakketten '+eenheid+
+            (extra?' inclusief '+extra+' euro leveringskosten':'')+'. Hoeveel euro kost één pakket zonder levering?',
+            'Een pakket kost ________ euro.');
+        case 'een':
+          return verhaal('verzamelt '+naam+' '+(a+extra)+' '+eenheid+'. '+(extra?'Daarvan zijn er '+extra+' beschadigd. ':'')+
+            naam+' gebruikt '+(extra?'de overige':'alle')+' '+eenheid+' in '+b+' dagen, elke dag evenveel. Hoeveel '+eenheid+' gebruikt '+naam+' per dag?',
+            naam+' gebruikt ________ '+eenheid+' per dag.');
+        case 'factor':
+          return verhaal(voorraad+'Sam heeft '+b+' '+eenheid+'. Hoeveel keer zoveel '+eenheid+' heeft '+naam+(extra?' nog over':'')+' als Sam?',
+            naam+' heeft ________ keer zoveel '+eenheid+' als Sam.');
+        case 'kleiner':
+          return verhaal(voorraad+(extra?'Wat overblijft':'Dat')+' is '+b+' keer zoveel als Sam heeft. Hoeveel '+eenheid+' heeft Sam?',
+            'Sam heeft ________ '+eenheid+'.');
+        case 'breuk': {
+          const noemer=['','','de helft','een derde','een vierde','een vijfde','een zesde','een zevende','een achtste','een negende','een tiende'][b]||'1/'+b;
+          return verhaal(voorraad+naam+' geeft '+noemer+' van '+(extra?'de resterende':'de')+' '+eenheid+' aan Sam. Hoeveel '+eenheid+' krijgt Sam?',
+            'Sam krijgt ________ '+eenheid+'.');
+        }
+        case 'extraGroep':
+          lijnen.push(q+' + 1 = '+(q+1));
+          return verhaal(voorraad+'In elke doos passen maximaal '+b+' '+eenheid+'. Hoeveel dozen zijn er minstens nodig om '+(extra?'de overige':'alle')+' '+eenheid+' in te pakken?',
+            'Er zijn minstens ________ dozen nodig.',q+1);
+        case 'volledig':
+          return verhaal(voorraad+'In elke doos gaan '+b+' '+eenheid+'. Hoeveel dozen kan '+naam+(extra?' met de overige '+eenheid:'')+' volledig vullen?',
+            naam+' kan ________ dozen volledig vullen.');
+        default: {
+          const groepen=soortDeel==='groepjes';
+          const vraag=groepen?'In elk zakje gaan '+b+' '+eenheid+'. Hoeveel zakjes kan '+naam+' volledig vullen?':
+            naam+' verdeelt '+(extra?'de overige':'de')+' '+eenheid+' eerlijk over '+b+' kinderen. Hoeveel '+eenheid+' krijgt elk kind?';
+          const zin=groepen?naam+' kan ________ zakjes vullen.':'Elk kind krijgt ________ '+eenheid+'.';
+          const item=verhaal(voorraad+vraag+(r?' Hoeveel blijven er over?':''),zin+(r?' Er blijven er ________ over.':''));
+          if(r)item.oplossing=item.oplossing.replace('________',r).replace('Er blijven er 1 over.', 'Er blijft er 1 over.');
+          return item;
+        }
+      }
     }
     const min=bewerking==='aftrekken',verschil=soort.startsWith('verschil');
     const [a,b,c]=sommen(s,grens,drie&&!winst?3:2,min,!!decimalen);

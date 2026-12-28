@@ -130,7 +130,10 @@ window.VraagstukkenModule = (() => {
     const aantalGetallen = document.querySelector('input[name="vs-aantalgetallen"]:checked')?.value || '2';
     const thema = document.getElementById('vs-thema')?.value.trim() || '';
     const vraagsoorten = Array.from(document.querySelectorAll('[name=vs-vraagsoort]:checked'))
-      .filter(el => el.closest('[data-vraag-bew]').dataset.vraagBew === bewerking)
+      .filter(el => {
+        const groep=el.closest('[data-vraag-bew]');
+        return groep.dataset.vraagBew===bewerking && groep.style.display!=='none';
+      })
       .map(el => ({type:el.value, uitleg:el.dataset.uitleg}));
     const berekening = document.getElementById('vs-berekening')?.value.trim() || '';
     const schema = [];
@@ -161,6 +164,8 @@ window.VraagstukkenModule = (() => {
     const deelBereik  = document.querySelector('input[name="vs-deel-bereik"]:checked')?.value  || 'tee';
     const deelRest    = document.querySelector('input[name="vs-deel-rest"]:checked')?.value    || 'nee';
 
+    if(vermBereik.endsWith('xte'))tafelsVerm.length=0;
+    if(deelBereik.endsWith('te'))tafelsDeel.length=0;
     return { bewerking, niveau, brug, leerjaar, aantalGetallen, thema, berekening, vraagsoorten, schema, antwoordzin, aantalBulk, cijferKolommen, kommaDecimalen, kommaPrefix, tafelsVerm, vermNotatie, vermBereik, tafelsDeel, deelVisie, deelBereik, deelRest };
   }
 
@@ -206,7 +211,9 @@ window.VraagstukkenModule = (() => {
       '4': '4e leerjaar (9-10 jaar)'
     }[inst.leerjaar] || '2e leerjaar (7-8 jaar)';
 
-    const aantalGetallenLabel = inst.brugsom ? 'exact 2 getallen' : {
+    const aantalGetallenLabel = ['delen','vermenigvuldigen'].includes(inst.bewerking)
+      ? ({'2':'Gebruik precies twee getallen.', '3':'Gebruik precies drie getallen en een extra tussenstap die bij de vraag past.',gemengd:'Gebruik twee of drie getallen.'}[inst.aantalGetallen])
+      : inst.brugsom ? 'exact 2 getallen' : {
       '2': 'gebruik exact 2 getallen in de bewerking (bv. 12 + 5)',
       '3': 'gebruik exact 3 getallen in de bewerking (bv. 12 + 5 + 3)',
       'gemengd': 'gebruik 2 of 3 getallen, eventueel met gemengde bewerkingen (bv. 12 + 5 - 3)'
@@ -217,8 +224,9 @@ window.VraagstukkenModule = (() => {
       : '- Gebruik een concrete, herkenbare situatie (school, dieren, speelgoed, eten, seizoenen...)';
 
     const soorten = inst.vraagsoorten || [];
-    const berekeningInstructie = soorten.length
-      ? '- Soort vraagstuk: ' + soorten[Math.floor(Math.random()*soorten.length)].uitleg
+    const soort = soorten[Math.floor(Math.random()*soorten.length)];
+    const berekeningInstructie = soort
+      ? '- Soort vraagstuk: ' + soort.uitleg
       : inst.berekening
       ? `- Soort berekening: het vraagstuk moet gaan over "${inst.berekening}"`
       : '';
@@ -253,10 +261,10 @@ window.VraagstukkenModule = (() => {
     // Tafels / notatie / bereik voor vermenigvuldigen
     let vermInstructie = '';
     if (inst.bewerking === 'vermenigvuldigen') {
-      const tafels = inst.tafelsVerm && inst.tafelsVerm.length > 0
+      const tafels = inst.vermBereik?.endsWith('xte') ? '' : inst.tafelsVerm && inst.tafelsVerm.length > 0
         ? `Gebruik enkel de tafels van: ${inst.tafelsVerm.join(', ')}. Geen andere tafels.`
         : 'Gebruik tafels naar keuze.';
-      const notatie = inst.vermNotatie === 'achteraan'
+      const notatie = inst.vermBereik !== 'exe' ? '' : inst.vermNotatie === 'achteraan'
         ? 'Schrijf de som als: getal × tafel (bv. 3 × 2, waarbij 2 de tafel is).'
         : 'Schrijf de som als: tafel × getal (bv. 2 × 3, waarbij 2 de tafel is).';
       const bereik = {
@@ -281,7 +289,7 @@ window.VraagstukkenModule = (() => {
     // Tafels / deelvisie / notatie voor delen
     let deelInstructie = '';
     if (inst.bewerking === 'delen') {
-      const tafels = inst.tafelsDeel && inst.tafelsDeel.length > 0
+      const tafels = inst.deelBereik?.endsWith('te') ? '' : inst.tafelsDeel && inst.tafelsDeel.length > 0
         ? `Gebruik enkel de deeltafels van: ${inst.tafelsDeel.join(', ')}. Geen andere tafels.`
         : 'Gebruik deeltafels naar keuze.';
       const bereikLabel = {
@@ -291,7 +299,7 @@ window.VraagstukkenModule = (() => {
         'tete':  'Het DEELTAL moet een twee-cijferig getal zijn (TE, bv. 84). De DELER is een twee-cijferig getal (TE, bv. 12). Voorbeeld: 84 ÷ 12.',
         'htete': 'Het DEELTAL moet een drie-cijferig getal zijn (HTE, bv. 846). De DELER is een twee-cijferig getal (TE, bv. 25). Voorbeeld: 846 ÷ 25.',
       }[inst.deelBereik] || 'Het deeltal is een twee-cijferig getal, de deler een enkelvoudig getal.';
-      const visie = inst.deelVisie === 'aftrekking'
+      const visie = soort ? '' : inst.deelVisie === 'aftrekking'
         ? 'Deelvisie: HERHAALDE AFTREKKING. Het kind verdeelt door herhaaldelijk af te trekken. Stel de situatie zo voor dat gevraagd wordt HOEVEEL GROEPJES je kan maken (bv. "Je hebt 10 snoepjes en stopt ze per 2 in een zakje — hoeveel zakjes?"). De antwoordzin vraagt naar het aantal groepjes.'
         : 'Deelvisie: EERLIJK VERDELEN. Deel een hoeveelheid eerlijk over een aantal groepen. Stel de situatie zo voor dat gevraagd wordt HOEVEEL ER PER GROEP is (bv. "Verdeel 10 snoepjes eerlijk over 2 zakjes — hoeveel per zakje?"). De antwoordzin vraagt naar het aantal per groep.';
       const notatie = 'Schrijf de deling als: deeltal : deler (bv. 10 : 2).';
@@ -301,7 +309,9 @@ window.VraagstukkenModule = (() => {
       deelInstructie = `- Delen: ${bereikLabel} ${tafels} ${restLabel} ${visie} ${notatie}`;
     }
 
-    const antwoordzinInstructie = inst.antwoordzin === 'deels'
+    const antwoordzinInstructie = inst.antwoordzin === 'deels' && soort?.type==='restwaarde'
+      ? 'Geef de vraagtekst, daarna op een aparte regel --- en vervolgens een antwoordzin met twee invulplaatsen, één voor het quotiënt en één voor de rest.'
+      : inst.antwoordzin === 'deels'
       ? `Geef je antwoord in dit exacte formaat, met "---" als scheiding:
 [vraagstuk tekst, elke zin op nieuwe regel]
 ---

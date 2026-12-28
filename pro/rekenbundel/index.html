@@ -1928,15 +1928,15 @@
             <div id="vs-sub-verm" style="display:none;border-top:1px solid #e0e8f5;padding-top:10px">
               <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Welke tafels zijn al gekend?</div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px" id="vs-tafels-verm">
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="2" style="display:none">×2</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="3" style="display:none">×3</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="4" style="display:none">×4</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="5" style="display:none">×5</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="6" style="display:none">×6</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="7" style="display:none">×7</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="8" style="display:none">×8</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="9" style="display:none">×9</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="10" style="display:none">×10</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="2" style="display:none">×2</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="3" style="display:none">×3</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="4" style="display:none">×4</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="5" style="display:none">×5</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="6" style="display:none">×6</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="7" style="display:none">×7</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="8" style="display:none">×8</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="9" style="display:none">×9</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="10" style="display:none">×10</label>
               </div>
               <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Notatie</div>
               <div class="radio-groep" style="margin-bottom:10px">
@@ -1962,36 +1962,28 @@
             <div id="vs-sub-deel" style="display:none;border-top:1px solid #e0e8f5;padding-top:10px">
               <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Getalbereik</div>
               <div class="radio-groep" style="margin-bottom:10px">
-                <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-deel-bereik','tee',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="tee" checked>TE÷E (84÷4)</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','htee',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="htee">HTE÷E (846÷4)</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','dhtee',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="dhtee">DHTE÷E (8046÷4)</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','tete',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="tete">TE÷TE (84÷12)</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','htete',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="htete">HTE÷TE (846÷25)</label>
+                <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-deel-bereik','tee',this);vsUpdateNiveauZichtbaarheid();if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="tee" checked>TE÷E (84÷4)</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','htee',this);vsUpdateNiveauZichtbaarheid();if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="htee">HTE÷E (846÷4)</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','dhtee',this);vsUpdateNiveauZichtbaarheid();if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="dhtee">DHTE÷E (8046÷4)</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','tete',this);vsUpdateNiveauZichtbaarheid();if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="tete">TE÷TE (84÷12)</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','htete',this);vsUpdateNiveauZichtbaarheid();if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="htete">HTE÷TE (846÷25)</label>
               </div>
               <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Welke deeltafels zijn al gekend?</div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px" id="vs-tafels-deel">
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="2" style="display:none">÷2</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="3" style="display:none">÷3</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="4" style="display:none">÷4</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="5" style="display:none">÷5</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="6" style="display:none">÷6</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="7" style="display:none">÷7</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="8" style="display:none">÷8</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="9" style="display:none">÷9</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="10" style="display:none">÷10</label>
-              </div>
-              <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Deelvisie</div>
-              <div class="radio-groep" style="margin-bottom:6px">
-                <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-deel-visie','verdelen',this)"><input type="radio" name="vs-deel-visie" value="verdelen" checked>Eerlijk verdelen</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-visie','aftrekking',this)"><input type="radio" name="vs-deel-visie" value="aftrekking">Herhaalde aftrekking</label>
-              </div>
-              <div id="vs-deel-uitleg" style="font-size:11px;color:#666;padding:5px 8px;background:#f5f5f5;border-radius:5px;margin-bottom:8px">
-                <span id="vs-deel-uitleg-tekst">Bv: verdeel 10 snoepjes eerlijk over 2 zakjes — hoeveel per zakje?</span>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="2" style="display:none">÷2</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="3" style="display:none">÷3</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="4" style="display:none">÷4</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="5" style="display:none">÷5</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="6" style="display:none">÷6</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="7" style="display:none">÷7</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="8" style="display:none">÷8</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="9" style="display:none">÷9</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="10" style="display:none">÷10</label>
               </div>
               <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Rest</div>
               <div class="radio-groep" style="margin-bottom:8px">
-                <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-deel-rest','nee',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-rest" value="nee" checked>Geen rest</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-rest','ja',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-rest" value="ja">Rest toegestaan (R = ___)</label>
+                <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-deel-rest','nee',this);this.querySelector('input').checked=true;vsToonVraagsoorten('delen');if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-rest" value="nee" checked>Geen rest</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-rest','ja',this);this.querySelector('input').checked=true;vsToonVraagsoorten('delen');if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-rest" value="ja">Met rest</label>
               </div>
               <div>
                 <button type="button" onclick="vsAccSluit(this)" style="padding:5px 14px;background:#1565c0;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">✓ Klaar</button>
@@ -2116,46 +2108,75 @@
             <span class="vs-acc-pijl">▼</span>
           </div>
           <div class="vs-acc-body" style="display:none">
-            <div data-vraag-bew="optellen" style="display:block;margin-bottom:8px">
-              <strong>Kies één of meer soorten</strong>
-              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
-                <input type="checkbox" name="vs-vraagsoort" value="totaal" data-label="Samenvoegen · totaal" data-uitleg="Voeg afzonderlijke hoeveelheden samen. Niemand krijgt er iets bij." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
-                <span>Samenvoegen · totaal<small style="display:block;font-weight:400;line-height:1.35">Hoeveel hebben ze samen?</small></span>
-              </label>
-              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
-                <input type="checkbox" name="vs-vraagsoort" value="erbij" data-label="Erbij krijgen" data-uitleg="Er komt iets bij de beginhoeveelheid. Vraag naar het nieuwe totaal." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
-                <span>Erbij krijgen<small style="display:block;font-weight:400;line-height:1.35">Hoeveel heeft Aya nu?</small></span>
-              </label>
-              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
-                <input type="checkbox" name="vs-vraagsoort" value="meer" data-label="Vergelijken · meer dan" data-uitleg="Geef één hoeveelheid en hoeveel meer de volgende persoon heeft. Vraag naar het grotere aantal." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
-                <span>Vergelijken · meer dan<small style="display:block;font-weight:400;line-height:1.35">Sam heeft er 3 meer dan Aya. Hoeveel heeft Sam?</small></span>
-              </label>
-              <strong>Of kies een andere soort</strong>
+            <style>
+              #vs-soorten{font:13px/1.35 "Segoe UI",sans-serif;color:#193e50;margin-bottom:9px}
+              #vs-soorten details{padding:0;margin:6px 0}
+              #vs-soorten summary{cursor:pointer;font-weight:700;color:#65411e;padding:7px 10px;border-radius:9px;background:repeating-linear-gradient(2deg,#ffffff24 0 1px,transparent 1px 5px),linear-gradient(100deg,#ffe4b2,#f8cc85)}
+              #vs-soorten summary::marker{color:#08796b}
+              #vs-soorten .verdieping summary::marker{color:#ad520a}
+              #vs-soorten details:has(input:checked) summary::after{content:"✓";float:right;color:#02644f}
+              #vs-soorten label{display:flex;align-items:flex-start;gap:8px;cursor:pointer;padding:6px 7px;border-radius:8px;font-weight:600;margin:2px 0}
+              #vs-soorten label:has(:checked){background:#e2f5eb;box-shadow:inset 0 0 0 1px #8acdb6}
+              #vs-soorten input{width:15px;height:15px;flex:none;margin:2px 0 0;accent-color:#057b70}
+              #vs-soorten small{display:block;color:#50697c;font-size:12px;font-weight:400;margin-top:1px}
+            </style>
+            <div id="vs-soorten">
+              Kies één of meer soorten.
+              <div data-vraag-bew="optellen" data-rest="nee" style="display:block">
+                <details open><summary>Basisvraagstukken</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="totaal" data-label="Samenvoegen · totaal" data-uitleg="Voeg afzonderlijke hoeveelheden samen. Niemand krijgt er iets bij." onchange="vsKiesVraagsoort()"><span>Samenvoegen · totaal<small>Hoeveel hebben ze samen?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="erbij" data-label="Erbij krijgen" data-uitleg="Er komt iets bij de beginhoeveelheid. Vraag naar het nieuwe totaal." onchange="vsKiesVraagsoort()"><span>Erbij krijgen<small>Hoeveel heeft Aya nu?</small></span></label>
+                </details>
+                <details class="verdieping"><summary>Verdieping</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="meer" data-label="Vergelijken · meer dan" data-uitleg="Geef één hoeveelheid en hoeveel meer de volgende persoon heeft. Vraag naar het grotere aantal." onchange="vsKiesVraagsoort()"><span>Vergelijken · meer dan<small>Sam heeft er 3 meer dan Aya. Hoeveel heeft Sam?</small></span></label>
+                </details>
+              </div>
+              <div data-vraag-bew="aftrekken" data-rest="nee" style="display:none">
+                <details open><summary>Basisvraagstukken</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="rest" data-label="Verminderen · hoeveel over?" data-uitleg="Er gaat iets weg. Vraag wat overblijft. Geen vergelijking." onchange="vsKiesVraagsoort()"><span>Verminderen · hoeveel over?<small>Aya geeft er 3 weg. Hoeveel heeft ze nog over?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="aanvullen" data-label="Aanvullen" data-uitleg="Geef eerst het doel en daarna wat er al is. Vraag hoeveel nog ontbreekt om het doel te bereiken." onchange="vsKiesVraagsoort()"><span>Aanvullen<small>Hoeveel heeft Aya nog nodig?</small></span></label>
+                </details>
+                <details class="verdieping"><summary>Verdieping</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="verschil" data-label="Vergelijken · verschil bepalen" data-uitleg="Geef beide hoeveelheden. Vraag hoeveel meer of minder de ene heeft dan de andere." onchange="vsKiesVraagsoort()"><span>Vergelijken · verschil bepalen<small>Hoeveel heeft Aya meer dan Sam?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="minder" data-label="Vergelijken · minder dan" data-uitleg="Geef één hoeveelheid en hoeveel minder de volgende persoon heeft. Vraag naar het kleinere aantal." onchange="vsKiesVraagsoort()"><span>Vergelijken · minder dan<small>Sam heeft er 3 minder dan Aya. Hoeveel heeft Sam?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="deel" data-label="Ontbrekend deel" data-uitleg="Geef het totaal en de bekende delen. Vraag naar het ontbrekende deel. Niemand geeft iets weg." onchange="vsKiesVraagsoort()"><span>Ontbrekend deel<small>Hoeveel zitten er in de andere doos?</small></span></label>
+                </details>
+              </div>
+              <div data-vraag-bew="vermenigvuldigen" data-rest="nee" style="display:none">
+                <details open><summary>Basisvraagstukken</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="groep" data-label="Gelijke groepjes" data-uitleg="Geef het aantal groepen en de hoeveelheid per groep. Vraag het totaal." onchange="vsKiesVraagsoort()"><span>Gelijke groepjes<small>4 dozen met elk 6 boeken. Hoeveel boeken samen?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="rij" data-label="Rijen en kolommen" data-uitleg="Vraag het totale aantal voorwerpen in gelijke rijen." onchange="vsKiesVraagsoort()"><span>Rijen en kolommen<small>5 rijen van 4 stoelen. Hoeveel stoelen zijn er?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="herhaal" data-label="Herhaalde hoeveelheden" data-uitleg="Geef het aantal periodes en een vaste hoeveelheid per periode. Vraag het totaal." onchange="vsKiesVraagsoort()"><span>Herhaalde hoeveelheden<small>Elke dag 5 bladzijden. Hoeveel in 4 dagen?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="prijs" data-label="Prijs berekenen" data-uitleg="Geef aantal stuks en prijs per stuk. Vraag de totale prijs in euro." onchange="vsKiesVraagsoort()"><span>Prijs berekenen<small>4 schriften van 3 euro. Hoeveel kosten ze samen?</small></span></label>
+                </details>
+                <details class="verdieping"><summary>Verdieping</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="keer" data-label="Vergelijken · zoveel keer zoveel" data-uitleg="Geef het kleinere aantal en de factor. Vraag naar het grotere aantal." onchange="vsKiesVraagsoort()"><span>Vergelijken · zoveel keer zoveel<small>Noor heeft 5 knikkers. Sam heeft er 3 keer zoveel. Hoeveel heeft Sam?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="combi" data-label="Combinaties maken" data-uitleg="Combineer elke optie uit de eerste reeks met elke optie uit de tweede. Vraag hoeveel verschillende combinaties er zijn." onchange="vsKiesVraagsoort()"><span>Combinaties maken<small>Hoeveel outfits met 3 broeken en 4 T-shirts?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="oppervlak" data-label="Oppervlakte berekenen" data-uitleg="Geef lengte en breedte van een rechthoek in meter. Vraag de oppervlakte in vierkante meter." onchange="vsKiesVraagsoort()"><span>Oppervlakte berekenen<small>Hoe groot is een rechthoekige tuin van 5 m bij 8 m?</small></span></label>
+                </details>
+              </div>
+              <div data-vraag-bew="delen" data-rest="nee" style="display:none">
+                <details open><summary>Basisvraagstukken</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="verdelen" data-label="Eerlijk verdelen" data-uitleg="Verdeel eerlijk over een gegeven aantal groepen. Vraag hoeveel elke groep krijgt." onchange="vsKiesVraagsoort()"><span>Eerlijk verdelen<small>24 snoepjes voor 6 kinderen. Hoeveel krijgt elk kind?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="groepjes" data-label="Groepjes maken" data-uitleg="Geef de groepsgrootte. Vraag hoeveel groepjes je maakt door herhaalde aftrekking." onchange="vsKiesVraagsoort()"><span>Groepjes maken<small>24 snoepjes, 6 per zakje. Hoeveel zakjes vul je?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="stuk" data-label="Prijs per stuk" data-uitleg="Geef de totale prijs in euro en het aantal gelijke artikelen. Vraag de prijs per stuk." onchange="vsKiesVraagsoort()"><span>Prijs per stuk<small>5 schriften kosten 15 euro. Wat kost één schrift?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="een" data-label="Terugrekenen naar één" data-uitleg="Geef het totaal over een aantal periodes met telkens dezelfde hoeveelheid. Vraag de hoeveelheid per periode." onchange="vsKiesVraagsoort()"><span>Terugrekenen naar één<small>32 bladzijden in 4 dagen, elke dag evenveel. Hoeveel per dag?</small></span></label>
+                </details>
+                <details class="verdieping"><summary>Verdieping</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="factor" data-label="Vergelijken · hoeveel keer zoveel?" data-uitleg="Geef beide aantallen. Vraag hoeveel keer zoveel de ene heeft als de andere." onchange="vsKiesVraagsoort()"><span>Vergelijken · hoeveel keer zoveel?<small>Noor heeft 24 knikkers en Sam 6. Hoeveel keer zoveel heeft Noor?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="kleiner" data-label="Vergelijken · kleinere hoeveelheid zoeken" data-uitleg="Geef het grotere aantal en hoeveel keer zoveel dat is als het kleinere. Vraag naar het kleinere aantal." onchange="vsKiesVraagsoort()"><span>Vergelijken · kleinere hoeveelheid zoeken<small>Noor heeft 24 knikkers, 3 keer zoveel als Sam. Hoeveel heeft Sam?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="breuk" data-label="Een deel van een hoeveelheid" data-uitleg="Vraag een stambreuk van een aantal. De deler is de noemer. Schrijf de breuk in woorden waar mogelijk." onchange="vsKiesVraagsoort()"><span>Een deel van een hoeveelheid<small>Hoeveel is een vierde van 24 knikkers?</small></span></label>
+                </details>
+              </div>
+              <div data-vraag-bew="delen" data-rest="ja" style="display:none">
+                <details open><summary>Betekenis van de rest</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="restwaarde" data-label="Rest bepalen" data-uitleg="Laat eerlijk verdelen en vraag zowel het aantal per persoon als de rest. Voor een deels ingevulde antwoordzin zijn twee invulplaatsen nodig." onchange="vsKiesVraagsoort()"><span>Rest bepalen<small>26 snoepjes voor 4 kinderen. Hoeveel per kind en hoeveel over?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="volledig" data-label="Alleen volledige groepjes" data-uitleg="Vraag uitsluitend het aantal volledige groepen. De rest telt niet mee." onchange="vsKiesVraagsoort()"><span>Alleen volledige groepjes<small>26 bloemen, 4 per boeket. Hoeveel volle boeketten?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="extraGroep" data-label="Een extra groep nodig" data-uitleg="Alles moet mee. Vraag het minimumaantal groepen, dus het quotiënt verhoogd met één. Vraag niet hoeveel overblijft." onchange="vsKiesVraagsoort()"><span>Een extra groep nodig<small>26 kinderen, 4 per auto. Hoeveel auto’s zijn er minstens nodig?</small></span></label>
+                </details>
+              </div>
             </div>
-            <div data-vraag-bew="aftrekken" style="display:none;margin-bottom:8px">
-              <strong>Kies één of meer soorten</strong>
-              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
-                <input type="checkbox" name="vs-vraagsoort" value="rest" data-label="Verminderen · hoeveel over?" data-uitleg="Er gaat iets weg. Vraag wat overblijft. Geen vergelijking." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
-                <span>Verminderen · hoeveel over?<small style="display:block;font-weight:400;line-height:1.35">Aya geeft er 3 weg. Hoeveel heeft ze nog over?</small></span>
-              </label>
-              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
-                <input type="checkbox" name="vs-vraagsoort" value="verschil" data-label="Vergelijken · verschil bepalen" data-uitleg="Geef beide hoeveelheden. Vraag hoeveel meer of minder de ene heeft dan de andere." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
-                <span>Vergelijken · verschil bepalen<small style="display:block;font-weight:400;line-height:1.35">Hoeveel heeft Aya meer dan Sam?</small></span>
-              </label>
-              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
-                <input type="checkbox" name="vs-vraagsoort" value="minder" data-label="Vergelijken · minder dan" data-uitleg="Geef één hoeveelheid en hoeveel minder de volgende persoon heeft. Vraag naar het kleinere aantal." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
-                <span>Vergelijken · minder dan<small style="display:block;font-weight:400;line-height:1.35">Sam heeft er 3 minder dan Aya. Hoeveel heeft Sam?</small></span>
-              </label>
-              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
-                <input type="checkbox" name="vs-vraagsoort" value="aanvullen" data-label="Aanvullen" data-uitleg="Geef eerst het doel en daarna wat er al is. Vraag hoeveel nog ontbreekt om het doel te bereiken." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
-                <span>Aanvullen<small style="display:block;font-weight:400;line-height:1.35">Hoeveel heeft Aya nog nodig?</small></span>
-              </label>
-              <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin:7px 0">
-                <input type="checkbox" name="vs-vraagsoort" value="deel" data-label="Ontbrekend deel" data-uitleg="Geef het totaal en de bekende delen. Vraag naar het ontbrekende deel. Niemand geeft iets weg." onchange="vsKiesVraagsoort()" style="width:auto;flex:none">
-                <span>Ontbrekend deel<small style="display:block;font-weight:400;line-height:1.35">Hoeveel zitten er in de andere doos?</small></span>
-              </label>
-              <strong>Of kies een andere soort</strong>
-            </div>
+            <strong>Of kies een andere soort</strong>
             <div class="vs-thema-chips" style="margin-bottom:6px" onclick="if(event.target.closest('button'))vsResetVraagsoorten()">
               <button type="button" class="vs-thema-chip" id="chip-geld" onclick="vsKiesGeld(this)">💶 Geld</button>
               <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('winst of verlies berekenen met de begrippen inkoopprijs en verkoopprijs',this);vsKiesWinstVerlies(this)">📈 Winst of verlies</button>
@@ -2494,7 +2515,7 @@
 <script src="rekenverhalen.js?v=rekenverhalen-20261112"></script>
 <script src="preview.js?v=vraagstuk-brug100-1"></script>
 <script src="pdf-engine.js?v=vraagsoorten-1"></script>
-<script src="vraagstukken.js?v=vraagsoorten-1"></script>
+<script src="vraagstukken.js?v=vraagsoorten-2"></script>
 
 <script src="modules/rekentaal.js?v=19"></script>
 
@@ -2684,9 +2705,27 @@ function vsToggleVermDeel(type){
   if(m)m.style.display=type==='deel'?'':'none';
   vsUpdateNiveauZichtbaarheid();
 }
+document.addEventListener('change',function(e){
+  if(e.target.name==='vs-deel-rest')vsToonVraagsoorten('delen');
+  if(['vs-deel-bereik','vs-verm-bereik'].includes(e.target.name))vsUpdateNiveauZichtbaarheid();
+});
 function vsUpdateNiveauZichtbaarheid(){
+  for(const [id,naam] of [['vs-tafels-verm','vs-verm-bereik'],['vs-tafels-deel','vs-deel-bereik']]){
+    const box=document.getElementById(id);
+    const dubbel=document.querySelector('[name="'+naam+'"]:checked')?.value.endsWith('te');
+    if(box){
+      box.style.display=dubbel?'none':'flex';
+      box.previousElementSibling.style.display=dubbel?'none':'';
+    }
+  }
   var bew=document.querySelector('input[name="vs-bewerking"]:checked');
   var bereik=document.querySelector('input[name="vs-verm-bereik"]:checked');
+  const notatie=document.querySelector('[name=vs-verm-notatie]')?.closest('.radio-groep');
+  if(notatie){
+    const verbergNotatie=bereik?.value!=='exe';
+    notatie.style.display=verbergNotatie?'none':'';
+    notatie.previousElementSibling.style.display=verbergNotatie?'none':'';
+  }
   var blok=document.getElementById('vs-blok-niveau');
   if(!blok)return;
   var verberg=false;
@@ -2700,14 +2739,6 @@ function vsToggleTafel(el){
   var cb=el.querySelector('input');cb.checked=!cb.checked;
   var box=el.querySelector('.vink-box');if(box)box.textContent=cb.checked?'✓':'';
 }
-document.addEventListener('change',function(e){
-  if(e.target.name==='vs-deel-visie'){
-    var t=document.getElementById('vs-deel-uitleg-tekst');if(!t)return;
-    t.textContent=e.target.value==='verdelen'
-      ?'Bv: verdeel 10 snoepjes eerlijk over 2 zakjes — hoeveel per zakje?'
-      :'Bv: je hebt 10 snoepjes en stopt ze per 2 in een zakje — hoeveel zakjes?';
-  }
-});
 function vsToggleSchema(type){
   var rCb=document.getElementById('vs-schema-rooster'),cCb=document.getElementById('vs-schema-cijfer');
   var rBtn=document.getElementById('btn-schema-rooster'),cBtn=document.getElementById('btn-schema-cijfer');
@@ -2730,8 +2761,25 @@ function vsResetVraagsoorten(){
   document.querySelectorAll('[name=vs-vraagsoort]').forEach(input=>input.checked=false);
 }
 function vsToonVraagsoorten(bewerking){
+  const rest=document.querySelector('[name=vs-deel-rest]:checked')?.value || 'nee';
+  const veld=document.getElementById('vs-berekening');
+  const andere=veld.closest('.vs-acc-body').querySelector('.vs-thema-chips');
+  const beperkt= ['vermenigvuldigen','delen'].includes(bewerking);
+  const metRest= bewerking==='delen' && rest==='ja';
+  for(const knop of andere.querySelectorAll('button')){
+    const context=knop.id==='chip-geld'||/tijd berekenen|gewicht of inhoud/.test(knop.getAttribute('onclick'));
+    knop.style.display=metRest||(beperkt&&!context)?'none':'';
+  }
+  andere.previousElementSibling.style.display=metRest?'none':'';
+  if(veld.dataset.eigen!=='ja' && beperkt && (/^(winst|helft|percentages|gemiddelde)/i.test(veld.value) || (metRest && /^(geld|tijd|gewicht)/i.test(veld.value)))){
+    if(veld.value)vsSetWaarde('vs-val-berekening','geen');
+    veld.value='';
+    andere.querySelectorAll('.actief').forEach(el=>el.classList.remove('actief'));
+    vsHideAllSub();
+  }
   document.querySelectorAll('[data-vraag-bew]').forEach(group=>{
-    group.style.display=group.dataset.vraagBew===bewerking?'block':'none';
+    const zichtbaar=group.dataset.vraagBew===bewerking && (bewerking!=='delen'||group.dataset.rest===rest);
+    group.style.display=zichtbaar?'block':'none';
     if(group.style.display==='none' && group.querySelector('input:checked')){
       vsResetVraagsoorten();
       vsSetWaarde('vs-val-berekening','geen');
