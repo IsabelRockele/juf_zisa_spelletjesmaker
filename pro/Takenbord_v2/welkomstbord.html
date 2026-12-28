@@ -301,6 +301,15 @@ details[open] .graad-voorbeeld-summary::after { transform:rotate(180deg); }
 </style>
 
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
+<style>
+#tb-bewaren:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;padding:0 20px;margin:12px auto;font:15px/1.5 Nunito,system-ui,sans-serif;color:#243555;text-align:left}
+#tb-bewaren section{padding:14px 18px;background:#fff9eb;border:1px solid #efdaa5;border-radius:14px;min-width:0}
+#tb-bewaren strong{display:block;color:#663e11;font-size:16px}
+#tb-bewaren p{margin:5px 0}
+#tb-bewaren summary{cursor:pointer;color:#344b94;font-weight:700}
+.tb-controle{color:#754500;font:600 12px/1.4 Nunito,system-ui,sans-serif;margin:4px 0 0}
+@media print{#tb-bewaren,.tb-controle{display:none!important}}
+</style>
 </head>
 <body>
 <div class="pro-header">
@@ -319,6 +328,7 @@ details[open] .graad-voorbeeld-summary::after { transform:rotate(180deg); }
       <div style="background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:20px;padding:8px 18px;font-size:14px;font-weight:800;color:#fff;white-space:nowrap;">✅ Alles automatisch bewaard</div>
     </div>
 
+    <aside id="tb-bewaren" aria-label="Bewaartermijnen" hidden></aside>
     <!-- Twee secties naast elkaar -->
     <div class="wb-grid">
 
@@ -684,6 +694,69 @@ const BORDEN_KEY = 'borden_v1'; // lokale cache
 
 // In-memory meta cache
 let _metaCache = null;
+// Alleen metadata uit het al geladen overzicht en de bestaande PRO-toegangscontrole.
+window.TakenbordBewaren = (() => {
+  const tijdzone = 'Europe/Brussels';
+  const kalender = new Intl.DateTimeFormat('nl-BE', {timeZone:tijdzone,year:'numeric',month:'numeric'});
+  function schooljaar(ms) {
+    const delen = kalender.formatToParts(ms);
+    const get = type => Number(delen.find(p=>p.type===type).value);
+    return get('year') - Number(get('month') < 9);
+  }
+  function indicatie(bord, nu) {
+    const ms = bord.aangemaakt;
+    if (!Number.isSafeInteger(ms) || ms<=0 || ms>nu) return 'Startdatum onbekend';
+    const start = schooljaar(ms);
+    return start < schooljaar(nu) ? 'Gestart in '+start+'–'+(start+1) : '';
+  }
+  function berichten(meta, einde, nu) {
+    const lijst = [];
+    const borden = [...(meta.klasbord || []), ...(meta.kindbord || [])];
+    if (borden.some(b=>indicatie(b,nu))) {
+      lijst.push(['Heb je de leerlinggegevens nog nodig?',
+        'Kijk de borden met een eerdere of onbekende startdatum even na. Een oud bord kan al een nieuwe klas bevatten.',
+        'Wil je de gegevens van vorig schooljaar nog een jaar bewaren? Laat het bord dan staan als dat past bij de afspraken van je school. Maak voor je nieuwe klas een apart bord als je nog plaats hebt.',
+        'Wil je alleen je hoeken en instellingen houden? Stop eerst een lopende QR-sessie met ‘Stop en bewaar op mijn bord’. Kies daarna bij het juiste bord ‘···’ en ‘Klas wissen’. Je hoekprenten en taken blijven bewaard. Controleer ook eventuele kopieën apart.']);
+    }
+    if (Number.isFinite(einde) && einde>nu && einde-nu<=30*86400000) {
+      const dag = new Intl.DateTimeFormat('nl-BE',{timeZone:tijdzone,dateStyle:'long'}).format(einde);
+      lijst.push(['Je PRO-abonnement loopt af op '+dag+'.',
+        'Je verlengt zelf door te betalen met hetzelfde PRO-account. Na de einddatum kun je je borden weer openen zodra je verlenging verwerkt is.',
+        'Je gegevens blijven de eerste 60 dagen na afloop bewaard. Die periode geeft geen extra toegang. Daarna komt je account in aanmerking voor controle. De controle wist niets.']);
+    }
+    return lijst;
+  }
+  function toon(vak, meldingen) {
+    if (!vak) return;
+    vak.replaceChildren();
+    vak.hidden = !meldingen.length;
+    for (const [titel,tekst,...meer] of meldingen) {
+      const blok=document.createElement('section');
+      const kop=document.createElement('strong');
+      kop.textContent=titel;
+      blok.append(kop);
+      const regel=(ouder,zin)=>{const p=document.createElement('p');p.textContent=zin;ouder.append(p)};
+      regel(blok,tekst);
+      const details=document.createElement('details'), label=document.createElement('summary');
+      label.textContent=titel.startsWith('Je PRO')?'Wat gebeurt er met mijn gegevens?':'Bewaren of opnieuw beginnen?';
+      details.append(label);
+      for(const zin of meer) regel(details,zin);
+      blok.append(details);
+      vak.append(blok);
+    }
+  }
+  return {indicatie,berichten,toon};
+})();
+let tbEinddatum = NaN;
+function toonTermijnen(){
+  if (!_metaCache) return;
+  TakenbordBewaren.toon(document.getElementById('tb-bewaren'),
+    TakenbordBewaren.berichten(_metaCache,tbEinddatum,Date.now()));
+}
+window.onProReady = ({expiresAt}) => {
+  tbEinddatum = typeof expiresAt==='string' ? Date.parse(expiresAt) : NaN;
+  toonTermijnen();
+};
 
 function getBorden(type){
   if(_metaCache) return _metaCache[type] || [];
@@ -749,6 +822,7 @@ function dashNieuw(type){
 }
 
 function renderDashboard(){
+  toonTermijnen();
   renderSectie('klasbord');
   renderSectie('kindbord');
   renderGraadLijst();
@@ -1074,6 +1148,8 @@ function renderSectie(type){
       info.innerHTML = '<div class="wb-bord-naam">' + esc(bord.naam) + '</div>'
         + '<div class="wb-bord-meta">' + (n ? n + ' leerlingen · ' : '') + 'Bijgewerkt: ' + fmtDatum(bord.bijgewerkt||bord.aangemaakt) + '</div>';
 
+      const hint=TakenbordBewaren.indicatie(bord,Date.now());
+      if(hint){const regel=document.createElement('div');regel.className='tb-controle';regel.textContent=hint;info.append(regel)}
       // Openen
       var openBtn = document.createElement('button');
       openBtn.className = 'wb-bord-open';

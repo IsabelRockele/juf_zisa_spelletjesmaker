@@ -143,6 +143,7 @@ export async function inspectProCleanup(db: Firestore, now: number, sources: Sou
     .select("status","renewLicenseCodes","newTeacherEmails").get();
   const states = new Map<string,string>();
   const result = inspectLicenses(now, { licenses, orders, requests: pending.docs.map(d=>d.data()), owners:sources.owners }, states);
+  const boards = await inspectBoards(db,states,!!(result.incompleteRows || result.incompleteRequests));
   const homework = await inspectHomework(db, now, states, !!(result.incompleteRows || result.incompleteRequests));
   // Tel de oude afgeschermde documenten afzonderlijk. Ook een verlopen licentie is geen vrijgave.
   const legacy = await db.collection("klasbord_shared").count().get();
@@ -161,7 +162,7 @@ export async function inspectProCleanup(db: Firestore, now: number, sources: Sou
     const path = d.ref.path.split("/");
     if (path.length === 4 && path[0] === "proBordSessies" && path[2] === "scherm" && !open.has(path[1])) detachedScreens++;
   }
-  return { mode:"review-only", ...result, homework, legacyProtected:legacy.data().count,
+  return { mode:"review-only", ...result, homework, boards, legacyProtected:legacy.data().count,
     legacyGate: legacyReview(now), expiredGate: schoolReview(now),
     activeQR, checkQR, detachedScreens, changes:0, messages:0 };
 }
@@ -201,6 +202,34 @@ export async function inspectHomework(db: Firestore, now: number,
     const state=states.get(ref.id);
     if(state==="active" || state==="owner" || state==="pending") counts[state]++;
     else if(!uncertain && (state==="dataHold" || state==="schoolReviewNeeded")) counts[state]++;
+    else counts.unclear++;
+  }
+  return counts;
+}
+
+// PRO-takenborden. Alleen technische documentinformatie, nooit namen of bordinhoud.
+// De ouderdom van een document zegt niets over de leeftijd van de leerlinggegevens.
+export async function inspectBoards(db: Firestore, states: Map<string,string>, uncertain: boolean) {
+  const counts = {klasbord:0, kindbord:0, unknownType:0, accounts:0, active:0, owner:0,
+    pending:0, dataHold:0, schoolReviewNeeded:0, unclear:0, missingIndex:0};
+  const owners = new Set<string>(), indexed = new Set<string>();
+  const docs = await db.collectionGroup("bordenV2").select().get();
+  for (const doc of docs.docs) {
+    const path = doc.ref.path.split("/");
+    if (path.length!==4 || path[0]!=="klasbord" || path[2]!=="bordenV2") continue;
+    const [,uid,,key] = path;
+    if (key==="_meta") { indexed.add(uid); continue; }
+    owners.add(uid);
+    if (/^klas_.+/.test(key)) counts.klasbord++;
+    else if (/^kind_.+/.test(key)) counts.kindbord++;
+    else counts.unknownType++;
+  }
+  for(const uid of owners) {
+    counts.accounts++;
+    if(!indexed.has(uid)) { counts.missingIndex++; counts.unclear++; continue; }
+    const s = states.get(uid);
+    if(s==="owner" || s==="active" || s==="pending") counts[s]++;
+    else if(!uncertain && (s==="dataHold" || s==="schoolReviewNeeded")) counts[s]++;
     else counts.unclear++;
   }
   return counts;
