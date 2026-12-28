@@ -520,7 +520,8 @@ window.GI_Pdf = (() => {
   ].join(', ');
 
   /* ── Hoofdfunctie ─────────────────────────────────────────── */
-  async function maakPdf(bestandsnaam = 'werkblad-getalinzicht.pdf', opties = {}) {
+  if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => maakPdf(undefined,{solutions:antwoord},true);
+  async function maakPdf(bestandsnaam = 'werkblad-getalinzicht.pdf', opties = {}, alsBestand = false) {
     const jsPDF = window.jspdf?.jsPDF;
     if (!jsPDF)         { alert('jsPDF niet geladen.');         return; }
     if (!window.html2canvas) { alert('html2canvas niet geladen.'); return; }
@@ -620,7 +621,8 @@ window.GI_Pdf = (() => {
         pdf.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', ML, contentTop, usableW, imgH);
       });
 
-      pdf.save(bestandsnaam);
+      if (alsBestand) return pdf.output('blob');
+    pdf.save(bestandsnaam);
 
     } catch (err) {
       console.error('[GI-PDF] Fout:', err);

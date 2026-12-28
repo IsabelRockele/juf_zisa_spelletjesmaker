@@ -415,6 +415,7 @@ const PdfEngine = (() => {
     const bestandsnaam = toonOplossing
       ? 'rekendriehoeken-sleutel.pdf'
       : 'rekendriehoeken-werkblad.pdf';
+    if (opties.alsBestand) return doc.output('blob');
     doc.save(bestandsnaam);
   }
 

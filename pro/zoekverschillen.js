@@ -880,7 +880,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function downloadPuzzel(format,solutionMode=false) {
+    if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => downloadPuzzel('pdf',antwoord,true);
+  function downloadPuzzel(format,solutionMode=false, alsBestand = false) {
         stampTransformableObject();
         if (format === 'pdf') {
             const { jsPDF } = window.jspdf;
@@ -917,7 +918,8 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.addImage(exportDifferenceCanvas.toDataURL('image/png'), 'PNG', secondX, secondY, imageWidth, imageHeight); doc.rect(secondX, secondY, imageWidth, imageHeight);
             doc.setFontSize(8); doc.setTextColor(145, 145, 150);
             doc.text("Gemaakt met Zisa Tools · www.jufzisa.be", pageWidth / 2, 291, { align: 'center' });
-            doc.save(solutionMode?'oplossing-zoek-de-verschillen.pdf':'zoek-de-verschillen-puzzel.pdf');
+            if (alsBestand) return doc.output('blob');
+    doc.save(solutionMode?'oplossing-zoek-de-verschillen.pdf':'zoek-de-verschillen-puzzel.pdf');
         } else {
             const tempCanvas = document.createElement('canvas');
             const tempCtx = tempCanvas.getContext('2d');

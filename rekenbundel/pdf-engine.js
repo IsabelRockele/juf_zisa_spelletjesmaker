@@ -4607,7 +4607,7 @@ lijnKort(fx, formY);
 }
 
   /* ── Publieke API ────────────────────────────────────────── */
-  async function genereer(bundelData, titel, metAntw = false, onProgress = null) {
+  async function genereer(bundelData, titel, metAntw = false, onProgress = null, alsBestand = false) {
     const meldVoortgang = (procent, tekst) => {
       if (typeof onProgress === 'function') onProgress(procent, tekst);
     };
@@ -4675,7 +4675,8 @@ lijnKort(fx, formY);
       }} finally { body.classList.toggle('toont-oplossingen',had); body.classList.toggle('pdf-opname',hadPdfOpname); }
       meldVoortgang(94,'PDF samenstellen…');
       const naam=(titel||'rekenbundel').replace(/\s+/g,'-').toLowerCase()+(metAntw?'-oplossingssleutel':'')+'.pdf';
-      meldVoortgang(98,'Download opslaan…');doc.save(naam);await new Promise(resolve=>setTimeout(resolve,100));meldVoortgang(100,'Klaar');return;
+      meldVoortgang(98,'Download opslaan…');if (alsBestand) return doc.output('blob');
+    doc.save(naam);await new Promise(resolve=>setTimeout(resolve,100));meldVoortgang(100,'Klaar');return;
     }
 
     for (let blokIndex=0; blokIndex<bundelData.length; blokIndex++) {
@@ -4691,6 +4692,7 @@ lijnKort(fx, formY);
     const bestandsnaam = (titel || 'rekenbundel').replace(/\s+/g, '-').toLowerCase();
     const suffix = metAntw ? '-oplossingssleutel' : '';
     meldVoortgang(98,'Download opslaan…');
+    if (alsBestand) return doc.output('blob');
     doc.save(`${bestandsnaam}${suffix}.pdf`);
     await new Promise(resolve=>setTimeout(resolve,100));
     meldVoortgang(100,'Klaar');

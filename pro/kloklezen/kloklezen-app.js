@@ -3530,7 +3530,8 @@ const Bundel = (() => {
   }
 
   // ── PDF genereren ─────────────────────────────────────────────
-  function downloadPdf(oplossingen = false, alleenVoorbeeld = false) {
+  if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => downloadPdf(antwoord,false,true);
+  function downloadPdf(oplossingen = false, alleenVoorbeeld = false, alsBestand = false) {
     if (oefeningen.length === 0) {
       toonMelding('Voeg eerst oefeningen toe aan de bundel.');
       return;
@@ -3750,6 +3751,7 @@ const Bundel = (() => {
       return doc;
     }
 
+    if (alsBestand) return doc.output('blob');
     doc.save(oplossingen ? 'kloklezen_oplossingen.pdf' : 'kloklezen_bundel.pdf');
   }
 

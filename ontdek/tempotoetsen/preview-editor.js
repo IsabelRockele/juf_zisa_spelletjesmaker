@@ -125,7 +125,7 @@ window.TempotoetsenPreview = (() => {
     model.weergave ||= 'bewerken';
     const titel = model.soort === 'dag' ? 'Tempotoets — ' + (model.modus === 'antwoordblad' ? 'Invulblad' : 'Dagblad') : model.soort === 'huistaak' ? 'Tempotoets — Huistaak' : 'Tempotoets — Weekblad';
     const week = model.soort !== 'dag';
-    host.innerHTML = `<div class="tp-werkbalk"><div class="tp-weergave"><button type="button" data-actie="toon-bewerken" class="${model.weergave === 'bewerken' ? 'actief' : ''}">Blad bewerken</button><button type="button" data-actie="toon-pdf" class="${model.weergave === 'pdf' ? 'actief' : ''}">Exact PDF-voorbeeld</button></div><div class="tp-acties"><button type="button" class="knop knop-secundair" data-actie="nieuw">Nieuwe oefeningen</button><button type="button" class="knop knop-primair" data-actie="download" disabled>PDF downloaden</button></div></div>
+    host.innerHTML = `<div class="tp-werkbalk"><div class="tp-weergave"><button type="button" data-actie="toon-bewerken" class="${model.weergave === 'bewerken' ? 'actief' : ''}">Blad bewerken</button><button type="button" data-actie="toon-pdf" class="${model.weergave === 'pdf' ? 'actief' : ''}">Exact PDF-voorbeeld</button></div><div class="tp-acties"><button type="button" class="knop knop-secundair" data-actie="nieuw">Nieuwe oefeningen</button><button type="button" class="knop knop-primair" data-actie="download" disabled>Downloaden</button><button type="button" class="zt-print" data-actie="afdrukken" disabled>Afdrukken</button></div></div>
       <div class="tp-status" role="status" aria-live="polite"></div>
       <div class="tp-papier-host" ${model.weergave !== 'bewerken' ? 'hidden' : ''}>
         <div class="tp-bladinfo"><span>${week ? 'A4 liggend' : 'A4 staand'} · ${model.kolommen.reduce((som, k) => som + aantal(k), 0)} oefeningen</span>${toonAntwoorden() ? '<label><input type="checkbox" data-model-veld="antwoorden" ' + (model.antwoorden ? 'checked' : '') + '> Antwoorden tonen</label>' : ''}<span>↻ vervangen · × verwijderen · ⚙ kolom instellen</span></div>
@@ -144,6 +144,7 @@ window.TempotoetsenPreview = (() => {
     const versie = model.versie = (model.versie || 0) + 1;
     const knop = model.host.querySelector('[data-actie="download"]');
     knop.disabled = true;
+    model.host.querySelector('[data-actie="afdrukken"]').disabled = true;
     model.pdf = null;
     const leeg = model.soort === 'dag' ? !dagOefeningen(model).length : model.kolommen.some(k => !aantal(k));
     if (leeg) {
@@ -165,6 +166,7 @@ window.TempotoetsenPreview = (() => {
       if (oud) URL.revokeObjectURL(oud);
       model.host.querySelector('.tp-paginas').textContent = `${bestand.doc.internal.getNumberOfPages()} pagina’s · A4${model.soort === 'dag' ? '' : ' liggend'}`;
       knop.disabled = false;
+      model.host.querySelector('[data-actie="afdrukken"]').disabled = false;
       bericht(model, 'Het PDF-voorbeeld is bijgewerkt. Je download bevat precies deze oefeningen.');
     } catch (error) {
       bericht(model, 'Het PDF-voorbeeld kon niet geladen worden. Controleer je verbinding en probeer opnieuw.');
@@ -183,16 +185,22 @@ window.TempotoetsenPreview = (() => {
     return null;
   }
 
-  async function download(model) {
+  async function download(model, print = false) {
     if (!model.pdf || model.downloadBezig) return;
     const bestand = model.pdf;
     model.downloadBezig = true;
     const knop = model.host.querySelector('[data-actie="download"]');
     knop.disabled = true;
+    model.host.querySelector('[data-actie="afdrukken"]').disabled = true;
     try {
       if (isOntdek && !window.ISPRO) {
         if (!window.OntdekTrial?.authorizeDownload) throw new Error('De accountverbinding is nog niet klaar. Probeer straks opnieuw.');
         await window.OntdekTrial.authorizeDownload(bestand.doc.internal.getNumberOfPages());
+      }
+      if (print) {
+        const { printPdf } = await import('/zisa-bestanden.js?v=1');
+        await printPdf(bestand.doc.output('blob'));
+        return;
       }
       bestand.doc.save(bestand.naam);
       bericht(model, 'Je PDF is gedownload. Je ontwerp blijft hier bewaard om verder te bewerken.');
@@ -200,7 +208,7 @@ window.TempotoetsenPreview = (() => {
       bericht(model, error.message);
     } finally {
       model.downloadBezig = false;
-      if (model.pdf) model.host.querySelector('[data-actie="download"]').disabled = false;
+      if (model.pdf) for (const actie of ['download','afdrukken']) model.host.querySelector('[data-actie="'+actie+'"]').disabled = false;
     }
   }
 
@@ -226,6 +234,7 @@ window.TempotoetsenPreview = (() => {
       }
       render(model); return;
     }
+    if (actie === 'afdrukken') { download(model,true); return; }
     if (actie === 'download') { download(model); return; }
     if (actie === 'dagen') { renderZijbalk(model); return; }
     if (actie === 'nieuw') {
@@ -330,7 +339,7 @@ window.TempotoetsenPreview = (() => {
     clearTimeout(model.timer);
     model.versie = (model.versie || 0) + 1;
     model.pdf = null;
-    model.host.querySelector('[data-actie="download"]').disabled = true;
+    for (const actie of ['download','afdrukken']) model.host.querySelector('[data-actie="'+actie+'"]').disabled = true;
     if (el.dataset.modelVeld === 'weekVan') model.host.querySelectorAll('.tp-naamregel span').forEach(span => { span.textContent = 'Week van: ' + (model.weekVan || '________________'); });
     else { const k = model.kolommen.find(k => k.uid === el.closest('[data-kolom]').dataset.kolom); const kop = model.host.querySelector('[data-kolom="' + k.uid + '"] .tp-kolom-kop > div'); if (kop) { let datum = kop.querySelector('small'); if (!datum) { datum = document.createElement('small'); kop.appendChild(datum); } datum.textContent = k.datum; } }
     model.timer = setTimeout(() => werkPdfBij(model), 250);

@@ -145,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  window.zisaBladPdf = antwoord => huidigePiramides.length ? PdfEngine.genereer(huidigePiramides, {...pdfOpties(antwoord), alsBestand:true}) : null;
   downloadPdfBtn.addEventListener('click', () => {
     if (huidigePiramides.length === 0) {
       toonMelding('Eerst piramides genereren.');

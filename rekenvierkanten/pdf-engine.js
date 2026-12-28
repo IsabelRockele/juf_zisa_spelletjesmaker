@@ -277,7 +277,8 @@ function pdfBerekenLayout(numGrids, cols, metKader) {
 }
 
 /* ─── GENEREER PDF ───────────────────────────────────────────────────────── */
-function genereerPDF(oplossingModus) {
+if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => genereerPDF(antwoord,true);
+  function genereerPDF(oplossingModus, alsBestand = false) {
   const grids = state.grids.filter(Boolean);
   if (grids.length === 0) {
     alert('Er zijn nog geen roosters gegenereerd.');
@@ -350,7 +351,8 @@ function genereerPDF(oplossingModus) {
   }
 
   const bestandsnaam = oplossingModus ? 'rekenvierkant-sleutel.pdf' : 'rekenvierkant-werkblad.pdf';
-  doc.save(bestandsnaam);
+  if (alsBestand) return doc.output('blob');
+    doc.save(bestandsnaam);
 }
 
 /* ─── EVENT LISTENERS ────────────────────────────────────────────────────── */

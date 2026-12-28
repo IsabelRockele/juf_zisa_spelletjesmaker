@@ -932,7 +932,8 @@ document.getElementById("downloadPngBtn").addEventListener("click", () => {
   if (wasVisible) toggleSolution();
 });
 
-function createWorksheetPdf(withSolution) {
+if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => createWorksheetPdf(antwoord,true);
+  function createWorksheetPdf(withSolution, alsBestand = false) {
   if (!hasPuzzle()) return;
   const wasVisible = solutionVisible;
   if (solutionVisible !== withSolution) toggleSolution();
@@ -1062,7 +1063,8 @@ function createWorksheetPdf(withSolution) {
   }
 
   const prefix = isMessageMode ? "woordzoeker-geheime-boodschap" : "woordzoeker";
-  doc.save(withSolution ? `${prefix}-oplossing.pdf` : `${prefix}-werkblad.pdf`);
+  if (alsBestand) { if (solutionVisible !== wasVisible) toggleSolution(); return doc.output('blob'); }
+    doc.save(withSolution ? `${prefix}-oplossing.pdf` : `${prefix}-werkblad.pdf`);
   if (solutionVisible !== wasVisible) toggleSolution();
 }
 

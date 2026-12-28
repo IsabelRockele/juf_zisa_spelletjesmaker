@@ -60,7 +60,9 @@ if(typeof document!=='undefined'){
  }
  $('genereerBtn').onclick=generate;for(const id of ['theme','level','count'])$(id).onchange=generate;
  $('toggleSolutionBtn').onclick=()=>{solution=!solution;refresh();};$('previous').onclick=()=>{if(page>0){page--;refresh();}};$('next').onclick=()=>{if(page<pages.length-1){page++;refresh();}};
- function download(answer){if(!ready)return;$('status').textContent='';try{if(!window.jspdf)throw Error('De PDF-bibliotheek is niet geladen. Controleer je internetverbinding en herlaad de pagina.');const pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});pages.forEach((p,i)=>{if(i)pdf.addPage();draw(p,answer);pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297);});pdf.save(`pijlenpuzzel-${pages[0].theme.toLowerCase()}-niveau-${pages[0].level}${answer?'-oplossingen':''}.pdf`);}catch(e){$('status').textContent=e.message;}finally{refresh();}}
+ if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => download(antwoord,true);
+  function download(answer, alsBestand = false){if(!ready)return;$('status').textContent='';try{if(!window.jspdf)throw Error('De PDF-bibliotheek is niet geladen. Controleer je internetverbinding en herlaad de pagina.');const pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});pages.forEach((p,i)=>{if(i)pdf.addPage();draw(p,answer);pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,297);});if (alsBestand) return pdf.output('blob');
+    pdf.save(`pijlenpuzzel-${pages[0].theme.toLowerCase()}-niveau-${pages[0].level}${answer?'-oplossingen':''}.pdf`);}catch(e){$('status').textContent=e.message;}finally{refresh();}}
  $('downloadPdfBtn').onclick=()=>download(false);$('solutionPdfBtn').onclick=()=>download(true);
  const actions=['genereerBtn','toggleSolutionBtn','downloadPdfBtn','solutionPdfBtn','previous','next'];
  function loading(value){for(const id of actions)$(id).disabled=value;}

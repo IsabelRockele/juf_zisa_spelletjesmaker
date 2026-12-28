@@ -178,6 +178,7 @@ const PdfEngine = (() => {
     const bestandsnaam = toonOplossing
       ? 'rekenpiramides-sleutel.pdf'
       : 'rekenpiramides-werkblad.pdf';
+    if (opties.alsBestand) return doc.output('blob');
     doc.save(bestandsnaam);
   }
 

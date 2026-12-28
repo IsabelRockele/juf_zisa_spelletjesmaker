@@ -1695,6 +1695,7 @@ function _getSplitsConfig() {
     overlay.classList.remove('zichtbaar');
     overlay.setAttribute('aria-hidden', 'true');
   }
+  window.zisaBladPdf = antwoord => bundelData.length ? PdfEngine.genereer(bundelData, document.getElementById('bundel-titel').value.trim() || 'Rekenbundel', antwoord, null, true) : null;
   async function _maakPdf(metAntwoorden) {
     if (bundelData.length === 0) return;
     const titel = document.getElementById('bundel-titel').value.trim() || 'Rekenbundel';

@@ -1334,9 +1334,9 @@ function genereerPdf({ titel, oefeningen, modus, kolommen = null, alleenVoorbeel
   const posities = kolommen ? kolommen.flatMap((kolom, k) => kolom.map((o, rij) => ({ kolom: k, rij }))) : null;
 
   // --- Header ---
-  doc.setFillColor(245, 159, 59); // oranje
+  doc.setFillColor(232, 224, 248);
   doc.rect(0, 0, breedte, 28, 'F');
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(79, 52, 112);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(20);
   doc.text(titel, marge, 18);
@@ -1460,9 +1460,9 @@ function genereerPdf({ titel, oefeningen, modus, kolommen = null, alleenVoorbeel
   // Antwoorden-pagina (optioneel)
   if (modus === 'papier' || modus === 'antwoordblad') {
     doc.addPage();
-    doc.setFillColor(107, 76, 155); // paars
+    doc.setFillColor(223, 244, 233);
     doc.rect(0, 0, breedte, 24, 'F');
-    doc.setTextColor(255, 255, 255);
+    doc.setTextColor(21, 84, 67);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(16);
     doc.text('Antwoordenblad — ' + titel, marge, 16);
@@ -2301,9 +2301,9 @@ function genereerWeekbladPdf(groepen, weekVan, isHuistaak, alleenVoorbeeld = fal
   // === Tekent één pagina met de gegeven dagen ===
   function tekenPagina(dagenOpBlad, bladIdx) {
     // --- Header ---
-    doc.setFillColor(245, 159, 59);
+    doc.setFillColor(232, 224, 248);
     doc.rect(0, 0, breedte, 22, 'F');
-    doc.setTextColor(255, 255, 255);
+    doc.setTextColor(79, 52, 112);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(18);
 
@@ -2567,9 +2567,9 @@ function genereerWeekbladPdf(groepen, weekVan, isHuistaak, alleenVoorbeeld = fal
 
   // === Tekent één antwoordbladpagina ===
   function tekenAntwoordPagina(dagenOpBlad, bladIdx) {
-    doc.setFillColor(107, 76, 155);
+    doc.setFillColor(223, 244, 233);
     doc.rect(0, 0, breedte, 18, 'F');
-    doc.setTextColor(255, 255, 255);
+    doc.setTextColor(21, 84, 67);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
     const antTitel = isHuistaak ? 'Antwoordenblad — Huistaak' : 'Antwoordenblad — Weekblad';

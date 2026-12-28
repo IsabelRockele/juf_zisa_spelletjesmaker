@@ -206,12 +206,14 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   function toggleOplossing(){toonOplossingen=!toonOplossingen;$('oplossingBtn').textContent=toonOplossingen?'🙈 Verberg oplossingen':'👁 Toon oplossingen';teken()}
   function downloadPng(){const a=document.createElement('a');a.download='rekenrooster-werkblad.png';a.href=canvas.toDataURL('image/png');a.click()}
-  function downloadPdf(metOplossingen=false){
+  if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => downloadPdf(antwoord,true);
+  function downloadPdf(metOplossingen=false, alsBestand = false){
     if(!window.jspdf){alert('De PDF-module is nog niet geladen. Probeer opnieuw.');return}
     const vorigeWeergave=toonOplossingen;
-    if(metOplossingen&&!toonOplossingen){toonOplossingen=true;teken()}
+    if(alsBestand && !metOplossingen && toonOplossingen){toonOplossingen=false;teken()} if(metOplossingen&&!toonOplossingen){toonOplossingen=true;teken()}
     const{jsPDF}=window.jspdf,doc=new jsPDF('p','mm','a4');
     doc.addImage(canvas.toDataURL('image/png'),'PNG',5,5,200,287);
+    if (alsBestand) { if(toonOplossingen!==vorigeWeergave){toonOplossingen=vorigeWeergave;teken()} return doc.output('blob'); }
     doc.save(metOplossingen?'rekenrooster-oplossingen.pdf':'rekenrooster-werkblad.pdf');
     if(toonOplossingen!==vorigeWeergave){toonOplossingen=vorigeWeergave;teken()}
   }

@@ -484,7 +484,8 @@ document.addEventListener('DOMContentLoaded', () => {
             else message('PNG maken is mislukt. Probeer PDF.',true);
         },'image/png');
     }
-    function downloadPdf(solutions = showingSolutions) {
+    if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => downloadPdf(antwoord,true);
+  function downloadPdf(solutions = showingSolutions, alsBestand = false) {
         if (!worksheet || generating) return;
         try {
             if (!window.jspdf?.jsPDF) throw new Error('PDF-bibliotheek niet geladen');
@@ -494,7 +495,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (i) doc.addPage();
                 doc.addImage(renderPage(page,i,exported.length),'PNG',0,0,210,297,undefined,'FAST');
             });
-            doc.save(`sudoku-${solutions ? 'oplossingen' : 'werkblad'}-${worksheet.size}x${worksheet.size}.pdf`);
+            if (alsBestand) return doc.output('blob');
+    doc.save(`sudoku-${solutions ? 'oplossingen' : 'werkblad'}-${worksheet.size}x${worksheet.size}.pdf`);
         } catch (error) { message('PDF maken is mislukt. Vernieuw de pagina en probeer opnieuw.',true); console.error(error); }
     }
     document.querySelectorAll('[name="sudokuType"], [name="imageVariety"], #gridSizeSelect, #aantalSudokus, #difficulty').forEach(el => {

@@ -532,7 +532,8 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.line(margin, margin + 19, pageW - margin, margin + 19);
   }
 
-  function downloadPDF(opts) {
+  if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => downloadPDF({solutions:antwoord},true);
+  function downloadPDF(opts, alsBestand = false) {
     opts = opts || {};
     var solutionsMode = !!opts.solutions;
 
@@ -626,6 +627,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     drawFooter(doc, pageW, pageH);
+    if (alsBestand) return doc.output('blob');
     doc.save(solutionsMode ? "rekencirkels-oplossingen.pdf" : "rekencirkels-werkblad.pdf");
   }
 

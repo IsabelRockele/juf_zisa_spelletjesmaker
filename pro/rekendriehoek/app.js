@@ -110,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return { titel, opdracht, toonOplossing: metOplossing };
   }
 
+  window.zisaBladPdf = antwoord => huidigeDriehoeken.length ? PdfEngine.genereer(huidigeDriehoeken, {...pdfOpties(antwoord), alsBestand:true}) : null;
   downloadPdfBtn.addEventListener('click', () => {
     if (huidigeDriehoeken.length === 0) {
       toonMelding('Eerst driehoeken genereren.');

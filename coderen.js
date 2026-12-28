@@ -694,7 +694,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return canvas;
     }
 
-    function downloadPdf(metOplossing = false) {
+    if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => downloadPdf(antwoord,true);
+  function downloadPdf(metOplossing = false, alsBestand = false) {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
         const pageMargin = 15;
@@ -794,7 +795,8 @@ document.addEventListener("DOMContentLoaded", () => {
             doc.text("Fout: Kon de tekening niet toevoegen.", pageMargin, currentY);
         }
         
-        doc.save(metOplossing ? 'code-tekenen-oplossing.pdf' : 'code-tekenen-werkblad.pdf');
+        if (alsBestand) return doc.output('blob');
+    doc.save(metOplossing ? 'code-tekenen-oplossing.pdf' : 'code-tekenen-werkblad.pdf');
     }
 
     // --- BESTANDSBEHEER ---
