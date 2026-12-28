@@ -107,7 +107,20 @@ a:hover {color:#804500}
  .links,.help-box {font-size:14px}
  .google-info {padding:10px}
 }
-  </style>
+      .pro-mailkop {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      gap:2px 12px; margin-bottom:5px;
+    }
+    .pro-mailkop label {margin:0}
+    .pro-mailkop a {
+      display:inline-flex; align-items:center; gap:5px;
+      color:var(--paars-donker,#155f60); font-size:14px; font-weight:700;
+      line-height:1.45; min-height:28px; text-decoration:underline;
+      text-underline-offset:3px; border-radius:4px;
+    }
+    .pro-mailkop a:hover {text-decoration-thickness:2px}
+    .pro-mailkop a:focus-visible {outline:3px solid currentColor;outline-offset:2px}
+</style>
 </head>
 <body>
   <div class="page">
@@ -164,7 +177,13 @@ a:hover {color:#804500}
 
         <div class="panel">
           <div class="field">
-            <label for="email">E-mailadres</label>
+            <div class="pro-mailkop">
+              <label for="email">E-mailadres</label>
+              <a href="./privacy.html" target="_blank" rel="noopener noreferrer" aria-label="Privacyverklaring van PRO (opent in een nieuw tabblad)">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+                Privacyverklaring
+              </a>
+            </div>
             <input id="email" type="email" autocomplete="username" placeholder="jouw@email.be" />
           </div>
 
