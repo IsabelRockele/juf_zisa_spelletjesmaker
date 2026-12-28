@@ -1,0 +1,194 @@
+.daily-language-dialog { width: 100%; min-width: 0; display: grid; gap: 8px; }
+.daily-full-spelling-open > label:has(select) { display: none; }
+#tiles .daily-tile-illustration {
+  width: 100%;
+  height: clamp(54px, 7.2vh, 82px);
+  display: grid;
+  place-items: center;
+  background: #fff;
+  font-size: 34px;
+}
+.daily-language-dialog iframe { width: 100%; height: 65vh; border: 0; }
+.daily-language-body { min-width: 0; width: 100%; }
+body #pages .paperhead { justify-content: flex-start; }
+.daily-name-guide {
+  display: inline-block;
+  width: 210px;
+  height: 34px;
+  margin-left: 8px;
+  background: linear-gradient(to bottom, transparent 3px, #ed7777 3px 4px,
+    transparent 4px 13px, #222 13px 14px, #d9e9f4 14px 26px,
+    #18a84f 26px 28px, transparent 28px 33px, #999 33px);
+}
+
+.week-bar {flex-wrap:wrap; padding:7px 18px; gap:8px; background:#f6fafb}
+.week-bar [hidden],.day-edit [hidden],aside:has(.daily-language-dialog) .intro,aside:has(.daily-language-dialog) #library {display:none!important}
+.week-bar label {gap:6px; font-weight:700}
+.week-bar input,.day-edit :is(input,textarea,select){border:1px solid #bfd2dc;border-radius:8px;font:inherit;color:inherit;padding:7px;background:white;min-width:0}
+.week-bar button {padding:7px 10px}
+.week-tabs {display:flex;gap:4px;flex-wrap:wrap}
+.week-tabs button {min-width:46px;justify-content:center;gap:4px}
+.week-tabs small {display:inline-grid;place-items:center;background:#e1f3ef;color:#116c64;border-radius:50%;min-width:18px;height:18px;font-size:12px}
+.week-tabs .active,.day-actions button:last-child,.daily-language-add {background:var(--teal);color:white}
+.day-edit {width:min(440px,94vw);max-height:92vh}
+.day-edit form,.day-edit label {display:grid;gap:6px;font-weight:700;min-width:0}
+.day-edit form,.day-pair {gap:14px}
+.day-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.day-edit p {font-size:14px;margin:0;color:#526778;font-weight:500}
+.day-actions,.day-edit .day-check {display:flex;gap:10px;align-items:center}
+.day-actions {justify-content:flex-end}
+.daily-language-dialog h2,.daily-language-dialog p {margin:0}
+.daily-language-dialog label:has(select){display:grid;gap:4px;font-weight:700}
+.daily-language-dialog p {font-size:14px;color:#17675e}
+.daily-language-dialog iframe {height:52vh}
+.daily-language-dialog .daily-language-add {justify-content:center;position:sticky;bottom:0;z-index:5}
+.daily-language-dialog.daily-full-spelling-open > label:has(select){display:none}
+body #pages .page {padding:34px 42px 54px;color:#192f3f;border-radius:0}
+body #pages .paperhead {margin-bottom:10px}
+.paperhead strong {margin-left:auto;font-size:18px}
+body #pages .page > h2 {border:2px solid #354c5a;border-radius:7px;margin:0 0 11px;padding:5px 10px;font-size:25px;line-height:1.2}
+body #pages .paperfoot {left:42px;right:42px}
+.day-slot {position:absolute}
+#pages .day-block {border:1.4px solid #627887;border-radius:9px;padding:calc(6px + var(--gap)*.2) 12px;cursor:default}
+.day-block h3 {font-size:18px;line-height:1.23;gap:9px;cursor:grab;margin-bottom:calc(4px + var(--gap)*.24)}
+.day-block .num {background:white;color:var(--accent);border:1.5px solid currentColor;width:29px;height:29px;border-radius:8px;font-size:17px}
+.day-line {height:34px;border-bottom:1px solid #8199ae}
+.day-slot .block:is(:hover,:focus-within,.selected)>.tools {display:flex;top:-39px;left:auto;right:0;gap:1px;z-index:5;padding:2px}
+.day-slot .tools::before {top:100%;right:0;width:100%;height:12px}
+.day-slot .tools button {padding:5px;font-size:14px}
+.day-slot .tools .day-layout {background:#08786f;color:white;padding:5px 8px}
+.day-slot .tools svg {width:17px;height:17px}
+.day-slot .block:is(:hover,:focus-within){outline-offset:3px}
+#pages .block>h3>button {position:absolute;right:4px;top:3px;opacity:0;z-index:3}
+#pages .block:is(:hover,:focus-within)>h3>button {opacity:1}
+#pages .exercises {padding-inline:0;gap:calc(6px + var(--gap)*.25) 8px}
+#pages .exercises>div {white-space:nowrap}
+.daily-item-renew {position:absolute;top:0;right:24px;opacity:0}
+.exercises>div:hover>.daily-item-renew,.daily-item-renew:focus-visible {opacity:1}
+.daily-clocks .native {display:grid;grid-template-columns:repeat(var(--clock-columns,3),minmax(0,1fr));gap:10px 12px;padding:0}
+.daily-clocks .klokRij,.daily-clock-cards {display:contents}
+
+.daily-clock-cards canvas {display:block;margin:auto;height:auto}
+.daily-clock-cards>div {position:relative;text-align:center;min-width:0;font-size:16px}
+.daily-clock-start {line-height:18px}
+.daily-clock-line {height:29px;line-height:28px;border-bottom:1px solid #607988;margin:0 auto 4px;width:92%}
+.daily-clock-line:has(+ .daily-clock-answer, + .daily-clock-period) {margin-bottom:4mm}
+.daily-clock-period {font-size:11px;line-height:16px}
+.daily-clocks .daily-clock-answer {line-height:20px}
+.daily-clock-answer {text-align:center;padding:5px;border:1px solid #607988;border-radius:5px}
+#pages .puzzelRij {flex-wrap:wrap}
+.puzzelKaart:has(.puzzelTekening canvas[width="244"]) .puzzelTekening canvas {width:min(100%,190px)}
+@media print {.day-slot .tools,#pages button,.no-print {display:none!important}}
+
+.day-warning {background:#fff2d6;color:#783c08;font-weight:700;font-size:14px;padding:8px 18px}
+.week-tabs button.over-limit {border:2px solid #c7680f}
+.day-block .quickDel {right:0}
+.day-block .klokRij .quickDel {margin-right:7px}
+.day-block .tools {display:none!important}
+.day-slot .block:is(:hover,:focus-within,.selected)>.tools {display:flex!important}
+@media print {.day-slot .block:is(:hover,:focus-within,.selected)>.tools,.day-warning {display:none!important}}
+
+.day-targets {display:flex;gap:6px}
+.day-targets span {border:2px dashed #11786e;background:#e6f9f4;color:#075b54;border-radius:10px;padding:8px 18px;font-weight:800}
+.day-targets span.target-active {background:#0b756c;color:white}
+.moving-vak .week-bar>:not(.day-targets):not(.week-tabs) {display:none!important}
+.day-marker {height:5px;width:348px;background:#0b8d7f;position:absolute;z-index:10;pointer-events:none;border-radius:5px;box-shadow:0 0 0 2px white}
+.day-block h3:hover .num {background:#e2f5ef}
+.day-block h3:hover {color:#11685e}
+.moving-vak .day-slot .block>.tools {visibility:hidden}
+
+body:has(.daily-language-dialog){--side:min(425px,42vw)}
+aside:has(.daily-language-dialog){padding:0;overflow:hidden}
+aside .daily-language-dialog {display:flex;flex-direction:column;height:100%;gap:0;overflow:auto}
+aside .daily-language-dialog iframe:not([hidden]){display:block;flex:1;min-height:180px;width:100%;height:auto;background:white}
+.daily-language-dialog>label {margin:8px 14px 0}
+.daily-language-dialog>label select {padding:8px}
+.daily-language-dialog [role=status]{padding:6px 12px;font-size:13px}
+.daily-language-dialog [role=status]:empty{display:none}
+.day-mode {display:flex;gap:4px;padding:8px 12px;background:#fffcf5}
+.day-mode button{flex:auto;justify-content:center;padding:6px;font-size:14px}
+.day-mode .active{background:#e1f4ef;border-color:#97c6ba;color:#115e55}
+aside .bundle-nav {min-height:56px;padding:9px 13px;background:linear-gradient(115deg,#c5eadd,#ecfaf1);align-items:center;font-size:15px}
+aside .bundle-nav button,aside #settings #back {padding:8px 10px;font-size:14px;border:1px solid #c5ab86;border-radius:9px;background:#fffcf4;color:#654224}
+aside :is(#getallen,#bundle,[id$="Paneel"],.daily-language-dialog)>button.primary {margin:10px 14px;min-height:42px;width:calc(100% - 28px);justify-content:center;background:#08786f;color:white;font-size:15px;border-radius:9px}
+aside .daily-language-dialog:not(.daily-full-spelling-open):has(.day-mode)>button.primary {margin-top:16px}
+aside .page-choice {font-size:14px;margin:6px 12px}
+@media(max-width:790px){aside:has(.daily-language-dialog){height:42vh}}
+
+aside .daily-language-dialog [hidden]{display:none!important}
+#pages .day-block > h3 {
+  display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;gap:9px!important;
+  margin:0 0 10px!important;padding:0!important;border:0!important;background:none!important;
+  text-align:left!important;font:800 18px/1.35 Nunito,Arial,sans-serif!important;color:#192f3f!important;
+  letter-spacing:normal!important;text-transform:none!important;cursor:grab;
+}
+#pages .day-block > h3 > span:not(.num) {font:inherit!important;color:inherit!important;text-align:left!important}
+#pages .day-block > h3 > .num {
+  flex:0 0 auto!important;display:grid!important;place-items:center!important;
+  min-width:27px!important;width:auto!important;height:27px!important;padding:0 5px!important;
+  font:800 16px/1 Nunito,Arial,sans-serif!important;color:#11665f!important;
+  background:#fff!important;border:1.5px solid #11665f!important;border-radius:7px!important;
+}
+#pages .day-block > h3:hover > .num {background:#d9f4ec!important}
+.day-slot .tools .day-plus {position:static;background:#e5f6f0;color:#11665f;margin:0;white-space:nowrap;font-size:13px}
+.day-slot .tools {width:max-content;max-width:100%;flex-wrap:wrap}
+.day-slot .tools .extraOef {opacity:1!important;display:inline-flex!important}
+
+.day-slot .block:is(:hover,:focus-within,.selected)>.tools {top:auto;bottom:calc(100% + 4px);gap:0}
+.day-slot .tools button {padding:5px 4px}
+.day-slot .tools .day-layout {font-size:13px;padding:5px 7px}
+.day-slot .tools .day-plus {padding:5px 8px}
+.day-slot .block {position:relative}
+.day-slot:hover,.day-slot:focus-within {z-index:5}
+
+aside .daily-language-dialog:not(.daily-full-spelling-open)>label.daily-spelling-limit {display:none}
+aside .daily-language-dialog.daily-full-spelling-open>label.daily-spelling-limit {display:flex;align-items:center;justify-content:space-between;margin:6px 14px;gap:6px;font-size:14px}
+.daily-spelling-limit select {max-width:95px}
+
+.day-block .puzzelRij>.puzzelKaart {width:100%;min-width:0}
+.day-block .puzzelTekening canvas,.day-block .puzzelTekening svg {max-width:100%;height:auto}
+.day-block .werkMix,.day-block.meetBlok .native {pointer-events:auto}
+.day-block .invul-opgave {position:relative}
+.day-block .hartMix .werkblad-hart img {height:95%;width:95%;object-fit:contain}
+.day-block .hartMix.werkblad-verbinden .werkblad-inhoud {gap:0;grid-template-columns:30% 40% 30%;padding:0}
+.day-block .hartMix .verbind-kolom {width:100%;gap:0}
+.day-block .hartMix .verbind-kolom:nth-child(2) {grid-column:3}
+.day-block .hartMix .hartLijnen {left:30%;top:0;width:40%;height:100%;pointer-events:none}
+.day-block .hartMix .quickDel {right:0;top:0;z-index:3}
+.day-block .hartMix .invul-som {font-size:17px}
+
+.day-block .hartMix:is(.werkblad-zoeken,.werkblad-knippen) .werkblad-hart {scale:.88}
+.day-block .hartMix:is(.werkblad-zoeken,.werkblad-knippen) .werkblad-inhoud {overflow:clip}
+.day-block .hartMix .invul-harten {height:95px}
+.day-block .hartMix .invul-harten .werkblad-hart {width:90px}
+
+.day-block .puzzelTekening canvas {max-width:340px}
+.day-block .puzzelKaart.breedPad .puzzelTekening canvas {max-width:100%}
+
+/* Het formulier kan al getekend zijn terwijl de bron nog geladen wordt. */
+#editor:has(iframe:not([data-ready])) {position:relative}
+#editor:has(iframe:not([data-ready]))::before {content:'Keuzes laden…';position:absolute;inset:16px;color:#17675e;font-weight:700}
+#editor iframe:not([data-ready]) {visibility:hidden;pointer-events:none}
+
+#pages .day-block.day-tight {padding-block:var(--day-pad)}
+#pages .day-block.day-tight > h3 {margin-bottom:var(--day-pad)!important}
+#pages .day-tight .meetCel {padding-block:9px}
+#pages .day-tight .meetVraag {margin-top:9px}
+#pages .day-tight .exercises {row-gap:var(--day-pad)}
+
+/* Alleen gebruiken als hierdoor een extra vak op deze kant past. */
+body #pages .page.day-packed .paperhead {margin-bottom:6px}
+body #pages .page.day-packed > h2 {margin-bottom:7px;padding-block:3px}
+#pages .day-packed .day-block.day-tight {padding-block:5px}
+#pages .day-packed .day-block.day-tight > h3 {margin-bottom:5px!important}
+
+.brand img[src$="zebra-kok.png"] {border-radius:0;object-fit:contain}
+.day-title {display:inline-block;position:relative;padding-left:46px;max-width:100%;overflow-wrap:anywhere;vertical-align:top}
+.day-title img {position:absolute;left:0;top:50%;transform:translateY(-50%);width:38px;height:38px;object-fit:contain}
+.day-packed .day-title img {width:34px;height:34px;left:4px}
+
+.day-marker.day-outline {
+  box-sizing:border-box;border:2px dashed #08786f;border-radius:10px;
+  background:rgba(222,248,241,.76);color:#075b54;font-size:16px;font-weight:900;
+  display:grid;place-items:center;text-shadow:0 0 4px white,0 0 8px white;
+}
