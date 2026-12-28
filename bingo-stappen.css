@@ -1,0 +1,26 @@
+.zs .zs-left .bingo-stappen {display:flex;gap:5px;margin-bottom:20px}
+.zs .zs-left .bingo-stappen button {display:flex;flex:1;align-items:center;justify-content:center;gap:4px;padding:8px 3px!important;font-size:14px!important}
+.zs .zs-left .bingo-stappen button:first-child {background:#dff4ed!important;color:#18554c!important}
+.zs .zs-left .bingo-stappen button:nth-child(2) {background:#eee6fb!important;color:#613988!important}
+.zs .zs-left .bingo-stappen button:last-child {background:#ffe9ce!important;color:#76421b!important}
+.bingo-stappen span {border-radius:50%;background:#ffffffb0;width:20px;line-height:20px}
+.zs .zs-left .bingo-stappen button[aria-current] {box-shadow:inset 0 0 0 2px currentColor,inset 0 -4px currentColor!important}
+.zs .zs-left section[hidden] {display:none!important}
+.zs .zs-left section h2 {font:700 19px ZisaRond,sans-serif;margin:12px 0}
+.zs .zs-left .avi-knoppen {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.zs .zs-left .avi-knop {width:auto;margin:0}
+.zs .zs-left .avi-knop:first-child {grid-column:1/-1}
+.zs .zs-left section button:is([aria-pressed=true],.selected),.zs .zs-left section label:has(input:checked) {
+  background:#d8f3e7!important;color:#125449!important;box-shadow:inset 0 0 0 2px #237363!important
+}
+.zs .zs-left section button:is([aria-pressed=true],.selected)::before,#gekozen-spel-titel::before {content:'✓ ';font-weight:1000}
+.zs .zs-left :is(.klank-knop,.tafel-knop-select) {position:relative}
+.zs .zs-left section :is(.klank-knop,.tafel-knop-select).selected::before {position:absolute;top:-3px;right:-2px;border-radius:50%;background:#216858;color:white;font-size:11px;width:16px;line-height:16px}
+.zs .zs-left :is(.reken-optie-groep,#tafel-type-kiezer) {display:flex;gap:5px;padding:0;justify-content:flex-start;flex-wrap:wrap}
+.zs .zs-left :is(.reken-optie-groep,#tafel-type-kiezer) label {display:flex;align-items:center;gap:4px;padding:7px 8px;border-radius:9px;background:white;font-size:14px}
+.zs .zs-left input[type=radio] {accent-color:#216858;margin:0}
+.zs .zs-left :is(#start-met-klanken-knop,#start-tafel-spel-knop,#start-reken-spel-knop) {width:100%;margin-top:14px;background:#ffe19b!important;color:#693f0d!important}
+.zs .zs-left #gekozen-spel-titel {display:inline-block;background:#d8f3e7;color:#125449;font-weight:800;border-radius:9px;padding:6px 10px}
+.zs .zs-left #actie-paneel {margin:0;padding:0;border:0}
+.zs .zs-left #actie-paneel h3 {margin-top:0}
+@media(max-width:420px){.zs .zs-left .bingo-stappen button {font-size:12px!important}.zs .zs-left .bingo-stappen span {width:16px}}
