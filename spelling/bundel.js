@@ -578,6 +578,7 @@ window.SpellingBundel = {
       else if (item.a4) window.SpellingA4.toon(wrap, item, this);
     });
 
+    window.zisaSpellingKop?.(preview);
     // Teken canvases
     if (window.SpellingSchrijflijnen) {
       window.SpellingSchrijflijnen.tekenAlle(preview);
@@ -890,6 +891,7 @@ window.SpellingBundel = {
     // Bouw kloon van bundel-HTML (alle werkbladen direct als broers/zussen)
     const kloon = document.createElement("div");
     kloon.innerHTML = bundelHTML;
+    window.zisaSpellingKop?.(kloon);
     // Voorkom dat de preview-fallback een trage prent vervangt vóór de export.
     kloon.querySelectorAll("img[onerror]").forEach(img => img.removeAttribute("onerror"));
 

@@ -733,7 +733,7 @@ document.addEventListener("DOMContentLoaded", () => {
         doc.setFontSize(18);
         doc.setFont(undefined, 'bold');
         doc.setTextColor(25, 63, 103);
-        doc.text(metOplossing ? "Code-tekenen — oplossing" : "Code-tekenen", pageWidth / 2, currentY, { align: 'center' });
+        doc.text((window.zisaWerkbladtitel?.("") || "Code-tekenen") + (metOplossing ? " — oplossing" : ""), pageWidth / 2, currentY, { align: 'center' });
         currentY += 5;
         doc.setDrawColor(74, 144, 217);
         doc.setLineWidth(0.6);

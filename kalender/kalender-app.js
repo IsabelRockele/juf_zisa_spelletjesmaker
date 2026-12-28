@@ -1102,16 +1102,16 @@ function downloadPdf(){
       doc.setFontSize(11); doc.setFont(undefined,'normal'); doc.setTextColor(80,80,80);
       doc.text('Naam:',margin,12);
       doc.setDrawColor(150,150,150); doc.setLineWidth(0.4);
-      doc.line(margin+14,12.5,100,12.5);
-      doc.text('Datum:',110,12); doc.line(124,12.5,pageW-margin,12.5);
+      doc.line(margin+14,12.5,110,12.5);
+      doc.text('Datum:',129,12); doc.line(143,12.5,pageW-margin,12.5);
       doc.setFontSize(16); doc.setFont(undefined,'bold'); doc.setTextColor(26,58,92);
-      doc.text('Oefenen op de kalender',pageW/2,22,{align:'center'});
+      doc.text(window.zisaWerkbladtitel?.('Oefenen op de kalender') || 'Oefenen op de kalender',pageW/2,22,{align:'center'});
       doc.setDrawColor(74,144,217); doc.setLineWidth(0.5);
       doc.line(margin,25,pageW-margin,25);
       return 28;
     } else if(titelElke){
       doc.setFontSize(11); doc.setFont(undefined,'bold'); doc.setTextColor(26,58,92);
-      doc.text('Oefenen op de kalender',pageW/2,10,{align:'center'});
+      doc.text(window.zisaWerkbladtitel?.('Oefenen op de kalender') || 'Oefenen op de kalender',pageW/2,10,{align:'center'});
       doc.setDrawColor(74,144,217); doc.setLineWidth(0.4);
       doc.line(margin,12,pageW-margin,12);
       return 15;
@@ -1377,7 +1377,9 @@ function downloadAntwoordblad() {
   doc.setFillColor(26, 58, 92);
   doc.rect(0, 0, pageW, 20, 'F');
   doc.setFontSize(13); doc.setFont(undefined, 'bold'); doc.setTextColor(255, 255, 255);
-  doc.text('ANTWOORDBLAD  --  Kalender Generator', pageW / 2, 13, { align: 'center' });
+  const antwoordTitel = 'ANTWOORDBLAD  --  ' + (window.zisaWerkbladtitel?.('') || 'Kalender Generator');
+  if (doc.getTextWidth(antwoordTitel) > breedte) doc.setFontSize(13 * breedte / doc.getTextWidth(antwoordTitel));
+  doc.text(antwoordTitel, pageW / 2, 13, { align: 'center' });
   doc.setFontSize(8); doc.setFont(undefined, 'normal'); doc.setTextColor(180, 210, 240);
   doc.text('www.jufzisa.be', pageW / 2, 18, { align: 'center' });
 

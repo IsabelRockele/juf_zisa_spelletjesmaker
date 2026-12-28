@@ -436,7 +436,12 @@ document.addEventListener("DOMContentLoaded", () => {
             tempCtx.fillStyle = "#004080";
             tempCtx.font = `bold ${titleFontSize}px Arial`;
             tempCtx.textAlign = "center";
-            tempCtx.fillText("Kruiswoordpuzzel", tempCanvas.width / 2, padding);
+            tempCtx.fillText(window.zisaWerkbladtitel?.('Kruiswoordpuzzel','center-panel') || 'Kruiswoordpuzzel', tempCanvas.width / 2, padding + 22, puzzleSize);
+            tempCtx.fillRect(padding, padding + 32, puzzleSize, 2);
+            tempCtx.font = '18px Arial';
+            tempCtx.textAlign = 'left';
+            tempCtx.fillText('Naam: ______________________________', padding, 24);
+            tempCtx.fillText('Datum: __________________', tempCanvas.width - padding - 240, 24);
             
             const gridSize = puzzleGrid.length;
             const cellSize = puzzleSize / gridSize;
@@ -644,6 +649,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${roosterHTML}
                 ${verborgenWoordOplossing}
             `;
+            const heading = werkbladContainer.querySelector('h2');
+            if (heading) heading.textContent = window.zisaWerkbladtitel?.('Het verborgen woord','vwWerkbladContainer') || 'Het verborgen woord';
             exportKnoppen.classList.remove('verborgen');
         }
 
@@ -694,7 +701,13 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.fillStyle = "#004080";
             ctx.font = `bold ${titleFontSize}px Arial`;
             ctx.textAlign = "center";
-            ctx.fillText("Verborgen Woord Puzzel", totalWidth / 2, currentY);
+            ctx.fillText(window.zisaWerkbladtitel?.('Het verborgen woord','vwWerkbladContainer') || 'Het verborgen woord', totalWidth / 2, currentY + 10, contentWidth);
+            ctx.fillRect(padding, currentY + 19, contentWidth, 2);
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText('Naam: ____________________', padding, 16, contentWidth * .52);
+            ctx.fillText('Datum: ____________', padding + contentWidth * .65, 16, contentWidth * .35);
+            ctx.textAlign = 'center';
             currentY += titleFontSize + 10;
             
             ctx.fillStyle = "#000";

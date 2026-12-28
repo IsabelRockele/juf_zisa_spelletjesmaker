@@ -130,9 +130,10 @@ const pdfEngine = (() => {
         const boxH = 16;
         ensureSpace(boxH + 8);
         doc.setLineWidth(0.4); doc.setDrawColor(180, 180, 200);
-        drawRoundedRect(MARGIN_LEFT, y, CONTENT_W, boxH, 0.8);
+        doc.line(MARGIN_LEFT, y + boxH, MARGIN_LEFT + CONTENT_W, y + boxH);
         doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(0, 0, 0);
-        const tw = doc.getTextWidth(title);
+        if (doc.getTextWidth(title) > CONTENT_W) doc.setFontSize(18 * CONTENT_W / doc.getTextWidth(title));
+    const tw = doc.getTextWidth(title);
         doc.text(title, MARGIN_LEFT + (CONTENT_W - tw) / 2, y + 10.5);
         y += boxH + 6;
     }

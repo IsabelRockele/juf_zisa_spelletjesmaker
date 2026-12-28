@@ -679,8 +679,8 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
   [data-zisa-tool="kloklezen"] { --zt-titel: "Oefenen op kloklezen"; }
   [data-zisa-tool="kalender"] { --zt-titel: "Oefenen op de kalender"; }
   [data-zisa-tool="leesbooster"] { --zt-titel: "Leesbooster"; }
-  [data-zisa-tool="spelling"] #preview { --zt-eigen-titel: "Spelling"; }
-  [data-zisa-tool="spelling"] #wd-paneel-preview { --zt-eigen-titel: "Weekdictee"; }
+  [data-zisa-tool="spelling"] #preview { --zt-titel: "Spelling"; }
+  [data-zisa-tool="spelling"] #wd-paneel-preview { --zt-titel: "Weekdictee"; }
   [data-zisa-tool="spelling"] #hb-pages { --zt-titel: "Mijn werkboekje"; }
   [data-zisa-tool="schrijfgenerator"] { --zt-titel: "Ik oefen op handschrift"; }
   [data-zisa-tool="reken-doolhof-generator"] { --zt-titel: "Doolhof"; }
@@ -705,20 +705,20 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
     [data-zisa-tool="rekenbundel"] #preview-inhoud > .leeg-state,
     [data-zisa-tool="bundel_getallen"] #sheet:has(> .sheetHeader:only-child),
     :is([data-zisa-tool="blokkenbouwsels"],[data-zisa-tool="geldrekenen"]) #werkblad:has(> #secties-container):not(:has(> #secties-container > *)),
-    [data-zisa-tool="taalsystematiek"] #preview:has(> .empty:only-child),
+    [data-zisa-tool="taalsystematiek"] #preview:has(> .empty:last-child),
     [data-zisa-tool="meetkundebundelmaker"] #empty,
     [data-zisa-tool="kloklezen"] #bundelPreview > .preview-leeg,
-    [data-zisa-tool="kalender"] #bundelOefeningen:has(> div:only-child:not(.preview-blok) > div:first-child:not([class])),
+    [data-zisa-tool="kalender"] #bundelOefeningen:has(> div:last-child:not(.preview-blok) > div:first-child:not([class])),
     [data-zisa-tool="leesbooster"] #pages > .empty-state,
     [data-zisa-tool="spelling"] :is(#preview,#wd-paneel-preview) > .preview-leeg:has(> h3),
     [data-zisa-tool="spelling"] #hb-pages > .hb-leeg,
     [data-zisa-tool="schrijfgenerator"]:has(#worksheetItemList > .worksheet-placeholder) #worksheetPreviewPages,
-    [data-zisa-tool="reken-doolhof-generator"] .zt-play-pages:not(:has(#preview-area > *,#print-output > *)) #preview-area,
+    [data-zisa-tool="reken-doolhof-generator"] .zt-play-pages:not(:has(#preview-area > :not(.zt-sheet-top),#print-output > *)) #preview-area,
     [data-zisa-tool="lettercode"] #center-panel:has(> #puzzelOutput):not(:has(#puzzelOutput > *)),
     [data-zisa-tool="kruiswoordpuzzel"] #center-panel:has(#clues-container):not(:has(#clues-container li)),
     [data-zisa-tool="kruiswoordpuzzel"] #vwWerkbladContainer:has(> .vw-placeholder),
     [data-zisa-tool="woordzoeker"] #worksheet-preview.preview-empty,
-    [data-zisa-tool="schaduw"] #werkbladWeergave:has(> .placeholder-text:only-child),
+    [data-zisa-tool="schaduw"] #werkbladWeergave:has(> .placeholder-text:last-child),
     [data-zisa-tool="punttekening"] .preview-panel:has(#downloadPdf:disabled),
     [data-zisa-tool="coderen"] #output-container:has(> #instructions-output:empty),
     [data-zisa-tool="QR"] #qr-box:not(:has(> *)),
@@ -738,32 +738,22 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
     border-radius: 4px !important;
     background: white !important;
     box-shadow: 0 2px 14px #21395714 !important;
-    & > :not(.actions) { display: none !important; }
+    --zt-leeg: ja;
+    & > :not(.actions,.zt-sheet-top,.student-header,.werkblad-titel,.paperhead,h2:not(#previewTitel),.sheetHeader) { display: none !important; }
+    &:is(#sheet,#werkblad,.page) {
+      padding:4.5% 6% 0!important;
+      & > .sheetHeader {margin:0!important}
+      & > .paperhead, & > .student-header {display:flex!important}
+    }
     aspect-ratio: 210 / 297;
     container-type: inline-size;
     &:not(#qr-box) {
       display: block;
       --zt-ruimte: clamp(24px, 7vh, 78px);
     }
-    &:not(#qr-box)::before {
-      content: "Naam: ________________________       Datum: ______________\A" var(--zt-eigen-titel, var(--zt-titel));
-      display: var(--zt-kop, block);
-      padding: 4.5% 5% 0;
-      text-align: center;
-      color: #23394e;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font: 800 clamp(16px, 3.6cqi, 28px)/1.35 ZisaMenu, sans-serif;
-      letter-spacing: normal;
-      text-transform: none;
-    }
-    &::first-line {
-      font: 500 min(2.6cqi, 18px)/2.8 ZisaMenu, sans-serif;
-      color: #33475b;
-    }
     /* Laat ::after vrij voor het bestaande Ontdek-watermerk. Gebruik
        binnen die bladen de al aanwezige lege inhoud voor de startzin. */
-    &:is(#sheet,#werkblad,.page,#output-container,#vwWerkbladContainer,#werkbladWeergave,#worksheetPreviewPages,#center-panel:has(> #puzzelOutput)) > :is(.sheetHeader,#secties-container,.blank,#instructions-output,.vw-placeholder,.placeholder-text,.worksheet-page-card,#puzzelOutput) {
+    &:is(#sheet,#werkblad,.page,#output-container,#vwWerkbladContainer,#werkbladWeergave,#worksheetPreviewPages,#center-panel:has(> #puzzelOutput)) > :is(#secties-container,.blank,#instructions-output,.vw-placeholder,.placeholder-text,.worksheet-page-card,#puzzelOutput) {
       display: block !important;
       font-size: 0 !important;
       line-height: 0 !important;
@@ -777,8 +767,9 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
       height: auto !important;
       & > * { display: none !important; }
     }
+    &#sheet > .sheetHeader::after,
     &:not(:is(#sheet,#werkblad,.page,#output-container,#vwWerkbladContainer,#werkbladWeergave,#worksheetPreviewPages,#center-panel:has(> #puzzelOutput)))::after,
-    &:is(#sheet,#werkblad,.page,#output-container,#vwWerkbladContainer,#werkbladWeergave,#worksheetPreviewPages,#center-panel:has(> #puzzelOutput)) > :is(.sheetHeader,#secties-container,.blank,#instructions-output,.vw-placeholder,.placeholder-text,.worksheet-page-card,#puzzelOutput)::before {
+    &:is(#sheet,#werkblad,.page,#output-container,#vwWerkbladContainer,#werkbladWeergave,#worksheetPreviewPages,#center-panel:has(> #puzzelOutput)) > :is(#secties-container,.blank,#instructions-output,.vw-placeholder,.placeholder-text,.worksheet-page-card,#puzzelOutput)::before {
       flex: 0 0 auto;
       content: var(--zt-startzin);
       display: block;
@@ -796,3 +787,88 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
     }
   }
 }
+
+/* De kop neemt de volledige schrijfbreedte in. */
+.zt-sheet-top, .zt-identity { box-sizing: border-box; }
+.zt-identity {
+  display:flex; justify-content:space-between; color:#33475b;
+  font:500 clamp(13px,2.25cqi,18px)/1.4 ZisaMenu,sans-serif;
+  text-align:left; margin-bottom: 1em;
+}
+.zt-identity span, [data-zisa-tool]:is([data-zisa-tool="geldrekenen"],[data-zisa-tool="blokkenbouwsels"]) #werkblad .header-box {
+  display:flex; align-items:baseline; gap:.4em; width:52%; flex:none;
+}
+.zt-identity span:last-child, :is([data-zisa-tool="geldrekenen"],[data-zisa-tool="blokkenbouwsels"]) #werkblad .header-box:last-child {width:35%}
+.zt-identity span::after, :is([data-zisa-tool="geldrekenen"],[data-zisa-tool="blokkenbouwsels"]) #werkblad .header-box::after {
+  content:""; flex:1; border-bottom:1px solid #536474;
+}
+.zt-edit-heading {width:min(440px,85vw);box-sizing:border-box;padding:24px;border:1px solid #e6deee;border-radius:18px;color:#23394e;background:white;font:700 18px ZisaMenu,sans-serif}
+.zt-edit-heading::backdrop {background:#23394e55}
+.zt-edit-heading input {display:block;width:100%;box-sizing:border-box;margin:14px 0 20px;font:500 17px ZisaMenu,sans-serif;padding:12px;border:1px solid #bbcdda;border-radius:10px}
+.zt-edit-heading form div {display:flex;justify-content:flex-end;gap:10px}
+.zt-edit-heading button {padding:10px 14px;border:0;border-radius:12px;color:#254556;background:#eef3f8;font:700 16px ZisaMenu,sans-serif;cursor:pointer}
+.zt-edit-heading button:last-child {background:#ddf3e9;color:#125648}
+[data-zisa-tool="bundel_getallen"] #sheet .sheetHeader {
+  border:0!important; padding:0!important; text-align:center;
+}
+[data-zisa-tool="bundel_getallen"] #sheet .sheetHeader h2,
+:is([data-zisa-tool="geldrekenen"],[data-zisa-tool="blokkenbouwsels"]) #werkblad .werkblad-titel,
+[data-zisa-tool="rekenmix"] #pages .page h2[data-zt-editable] {
+  display:block!important;box-sizing:border-box;width:100%;min-width:0!important;max-width:100%;
+  margin:0 auto 12px!important;padding:0 0 10px!important;
+  color:#23394e!important;text-align:center;overflow-wrap:anywhere;white-space:normal;
+  border:0!important;border-radius:0!important;border-bottom:2px solid #264563!important;
+  text-transform:none!important;
+}
+[data-zisa-tool="rekenmix"] #pages .page h2[data-zt-editable] {margin:14px auto 6px!important}
+:is([data-zisa-tool="geldrekenen"],[data-zisa-tool="blokkenbouwsels"]) #werkblad .student-header {justify-content:space-between;margin-bottom:18px}
+:is([data-zisa-tool="geldrekenen"],[data-zisa-tool="blokkenbouwsels"]) #werkblad .header-box {padding:0!important;border:0!important;background:none!important}
+[data-zisa-tool="taalsystematiek"] #preview .page header,
+[data-zisa-tool="meetkundebundelmaker"] #pages .page-header {
+  display:flex;flex-direction:column;align-items:stretch;border-bottom:2px solid #264563;
+}
+[data-zisa-tool="taalsystematiek"] #preview .page header h2,
+[data-zisa-tool="meetkundebundelmaker"] #pages .page-header h1 {order:2;text-align:center;width:100%;margin:8px 0}
+:is([data-zisa-tool="taalsystematiek"],[data-zisa-tool="meetkundebundelmaker"]) .page .identity {display:flex;justify-content:space-between;width:100%}
+@media print {
+  .zt-edit-heading,.zt-sheet-top {display:none!important}
+}
+@media screen {
+  [data-zt-editable], .zt-sheet-top button {cursor:text}
+  [data-zt-editable]:is(:focus,:hover), .zt-sheet-top button:is(:hover,:focus-visible) {background:#f2f6fc!important;outline:1px dashed #7992ad!important}
+  [data-zisa-tool="bundel_getallen"] #sheet .sheetHeader :is(.edit-hint-btn,.sheet-title-hint) {display:none!important}
+  .zt-sheet-top {
+    background:white;width:100%;max-width:794px;margin:auto;padding:4.5% 6% 2%;
+    text-align:center;container-type:inline-size;
+  }
+  .zt-sheet-top button {
+    display:block!important;width:100%!important;height:auto!important;min-height:0;
+    margin:0!important;padding:0 0 10px!important;border-radius:0!important;
+    color:#23394e!important;background:none!important;box-shadow:none!important;
+    border:0!important;border-bottom:2px solid #264563!important;
+    text-align:center!important;white-space:normal!important;text-transform:none!important;
+    overflow-wrap:anywhere;font:800 clamp(16px,4cqi,28px)/1.35 ZisaMenu,sans-serif!important;
+  }
+  .zt-sheet-top .zt-identity {font-size:clamp(12px,2.55cqi,18px)}
+}
+
+[data-zisa-tool="meetkundebundelmaker"]:has(#headerMode option[value="none"]:checked) {--zt-kop:none}
+[data-zisa-tool="leesbooster"] .zt-reading-head {display:block;border-bottom:2px solid #264563;text-align:center}
+.zt-reading-head .zt-identity {font-size:16px;margin-bottom:8px}
+.zt-reading-title {font:800 26px/1.3 ZisaMenu,sans-serif;overflow-wrap:anywhere}
+.zt-reading-head p {margin:3px 0}
+[data-zisa-tool="spelling"] :is(#preview,#wd-paneel-preview) .zt-sheet-top {line-height:normal}
+
+.zt-change-title {border:1px solid #d6e5ec;background:#fff;color:#23394e;border-radius:10px;font:700 13px ZisaMenu,sans-serif;padding:7px 10px;cursor:pointer}
+.zt-change-title[hidden] {display:none!important}
+@media print {.zt-change-title {display:none!important}}
+[data-zisa-tool="woordzoeker"] #previewTitel,
+[data-zisa-tool="lettercode"] .lettercode-sheet-header h2,
+[data-zisa-tool="spelling"] :is(#preview,#wd-paneel-preview) h2[data-bewerk-id^="titel"] {text-align:center;border-bottom:2px solid #264563;padding-bottom:7px}
+
+[data-zisa-tool="spelling"] :is(.ov01-titel,.weekdictee-titel,h2[data-bewerk-id^="titel"]) {
+  background:white!important;color:#23394e!important;text-align:center;
+  border-bottom:2px solid #264563;overflow-wrap:anywhere
+}
+[data-zisa-tool="bundel_getallen"].exporting .zt-identity {display:none!important}
+[data-zisa-tool="bundel_getallen"] #sheet:not(:has(> .sheetHeader:only-child)) {background:white}

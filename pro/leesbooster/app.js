@@ -300,8 +300,14 @@
     }
     return `<h2>Woordenschat</h2><p>Verbind elk woord met de juiste verklaring.</p><div class="vocab-match"><div>${items.map((x,i)=>`<span>${i+1}. <b>${x.word}</b></span>`).join('')}</div><div>${[...items].reverse().map((x,i)=>`<span>${String.fromCharCode(65+i)}. ${x.meaning}</span>`).join('')}</div></div>`;
   }
+  window.addEventListener('zisa-titel',renderPages);
   function paperHeader(subtitle,fields){
-    return `<div class="paper-head booster-head"><img class="booster-zebra" src="afbeeldingen/zisa-leesbooster.png" alt="Zisa leest enthousiast in een boek"><div class="booster-brand"><div class="booster-title"><span>Lees</span><span>booster</span><i>★</i></div><p>${subtitle}</p></div>${fields?`<div class="student-fields">${fields}</div>`:''}</div>`;
+    const title = document.createElement('span');
+    title.textContent = window.zisaWerkbladtitel?.('Leesbooster') || 'Leesbooster';
+    return '<div class="paper-head zt-reading-head">' +
+      (fields ? '<div class="zt-identity"><span>Naam:</span><span>Datum:</span></div>' : '') +
+      '<strong class="zt-reading-title">' + title.innerHTML + '</strong><p>' + subtitle + '</p></div>';
+
   }
   function storyPages(b,startPage,blockIndex){
     const ds=b.doelen.map(id=>doelen.find(d=>d.id===id)).filter(Boolean);

@@ -408,6 +408,7 @@ window.SpellingWeekdicteePaneel = (function() {
   /* ---------- Pas inline-wijzigingen weer toe na rerender ---------- */
   function pasWijzigingenToe(preview) {
     if (!preview) return;
+    window.zisaSpellingKop?.(preview, "wd-paneel-preview");
     for (const [id, html] of Object.entries(wijzigingen)) {
       const el = preview.querySelector(`[data-bewerk-id="${id}"]`);
       if (el) el.innerHTML = html;

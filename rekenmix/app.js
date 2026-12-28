@@ -31,7 +31,7 @@ document.querySelectorAll('[data-icon]').forEach(el=>{
 function block(type,grade,seed=Math.floor(Math.random()*500)){
   return {type,grade,seed,mode:0,count:topics[type][4],task:topics[type][2]};
 }
-async function example(){return {titelPlaats:state.titelPlaats,title:'Mijn herhalingsblad',space:'Normaal',blocks:[...structuredClone(startblokken),await Klok.example(),Puzzels.example()]}}
+async function example(){return {titelPlaats:state.titelPlaats,title:!state.blocks.length && state.title !== 'Mijn rekenblad' ? state.title : 'Mijn herhalingsblad',space:'Normaal',blocks:[...structuredClone(startblokken),await Klok.example(),Puzzels.example()]}}
 let state={title:'Mijn rekenblad',space:'Normaal',titelPlaats:'all',blocks:[]},answers=false,zoom=null,selected=-1;
 const past=[],future=[];
 function library(){
@@ -187,7 +187,7 @@ window.addEventListener('resize',fit);
 function makePage(){
   const page=document.createElement('article');
   page.className='page';page.dataset.space=state.space;
-  page.innerHTML='<div class="paperhead">Naam <i></i> Datum <i></i></div><h2></h2><div class="paperfoot"><span>Gemaakt met Zisa Tools · www.jufzisa.be</span><span></span></div>';
+  page.innerHTML='<div class="paperhead">Naam: <i></i> Datum: <i></i></div><h2></h2><div class="paperfoot"><span>Gemaakt met Zisa Tools · www.jufzisa.be</span><span></span></div>';
   page.querySelector('h2').textContent=state.title+(answers?' · Oplossingen':'');
   if(state.titelPlaats==='first'&&$('pages').childElementCount)page.querySelector('h2').remove();
   if(state.titelPlaats==='none'||state.titelPlaats==='headFirst'&&$('pages').childElementCount){

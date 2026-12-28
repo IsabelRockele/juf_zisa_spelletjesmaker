@@ -956,6 +956,7 @@ if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => cr
   doc.setFontSize(20);
   doc.setTextColor(20, 79, 128);
   doc.text(withSolution ? `${title} — oplossing` : title, pageWidth / 2, 27, { align: "center" });
+  doc.line(16, 30, 194, 30);
   doc.setDrawColor(119, 174, 216);
   doc.setFillColor(242, 248, 253);
   doc.roundedRect(16, 33, 178, 12, 2, 2, "FD");

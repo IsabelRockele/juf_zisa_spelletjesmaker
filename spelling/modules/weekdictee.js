@@ -279,7 +279,7 @@ window.SpellingModules.weekdictee = {
           <div class="weekdictee-header">
             <div class="weekdictee-naam-rij">
               <span data-bewerk-id="naamlabel">Naam:</span>
-              <span class="naam-lijn-lang"></span>
+              <span class="naam-lijn-lang"></span><span>Datum:</span><span class="naam-lijn-lang" style="flex:0 1 32%"></span>
             </div>
             <h2 class="weekdictee-titel" data-bewerk-id="titel">${titel}${oplossingBadge}</h2>
           </div>`;

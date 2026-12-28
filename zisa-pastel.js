@@ -12,42 +12,197 @@
   const edition = ['ontdek','pro'].includes(requested) ? requested : 'gratis';
   const $ = sel => document.querySelector(sel);
   root.dataset.zisaTool = tool;
-  // Houd de voorbeeldkop gelijk aan de bestaande titel zonder het werkblad te wijzigen.
+  // Naam, datum en titel delen één bron met de bestaande werkbladmakers.
   const titleFields = {
     rekenmix:'#title', rekenbundel:'#bundel-titel', meetkundebundelmaker:'#title',
     taalsystematiek:'#title', woordzoeker:'#werkbladTitel', zoekverschillen:'#worksheetTitle',
     schrijfgenerator:'#worksheetTitleDisplay', punttekening:'#titleInput',
-    lettercode:'#worksheetTitleInput', spelling:'#hb-boekje-titel',
-    bundel_getallen:'#sheet .sheetHeader h2', blokkenbouwsels:'.werkblad-titel',
-    geldrekenen:'.werkblad-titel'
+    lettercode:'#worksheetTitleInput', spelling:'#hb-boekje-titel'
   };
-  if (Object.hasOwn(titleFields, tool)) {
-    const field = titleFields[tool];
-    function refreshHeading() {
-      const input = $(field);
-      let text = (input?.value ?? input?.textContent ?? '').trim().replace(/\s+/g,' ');
-      if (tool === 'bundel_getallen') text = text.replace(/✏️?$/, '').trim();
-      if (tool === 'lettercode' && text) text = 'Lettercode — ' + text;
-      if (text) root.style.setProperty('--zt-eigen-titel', '"' + CSS.escape(text) + '"');
-      else root.style.removeProperty('--zt-eigen-titel');
-    }
-    function syncHeading() {
-      refreshHeading();
-      // Sommige tools maken de titel opnieuw bij leegmaken of ongedaan maken.
-      const source = tool === 'bundel_getallen' ? $('#sheet') :
-        tool === 'rekenmix' ? $('#pages') : $(field);
-      if (source && !source.matches('input')) {
-        new MutationObserver(refreshHeading).observe(source, {
-          childList:true, subtree:tool !== 'rekenmix', characterData:tool !== 'rekenmix'
-        });
+  const previews = {
+    rekenbundel:'#preview-inhoud > .leeg-state, #preview-inhoud:has(> .preview-blok)',
+    kalender:'#bundelOefeningen', kloklezen:'#bundelPreview > .preview-leeg, #bundelPreview:has(> .preview-blok)',
+    taalsystematiek:'#preview', meetkundebundelmaker:'#empty',
+    leesbooster:'#pages > .empty-state', spelling:'#hb-pages > .hb-leeg, #preview > .preview-leeg, #wd-paneel-preview > .preview-leeg',
+    schrijfgenerator:'#worksheetPreviewPages',
+    'reken-doolhof-generator':'.zt-play-pages #preview-area', lettercode:'#center-panel',
+    kruiswoordpuzzel:'#center-panel, #vwWerkbladContainer', woordzoeker:'#worksheet-preview',
+    schaduw:'#werkbladWeergave', punttekening:'.preview-panel', coderen:'#output-container',
+    zoekverschillen:'#puzzel-container'
+  };
+  const nativeHeadings = {
+    bundel_getallen:'#sheet .sheetHeader', blokkenbouwsels:'#werkblad', geldrekenen:'#werkblad',
+    rekenmix:'#pages .page', taalsystematiek:'#preview .page header', meetkundebundelmaker:'#pages .page-header'
+  };
+  const ownTitles = new Map();
+  function headingKey(el) {
+    if (tool === 'spelling') return el.closest('#preview,#wd-paneel-preview,#hb-pages')?.id;
+    if (tool === 'kruiswoordpuzzel') return el.id;
+    if (tool === 'reken-doolhof-generator') return getComputedStyle(root).getPropertyValue('--zt-titel').trim();
+    return tool;
+  }
+  window.zisaWerkbladtitel = (fallback, key) => ownTitles.get(key || headingKey(root)) || fallback;
+  if (tool === 'spelling') {
+    window.zisaSpellingKop = (scope,key = 'preview') => {
+      const title = ownTitles.get(key);
+      if (!title) return;
+      for (const el of scope.querySelectorAll('h2[data-bewerk-id^="titel"], .ov01-titel, .weekdictee-titel')) {
+        const badge = el.querySelector('.oplossingen-badge');
+        el.textContent = title;
+        if (badge) el.append(badge);
+      }
+    };
+  }
+  function identity() {
+    const row = document.createElement('div');
+    row.className = 'zt-identity';
+    row.innerHTML = '<span>Naam:</span><span>Datum:</span>';
+    return row;
+  }
+  function titleSource(host) {
+    if (tool === 'spelling' && !host.closest('#hb-pages')) return null;
+    return titleFields[tool] && $(titleFields[tool]);
+  }
+  function editTitle(button, host) {
+    const source = titleSource(host);
+    const dialog = document.createElement('dialog');
+    dialog.className = 'zt-edit-heading';
+    dialog.innerHTML = '<form method="dialog"><label>Titel van het werkblad<input required></label><div><button value="cancel" formnovalidate>Annuleren</button><button value="save" type="submit">Bewaren</button></div></form>';
+    const input = dialog.querySelector('input');
+    input.maxLength = source?.maxLength > 0 ? source.maxLength : 60;
+    input.value = source?.value ?? (button.classList.contains('zt-change-title')
+      ? window.zisaWerkbladtitel(getComputedStyle(root).getPropertyValue('--zt-titel').trim().slice(1,-1))
+      : button.textContent);
+    dialog.querySelector('[value=cancel]').type = 'button';
+    dialog.querySelector('[value=cancel]').onclick = () => dialog.close();
+    dialog.onclose = () => {
+      const value = input.value.trim();
+      dialog.remove();
+      if (dialog.returnValue !== 'save' || !value) return;
+      if (tool === 'schrijfgenerator') {
+        $('#worksheetTitleInput').value = value;
+        window.saveWorksheetTitleEdit();
+      } else if (source) {
+        if ('value' in source) source.value = value;
+        else source.textContent = value;
+        for (const type of ['input','change']) source.dispatchEvent(new Event(type,{bubbles:true}));
+      } else {
+        if (!button.closest('#print-output')) ownTitles.set(headingKey(host),value);
+        if (tool === 'spelling') {
+          const scope = host.closest('#preview,#wd-paneel-preview');
+          if (scope) window.zisaSpellingKop(scope,headingKey(host));
+        }
+        if (tool === 'kruiswoordpuzzel' && host.id === 'vwWerkbladContainer' && host.querySelector('h2')) host.querySelector('h2').textContent = value;
+        if (tool === 'reken-doolhof-generator') {
+          if (button.closest('#print-output')) button.textContent = value;
+          else for (const title of document.querySelectorAll('#preview-area .ws-naam-datum + div > span')) title.textContent = value;
+        }
+        if (tool === 'kloklezen') $('#previewWeergave')?.dispatchEvent(new Event('change'));
+        window.dispatchEvent(new Event('zisa-titel'));
+      }
+      updateHeadings();
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+    input.select();
+  }
+  function updateHeadings() {
+    const editable = {
+      leesbooster:'.zt-reading-title',
+      spelling:'#preview .ov01-titel, #preview h2[data-bewerk-id^="titel"], #wd-paneel-preview .weekdictee-titel',
+      kruiswoordpuzzel:'#vwWerkbladContainer > h2',
+      'reken-doolhof-generator':'.ws-naam-datum + div > span'
+    };
+    if (editable[tool]) {
+      for (const title of document.querySelectorAll(editable[tool])) {
+        if (title.dataset.ztEditable) continue;
+        title.dataset.ztEditable = 'true';
+        title.title = 'Klik om de titel aan te passen';
+        title.tabIndex = 0;
+        title.onclick = () => {
+          if (!title.isContentEditable) editTitle(title,title.closest('#vwWerkbladContainer') || title);
+        };
+        title.onkeydown = e => { if (e.key === 'Enter') title.click(); };
       }
     }
-    document.addEventListener('input', event => {
-      if (event.target.matches(field)) refreshHeading();
-    });
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncHeading, {once:true});
-    else syncHeading();
-    window.addEventListener('load', refreshHeading, {once:true});
+    if (nativeHeadings[tool]) for (const host of document.querySelectorAll(nativeHeadings[tool])) {
+      if (tool === 'bundel_getallen' && !host.querySelector('.zt-identity')) {
+        const row = identity();
+        row.dataset.html2canvasIgnore = 'true'; // De pdf tekent de invullijnen zelf.
+        host.prepend(row);
+      }
+      const title = host.querySelector(':scope > h2, :scope > h1');
+      if (!title || title.dataset.ztEditable) continue;
+      title.dataset.ztEditable = 'true';
+      title.title = 'Klik om de titel aan te passen';
+      if (title.isContentEditable || !titleFields[tool]) continue;
+      title.tabIndex = 0;
+      title.onclick = () => editTitle(title,host);
+      title.onkeydown = e => { if (e.key === 'Enter') title.click(); };
+    }
+    if (!previews[tool]) return;
+    if (tool === 'kloklezen' || tool === 'schaduw') {
+      const slot = tool === 'kloklezen' ? $('#previewWeergave') : $('#library-solution');
+      const host = tool === 'kloklezen' ? $('#bundelPreview') : $('#werkbladWeergave');
+      if (slot && host) {
+        let control = $('.zt-change-title');
+        if (!control) {
+          control = document.createElement('button');
+          control.type = 'button';
+          control.className = 'zt-change-title no-print';
+          control.textContent = 'Titel aanpassen';
+          control.onclick = () => editTitle(control,host);
+          slot.after(control);
+        }
+        control.hidden = !host.querySelector('.bundel-pdf-paginas,canvas,.objecten-kolom,.schaduwen-kolom');
+      }
+    }
+    for (const host of document.querySelectorAll(previews[tool])) {
+      const css = getComputedStyle(host);
+      const empty = css.getPropertyValue('--zt-leeg').trim();
+      const filled = (host.matches('#bundelOefeningen,#bundelPreview,#preview-inhoud') && host.querySelector(':scope > .preview-blok')) ||
+        (tool === 'coderen' && $('#instructions-output:not(:empty)')) ||
+        (tool === 'kruiswoordpuzzel' && host.id === 'center-panel' && host.querySelector('#clues-container li'));
+      let top = host.querySelector(':scope > .zt-sheet-top');
+      if ((!empty && !filled) || css.getPropertyValue('--zt-kop').trim() === 'none') {
+        top?.remove();
+        continue;
+      }
+      if (!top) {
+        top = document.createElement('div');
+        top.className = 'zt-sheet-top';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.title = 'Klik om de titel aan te passen';
+        button.onclick = () => editTitle(button,host);
+        top.append(identity(),button);
+        host.prepend(top);
+      }
+      const button = top.lastElementChild;
+      const field = titleSource(host);
+      let value = (field?.value ?? field?.textContent ?? '').trim();
+      if (tool === 'lettercode' && value) value = 'Lettercode — ' + value;
+      const label = value || window.zisaWerkbladtitel(css.getPropertyValue('--zt-titel').trim().slice(1,-1),headingKey(host));
+      if (button.textContent !== label) button.textContent = label;
+    }
+  }
+  if (previews[tool] || nativeHeadings[tool]) {
+    let queued = false;
+    function schedule() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; updateHeadings(); });
+    }
+    function start() {
+      new MutationObserver(schedule).observe(document.body,{subtree:true, childList:true,
+        attributes:true,attributeFilter:['class','disabled']});
+      document.addEventListener('input',schedule);
+      window.addEventListener('load',schedule);
+      window.addEventListener('afterprint',schedule);
+      schedule();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true});
+    else start();
   }
 
   const visual = ['wereldbol','zon-en-planeten','weerbord','kompas','drakeneiland','galgje','loopspel',

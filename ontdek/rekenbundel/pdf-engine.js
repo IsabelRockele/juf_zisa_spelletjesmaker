@@ -84,7 +84,6 @@ function _tekenVoettekst() {
     doc.text('Naam: _______________________________', ML, y);
     doc.text('Datum: ________________', ML + CW - 58, y);
     y += 7;
-    lijn(ML, y, ML + CW, y, [200,200,200], 0.4);
     y += 9;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(18);

@@ -989,7 +989,6 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.text('Naam: __________________________________', margin, 15);
             doc.text('Datum: __________________', pageWidth - margin, 15, { align: 'right' });
             doc.setDrawColor(185, 190, 202);
-            doc.line(margin, 20, pageWidth - margin, 20);
 
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(20);
@@ -997,6 +996,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const titleLines = doc.splitTextToSize(title, pageWidth - (margin * 2));
             doc.text(titleLines, pageWidth / 2, 31, { align: 'center' });
             const instructionY = 31 + (titleLines.length * 7) + 2;
+            doc.line(margin, instructionY - 5, pageWidth - margin, instructionY - 5);
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(11);
             doc.setTextColor(50, 50, 58);

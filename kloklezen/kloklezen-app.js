@@ -3553,7 +3553,7 @@ const Bundel = (() => {
       doc.text("Naam: _______________________", margin, naamY, { align: 'left' });
       doc.text("Datum: _______________", pageW - margin, naamY, { align: 'right' });
       doc.setFontSize(14); doc.setFont(undefined, 'bold');
-      doc.text(oplossingen ? "Oplossingen kloklezen" : "Oefenen op kloklezen", pageW / 2, titelY, { align: 'center' });
+      doc.text((window.zisaWerkbladtitel?.("") || "Oefenen op kloklezen") + (oplossingen ? " · Oplossingen" : ""), pageW / 2, titelY, { align: 'center' });
       doc.setFont(undefined, 'normal');
       doc.setDrawColor(100, 100, 100); doc.setLineWidth(0.4);
       doc.line(margin, lijnY, pageW - margin, lijnY);

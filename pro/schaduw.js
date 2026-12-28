@@ -245,7 +245,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const pageH = pdf.internal.pageSize.getHeight();
             const margin = 10;
             const availableW = pageW - margin * 2;
-            const availableH = pageH - margin * 2;
+            const customSheet = !worksheetElement.classList.contains('library-sheet');
+            const availableH = pageH - margin * 2 - (customSheet ? 25 : 0);
+            if (customSheet) {
+                pdf.setFontSize(11);
+                pdf.text('Naam: _______________________________', margin, 14);
+                pdf.text('Datum: _________________', pageW - margin, 14, {align:'right'});
+                pdf.setFontSize(16);
+                pdf.text(window.zisaWerkbladtitel?.('Schaduwen') || 'Schaduwen', pageW / 2, 25, {align:'center'});
+                pdf.line(margin,29,pageW-margin,29);
+            }
             const imgProps = pdf.getImageProperties(imgData);
             const imgRatio = imgProps.width / imgProps.height;
             let pdfImgW = availableW;
@@ -255,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 pdfImgW = pdfImgH * imgRatio;
             }
             const x = (pageW - pdfImgW) / 2;
-            const y = (pageH - pdfImgH) / 2;
+            const y = (pageH - pdfImgH) / 2 + (customSheet ? 12.5 : 0);
             pdf.addImage(imgData, 'PNG', x, y, pdfImgW, pdfImgH);
             // Bibliotheekbladen hebben de voettekst al in de afbeelding.
             if (!worksheetElement.classList.contains('library-sheet')) {
@@ -451,16 +460,17 @@ document.addEventListener('DOMContentLoaded', () => {
         } while(order.some((value,index)=>value===index));
         return order;
     }
+    window.addEventListener('zisa-titel', () => { if (librarySheet) drawLibrarySheet(); });
     function drawLibrarySheet() {
         const s = librarySheet;
         werkbladWeergave.className = 'library-sheet'; werkbladWeergave.replaceChildren();
         const c = document.createElement('canvas'); c.width = 794; c.height = 1123; c.setAttribute('aria-label', `${s.theme.label} — ${showingSolution ? 'oplossing' : 'schaduwwerkblad'}`);
         werkbladWeergave.append(c);
         const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,794,1123);
-        x.strokeStyle = '#17324a'; x.lineWidth = 2; x.strokeRect(48,16,698,44);
+        x.strokeStyle = '#17324a'; x.lineWidth = 2; x.fillStyle = "#17324a"; x.fillRect(48,103,698,2);
         x.fillStyle = '#17324a'; x.font = 'bold 27px Arial'; x.textAlign = 'center';
-        x.fillText(s.theme.label + (showingSolution ? ' · oplossing' : ''),397,47,674); x.textAlign = 'left';
-        x.font = '16px Arial'; x.fillText('Naam: __________________________     Datum: ______________',48,105);
+        x.fillText((window.zisaWerkbladtitel?.('Schaduwen') || 'Schaduwen') + (showingSolution ? ' · oplossing' : ''),397,88,674); x.textAlign = 'left';
+        x.font = '16px Arial'; x.fillText('Naam: __________________________________',48,41); x.fillText('Datum: ____________________',516,41);
         x.font = 'bold 19px Arial'; x.fillText(!s.kind.startsWith('detail') ? 'Verbind elk plaatje met de juiste schaduw.' : 'Omcirkel de juiste schaduw.',48,149);
         x.font = '15px Arial';
         if(!s.kind.startsWith('detail')) {

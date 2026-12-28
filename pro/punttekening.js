@@ -123,7 +123,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
     sctx.textAlign='left';sctx.textBaseline='alphabetic';
   }
-  function renderWorksheet(){sctx.clearRect(0,0,794,1123);sctx.fillStyle='#fff';sctx.fillRect(0,0,794,1123);sctx.fillStyle='#173a5c';sctx.font='700 30px Segoe UI';sctx.fillText($('titleInput').value||'Punttekening',58,86);sctx.fillStyle='#617a90';sctx.font='14px Segoe UI';sctx.fillText('Verbind de punten in de juiste volgorde.',58,114);sctx.font='12px Segoe UI';sctx.fillText('Naam',520,65);sctx.fillText('Datum',650,65);sctx.strokeStyle='#9db1c1';sctx.lineWidth=1;sctx.beginPath();sctx.moveTo(520,83);sctx.lineTo(625,83);sctx.moveTo(650,83);sctx.lineTo(744,83);sctx.stroke();sctx.setLineDash([6,6]);sctx.strokeStyle='#d4e2ec';sctx.beginPath();sctx.moveTo(58,138);sctx.lineTo(744,138);sctx.stroke();sctx.setLineDash([]);
+  function renderWorksheet(){sctx.clearRect(0,0,794,1123);sctx.fillStyle='#fff';sctx.fillRect(0,0,794,1123);sctx.fillStyle='#173a5c';sctx.font='17px Segoe UI';
+    sctx.fillText('Naam:',58,38);sctx.fillText('Datum:',505,38);
+    sctx.fillRect(115,38,298,1);sctx.fillRect(567,38,177,1);
+    sctx.font='700 28px Segoe UI';sctx.textAlign='center';
+    sctx.fillText($('titleInput').value||'Punttekening',397,82,680);
+    sctx.textAlign='left';sctx.fillRect(58,94,686,2);
+    sctx.fillStyle='#617a90';sctx.font='14px Segoe UI';sctx.fillText('Verbind de punten in de juiste volgorde.',58,120);
     if(!source||!points.length)return;const scale=.78,ox=117,oy=220;sctx.save();sctx.translate(ox,oy);sctx.scale(scale,scale);const opacity=Number($('imageOpacity').value)/100;if(opacity)drawSource(sctx,opacity);sctx.drawImage(selectedDetailsCanvas(),0,0);if($('closedPath').checked&&points.length>1&&!$('showSolution').checked){sctx.strokeStyle='#182f43';sctx.lineWidth=2.5;sctx.lineCap='round';sctx.beginPath();sctx.moveTo(points[points.length-1].x,points[points.length-1].y);sctx.lineTo(points[0].x,points[0].y);sctx.stroke()}if($('showSolution').checked){sctx.strokeStyle='#a8b7c2';sctx.lineWidth=2;sctx.beginPath();points.forEach((p,i)=>i?sctx.lineTo(p.x,p.y):sctx.moveTo(p.x,p.y));if($('closedPath').checked)sctx.closePath();sctx.stroke()}drawWorksheetPoints();sctx.restore();sctx.fillStyle='#9aa9b5';sctx.font='italic 10px Segoe UI';sctx.textAlign='center';sctx.fillText("Gemaakt met Zisa Tools · www.jufzisa.be",397,1092);sctx.textAlign='left'}
 
   function enableDownloads(){$('downloadPng').disabled=false;$('downloadPdf').disabled=false}

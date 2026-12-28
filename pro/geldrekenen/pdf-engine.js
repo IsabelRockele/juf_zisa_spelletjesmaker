@@ -181,7 +181,7 @@ function drawWorkbookLabelAndLine(label, x, yText, lineStartX, lineEndX, fontSiz
 
     let x = MARGIN_LEFT;
     boxes.forEach(box => {
-      drawRoundedRect(x, y, boxW, boxH, 2.5);
+      doc.line(x + 18, y + 7, x + boxW, y + 7);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       doc.text(readText(box), x + 3, y + 6.5);
@@ -201,11 +201,12 @@ function drawWorkbookLabelAndLine(label, x, yText, lineStartX, lineEndX, fontSiz
     ensureSpace(boxH + 8);
 
     doc.setLineWidth(0.4);
-    drawRoundedRect(MARGIN_LEFT, y, CONTENT_W, boxH, 0.8);
+    doc.line(MARGIN_LEFT, y + boxH, MARGIN_LEFT + CONTENT_W, y + boxH);
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
 
+    if (doc.getTextWidth(title) > CONTENT_W) doc.setFontSize(18 * CONTENT_W / doc.getTextWidth(title));
     const tw = doc.getTextWidth(title);
     doc.text(title, MARGIN_LEFT + (CONTENT_W - tw) / 2, y + 10.5);
 

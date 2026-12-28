@@ -93,6 +93,7 @@ button:active{transform:scale(.97);}
   @page{margin:8mm;size:A4 portrait;}
   html,body{background:white!important;padding:0!important;margin:0!important;display:block!important;}
   h1,p.subtitle,.tabs,.panel,.dl-spinner,#bundel-bar,#preview-area,.combo-bar{display:none!important;}
+  body:not(:has(#print-output .worksheet)) #preview-area:has(.worksheet){display:block!important;max-width:100%!important}
   #print-output{max-width:100%!important;margin:0!important;padding:0!important;width:100%!important;display:block!important;}
   .worksheet{box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0!important;width:100%!important;page-break-before:always!important;break-before:page!important;page-break-inside:avoid!important;break-inside:avoid!important;}
   .worksheet:first-child{page-break-before:auto!important;break-before:auto!important;}
@@ -1122,11 +1123,13 @@ function buildMaze(rows,cols,sums){
 function renderWorksheetHeader(naam, datum, titel, opdracht, showNaamDatum=true) {
   const naamTxt  = naam  ? naam  : '';
   const datumTxt = datum ? datum : '';
-  const titelClean = titel.replace(/[^\w\s\-&]/g, '').trim();
+  const safeTitle = document.createElement("span");
+  safeTitle.textContent = window.zisaWerkbladtitel?.("") || titel.replace(/[^\w\s\-&]/g, '').trim();
+  const titelClean = safeTitle.innerHTML;
   const dp = datumTxt.split('/');
 
   const naamDatumHtml = showNaamDatum ? `
-    <div class="ws-naam-datum" style="display:flex;align-items:baseline;gap:36px;margin-bottom:8px;">
+    <div class="ws-naam-datum" style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px;">
       <div style="font-size:14pt;font-weight:700;color:#1a4e8a;white-space:nowrap;">
         Naam:&nbsp;<span style="display:inline-block;border-bottom:1.5px solid #1a4e8a;min-width:200px;padding-bottom:1px;">${naamTxt}</span>
       </div>
@@ -1139,7 +1142,7 @@ function renderWorksheetHeader(naam, datum, titel, opdracht, showNaamDatum=true)
 
   return `<div class="ws-header" style="padding:10px 20px 8px;font-family:Arial,sans-serif;">
     ${naamDatumHtml}
-    <div style="border:2px solid #7ab8e8;border-radius:8px;padding:7px 20px;background:#f0f7ff;text-align:center;margin-top:${showNaamDatum?'10px':'0'};margin-bottom:6px;">
+    <div style="border-bottom:2px solid #264563;padding:7px 0;text-align:center;margin-top:${showNaamDatum?'10px':'0'};margin-bottom:6px;">
       <span style="font-size:20px;font-weight:900;color:#1a4e8a;font-family:Arial,sans-serif;">${titelClean}</span>
     </div>
     <div style="font-size:14pt;font-weight:700;color:#3a6a9a;margin-bottom:2px;font-style:italic;text-align:left;">

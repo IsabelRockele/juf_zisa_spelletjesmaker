@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('lettercodeExampleBtn')?.addEventListener('click', () => {
     sentenceInput.value = 'WELKOM IN DE ZEBRAKLAS';
     wordsInput.value = ['BROODDOOS','DRINKBUS','POTLOOD','SCHOOL','KLAS','PENNENZAK','BANK','WELKOM'].join('\n');
-    if (titleInput) titleInput.value = 'Terug naar school';
+    if (titleInput && !titleInput.value.trim()) titleInput.value = 'Terug naar school';
     sentenceInput.dispatchEvent(new Event('input', { bubbles: true }));
     wordsInput.dispatchEvent(new Event('input', { bubbles: true }));
     updateSheetTitle();
