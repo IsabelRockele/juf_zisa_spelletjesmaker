@@ -633,3 +633,98 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
   body.zt-dashboard:has(> .ontdek-trial-bar) {grid-template-rows:auto auto minmax(0,1fr)}
   body.zt-dashboard > .ontdek-trial-bar {grid-column:1/-1;margin-left:0;width:100%;position:static;min-height:0}
 }
+
+/* Lege werkbladen. Alleen schermopmaak, zonder elementen aan het afdrukbare blad toe te voegen. */
+@media screen {
+  [data-zisa-tool="coderen"] { --zt-startzin: "Teken zelf een route of kies een tekening uit de bibliotheek."; }
+  [data-zisa-tool="QR"] { --zt-startzin: "Vul links een webadres in en maak je QR-code."; }
+  [data-zisa-tool="rekenmix"] { --zt-bladbreedte: 794px; --zt-startzin: "Kies links je eerste oefening."; }
+  [data-zisa-tool="rekenbundel"] { --zt-startzin: "Kies links een oefening en voeg je eerste blok toe."; }
+  [data-zisa-tool="bundel_getallen"] { --zt-startzin: "Kies links een oefening en voeg ze toe aan je bundel."; }
+  [data-zisa-tool="blokkenbouwsels"] { --zt-startzin: "Kies links een oefentype en voeg je eerste bouwsel toe."; }
+  [data-zisa-tool="geldrekenen"] { --zt-startzin: "Kies links een geldoefening en voeg je eerste sectie toe."; }
+  [data-zisa-tool="taalsystematiek"] { --zt-startzin: "Kies links een taalopdracht en voeg ze toe aan je bundel."; }
+  [data-zisa-tool="meetkundebundelmaker"] { --zt-startzin: "Kies links een meetkundeoefening en voeg ze toe aan je bundel."; }
+  [data-zisa-tool="kloklezen"] { --zt-startzin: "Stel links je eerste klokoefening in en voeg ze toe."; }
+  [data-zisa-tool="kalender"] { --zt-startzin: "Voeg links een kalender of een oefening toe aan je bundel."; }
+  [data-zisa-tool="leesbooster"] { --zt-startzin: "Kies links een leesdoel en voeg je eerste oefenblok toe."; }
+  [data-zisa-tool="spelling"] #preview { --zt-startzin: "Kies links een spellingdoel, woorden en een oefenvorm."; }
+  [data-zisa-tool="spelling"] #wd-paneel-preview { --zt-startzin: "Kies links je dicteewoorden en vernieuw het voorbeeld."; }
+  [data-zisa-tool="spelling"] #hb-pages { --zt-startzin: "Kies links een spellingdoel en voeg een korte oefening toe."; }
+  [data-zisa-tool="schrijfgenerator"] { --zt-startzin: "Kies links een schrijfoefening en voeg ze toe aan je werkblad."; }
+  [data-zisa-tool="reken-doolhof-generator"] { --zt-startzin: "Kies links een rekenspel en maak een voorbeeld."; }
+  [data-zisa-tool="lettercode"] { --zt-startzin: "Vul links je zin en woorden in of probeer het voorbeeld."; }
+  [data-zisa-tool="kruiswoordpuzzel"] #center-panel { --zt-startzin: "Vul links je woorden in en maak je kruiswoordpuzzel."; }
+  [data-zisa-tool="kruiswoordpuzzel"] #vwWerkbladContainer { --zt-startzin: "Vul links het verborgen woord en de omschrijvingen in."; }
+  [data-zisa-tool="woordzoeker"] { --zt-startzin: "Kies links hoe je je woordzoeker wilt maken."; }
+  [data-zisa-tool="woordzoeker"]:has([data-mode="single"][aria-selected="true"]) { --zt-startzin: "Vul links minstens zes woorden in en maak je woordzoeker."; }
+  [data-zisa-tool="woordzoeker"]:has([data-mode="pairs"][aria-selected="true"]) { --zt-startzin: "Vul links minstens zes woordparen in en maak je woordzoeker."; }
+  [data-zisa-tool="woordzoeker"]:has([data-mode="message"][aria-selected="true"]) { --zt-startzin: "Vul links je zoekwoorden en een geheime boodschap in."; }
+  [data-zisa-tool="schaduw"] { --zt-startzin: "Kies links een thema en een werkblad."; }
+  [data-zisa-tool="zoekverschillen"] { --zt-startzin: "Upload een eigen prent of kies er een uit de bibliotheek."; }
+  [data-zisa-tool="punttekening"] { --zt-startzin: "Gebruik een eigen prent of kies er een uit de bibliotheek."; }
+
+  [data-zisa-tool="lettercode"] #puzzelOutput { --zt-boven: 52px; }
+  [data-zisa-tool="punttekening"] .preview-panel:has(#downloadPdf:disabled),
+  [data-zisa-tool="coderen"] #output-container,
+  [data-zisa-tool="QR"] #qr-box { --zt-boven: 65px; }
+
+  /* De bestaande lege toestand verdwijnt vanzelf zodra de maker inhoud toont. */
+  :is(
+    [data-zisa-tool="rekenmix"] #pages .page:has(> .blank),
+    [data-zisa-tool="rekenbundel"] #preview-inhoud > .leeg-state,
+    [data-zisa-tool="bundel_getallen"] #sheet:has(> .sheetHeader:only-child),
+    :is([data-zisa-tool="blokkenbouwsels"],[data-zisa-tool="geldrekenen"]) #werkblad:has(> #secties-container):not(:has(> #secties-container > *)),
+    [data-zisa-tool="taalsystematiek"] #preview:has(> .empty:only-child),
+    [data-zisa-tool="meetkundebundelmaker"] #empty,
+    [data-zisa-tool="kloklezen"] #bundelPreview > .preview-leeg,
+    [data-zisa-tool="kalender"] #bundelOefeningen:has(> div:only-child:not(.preview-blok) > div:first-child:not([class])),
+    [data-zisa-tool="leesbooster"] #pages > .empty-state,
+    [data-zisa-tool="spelling"] :is(#preview,#wd-paneel-preview) > .preview-leeg:has(> h3),
+    [data-zisa-tool="spelling"] #hb-pages > .hb-leeg,
+    [data-zisa-tool="schrijfgenerator"]:has(#worksheetItemList > .worksheet-placeholder) #worksheetPreviewPages,
+    [data-zisa-tool="reken-doolhof-generator"] .zt-play-pages:not(:has(#preview-area > *,#print-output > *)) #preview-area,
+    [data-zisa-tool="lettercode"] #puzzelOutput:not(:has(> *)),
+    [data-zisa-tool="kruiswoordpuzzel"] #center-panel:has(#clues-container):not(:has(#clues-container li)),
+    [data-zisa-tool="kruiswoordpuzzel"] #vwWerkbladContainer:has(> .vw-placeholder),
+    [data-zisa-tool="woordzoeker"] #worksheet-preview.preview-empty,
+    [data-zisa-tool="schaduw"] #werkbladWeergave:has(> .placeholder-text:only-child),
+    [data-zisa-tool="punttekening"] .preview-panel:has(#downloadPdf:disabled),
+    [data-zisa-tool="coderen"] #output-container:has(> #instructions-output:empty),
+    [data-zisa-tool="QR"] #qr-box:not(:has(> *)),
+    [data-zisa-tool="zoekverschillen"]:has(#downloadPdfBtn:disabled) #puzzel-container
+  ) {
+    --zt-ruimte: var(--zt-boven, clamp(46px, 16vh, 175px));
+    --zt-hoogte: clamp(108px, 19vh, 160px);
+    box-sizing: border-box !important;
+    width: var(--zt-bladbreedte, min(100%, 794px)) !important;
+    max-width: var(--zt-bladbreedte, 100%) !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    background: white !important;
+    box-shadow: 0 2px 14px #21395714 !important;
+    & > :not(.actions) { display: none !important; }
+    &::before {
+      flex: 0 0 auto;
+      content: var(--zt-startzin);
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      aspect-ratio: 210 / 297;
+      min-height: 340px;
+      padding: calc(var(--zt-ruimte) + var(--zt-hoogte) + 18px) 7% 32px;
+      background: white url("/pro/zisa-welkom-modern.png") center var(--zt-ruimte) / auto var(--zt-hoogte) no-repeat;
+      color: #23394e;
+      font: 600 clamp(16px, 1.4vw, 19px)/1.5 ZisaMenu, sans-serif;
+      text-align: center;
+      text-wrap: balance;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+  }
+}
