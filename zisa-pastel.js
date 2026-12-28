@@ -129,7 +129,7 @@
     };
     const colors={
       blauw:['Zachtblauw','#eff6fc','#afcde5'],lila:['Zachtlila','#f5f0fb','#cfc0e2'],
-      mint:['Mintgroen','#e8f7f1','#a5d2c1'],geel:['Zachtgeel','#fff8dd','#eacb76'],wit:['Wit','#ffffff','#95aaba']
+      mint:['Mintgroen','#e8f7f1','#a5d2c1'],geel:['Zachtgeel','#fff8dd','#eacb76'],wit:['Wit met stippelrand','#ffffff',outlineColor]
     };
     const separateHelp=tool==='taalsystematiek';
     const helpKey=separateHelp?'zisa.taalsystematiek.hulpkleur.v1':'zisa.hulpkleur.v1';
@@ -140,11 +140,12 @@
     function palette(){
       const value=helpChoice();
       const [,fill,stroke]=colors[value==='auto'?styleColors[choice]:value];
-      return {fill,stroke};
+      return {fill,stroke,dotted:fill===colors.wit[1]};
     }
     function tint(){
       if(!helpTargets[tool])return;
-      const {fill,stroke}=palette();
+      const {fill,stroke,dotted}=palette();
+      root.toggleAttribute('data-zo-wit',dotted);
       root.style.setProperty('--zo-hulp',fill);
       root.style.setProperty('--zo-rand',stroke);
     }
@@ -161,7 +162,7 @@
       const sample=()=>{
         const [,fill,stroke]=colors[select.value==='auto'?styleColors[modal.querySelector('input:checked').value]:select.value];
         select.style.setProperty('background-color',fill,'important');
-        select.style.setProperty('border-color',stroke,'important');
+        select.style.setProperty('border',fill===colors.wit[1]?'2px dotted '+stroke:'1px solid '+stroke,'important');
       };
       modal.querySelector('p').after(label);
       modal.onchange=sample;sample();
@@ -199,6 +200,11 @@
     `;
     if(tool==='geldrekenen')style.textContent+='html[data-zisa-tool="geldrekenen"] .oefening-sectie > .sectie-titel{text-decoration:none!important}';
     if(helpTargets[tool]){
+      const whiteHelp='html[data-zo-wit][data-zisa-tool="'+tool+'"] body :is('+helpTargets[tool]+')';
+      style.textContent+=whiteHelp+':not(.hv-uitleg){border:2px dotted '+outlineColor+'!important}'+
+        whiteHelp+' > :is(b,strong,h3,h4,.ov06-bank-titel,.gi4-g5-info-title),'+whiteHelp+' > strong > em{font-weight:800!important;color:#1c3c58!important}'+
+        'html[data-zo-wit] .hv-uitleg svg>rect:first-child{stroke-width:2;stroke-dasharray:0.1 4;stroke-linecap:round}'+
+        'html:not([data-zo-wit]) .hv-uitleg svg>rect:first-child{stroke-width:1;stroke-dasharray:none}';
       style.textContent+='html[data-zisa-tool="'+tool+'"] body :is('+helpTargets[tool]+'){background-color:var(--zo-hulp)!important;border-color:var(--zo-rand)!important;color:#1c3c58!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}'+
         '.zo-dialog #zo-hulp{font:inherit;color:#1c3c58;max-width:60%;margin-left:auto;border:1px solid;padding:7px;border-radius:8px}'+
         'html body :is(.ov22-uitleg,.ov29-uitleg,.ov32-uitleg,.ov35-uitleg,.ov16-regelkaart,.ov06-woordbank)>:is(b,.ov06-bank-titel){color:#1c3c58!important}.hv-uitleg svg>rect:first-child{fill:var(--zo-hulp)!important;stroke:var(--zo-rand)!important}';

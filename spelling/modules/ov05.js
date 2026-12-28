@@ -429,7 +429,7 @@ window.SpellingModules.ov05 = {
       const verlengsteun = paar.isVerlenging && niveau === "basis"
         ? `<div class="ov05-verlengsteun"><span>Zeg:</span> ${w.verlengd}</div>`
         : (paar.isVerlenging && niveau === "kern"
-          ? `<div class="ov05-verlengsteun ov05-verlengtip">Tip: maak het woord langer.</div>`
+          ? `<div class="ov05-verlengsteun ov05-verlengtip"><b>Tip:</b> maak het woord langer.</div>`
           : "");
 
       // Schrijflijn voor alle niveaus.

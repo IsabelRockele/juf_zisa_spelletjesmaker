@@ -2874,9 +2874,12 @@ window.SpellingHerhalingsbundelPDF = (function() {
     });
     // Gestreepte rand simuleren met dashed stroke
     pdf.setDrawColor(KLEUR_ORANJE[0], KLEUR_ORANJE[1], KLEUR_ORANJE[2]);
-    pdf.setLineWidth(0.7);
-    pdf.setLineDashPattern([2, 1.5], 0);
+    if (hulp?.dotted) pdf.saveGraphicsState();
+    pdf.setLineWidth(hulp?.dotted ? 0.55 : 0.7);
+    if (hulp?.dotted) pdf.setLineCap('round');
+    pdf.setLineDashPattern(hulp?.dotted ? [0.03, 1.15] : [2, 1.5], 0);
     pdf.roundedRect(x, y, breedte, bankHoogte, 2, 2, "S");
+    if (hulp?.dotted) pdf.restoreGraphicsState();
     pdf.setLineDashPattern([], 0);  // reset
     
     // Titel
