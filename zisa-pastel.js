@@ -129,10 +129,11 @@
       blauw:['Zachtblauw','#eff6fc','#afcde5'],lila:['Zachtlila','#f5f0fb','#cfc0e2'],
       mint:['Mintgroen','#e8f7f1','#a5d2c1'],geel:['Zachtgeel','#fff8dd','#eacb76'],wit:['Wit','#ffffff','#95aaba']
     };
-    const helpKey='zisa.hulpkleur.v1';
+    const separateHelp=tool==='taalsystematiek';
+    const helpKey=separateHelp?'zisa.taalsystematiek.hulpkleur.v1':'zisa.hulpkleur.v1';
     function helpChoice(){
       try{const v=localStorage.getItem(helpKey);if(Object.hasOwn(colors,v))return v}catch{}
-      return 'auto';
+      return separateHelp?'blauw':'auto';
     }
     function palette(){
       const value=helpChoice();
@@ -149,11 +150,11 @@
       if(!helpTargets[tool])return;
       const select=document.createElement('select');
       select.id='zo-hulp';
-      select.add(new Option('Volg de opdrachtstijl','auto'));
+      if(!separateHelp)select.add(new Option('Volg de opdrachtstijl','auto'));
       for(const [k,[name]] of Object.entries(colors))select.add(new Option(name,k));
       select.value=helpChoice();
       const label=document.createElement('label');
-      label.textContent='Kleur hulpkaders';label.htmlFor=select.id;
+      label.textContent=separateHelp?'Kleur Onthoud en tips':'Kleur hulpkaders';label.htmlFor=select.id;
       label.append(select);
       const sample=()=>{
         const [,fill,stroke]=colors[select.value==='auto'?({A:'blauw',B:'wit',C:'lila',D:'wit'})[modal.querySelector('input:checked').value]:select.value];
@@ -193,6 +194,7 @@
       ${selector} :is(.title-delete-btn,.title-add-btn){color:#264967!important;background:white!important}
       ${Object.keys(names).map(k=>selector.replace('html','html[data-opmaak="'+k+'"]')+',.zo-dialog label span[data-k="'+k+'"]{'+rules[k]+'}').join('\n')}
     `;
+    if(tool==='geldrekenen')style.textContent+='html[data-zisa-tool="geldrekenen"] .oefening-sectie > .sectie-titel{text-decoration:none!important}';
     if(helpTargets[tool]){
       style.textContent+='html[data-zisa-tool="'+tool+'"] body :is('+helpTargets[tool]+'){background-color:var(--zo-hulp)!important;border-color:var(--zo-rand)!important;color:#1c3c58!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}'+
         '.zo-dialog #zo-hulp{font:inherit;color:#1c3c58;max-width:60%;margin-left:auto;border:1px solid;padding:7px;border-radius:8px}'+
@@ -780,7 +782,7 @@
       if(text) text.textContent='Terug naar overzicht';
     }
   }
-  const moduleURL = new URL('zisa-bestanden.js?v=8',script.src);
+  const moduleURL = new URL('zisa-bestanden.js?v=9',script.src);
   if (!visual || ['tekenwereld','weerbord','pentomino_studio_volledige_tool','zisa-lezen','zisa-spelen','keuze-hulpschema'].includes(tool)) {
     import(moduleURL).then(m=>m.special(tool,edition,header)).catch(console.error);
     // Bereken de ruimte onder de knoppen ook bij een omgeslagen kopregel.

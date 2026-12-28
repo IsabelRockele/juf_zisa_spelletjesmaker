@@ -394,7 +394,14 @@ export function special(tool,edition,header) {
     follow([source],sync);
     sync();
   }
-  if(tool==='geldrekenen' && trial) $('.print-btn')?.classList.add('zt-pro-only');
+  if(tool==='geldrekenen' && !location.pathname.includes('/winkeltje/')) {
+    const print=$('.print-btn'), pdf=$('.download-btn');
+    if(trial) print?.classList.add('zt-pro-only');
+    else if(print && pdf && $('#werkblad')) {
+      // De doorlopende HTML-preview kent de pagina-einden en herhaalde titels niet.
+      print.onclick=()=>startPrint(pdf);
+    }
+  }
   if(tool==='reken-doolhof-generator') {
     const pdf=$('.btn-dl-all'), png=$('.btn-dl-png'),print=$('.btn-pdf');
     if(pdf && print) {
