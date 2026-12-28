@@ -1821,13 +1821,21 @@ export const checkExpiringLicenses = onSchedule(
         // Eén markering volstaat, ook als de tweede kopie nog niet is bijgewerkt.
         if (copies.some(copy => copy.exists && (copy.get("geenProHerinneringen") === true ||
             schoolLicense(copy.data() || {},id)))) return false;
-        const current = copies.filter(copy => {
+        // De twee collecties kunnen licht verschillende tijdstippen bevatten.
+        // Alleen de laatste geldige einddatum kan een herinnering veroorzaken.
+        const matching = copies.filter(copy => {
           const data = copy.data();
-          return data?.expiresAt && expiresKey(data) === cycle &&
+          return data?.expiresAt && !data.archived &&
             String(data.email || "").trim().toLowerCase() === email &&
             ["active", "actief"].includes(String(data.status || "").toLowerCase());
         });
-        if (!current.length || current.some(copy => copy.get(cycleField) === cycle)) return false;
+        if (!matching.length || matching.some(copy => expiresKey(copy.data()) > cycle)) return false;
+        const current = matching.filter(copy => expiresKey(copy.data()) === cycle);
+        if (!current.length || matching.some(copy => {
+          const previous=copy.get(cycleField);
+          return previous === cycle || (typeof previous==="string" &&
+            Math.abs(Date.parse(previous)-end.getTime()) < 60000);
+        })) return false;
         const url=await reminderLink(db,tx,email);
         if(!url)return false;
         const message=personalReminder(end,url);
