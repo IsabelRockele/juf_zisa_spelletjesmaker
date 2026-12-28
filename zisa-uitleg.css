@@ -121,3 +121,21 @@
     html[data-zisa-tool] body:is(.zt-editor,body) :is(#helpBtn,#infoBtn,button,summary).zu-open {font-size:13px!important;padding:8px 10px!important}
   }
 }
+@media screen {
+  #uitleg-overlay .uitleg-illustratie [fill="#fdf8ef"] {fill:#faf7fd}
+  #uitleg-overlay .uitleg-illustratie [fill="#f59f3b"] {fill:#72568e}
+  #uitleg-overlay .uitleg-illustratie [stroke="#f59f3b"] {stroke:#72568e}
+  #uitleg-overlay .uitleg-illustratie rect[x="40"][y="30"][width="320"] {fill:#e9def8}
+  #uitleg-overlay .uitleg-illustratie rect[x="40"][y="30"][width="320"] + text {fill:#513774}
+  /* De tijdelijke vraag in Ontdek staat los van de uitleg en blijft bereikbaar. */
+  body:has(#zisa-analytics-keuze) #uitleg-overlay.zu-layer {
+    --ruimte-onder:160px;
+    bottom:var(--ruimte-onder)!important;
+  }
+  body:has(#zisa-analytics-keuze) #uitleg-overlay .zu-card {
+    max-height:calc(100dvh - var(--ruimte-onder) - 32px)!important;
+  }
+  @media(max-width:650px){
+    body:has(#zisa-analytics-keuze) #uitleg-overlay.zu-layer {--ruimte-onder:250px}
+  }
+}
