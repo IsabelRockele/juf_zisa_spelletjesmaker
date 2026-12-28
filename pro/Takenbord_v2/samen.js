@@ -72,26 +72,9 @@ function merge(data,ref,values){
  return s;
 }
 async function stop(adapter,id){
- const {db,user:{uid}}=adapter,ref=session(db,id);
- // Stop eerst nieuwe invoer. Bij een conflict blijven beide versies beschikbaar.
- await ref.update({open:false});
- const result=await db.runTransaction(async tx=>{
- const s=(await tx.get(screen(ref))).data();
- if(!s)return [];
- const meta=(await tx.get(db.doc('klasbord/'+uid+'/sessies/'+id))).data();
- const pending=[];
- for(const k of meta.keys){
- const l=links(db,uid,k),b=board(db,uid,k);
- const map=(await tx.get(l)).data(),data=(await tx.get(b)).data();
- if(!data||map.id!==id)throw Error('Controle nodig');
- pending.push({k,b,l,value:merge(data,map.refs,s.bezocht)});
- }
- for(const v of pending){tx.set(v.b,v.value);tx.delete(v.l)}
- tx.delete(screen(ref));tx.delete(db.doc('klasbord/'+uid+'/sessies/'+id));
- return pending;
- });
- for(const v of result)adapter.accept?.(v.k,v.value);
- return result;
+ const {saved}=await adapter.call({action:'stop',id});
+ for(const v of saved)adapter.accept(v.k,v.version);
+ return saved;
 }
 async function manage(adapter,id,boards=[]){
  if(active){if(active.id!==id)throw Error();return}
@@ -119,7 +102,7 @@ async function manage(adapter,id,boards=[]){
  for(const b of boards){const v=saved.find(item=>item.k===b.key);if(v){b.read().progress=v.value.progress||{};b.refresh()}}
  close();
  if(!boards.length||!saved.length)location.reload();
- }catch(e){title.textContent='Controleer de verbinding';info.textContent='Het bewaren is nog niet bevestigd. Probeer opnieuw. Bij een verschil blijven beide versies apart bewaard.';busy=false;end.disabled=false}
+ }catch(e){title.textContent='Controleer je toegang en verbinding';info.textContent='Nog niet bevestigd. De QR-code kan nog werken tot de eindtijd. Je registraties blijven apart staan. Controleer je abonnement en toestel. Open het bord opnieuw zodra je toegang hebt.';busy=false;end.disabled=false}
  }
  active={id,finish};
  box.showModal();
@@ -139,42 +122,23 @@ async function start(boards,adapter){
  const {db,user}=adapter;
  if(!user||user.isAnonymous||!boards.length||boards.some(b=>!b.read()?.pupils?.length))throw Error();
  const icons=boards.flatMap(b=>Object.values(b.read().pupilPhotos||{})).filter(Boolean);
- const approved=new Set(icons.length&&confirm('Ook de klassymbolen tonen? Gebruik liefst geen foto van een kind. Kies Annuleren om zonder symbolen te starten.')?icons:[]);
- const {keys,refs,publicData}=preview(boards,approved);
- if(new Set(keys).size!==keys.length||!Object.keys(publicData.bezocht).length)throw Error('Kies taken');
- if(new TextEncoder().encode(JSON.stringify(publicData)).length>970000){alert('De prenten op dit bord zijn te groot om samen te delen. Je privébord blijft bewaard.');return}
- const id=token(24),ref=session(db,id);
- await ref.set({owner:user.uid,start:firebase.firestore.FieldValue.serverTimestamp(),open:true});
- const eind=(await ref.get({source:'server'})).data().start.toMillis()+SCHOOLTIJD;
- await db.runTransaction(async tx=>{
- for(const k of keys){
- if((await tx.get(links(db,user.uid,k))).exists)throw Error('Er loopt al een sessie');
- const v=(await tx.get(board(db,user.uid,k))).data();
- if(!v||adapter.matches&&!adapter.matches(k,v))throw Error('Bord gewijzigd');
- }
- keys.forEach((k,i)=>tx.set(links(db,user.uid,k),{id,refs:refs[i]}));
- tx.set(db.doc('klasbord/'+user.uid+'/sessies/'+id),{keys});
- tx.set(screen(ref),{...publicData,kind:location.pathname.endsWith("takenbord_kind.html"),tot:eind});
- });
+ const symbols=!!icons.length&&confirm('Ook de klassymbolen tonen? Gebruik liefst geen foto van een kind. Kies Annuleren om zonder symbolen te starten.');
+ const items=boards.map(b=>({key:b.key,version:adapter.version(b.key),tasks:b.read().pupils.map(p=>({
+   id:p.id,items:b.tasks(p).map(t=>({id:t.id,label:String(t.label||'Taak').slice(0,70),icon:String(t.icon||'⭐').slice(0,12)}))
+ }))}));
+ const {id}=await adapter.call({action:'start',boards:items,symbols});
  if(location.search.includes('samen=')){const clean=new URL(location.href);clean.searchParams.delete('samen');history.replaceState(null,'',clean.href)}
  await manage(adapter,id,boards);
 }
 const opening=new Map();
-async function resume(adapter,k){
- const {db,user}=adapter;
- const item=(await links(db,user.uid,k).get({source:'server'})).data();
+async function resume(adapter,item){
  if(!item)return;
  if(!opening.has(item.id)){
- const job=(async()=>{
- const data=(await session(db,item.id).get({source:'server'})).data();
- if(!data.open||data.start.toMillis()+SCHOOLTIJD<=Date.now()){await stop(adapter,item.id);return}
- await manage(adapter,item.id);
- })();
- opening.set(item.id,job);job.finally(()=>opening.delete(item.id)).catch(()=>{});
+   const job=item.live?manage(adapter,item.id):stop(adapter,item.id);
+   opening.set(item.id,job);job.finally(()=>opening.delete(item.id)).catch(()=>{});
  }
  await opening.get(item.id);
 }
-
 // Vertaal de beperkte QR-weergave naar de bestaande schermen.
 function guestState(data,group=1){
  const s={pupils:[],pupilPhotos:{},activeTasks:[],progress:{},customTasks:[],customIcons:{},personalAssignments:{},pupilTaskOverrides:{},taskLabelOverrides:{},kindBoardOnlyPersonal:true,showSmileys:true};
@@ -201,7 +165,12 @@ async function join(db,uid,id){
  if(!/^[a-f0-9]{48}$/.test(id))throw Error();
  const ref=screen(session(db,id));let unsub,timer,done=false,cache,group=1,queue=Promise.resolve(),pending=0;
  function finish(){
+ if(done)return;
  done=true;clearTimeout(timer);unsub?.();cache=null;
+ if(db.app?.name==='tijdelijk'){
+   const release=()=>db.terminate().catch(()=>{});
+   queue.then(release,release);
+ }
  document.body.replaceChildren();ui(document.body,'h2','Dit bord is gesloten. Vraag je leerkracht om de huidige QR-code.');
  }
  function paint(){

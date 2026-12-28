@@ -4173,3 +4173,5 @@ export const scheduledLicenseCleanup = onSchedule(
 
 // PRO: huistaken, na controle van App Check, account, licentie en toestel.
 export const proHuistaken = require("../huistaken.cjs").create(db, OWNER_EMAILS);
+
+export const proTakenbord = require("../bord.cjs").create(db, OWNER_EMAILS);

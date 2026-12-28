@@ -27,33 +27,32 @@ const FIREBASE_CONFIG = {
  uid=u;ready=true;queue.splice(0).forEach(fn=>fn(uid));
  });
  window.fbOnReady=fn=>ready?fn(uid):queue.push(fn);
- function doc(k){
- if(!uid||auth.currentUser?.uid!==uid||auth.currentUser.isAnonymous||blocked)throw Error('Niet beschikbaar');
- return db.collection('klasbord').doc(uid).collection('bordenV2').doc(k);
+ async function call(payload){
+   if(!uid||auth.currentUser?.uid!==uid||auth.currentUser.isAnonymous||blocked)throw Error('Niet beschikbaar');
+   const result=await window.proBordCall({...payload,uid,deviceId:window.ZisaDevice.getOrCreateDeviceId()});
+   if(blocked||auth.currentUser?.uid!==uid)throw Error('Account gewijzigd');
+   return result.data;
  }
- const serialize=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
- function adapter(){return {db,user:auth.currentUser,matches:(k,v)=>baseline.get(k)===serialize(v),accept:(k,v)=>baseline.set(k,serialize(v))}}
- window.fbLoad=async k=>{
- try{if(k!=="_meta"&&window.BordQR)await BordQR.resume(adapter(),k);const snap=await doc(k).get({source:'server'});const v=snap.data()||null;baseline.set(k,serialize(v));return v}
- catch(e){failure();throw e}
+ function adapter(){return {db,user:auth.currentUser,call,version:k=>baseline.get(k),accept:(k,v)=>baseline.set(k,v)}}
+ window.fbLoad=async key=>{
+   try{
+     let r=await call({action:'read',key});
+     if(r.qr){
+       await BordQR.resume(adapter(),r.qr);
+       if(!r.qr.live)r=await call({action:'read',key});
+     }
+     baseline.set(key,r.version);return r.data;
+   }catch(e){failure();throw e}
  };
- function save(k,value){
- if(wissen||blocked)return Promise.reject(Error("Bord vergrendeld"));
- const data=JSON.parse(JSON.stringify(value));
- pending++;const op=chain.then(async()=>{
- const ref=doc(k);
- await db.runTransaction(async tx=>{
- const s=await tx.get(ref);
- if((baseline.get(k)??'null')!==serialize(s.data()||null))throw Error('Elders gewijzigd');
- if(k!=="_meta"&&(await tx.get(db.doc('klasbord/'+uid+'/qr/'+k))).exists)throw Error('Sluit eerst de actieve iPad-weergave.');
- tx.set(ref,data);
- });
- baseline.set(k,serialize(data));
- 
- });
- chain=op.catch(failure).finally(()=>{pending--});return op;
- }
- window.fbSave=(k,v)=>save(k,v);
+ window.fbSave=(key,value)=>{
+   if(wissen||blocked)return Promise.reject(Error("Bord vergrendeld"));
+   const data=JSON.parse(JSON.stringify(value));
+   pending++;const op=chain.then(async()=>{
+     const r=await call({action:'save',key,value:data,version:baseline.get(key)??null});
+     baseline.set(key,r.version);
+   });
+   chain=op.catch(failure).finally(()=>{pending--});return op;
+ };
  const uitleg=tekst=>Object.assign(Error(tekst),{uitleg:tekst});
  const anders='Het bord is intussen gewijzigd. Open het opnieuw en controleer de wijzigingen.';
  let wissen=false;
@@ -71,17 +70,16 @@ const FIREBASE_CONFIG = {
      alert('Dit bord werd in een ander venster gewijzigd. Sluit dit venster en open het bord opnieuw.');
    }
  };
- window.fbLeesBron=async k=>(await doc(k).get({source:'server'})).data();
+ window.fbLeesBron=async key=>(await call({action:'read',key})).data;
  window.fbWis=async(k,actie,id,naam='',type='')=>{
    if(!/^(klas_|kind_)[a-zA-Z0-9_-]+$/.test(k)||!['klas','leerling','bord'].includes(actie)||wissen||blocked||pending)
      return alert('Wacht tot alles bewaard is en open zo nodig het bord opnieuw.');
-   const heel=actie==='bord',ref=doc(k),eigenaar=uid;
-   const verwacht=type?serialize((await ref.get({source:'server'})).data()||null):baseline.get(k);
-   const index=baseline.get('_meta');
-   if(!verwacht||verwacht==='null'||(heel&&!type))return alert('Open eerst het bewaarde bord.');
-   const voor=JSON.parse(verwacht);
+   const heel=actie==='bord',eigenaar=uid;
+   const r=await call({action:'read',key:k}),verwacht=r.version,index=baseline.get('_meta');
+   if(r.qr)return alert('Kies eerst Stop en bewaar op mijn bord.');
+   if(!verwacht||(!type&&verwacht!==baseline.get(k))||(heel&&!type))return alert('Open eerst het bewaarde bord.');
    if(actie==='leerling'){
-     const p=voor.pupils.find(p=>p.id===id);
+     const p=r.data.pupils.find(p=>p.id===id);
      if(!p)return alert('Controleer de leerling.');
      naam=[p.voornaam,p.achternaam].filter(Boolean).join(' ');
    }
@@ -89,27 +87,7 @@ const FIREBASE_CONFIG = {
      if(wissen||blocked||pending||uid!==eigenaar)throw uitleg(anders);
      wissen=true;pending++;
      try{
-       const meta=await db.runTransaction(async tx=>{
-         if(uid!==eigenaar||blocked||doc(k).path!==ref.path)throw uitleg(anders);
-         const huidig=(await tx.get(ref)).data();
-         if(serialize(huidig)!==verwacht)throw uitleg(anders);
-         if((await tx.get(db.doc('klasbord/'+uid+'/qr/'+k))).exists)
-           throw uitleg('Er loopt nog een QR-sessie. Kies eerst “Stop en bewaar op mijn bord” en probeer daarna opnieuw.');
-         let lijst;
-         if(type){
-           lijst=(await tx.get(doc('_meta'))).data();
-           if(!['klasbord','kindbord'].includes(type)||!lijst||serialize(lijst)!==index||
-             lijst[type]?.filter(b=>b.storageKey===k&&b.id===id&&b.naam===naam).length!==1||
-             [...(lijst.klasbord||[]),...(lijst.kindbord||[])].filter(b=>b.storageKey===k).length!==1)throw uitleg(anders);
-         }
-         if(heel){
-           if((lijst.graadsklassen||[]).some(g=>[g.bord1,g.bord2].some(b=>b?.storageKey===k||b?.bordid===id)))
-             throw uitleg('Dit bord hoort bij een graadsklas. Ontkoppel het daar eerst of kies alleen “Klas wissen”.');
-           lijst[type]=lijst[type].filter(b=>b.storageKey!==k);
-           tx.set(doc('_meta'),lijst);tx.delete(ref);return lijst;
-         }
-         tx.set(ref,BordWis.schoon(huidig,actie,id));
-       });
+       const {meta}=await call({action:'erase',key:k,mode:actie,id:id??null,type,name:naam,version:verwacht,metaVersion:index??null});
        blocked=true;document.body.inert=true;ruimOp(k);
        if(meta)try{localStorage.setItem('borden_v1',JSON.stringify(meta))}catch{}
        kanaal?.postMessage({uid,k});

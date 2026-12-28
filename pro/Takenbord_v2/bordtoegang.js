@@ -32,7 +32,7 @@
       if (!user?.uid || user.isAnonymous || (info.expiresAt!=null && !(Date.parse(info.expiresAt)>Date.now()))) return fout();
       gestart=true;
       const script=document.createElement('script');
-      script.src='./firebase-klasbord.js?v=wis1';
+      script.src='./firebase-klasbord.js?v=server1';
       script.onerror=fout;
       const voor=window.fbOnReady;
       script.onload=()=>{
@@ -51,7 +51,12 @@
       };
       document.head.append(script);
     };
-    try { await import('../guard.js'); } catch { fout(); }
+    try {
+      const {getFunctions,httpsCallable}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js');
+      const {getApp}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+      window.proBordCall=data=>httpsCallable(getFunctions(getApp(),'europe-west1'),'proTakenbord')(data);
+      await import('../guard.js');
+    } catch { fout(); }
   }
   addEventListener('pageshow',e=>{if(e.persisted){root.setAttribute('data-tb-wacht','');location.reload()}});
   document.addEventListener('DOMContentLoaded',begin,{once:true});
