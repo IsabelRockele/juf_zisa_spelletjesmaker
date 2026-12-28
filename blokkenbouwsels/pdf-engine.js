@@ -558,14 +558,7 @@ const pdfEngine = (() => {
         // Bereken hoeveel ruimte opdrachtkader + eerste rij oefeningen nodig heeft
         // zodat ze ALTIJD samen op dezelfde pagina staan
         if (opdrachtEl) {
-            // Bereken hoogte: tel het aantal regels in het opdrachtkader
-            const kaderEl3 = opdrachtEl.closest
-                ? opdrachtEl.closest('.opdrachtkader') || opdrachtEl
-                : opdrachtEl;
-            const aantalRegels = Math.max(1,
-                kaderEl3.querySelectorAll('.opdracht-zin-deel').length ||
-                kaderEl3.querySelectorAll('.opdracht-zin').length || 1);
-            const opdrachtH = aantalRegels * 6.5 + 10 + 5;
+            const opdracht = meetOpdracht(opdrachtEl);
             const eersteRijH = type === 'tellen'           ? 65
                              : type === 'grondplan_invul'  ? 55
                              : type === 'grondplan_koppel' ? 95
@@ -573,8 +566,8 @@ const pdfEngine = (() => {
                              : type === 'aanzichten'       ? 88
                              : type === 'pijlenpad'        ? 80
                              : 70;
-            ensureSpace(opdrachtH + eersteRijH);
-            drawOpdrachtkader(opdrachtEl);
+            ensureSpace(opdracht.boxH + 5 + eersteRijH);
+            drawOpdrachtkader(opdracht);
         }
 
         // Tellen: 3 kaders per rij naast elkaar
@@ -747,50 +740,46 @@ const pdfEngine = (() => {
   }
 
     // ─── OPDRACHTKADER ───────────────────────────────
-    function drawOpdrachtkader(zinEl) {
-        const padH = 8, padV = 5;
-        const fs = 11;
-        const regelH = 6.5;
-        const hokjeB = 3.5;
-        doc.setFont('helvetica', 'bold'); doc.setFontSize(fs);
-
-        // Pijlenpad: .opdracht-zin-deel spans met hokjes
-        const kaderEl2 = zinEl.closest ? zinEl.closest('.opdrachtkader') : null;
-        const instrSpans = kaderEl2
-            ? [...kaderEl2.querySelectorAll('.opdracht-zin-deel')]
-            : [];
-        let regelsArr = [];
-        let heeftHokjes = false;
-
-        if (instrSpans.length > 0) {
-            regelsArr = instrSpans.map(el => readText(el).trim()).filter(Boolean);
-            heeftHokjes = true;
-        } else {
-            const zin = readText(zinEl);
-            if (!zin) return;
-            regelsArr = zin.split('|').map(r => r.trim()).filter(Boolean);
+    function meetOpdracht(zinEl) {
+        const padH = 8, hokjeB = 3.5, fs = 11;
+        const delen = [...(zinEl.closest('.opdrachtkader')?.querySelectorAll('.opdracht-zin-deel') || [])];
+        const insprong = delen.length ? hokjeB + 2 : 0;
+        const regelH = delen.length ? 6.5 : 5;
+        const regels = [];
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(fs);
+        // Meet zowel de expliciete regeleinden als de afbrekingen van een eigen opdrachtzin.
+        for (const deel of delen.length ? delen : [zinEl]) {
+            let hokje = !!delen.length;
+            for (const zin of readText(deel).split(/[|\r\n]+/).filter(s => s.trim())) {
+                for (const tekst of doc.splitTextToSize(zin.trim(), CONTENT_W - 2 * padH - insprong)) {
+                    regels.push({ tekst, hokje });
+                    hokje = false;
+                }
+            }
         }
+        const boxH = Math.max(16.5, regels.length * regelH + (delen.length ? 10 : 6.5));
+        return { regels, padH, insprong, hokjeB, fs, regelH, boxH };
+    }
 
-        const boxH = regelsArr.length * regelH + padV * 2;
+    function drawOpdrachtkader({ regels, padH, insprong, hokjeB, fs, regelH, boxH }) {
+        if (!regels.length) return;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(fs);
         doc.setLineWidth(0.7); doc.setDrawColor(60, 58, 80);
         doc.setFillColor(250, 250, 252);
         if(window.ZisaOpdracht){ZisaOpdracht.frame(doc,MARGIN_LEFT,y,CONTENT_W,boxH);}else{drawRoundedRect(MARGIN_LEFT, y, CONTENT_W, boxH, 3, 'FD');}
         doc.setTextColor(28,60,88);
 
-        // Verticaal centreren: totale teksthoogte = regelsArr.length * regelH
-        const totaalTekstH = regelsArr.length * regelH;
-        const startTekstY = y + (boxH - totaalTekstH) / 2 + regelH * 0.75;
-
-        regelsArr.forEach((regel, i) => {
-            const regelY = startTekstY + i * regelH;
-            if (heeftHokjes) {
+        // Centreer het hele tekstblok en lijn de vakjes uit met hun eerste regel.
+        const midden = y + boxH / 2;
+        regels.forEach(({ tekst, hokje }, i) => {
+            const regelMidden = midden + (i - (regels.length - 1) / 2) * regelH;
+            if (hokje) {
                 doc.setLineWidth(0.4); doc.setDrawColor(40,40,40); doc.setFillColor(255,255,255);
-                doc.roundedRect(MARGIN_LEFT + padH, regelY - hokjeB + 0.5, hokjeB, hokjeB, 0.5, 0.5, 'FD');
-                doc.setTextColor(28,60,88);
-                doc.text(regel, MARGIN_LEFT + padH + hokjeB + 2, regelY);
-            } else {
-                doc.text(regel, MARGIN_LEFT + padH, regelY);
+                doc.roundedRect(MARGIN_LEFT + padH, regelMidden - hokjeB / 2, hokjeB, hokjeB, 0.5, 0.5, 'FD');
             }
+            doc.text(tekst, MARGIN_LEFT + padH + insprong, regelMidden + fs * 0.11);
         });
         y += boxH + 5;
     }
