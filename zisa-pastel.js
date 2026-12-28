@@ -16,12 +16,13 @@
     'tekenwereld','Zisa-Muziekatelier','timer','bordklok','digitale-missies','zisa-lezen-m3-compleet',
     'pentomino_studio_volledige_tool','lees','bingo','vieropeenrij','rad','wiskanjers-2','zisa-spelen','zisa-lezen',
     'keuze-hulpschema','min100','plus100','min_versie2','min_versie3','plus_versie2','plus_versie3','Tot_1000','handelend-tot20'].includes(tool);
-  const header = $('body > header:not(.pro-header), .app-shell > .app-header, .app > .hero, body > .topbar, body > .hero, .geld-nav, .shell > header, .studio-nav, #radTopbar, .topbar-inner, .app-header');
+  let header = $('body > header:not(.pro-header), #pro-inhoud > header.topbar, .app-shell > .app-header, .app > .hero, body > .topbar, body > .hero, .geld-nav, .shell > header, .studio-nav, #radTopbar, .topbar-inner, .app-header');
   let banner = $('body > .pro-header, body > .pro-banner, .pro-shell > .pro-header');
-  const backSelector = 'body>a[href="index.html"],a[href="/index.html#digitaal"],.keuzemenu-btn-pro,#start-screen .btn-terug,#sidebar .terug,#menuLink,.geld-nav a:first-child,.menu-knop,.menu-btn,.back-btn,.keuzemenu-knop,.keuzemenu-btn,.terug-link,.edition-back,.back-button,#menuBtn,#naarTools,#qrMenuLink,#radMenuLink,.overview-link,.back-home,.back-link,.home-button,.topbar .terug,nav[aria-label="Wereldoriëntatie"] a:first-child';
+  const backSelector = '.leesbooster-back,header>button[onclick*="window.location.href"],body>a[href="index.html"],a[href="/index.html#digitaal"],.keuzemenu-btn-pro,#start-screen .btn-terug,#sidebar .terug,#menuLink,.geld-nav a:first-child,.menu-knop,.menu-btn,.back-btn,.keuzemenu-knop,.keuzemenu-btn,.terug-link,.edition-back,.back-button,#menuBtn,#naarTools,#qrMenuLink,#radMenuLink,.overview-link,.back-home,.back-link,.home-button,.topbar .terug,nav[aria-label="Wereldoriëntatie"] a:first-child';
   function navigation() {
     const ownBack = [...document.querySelectorAll(backSelector)].find(b => !banner?.contains(b) && b.getClientRects().length);
     if (banner && ownBack && (banner.querySelector('a')?.href === ownBack.href ||
+        (tool==='Leeskaartjes' && ownBack.getAttribute('onclick')?.includes(banner.querySelector('a')?.getAttribute('href'))) ||
         ['rekendriehoek','rekenvierkanten','rekenpiramide','rekenweg','tempotoetsen','blokkenbouwsels'].includes(tool))
         && !banner.querySelector('button,input,select,[role=status]') && banner.querySelectorAll('a').length===1) {
       banner.classList.add('zt-duplicate');
@@ -31,7 +32,7 @@
       $('a[href$="/app.html"],a[href$="../index.html"],#menuLink,.topbar .back');
     if (back) {
       back.classList.add('zt-back');
-      if (!window.ONTDEK_TAAL && !back.children.length && /keuzemenu|terug naar (het )?(menu|overzicht|de tools)|rekenoefeningen/i.test(back.textContent))
+      if (!back.children.length && /pro-menu|keuzemenu|terug naar (het )?(menu|overzicht|de tools)|rekenoefeningen/i.test(back.textContent))
         back.textContent = '← Terug naar overzicht';
     }
     const host = (banner?.getClientRects().length ? banner : null) || (tool==='blokkenbouwsels' ? $('#dashboard .brand') : null) || (back?.parentElement===document.body ? header : back?.parentElement) || header || $('#instellingen-scherm,#dashboard .brand,.setup,.hoofd-menu,#setup-screen .panel,.topbar,.brand,#choice-screen,.panel,.top');
@@ -67,10 +68,15 @@
   }
   if (banner) banner.classList.add('zt-banner');
   if (edition === 'ontdek') {
-    document.addEventListener('DOMContentLoaded', () => {
+    const trialNavigation = () => {
       const bar = $('.ontdek-trial-bar');
       if (!bar) return;
-      bar.querySelector('a')?.classList.add('zt-back');
+      for(const previous of document.querySelectorAll('.zt-back'))if(!bar.contains(previous) && (previous.matches('[href$=\"app.html\"]') || previous.getAttribute('onclick')?.includes('app.html')))previous.classList.add('zt-duplicate');
+      const link=bar.querySelector('a');
+      if(link){
+        link.classList.add('zt-back');
+        link.textContent='← Terug naar overzicht';
+      }
       const badge = bar.querySelector('strong');
       if (badge) {
         badge.classList.add('zt-edition');
@@ -78,7 +84,8 @@
         badge.textContent = 'ONTDEK';
         document.querySelectorAll('.zt-edition').forEach(el => { if(el!==badge)el.classList.add('zt-duplicate'); });
       }
-    });
+    };
+    document.addEventListener('DOMContentLoaded',()=>setTimeout(trialNavigation,0),{once:true});
   }
   if (tool === 'rekenmix') {
     const link = $('#naarTools');
@@ -105,6 +112,247 @@
   document.body.classList.add('zt-editor');
 
   // Scrol alleen de instellingen. Dezelfde knop behoudt zijn id, status en listeners.
+  // Houd de bestaande knoppen en hun toegangscontrole intact.
+  if(header){
+    for(const pill of header.querySelectorAll('.pro-pill,.pro-badge,.badge,h1 small'))if(!pill.matches('.zt-edition') && /^[★⭐ ]*(pro|gratis|ontdek)$/i.test(pill.textContent.trim()) && $('.zt-edition'))pill.classList.add('zt-duplicate');
+    for(const badge of header.querySelectorAll('.badge'))if(/^b[eè]ta$/i.test(badge.textContent.trim()))badge.classList.add('zt-duplicate');
+  }
+  if(tool==='schrijfgenerator'){
+    const board=$('#tabBtnBoard');
+    for(const button of document.querySelectorAll('button.btn-ghost[onclick]')){
+      if(board && button.getAttribute('onclick')===board.getAttribute('onclick'))button.classList.add('zt-duplicate');
+    }
+  }
+  const dashboard = $('#dashboard:has(#addSectieBtn)');
+  if (dashboard && ['geldrekenen','blokkenbouwsels'].includes(tool)) {
+    const top = document.createElement('header');
+    top.className='zt-head zt-maker no-print';
+    document.body.classList.add('zt-dashboard');
+    const nav = dashboard.querySelector('.geld-nav');
+    const back = nav?.querySelector('a') || dashboard.querySelector('.keuzemenu-btn,.keuzemenu-btn-pro');
+    const title = document.createElement('h1');
+    title.textContent = nav ? 'Geldbundel' : 'Blokkenbouwsels';
+    const badge = $('.zt-edition') || document.createElement('span');
+    badge.className='zt-edition';
+    badge.dataset.edition=edition;
+    badge.textContent=edition.toUpperCase();
+    if (back) {
+      back.className='zt-back';
+      back.textContent='← Terug naar overzicht';
+      top.append(back);
+    }
+    top.append(badge,title);
+    if(nav)top.append(nav);
+    const help=dashboard.querySelector('.help-btn');
+    if(help){help.textContent='Hoe werkt dit?';top.append(help);}
+    const actions=document.createElement('div');
+    actions.className='zt-actions';
+    top.append(actions);
+    document.body.insertBefore(top,dashboard);
+    const pdf=$('.download-btn'), print=$('.print-btn');
+    function placeExports(){
+      if(pdf){pdf.textContent='Downloaden';actions.append(pdf);}
+      if(print){print.textContent='Afdrukken';print.classList.add('zt-print');actions.append(print);}
+      const answers=$('#download-opl-btn');
+      if(answers)actions.append(answers);
+    }
+    placeExports();
+    // Ontdek voegt bij het starten de limieten en vergrendeling toe.
+    if(edition==='ontdek'){
+      document.addEventListener('DOMContentLoaded',()=>setTimeout(placeExports,0),{once:true});
+      window.addEventListener('load',placeExports,{once:true});
+    }
+    const group=dashboard.querySelector('.action-group');
+    if(group) group.closest('.dash-card')?.classList.add('zt-secondary');
+  }
+
+  if(tool==='reken-doolhof-generator'){
+    const top=document.createElement('header');
+    top.className='zt-head zt-maker no-print';
+    const title=$('body>h1');
+    const back=$('.zt-back'), badge=$('.zt-edition');
+    for(const node of [back,badge,title])if(node)top.append(node);
+    const bar=$('#bundel-bar');
+    if(bar)top.append(bar);
+    document.body.prepend(top);
+    banner?.classList.add('zt-duplicate');
+    document.body.classList.add('zt-games');
+    header=top;
+    const tabs=$('body>.tabs'), preview=$('#preview-area'), output=$('#print-output');
+    if(tabs && preview && output){
+      const workspace=document.createElement('div'), options=document.createElement('aside'), pages=document.createElement('section');
+      workspace.className='zt-play-layout';
+      options.className='zt-play-options no-print';
+      pages.className='zt-play-pages';
+      tabs.after(workspace);
+      workspace.append(options,pages);
+      for(const panel of document.querySelectorAll('body>.panel')){
+        const add=panel.querySelector('[id^="btn-voeg-"]');
+        const make=panel.querySelector('.btn-gen');
+        const alternate=panel.querySelector('.btn-sec');
+        if(make && alternate && make.getAttribute('onclick')===alternate.getAttribute('onclick')){
+          alternate.classList.add('zt-duplicate');
+          make.textContent='Nieuw voorbeeld maken';
+        }
+        const fields=document.createElement('div');
+        fields.className='zt-play-fields';
+        fields.append(...panel.childNodes);
+        panel.append(fields);
+        if(add)panel.append(add);
+        options.append(panel);
+      }
+      pages.append(preview,output);
+      const size=()=>workspace.style.setProperty("--zt-panel-top",Math.ceil(workspace.getBoundingClientRect().top+scrollY+16)+"px");
+      new ResizeObserver(size).observe(top);
+      window.addEventListener("resize",size);
+      size();
+    }
+  }
+  if(tool==='bouwplaat'){
+    header=$('#generator-screen header');
+    if(header){
+      header.classList.add('zt-head','zt-maker');
+      const original=$('.zt-back');
+      if(original && !header.contains(original) && !original.closest('.zt-banner')){
+        const link=original.cloneNode(true);
+        link.removeAttribute('id');
+        header.prepend(link);
+        const badge=$('.zt-edition');
+        if(badge)link.after(badge.cloneNode(true));
+      }
+    }
+  }
+  if(tool==='taalsystematiek' && edition==='ontdek' && $('#pdf') && $('#print')){
+    // In de proefversie verwijzen beide controles naar dezelfde leerling-PDF.
+    $('#print').classList.add('zt-duplicate');
+  }
+  if(tool==='leesbundels' && header){
+    const link=$('.leesbooster-back');
+    if(link)header.prepend(link);
+    const group=document.createElement('div');
+    group.className='zt-actions';
+    for(const id of ['downloadPdf','downloadSolutions','printPdf']){
+      const button=document.getElementById(id);
+      if(button)group.append(button);
+    }
+    $('#printPdf')?.classList.add('zt-print');
+    header.append(group);
+  }
+  if(tool==='leesbooster'){
+    $('#homeButton')?.classList.add('zt-mode-back');
+    const add=$('.sidebar-scroll #voegToe');
+    if(add && add.closest('.sidebar-scroll').parentElement.matches('.sidebar'))
+      add.closest('.sidebar-scroll').after(add);
+  }
+  if(tool==='harten' && $('#download-pdf-btn') && $('#preview-modal .modal-header')){
+    $('#preview-modal .modal-header').insertBefore($('#download-pdf-btn'),$('#close-preview-btn'));
+  }
+  if(tool==='hexagon' && !header && !banner && $('#main-content')){
+    header=document.createElement('header');
+    header.className='zt-head zt-maker no-print';
+    const link=$('.zt-back') || document.createElement('a');
+    if(!link.getAttribute('href'))link.href='app.html#puzzels';
+    link.className='zt-back';
+    link.textContent='← Terug naar overzicht';
+    const badge=$('.zt-edition')||document.createElement('span');
+    badge.className='zt-edition';badge.dataset.edition=edition;badge.textContent=edition.toUpperCase();
+    const title=document.createElement('h1');title.textContent='Hexagonaal raster';
+    header.append(link,badge,title);
+    document.body.prepend(header);
+  }
+  if(tool!=='bouwplaat' && !dashboard && banner && (!header || !header.getClientRects().length) && banner.getClientRects().length){
+    header=banner;
+    header.classList.add('zt-head');
+  }
+  if(tool==='rekencirkels' && $('.pro-shell > .pro-header')){
+    banner=$('.pro-shell > .pro-header');
+    const link=$('.pro-brand .zt-back'), badge=$('.zt-edition');
+    if(link && badge){
+      link.className='zt-back';
+      banner.classList.remove('zt-duplicate');
+      banner.classList.add('zt-head','zt-maker');
+      const title=document.createElement('h1');title.textContent='Rekencirkels';
+      banner.replaceChildren(link,badge,title);
+      header=banner;
+    }
+  }
+  // Behoud de context van een tabblad: een verborgen opdracht krijgt geen uitvoerknop.
+  function relay(button){
+    // Houd de bron in de DOM voor de oorspronkelijke handlers en zichtbaarheid per modus.
+    button.classList.add('zt-relay');
+    button.setAttribute('aria-hidden','true');
+    button.tabIndex=-1;
+  }
+  function followButton(source,button){
+    const sync=()=>{
+      button.hidden=!source.getClientRects().length || getComputedStyle(source).visibility==='hidden';
+      button.disabled=source.disabled;
+    };
+    button.onclick=()=>source.click();
+    const observer=new MutationObserver(sync);
+    for(let node=source;node;node=node.parentElement)
+      observer.observe(node,{attributeFilter:['disabled','hidden','style','class']});
+    new ResizeObserver(sync).observe(source);
+    observer.observe(document.head,{childList:true});
+    window.addEventListener('load',sync,{once:true});
+    sync();
+  }
+  const printSource=({kruiswoordpuzzel:$('#vwPrintBtn'),geheimeboodschap:$('#print-knop'),meetkundebundelmaker:$('#print')})[tool];
+  if(header && printSource){
+    relay(printSource);
+    const direct=document.createElement('button');
+    direct.type='button';direct.className='zt-print zt-direct';direct.textContent='Afdrukken';
+    header.append(direct);
+    followButton(printSource,direct);
+  }
+  if(header && tool==='spelling'){
+    for(const source of document.querySelectorAll('#open-woordenkiezer,#wd-paneel-open-kiezer')){
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='zt-library';
+      button.textContent='Woordenbibliotheek';
+      button.title=source.textContent.trim();
+      header.append(button);
+      followButton(source,button);
+      relay(source);
+    }
+  }
+  const library=$('#catalogBtn,#openCatalogBtn');
+  const inlineLibrary=$('#pixelCatalogus,#puntCatalogus');
+  if(tool==='schaduw' && header && $('#library-tab')){
+    const tabs=$('#library-tab').closest('[role=tablist]') || $('#library-tab').parentElement;
+    if(tabs && tabs.children.length===2){
+      tabs.classList.add('zt-library-tabs');
+      header.append(tabs);
+    }
+  }
+  if(header && (library || inlineLibrary)){
+    const open=document.createElement('button');
+    open.type='button';open.className='zt-library';open.textContent='Bibliotheek';
+    header.append(open);
+    if(library){
+      followButton(library,open);
+      relay(library);
+    }
+    else {
+      const dialog=document.createElement('dialog');
+      dialog.className='zt-catalog no-print';
+      dialog.setAttribute('aria-label','Bibliotheek');
+      const close=document.createElement('button');
+      close.type='button';close.className='zt-library';close.textContent='Sluiten';
+      close.onclick=()=>dialog.close();
+      dialog.append(close);
+      inlineLibrary.before(dialog);
+      dialog.append(inlineLibrary);
+      open.onclick=()=>dialog.showModal();
+      inlineLibrary.addEventListener('click',e=>{
+        if(e.target.closest('.catalog-card:not(.locked),.catalogus-kaart:not(.locked)'))dialog.close();
+      });
+    }
+  }
+
+
+
   const panel = $('.builder > .config, .layout > aside.panel:has(#generate), #dashboard:has(#addSectieBtn)');
   if (panel) {
     const action = panel.querySelector('#add,.add-selection,#addSectieBtn');
@@ -131,6 +379,7 @@
     function refresh() {
       const buttons = candidates();
       const text = buttons.length === 1 ? buttons[0].textContent.trim() : '＋ Toevoegen aan bundel…';
+      for(const button of buttons)if(!button.classList.contains('zt-relay'))relay(button);
       if (dock.textContent !== text) dock.textContent = text;
       dock.hidden = !buttons.length;
       dock.disabled = buttons.every(b=>b.disabled);
@@ -159,6 +408,7 @@
       if (!frame && records.some(record=>!dock.contains(record.target)))
         frame = requestAnimationFrame(() => { frame = 0; refresh(); });
     });
+    watch.observe(document.head,{childList:true});
     watch.observe(sidebar,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','disabled']});
     refresh();
   }
@@ -172,7 +422,7 @@
   };
   const ids = pairs[tool] || ['downloadPdfBtn', $('#downloadPdfOplBtn') ? 'downloadPdfOplBtn' : 'downloadSolutionPdfBtn'];
   const [sheet, key] = ids.map(id => document.getElementById(id));
-  const moduleURL = new URL('zisa-bestanden.js?v=1',script.src);
+  const moduleURL = new URL('zisa-bestanden.js?v=4',script.src);
   if (tool === 'rekenmix' && edition !== 'ontdek' && $('#print')) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -208,6 +458,7 @@
     header.append(group);
     new MutationObserver(sync).observe(preview,{childList:true,subtree:true,attributeFilter:['disabled']});
   }
+  if (dashboard || tool==='leesbundels') return;
   const locationBar = header || banner || $('.pro-preview .preview-card-header,#generator-screen header,#dashboard .brand,.app-layout .controls-header');
   const nativeActions = {
     schrijfgenerator:'button[onclick="downloadPDF()"]',

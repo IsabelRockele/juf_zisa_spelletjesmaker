@@ -204,3 +204,293 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
  }
 }
 @media screen and (max-width:800px){.zt-editor.tp-werkplek .tp-zijbalk{overflow:auto}} @media screen and (min-width:801px) and (max-width:1110px){.zt-editor.tp-werkplek .app{grid-template-rows:auto minmax(0,1fr)}}
+
+@media screen {
+  .zt-editor #modusSwitcher { padding: 14px 14px 16px; }
+  .zt-editor #modusSwitcher .modus-btn { background: #fff; color: #53617a; border-color: #dee2ef; }
+  .zt-editor #modusSwitcher .modus-btn:hover { background: #f7f5fc; }
+  .zt-editor #modusSwitcher .modus-btn.active {
+    background: #e8e5fa;
+    color: #524180;
+    border-color: #bfb6e3;
+    box-shadow: inset 0 0 0 1px #bfb6e3;
+  }
+  .zt-editor #modusSwitcher + #sidebarTabs { gap: 6px; padding-inline: 14px; }
+}
+/* Alleen schermbediening. De afdruksjablonen blijven onafhankelijk. */
+@media print {
+ .zt-maker,.zt-library,.zt-direct,.zt-catalog { display:none!important }
+}
+@media screen {
+ .zt-editor .zt-head > .zt-back { order:-5; margin:0!important; flex:none }
+ .zt-editor .zt-head > .zt-edition { order:-4; flex:0 0 auto!important; width:auto!important }
+ .zt-editor .zt-head > .zt-actions { order:10; margin-left:auto }
+ .zt-editor .zt-head > .zt-direct { order:11; margin-left:0 }
+ .zt-editor .zt-head:not(:has(.zt-actions:not([hidden]))) > .zt-direct { margin-left:auto }
+ .zt-editor .zt-head > .zt-library { order:9 }
+ .zt-editor .zt-head :is(.zt-library,.zt-direct)[hidden] {display:none!important}
+ .zt-editor .zt-head > .zt-library,.zt-editor .zt-catalog .zt-library,.zt-editor .zt-maker .help-btn,
+ .zt-editor .zt-head :is(.info-knop,.help-btn,.help-button,#openHelpBtn,#helpButton) {
+   padding:9px 13px!important; border:1px solid #e4d8f6!important; background:#f3ecfc!important; color:#5f407b!important;
+   border-radius:12px!important;font:800 14px/1.3 ZisaMenu,sans-serif!important; box-shadow:none!important;
+   margin:0!important; width:auto!important; height:auto!important;cursor:pointer
+ }
+ .zt-editor .zt-catalog { width:min(820px,88vw);max-height:80dvh;padding:18px;border:1px solid var(--zt-edge);border-radius:18px;color:var(--zt-ink) }
+ .zt-catalog::backdrop {background:#123a4044}
+ .zt-editor .zt-catalog .zt-library {float:right;position:sticky;top:0;z-index:3}
+ .zt-editor .zt-catalog :is(.catalogus-beelden,.catalog-grid) {display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));max-height:52dvh;overflow:auto;gap:12px}
+ .zt-editor :is(#catalogModal .modal-content,#catalog-modal-overlay .dialog,#library-options) {background:white;border-radius:16px;border-color:var(--zt-edge)}
+ .zt-editor :is(#library-tab,#open-woordenkiezer,#wd-paneel-open-kiezer,#hb-open-woordenkiezer,#catalogBtn,#openCatalogBtn) {
+   background:#eee4fb!important;color:#5a387b!important;border:1px solid #e1cff9!important;border-radius:12px!important;box-shadow:none!important
+ }
+ .zt-editor #library-tab[aria-selected=true] {box-shadow:inset 0 -3px currentColor!important}
+ .zt-editor .zt-head :is(.zt-back,a.zt-back),.zt-editor .zt-banner .zt-back {
+   font:800 14px/1.3 ZisaMenu,sans-serif!important;background:white!important;color:#164a49!important;
+   border:1px solid #d5e4e6!important;border-radius:12px!important;box-shadow:none!important;white-space:nowrap
+ }
+ .zt-editor .zt-head :is(h1,.header-logo,.logo),.zt-editor :is(.settings-panel,.sidebar,.preview-toolbar,.toolbar-titel,.dash-card-header,.preview-card-header,#left-panel,.control-group) :is(h2,h3,.sectie-titel) {
+   color:#233b50!important;text-shadow:none!important
+ }
+ .zt-editor :is(.settings-panel,.settings-card,.preview-card,.preview-panel,.dash-card,.config-kaart,.step-card,.setting-card,#left-panel .control-group,.sidebar .zb-sectie,.pro-aside .export-card) {
+   background:white!important;border-color:var(--zt-edge)!important;box-shadow:0 2px 9px #50274b05!important;border-radius:15px!important
+ }
+ .zt-editor :is(.sidebar,.pro-aside,#left-panel,.settings-panel,.settings-card,.tp-zijbalk,.preview-toolbar,.preview-card-header,.dash-card,.sidebar-footer,.app-header,.tool-header,.zt-head) {
+   font-family:ZisaMenu,sans-serif
+ }
+ .zt-editor :is(.sidebar-footer,.preview-toolbar,.preview-card-header,.preview-tools,.preview-actions,.preview-paneel,.toolbar,.app-header) :is(#btnToggleSolutions,#toggleSolutionsBtn,#btn-toggle-oplossingen,#toonOplossing,#toggleSolutionBtn,#oplossingBtn,#preview-oplossingen-toggle,.btn-oplossingen),
+ .zt-editor .zt-secondary .oplossingen-btn {
+   background:#f2ebfc!important;color:#614182!important;box-shadow:none!important;border:1px solid #e3d6f5!important;border-radius:11px!important
+ }
+ .zt-editor :is(.sidebar-footer,.preview-toolbar,.preview-card-header,.toolbar,.zt-secondary) :is(.clear-btn,#btnClearSheet,.btn-wissen,#btn-wissen) {
+   background:#fff!important;color:#805163!important;border:1px solid #eddce4!important;box-shadow:none!important;border-radius:11px!important
+ }
+ .zt-editor .zt-head :is(#downloadPdf,#downloadPdfBtn,.btn-dl-all,.btn-dl-png),.zt-editor #downloadPdf2 {
+   background:#e4f4ed!important;color:#17564a!important;border:1px solid #c9e6da!important;border-radius:12px!important;box-shadow:none!important
+ }
+ .zt-editor .zt-head :is(#printPdf,.btn-pdf),.zt-editor #printPdf2 {
+   background:#fff0c7!important;color:#795419!important;border:1px solid #f4dfaa!important;border-radius:12px!important;box-shadow:none!important
+ }
+ .zt-editor .zt-maker,.zt-editor .zt-head.zt-maker:has(.zt-actions) {
+   display:flex;flex-flow:row wrap;align-items:center;justify-content:flex-start;gap:10px;box-sizing:border-box;
+   background:white;min-height:64px;width:100%;height:auto;padding:11px 20px;margin:0;position:relative;inset:auto;flex:none;border-bottom:1px solid var(--zt-edge)
+ }
+ .zt-editor .zt-maker h1 {margin:0;font:700 21px/1.3 ZisaRond,sans-serif;text-align:left}
+ body.zt-dashboard {
+   display:grid!important;grid-template-columns:clamp(320px,28vw,380px) minmax(0,1fr);
+   grid-template-rows:auto minmax(0,1fr);height:100dvh;overflow:hidden;margin:0!important;padding:0!important
+ }
+ .zt-dashboard > .zt-maker {grid-column:1/-1}
+ .zt-dashboard > .pro-header,.zt-dashboard #dashboard .brand,.zt-dashboard .zt-secondary .dash-card-header {display:none!important}
+ body.zt-dashboard #dashboard.zt-split,body.zt-dashboard #preview {
+   position:static!important;height:auto!important;width:auto!important;min-width:0;min-height:0;margin:0!important;box-sizing:border-box;
+   border:1px solid var(--zt-edge);box-shadow:none;background:white
+ }
+ body.zt-dashboard #preview {overflow:auto;padding:22px;background:#f4f2f5}
+ body.zt-dashboard #preview .a4-page {box-shadow:0 2px 14px #48244416}
+ .zt-dashboard .zt-options {padding:0;overflow:auto}
+ .zt-dashboard .dashboard-body {padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+ .zt-dashboard .dash-card {margin:0}
+ .zt-dashboard .dash-card-header {background:#faf7fb;padding:12px 14px;border-bottom:1px solid #f0e9ed}
+ .zt-dashboard .dash-card-title {font:800 15px ZisaMenu,sans-serif;letter-spacing:0;text-transform:none;color:#294058}
+ .zt-dashboard .dash-card-icon {display:none}
+ .zt-dashboard .dashboard-body .tab-nav {background:white;gap:6px;padding:0}
+ .zt-dashboard .dashboard-body .tab-btn {border-radius:10px;background:#fbe2d4;color:#884023;box-shadow:none}
+ .zt-dashboard .dashboard-body .tab-btn:first-child {background:#e5f3ed;color:#225b53}
+ .zt-dashboard .dashboard-body .tab-btn.active {box-shadow:inset 0 -3px currentColor,inset 0 0 0 1px currentColor}
+ .zt-dashboard .zt-maker .geld-nav {width:auto;margin:0;padding:0;border:0;gap:5px}
+ .zt-dashboard .zt-maker .geld-nav a {background:#f6f7fa;color:#34526a;font:800 13px ZisaMenu,sans-serif;padding:8px 10px;border-radius:10px;min-height:0}
+ .zt-dashboard .zt-maker .geld-nav a[aria-current] {background:#fce5d6;color:#864021}
+ .zt-dashboard .zt-actions button {width:auto!important;margin:0!important;flex:none}
+ .zt-dashboard .zt-actions button.hidden {display:none!important}
+ .zt-dashboard .ontdek-werkbalk {position:static}
+ .zt-editor .zt-maker #bundel-bar {position:static;inset:auto;background:white;color:#243b50;box-shadow:none;display:flex;flex-wrap:wrap;width:auto;max-width:100%;padding:0;margin:0 0 0 auto;gap:7px;transform:none}
+ .zt-editor #bundel-bar :is(.combo-bar-title,.page-counter) {color:#364e65}
+ .zt-editor #bundel-bar .btn-pdf {order:4}
+ .zt-editor .zt-maker .zt-back {position:static!important;inset:auto!important}
+ .zt-games {padding:0 0 20px!important}
+ .zt-games > .subtitle {display:none}
+ .zt-games > .tabs {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;max-width:100%;margin:16px auto}
+ .zt-games > .tabs .tab {background:#e1f3ea;color:#215745;border-radius:12px;flex:none}
+ .zt-games > .tabs .tab:nth-child(2){background:#eee4fb;color:#553b74}
+ .zt-games > .tabs .tab:nth-child(3){background:#f7dfea;color:#783759}
+ .zt-games > .tabs .tab:nth-child(4){background:#ffe5cf;color:#844d21}
+ .zt-games > .tabs .tab:nth-child(5){background:#dcecff;color:#315b7e}
+ .zt-games > .tabs .tab.active {box-shadow:inset 0 -3px currentColor,inset 0 0 0 1px currentColor}
+ .zt-editor #modus-werkblad .sidebar .actie-knoppen {position:sticky;bottom:0;background:white;z-index:3;padding:10px 0}
+ .zt-editor .gi4-level-panel {margin-bottom:14px}
+ .zt-editor .sidebar-tabs {column-gap:5px}
+ .zt-editor .sidebar-tabs .sidebar-tab {flex-shrink:0}
+ .zt-editor .sidebar-tabs + .tab-scroll-hint {background:#faf9fc}
+ .zt-editor .zt-head > .zt-actions:empty {display:none}
+ .zt-editor .zt-head .zt-actions button {flex-grow:0;width:auto}
+ .zt-editor .zt-head > .zt-edition {max-width:max-content}
+ .zt-editor .zt-head > .zt-actions {align-self:center}
+ @media(max-width:760px){
+   .zt-dashboard .zt-maker .geld-nav {order:12;flex-wrap:nowrap;overflow:auto;max-width:100%}
+   body.zt-dashboard {display:block!important;overflow:auto;height:auto}
+   body.zt-dashboard #dashboard.zt-split {height:68dvh!important;min-height:340px}
+   body.zt-dashboard #preview {padding:10px}
+   .zt-editor .zt-maker {padding:10px;gap:6px}
+ }
+}
+@media screen {
+ .zt-editor .zt-maker > .zt-back,.zt-editor .zt-banner > .zt-back {width:auto!important;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto!important}
+ .zt-editor .zt-banner.zt-head {display:flex;align-items:center;justify-content:flex-start;gap:10px}
+ .zt-editor .zt-banner.zt-head > span,.zt-editor .zt-banner.zt-head > .title {position:static!important;inset:auto!important;transform:none!important;flex:none;width:auto;color:#233b50!important}
+ .zt-editor .zt-head.zt-banner > span:not(.zt-edition){font:700 17px ZisaRond,sans-serif}
+ .zt-editor .zt-maker > .zt-edition,.zt-editor .zt-head > .zt-edition {position:static!important;inset:auto!important;transform:none!important}
+ .zt-editor .zt-maker > .zt-back {text-decoration:none}
+ .zt-editor .zt-head.zt-maker .zt-actions {flex-wrap:wrap}
+ .zt-editor #voegToe,.zt-editor .btn-add,.zt-editor #btnAddToSheet {
+   background:#ffdf9a!important;color:#633d13!important;box-shadow:inset 0 -2px #dfa95255!important;
+   border-radius:12px!important;border:1px solid #edc478!important;font:900 15px ZisaMenu,sans-serif!important;padding:10px 12px!important
+ }
+ .zt-editor .sidebar > #voegToe {flex:none;margin:10px 14px;width:calc(100% - 28px)}
+ .zt-editor .sidebar:has(>#voegToe) .sidebar-scroll {flex:1;min-height:0}
+ .zt-editor .sidebar .tabs-scroll-hint {background:#faf9fc;color:#526174;padding-block:6px}
+ .zt-editor .sidebar .tabs-scroll-btn {background:#eee7fa;color:#60427f;box-shadow:none}
+ .zt-editor .sidebar-footer {gap:7px;flex-wrap:wrap}
+ .zt-editor .sidebar-footer :is(.btn-solutions,.btn-wissen,#btnToggleSolutions){font:800 13px ZisaMenu,sans-serif!important}
+ .zt-editor .pro-brand .help-btn {background:#f0e6fa!important;color:#614182!important;box-shadow:none!important}
+ .zt-editor .pro-brand-inner:has(.pro-brand-text) {display:none}
+ .zt-editor #preview-modal #download-pdf-btn {width:auto;font:800 14px ZisaMenu,sans-serif;color:#17564a;background:#e4f4ed;border-radius:12px;margin:0 14px 0 auto}
+ .zt-editor .zt-head:has(#printPdf) .header-actions:not([hidden]) {margin-left:auto}
+ .zt-editor .zt-head .zt-actions #printPdf {color:#755020!important;background:#fff0c7!important}
+ .zt-editor .zt-head :is(.hdr-badge,.eyebrow){display:none}
+ .zt-editor .zt-head:is(.tool-header,.app-header) > .zt-actions {margin-left:auto!important}
+ .zt-editor .zt-head > .zt-library {margin-left:auto!important}
+ .zt-editor .zt-head:has(>.zt-library) > .zt-actions {margin-left:0!important}
+ .zt-editor .zt-head.zt-maker .zt-library {flex:0 0 auto}
+ .zt-editor .zt-head .zt-library:focus-visible {outline:3px solid #8050a6}
+ .zt-editor .zt-head .zt-library {width:auto!important;flex:none}
+ .zt-editor .zt-head #menuBtn.zt-back {position:static!important;transform:none!important}
+ html[data-zisa-tool="pixelart"] .zt-editor .tool-header,
+ html[data-zisa-tool="punttekening"] .zt-editor .tool-header,
+ html[data-zisa-tool="doolhof"] .zt-editor .tool-header,
+ html[data-zisa-tool="slangendoolhof"] .zt-editor .tool-header {
+    display:flex!important;align-items:center!important;flex-wrap:wrap;justify-content:flex-start;padding:12px 16px!important;gap:10px;text-align:left!important;box-sizing:border-box
+ }
+ html[data-zisa-tool="pixelart"] .zt-editor .tool-header > div:not(.zt-actions),
+ html[data-zisa-tool="punttekening"] .zt-editor .tool-header > div:not(.zt-actions){flex:1 1 200px;min-width:0}
+ html[data-zisa-tool="punttekening"] .zt-editor main {max-width:100%}
+ @media(min-width:1181px){
+   html[data-zisa-tool="punttekening"] .zt-editor main {grid-template-columns: minmax(270px,23%) minmax(430px,1.35fr) minmax(320px,1fr)}
+ }
+ html[data-zisa-tool="leesbooster"] .zt-editor .zt-head .overview-link {order:-6}
+ html[data-zisa-tool="leesbooster"] .zt-editor .zt-head .header-actions :is(.print-btn,.download-btn) {padding:9px 13px;font:800 14px ZisaMenu,sans-serif}
+ html[data-zisa-tool="leesbundels"] .zt-editor .topbar {padding:11px 20px;gap:10px}
+ html[data-zisa-tool="leesbundels"] .zt-editor .intro {padding:14px 20px;background:#faf5fc;color:#273d52;border-radius:15px}
+ html[data-zisa-tool="leesbundels"] .zt-editor .intro h1 {font:700 21px ZisaRond,sans-serif;color:#273d52}
+ html[data-zisa-tool="leesbundels"] .zt-editor .intro p {color:#496569}
+ .zt-editor :is(.launcher-card,.modus-kaart,.choice-card,.puzzel-keuze,.choice-button) {border:1px solid #e6dfe8!important;box-shadow:0 3px 12px #50324708!important;border-radius:16px!important}
+ .zt-editor :is(.launcher-card,.modus-kaart,.choice-card,.puzzel-keuze,.choice-button):hover {border-color:#9f80cc!important;background:#f9f4ff!important}
+ .zt-editor .zt-head :is(.back-btn,.back-button,.zt-back){border-radius:12px!important}
+ .zt-editor .zt-head .zt-actions button {line-height:1.3!important}
+ .zt-editor .zt-head.zt-banner {min-height:57px;box-sizing:border-box}
+ .zt-editor .zt-head.zt-banner .zt-back {margin:0!important}
+ .zt-editor .zt-maker #bundel-bar .btn-clear {background:#f9edf1;color:#823e56}
+ .zt-editor .zt-head :is(.btn-dl-all,.btn-dl-png,.btn-pdf) {font:800 14px ZisaMenu,sans-serif;padding:9px 12px}
+ .zt-editor .zt-head .btn-dl-all {order:2}
+ .zt-editor .zt-head .btn-dl-png {order:3}
+ .zt-editor.zt-games .panel {border:1px solid #e9e2e5;box-shadow:none;border-radius:16px}
+ .zt-editor.zt-games .btn-gen {background:#dff2e9;color:#17564a;box-shadow:none}
+ .zt-editor.zt-games .btn-sec {background:#f3ebfc;color:#5f407b;border:1px solid #e6d7f6}
+}
+
+@media screen {
+ /* De bovenbalk bedient dezelfde knop, ook bij een wijziging van tab of niveau. */
+ html body.zt-editor button.zt-relay {position:absolute!important;scale:0!important;pointer-events:none!important;margin:0!important;inset:auto!important;inline-size:1px!important;block-size:1px!important;overflow:hidden!important;padding:0!important;border:0!important}
+ .zt-editor .zt-library-tabs {display:flex;align-items:center;gap:6px;order:9;margin:0 0 0 auto;max-width:100%;width:auto}
+ .zt-editor .zt-library-tabs button {padding:9px 13px!important;font:800 14px ZisaMenu,sans-serif!important;border-radius:12px!important}
+ .zt-editor .zt-library-tabs + .zt-actions {margin-left:0}
+ .zt-editor :is(#catalog-themes,#catalogThemes,.catalogus-themas,.catalog-themes) button {background:#e5f3ed!important;color:#285850!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:12px!important;padding:10px 12px!important;font:800 14px ZisaMenu,sans-serif!important}
+ .zt-editor :is(#catalog-themes,#catalogThemes,.catalogus-themas,.catalog-themes) button:nth-child(4n+2){background:#eee5fc!important;color:#67408c!important}
+ .zt-editor :is(#catalog-themes,#catalogThemes,.catalogus-themas,.catalog-themes) button:nth-child(4n+3){background:#fae3ed!important;color:#843c5a!important}
+ .zt-editor :is(#catalog-themes,#catalogThemes,.catalogus-themas,.catalog-themes) button:nth-child(4n){background:#ffead0!important;color:#76451f!important}
+ .zt-editor :is(#catalog-themes,#catalogThemes,.catalogus-themas,.catalog-themes) button:is(.active,.selected,[aria-selected=true],:hover){box-shadow:inset 0 0 0 2px currentColor!important}
+ .zt-editor :is(#catalogModal .modal-content,#catalog-modal-overlay .dialog,.zt-catalog) {font-family:ZisaMenu,sans-serif;background:#fff!important;padding:20px!important;border-radius:18px!important;max-width:min(900px,92vw);box-sizing:border-box;max-height:88dvh;overflow:auto}
+ .zt-editor :is(#catalogModal,#catalog-modal-overlay) h2 {font:700 21px ZisaRond,sans-serif;color:#233b50}
+ .zt-editor .zt-head .zt-mode-back {order:-6}
+ html[data-zisa-tool="spelling"] .zt-editor .topbar .terug {display:inline-flex!important}
+ html[data-zisa-tool="spelling"] .zt-editor .topbar #modus-uitleg-knop {background:#f1e7fa!important;color:#694087!important;border-radius:12px!important}
+ html[data-zisa-tool="spelling"] .zt-editor .topbar #modus-wisselen {background:#fff0d6!important;color:#765121!important;border-radius:12px!important}
+ html[data-zisa-tool="rekenbundel"] .zt-editor header:has(.zt-actions),html[data-zisa-tool="bundel_getallen"] .zt-editor header:has(.zt-actions) {height:auto!important;min-height:60px;padding-block:9px;box-sizing:border-box}
+ html[data-zisa-tool="doolhof"] .zt-editor #main-content:has(.download-panel .zt-relay),
+ html[data-zisa-tool="slangendoolhof"] .zt-editor #main-content:has(#right-panel-buttons .zt-relay) {grid-template-columns:minmax(265px,320px) minmax(0,1fr)}
+ html:is([data-zisa-tool="doolhof"],[data-zisa-tool="slangendoolhof"]) .zt-editor #right-panel-buttons:has(.zt-relay) {position:absolute;scale:0;pointer-events:none}
+ .zt-editor .zt-head > .zt-actions button {white-space:nowrap}
+ .zt-editor .zt-head > .zt-actions .zt-print {order:10}
+ .zt-editor .zt-head > .zt-actions .zt-original {display:none!important}
+ .zt-editor .zt-head > .zt-actions > button:disabled {opacity:.55}
+ .zt-editor :is(#right-panel-buttons,#worksheet-controls,.preview-actions,.sidebar,.preview-toolbar) button:not(.zt-relay):is(#showPreviewBtn,#saveDrawingBtn,#loadDrawingBtn,#generateWorksheetBtn,#toggleSolutionBtn,#updateGridSizeBtn) {background:#e6f0fb!important;color:#315675!important;box-shadow:none!important;border:1px solid #d5e7f6!important;border-radius:11px!important}
+ .zt-editor :is(#left-panel,.sidebar,.preview-toolbar,.toolbar,#right-panel-buttons) button:is(#clearDrawingBtn,#clearAllBtn,#btnClear,#resetBtn) {background:#fbe9ef!important;color:#793a53!important;border:1px solid #f4dce6!important;box-shadow:none!important}
+ .zt-editor.zt-dashboard .zt-head > .zt-actions button {margin:0!important}
+}
+
+@media print {
+ .zt-play-layout,.zt-play-pages {display:contents!important}
+ .zt-play-options {display:none!important}
+}
+@media screen {
+ .zt-games .zt-play-layout {display:grid;grid-template-columns:clamp(355px,32vw,445px) minmax(0,1fr);width:min(100%,1500px);padding:0 16px 16px;box-sizing:border-box;gap:18px}
+ .zt-games .zt-play-options {min-width:0}
+ .zt-games .zt-play-options .panel.active {height:calc(100dvh - var(--zt-panel-top,174px));min-height:320px;display:flex;flex-direction:column;margin:0;padding:0;gap:10px;overflow:hidden}
+ .zt-games .zt-play-fields {overflow:auto;min-height:0;flex:1;padding:18px;overflow-wrap:anywhere}
+ .zt-games .zt-play-fields :is(.field,.row,input,select) {max-width:100%;min-width:0;box-sizing:border-box}
+ .zt-games .zt-play-fields .row {gap:10px;flex-wrap:wrap}
+ .zt-games .zt-play-fields .field {flex:1 1 124px}
+ .zt-games .zt-play-fields .section-title {color:#273f59;font-size:15px;letter-spacing:0;text-transform:none}
+ .zt-games .zt-play-options .panel > button[id^="btn-voeg"] {flex:none;margin:0 14px 14px;background:#ffdf9a!important;color:#633d13!important;border:1px solid #edc478!important;border-radius:12px;padding:12px;font:900 15px ZisaMenu,sans-serif}
+ .zt-games .zt-play-pages {height:calc(100dvh - var(--zt-panel-top,174px));min-height:320px;border:1px solid #eadfe6;background:#f4f2f5;border-radius:16px;overflow:auto;min-width:0;padding:14px}
+ .zt-games .zt-play-pages > div {margin-inline:auto}
+ .zt-games #preview-area:empty::before {content:'Voorbeeld';display:block;font:700 19px ZisaRond,sans-serif;color:#233b50;margin:6px}
+ .zt-games .zt-maker #bundel-bar {justify-content:flex-end}
+ .zt-editor.zt-games > .tabs {max-width:min(100%,1500px);padding-inline:16px}
+ .zt-editor.zt-games > .tabs .tab {padding:10px 15px;border:0}
+ .zt-editor.zt-games .zt-maker #bundel-bar .btn-pdf {margin-right:0}
+ html[data-zisa-tool="schaduw"] .zt-editor .zt-head {display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;padding:12px 20px}
+ html[data-zisa-tool="schaduw"] .zt-editor .zt-head :is(.header-spacer,h1) {flex:0 1 auto;margin:0}
+ html[data-zisa-tool="schaduw"] .zt-editor .zt-head .header-spacer {display:none}
+ html[data-zisa-tool="schaduw"] .zt-editor .zt-head .zt-library-tabs {display:flex;flex:none;width:auto;margin:0 0 0 auto}
+ html[data-zisa-tool="schaduw"] .zt-editor .zt-head .zt-library-tabs button {width:auto;flex:none;white-space:nowrap}
+ .zt-editor .zt-head .zt-library-tabs + .zt-actions {margin-left:0!important}
+ .zt-editor .zt-head .zt-library-tabs button[aria-selected=false] {box-shadow:none!important}
+ .zt-editor .zt-head .zt-library-tabs button[aria-selected=true] {box-shadow:inset 0 -3px currentColor!important}
+ html[data-zisa-tool="rekenmix"] .zt-editor .zt-head {justify-content:flex-start;gap:10px;min-height:64px;padding:10px 16px}
+ html[data-zisa-tool="rekenmix"] .zt-editor .zt-head .name {min-width:125px;flex:1 1 155px}
+ html[data-zisa-tool="rekenmix"] .zt-editor .zt-head #titelPlaats {max-width:165px}
+ html[data-zisa-tool="rekenmix"] .zt-editor .zt-head nav {display:flex;gap:6px;max-width:100%;flex-wrap:wrap}
+ html[data-zisa-tool="rekenmix"] .zt-editor .zt-head nav #print {background:#e4f4ed!important;color:#17564a!important;border:1px solid #c9e6da!important}
+ .zt-editor .zt-head > .zt-library-tabs {max-width:100%;overflow:auto}
+ .zt-editor .zt-head .zt-actions {max-width:100%;flex-wrap:wrap}
+ .zt-editor .zt-head .zt-back.zt-duplicate,html body.zt-editor .zt-back.zt-duplicate {display:none!important}
+ .zt-editor.zt-games .zt-head > .zt-back {position:static!important}
+ @media(max-width:900px){
+   .zt-games .zt-play-layout {grid-template-columns:minmax(0,1fr)}
+   .zt-games .zt-play-options .panel.active {height:62dvh}
+   .zt-games .zt-play-pages {height:80dvh}
+ }
+}
+
+
+@media screen {
+ html body.zt-editor button.zt-relay {transition:none!important;animation:none!important;clip-path:inset(50%)!important}
+ html body.zt-editor .zt-edition.zt-duplicate,html body.zt-editor .zt-head .zt-duplicate {display:none!important}
+ .zt-editor .zt-head.zt-banner > .zt-actions {margin-left:auto}
+ .zt-editor .zt-head:has(.zt-library[hidden]):not(:has(.zt-library:not([hidden]))) .zt-actions {margin-left:auto!important}
+ .zt-editor .zt-head .zt-actions button {max-width:100%}
+ html[data-zisa-tool="rekenbundel"] .zt-editor .main {min-height:0;min-width:0}
+ html[data-zisa-tool="rekenbundel"] .zt-editor .main .content {min-width:0}
+ html[data-zisa-tool="rekenbundel"] .zt-editor .ontdek-quota-panel {box-sizing:border-box;max-width:100%}
+ html[data-zisa-tool="coderen"] .zt-editor .zt-head {flex-basis:auto;height:auto;min-height:70px}
+ @media(max-width:1180px){
+  html[data-zisa-tool="coderen"] .zt-editor .zt-head .brand span {display:none}
+ }
+}
+
+@media screen {
+ .zt-editor.zt-games .zt-play-fields button.zt-duplicate {display:none!important}
+ .zt-editor.zt-games .zt-play-fields .btn-gen {border-radius:11px;width:100%;margin:0 auto}
+ .zt-editor .zt-maker .zt-actions button {align-self:center}
+ .zt-editor .zt-head .zt-library {text-align:center}
+}

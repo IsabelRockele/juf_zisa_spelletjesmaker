@@ -151,7 +151,7 @@ export function setup(header,sheet,key,edition,tool) {
 // Bij wisselende werkmodussen alleen de beschikbare, bestaande acties aanbieden.
 // Deze blijven zelf de selectie, limieten en eventuele aanmelding afhandelen.
 export function shortcuts(host, selectors = '#downloadPdfBtn,#downloadPdfOplBtn,#downloadSolutionsPdfBtn,#downloadSolutionPdfBtn,#solutionPdfBtn,#downloadOplossingPdfBtn,#downloadPngBtn,#werkblad-download-pdf,#werkblad-download-png') {
-  const sources = [...document.querySelectorAll(selectors)].filter(e=>!host.contains(e));
+  const sources = [...document.querySelectorAll(selectors)].filter(e=>!host.contains(e) && !e.closest('dialog,.modal,#werkblad-modal,#werkbladModal,[role=dialog]'));
   if (!sources.length) return;
   const group = document.createElement('div');
   group.className='zt-actions';
@@ -160,6 +160,11 @@ export function shortcuts(host, selectors = '#downloadPdfBtn,#downloadPdfOplBtn,
   trigger.type='button';
   group.append(trigger);
   host.append(group);
+  for(const source of sources) {
+    source.classList.add('zt-relay');
+    source.setAttribute('aria-hidden','true');
+    source.tabIndex=-1;
+  }
   const available = () => sources.filter(b=>b.isConnected && b.getClientRects().length && getComputedStyle(b).visibility!=='hidden');
   function refresh() {
     const list = available();
@@ -186,6 +191,8 @@ export function shortcuts(host, selectors = '#downloadPdfBtn,#downloadPdfOplBtn,
     menu.showModal();
   };
   const observer = new MutationObserver(refresh);
+  observer.observe(document.head,{childList:true});
+  window.addEventListener("load",refresh,{once:true});
   for (const source of sources) {
     for(let node=source;node;node=node.parentElement)
       observer.observe(node,{attributeFilter:['class','style','disabled','hidden']});
