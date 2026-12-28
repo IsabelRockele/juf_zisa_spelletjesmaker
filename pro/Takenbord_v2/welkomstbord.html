@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html data-tb-wacht lang="nl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -309,6 +309,10 @@ details[open] .graad-voorbeeld-summary::after { transform:rotate(180deg); }
 #tb-bewaren summary{cursor:pointer;color:#344b94;font-weight:700}
 .tb-controle{color:#754500;font:600 12px/1.4 Nunito,system-ui,sans-serif;margin:4px 0 0}
 @media print{#tb-bewaren,.tb-controle{display:none!important}}
+</style>
+<style>
+html[data-tb-wacht] body > :not(dialog){display:none!important}
+html[data-tb-wacht] body::before{content:"Je PRO-toegang wordt gecontroleerd…";display:grid;place-items:center;position:fixed;inset:0;background:#f1f5fb;color:#213452;font:600 16px system-ui;text-align:center;padding:20px;z-index:2147483646}
 </style>
 </head>
 <body>
@@ -685,7 +689,7 @@ details[open] .graad-voorbeeld-summary::after { transform:rotate(180deg); }
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <link rel="stylesheet" href="samen.css"><script src="samen.js?v=tb7"></script><script src="wis.js?v=wis1"></script><script src="firebase-klasbord.js?v=wis1"></script>
+  <link rel="stylesheet" href="samen.css"><script src="samen.js?v=tb7"></script><script src="wis.js?v=wis1"></script><script src="bordtoegang.js?v=1"></script>
 
 <script>
 // ── STORAGE (FIREBASE) ────────────────────────────────────────────────────
@@ -1525,6 +1529,6 @@ document.getElementById('app').appendChild(laadEl);
 })(30);
 </script>
   <script src="../device-id.js"></script>
-  <script type="module" src="../guard.js"></script>
+
 </body>
 </html>

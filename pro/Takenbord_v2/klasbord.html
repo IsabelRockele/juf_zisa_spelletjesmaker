@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html data-tb-wacht lang="nl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,9 +13,13 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <link rel="stylesheet" href="samen.css"><script src="samen.js?v=tb7"></script><script src="wis.js?v=wis1"></script><script src="firebase-klasbord.js?v=wis1"></script>
+  <link rel="stylesheet" href="samen.css"><script src="samen.js?v=tb7"></script><script src="wis.js?v=wis1"></script><script src="bordtoegang.js?v=1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
+<style>
+html[data-tb-wacht] body > :not(dialog){display:none!important}
+html[data-tb-wacht] body::before{content:"Je PRO-toegang wordt gecontroleerd…";display:grid;place-items:center;position:fixed;inset:0;background:#f1f5fb;color:#213452;font:600 16px system-ui;text-align:center;padding:20px;z-index:2147483646}
+</style>
 </head>
 <body inert><div id="tb-laden" role="status" style="position:fixed;inset:0;display:grid;place-items:center;background:#f1f5fb;color:#213452;z-index:99999">Je bord wordt geladen…</div>
 <div class="pro-header">
@@ -713,7 +717,7 @@ body{padding-top:44px!important;}
 </div>
 
   <script src="../device-id.js"></script>
-  <script src="../guard.js"></script>
+
 
 <button id="scroll-left-arrow"  class="hidden" onclick="scrollBoardLeft()">&#8249;</button>
 <button id="scroll-right-arrow" class="hidden" onclick="scrollBoardRight()">&#8250;</button>
