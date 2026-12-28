@@ -23,8 +23,57 @@
     <a href="../app.html" class="pro-back-btn">← Terug naar menu</a>
     <span class="pro-header-title">📋 Klasbord</span>
   </div>
-  <span class="pro-badge">PRO</span>
+  <div class="tbp-actions"><button type="button" class="tbp-open" aria-haspopup="dialog" aria-controls="tbp-dialog" onclick="const d=document.getElementById('tbp-dialog');d.showModal();d.querySelector('.tbp-body').scrollTop=0">🔒 Privacy</button><span class="pro-badge">PRO</span></div>
 </div>
+<style>
+.pro-header .tbp-actions{display:flex;align-items:center;gap:12px}
+.pro-header .tbp-open{font:700 14px/1.3 Nunito,system-ui,sans-serif;color:white;background:#163b87;border:1px solid #ffffff85;border-radius:8px;cursor:pointer;padding:5px 10px;white-space:nowrap}
+.pro-header .tbp-open:hover{background:#102e71}
+@media(max-width:500px){.pro-header:has(.tbp-actions){padding:6px 9px}.tbp-actions .pro-badge{display:none}.pro-header:has(.tbp-actions) .pro-header-title{display:none}}
+@media print{.tbp-open,#tbp-dialog{display:none!important}}
+#tbp-dialog{box-sizing:border-box;width:min(640px,calc(100vw - 24px));max-width:none;max-height:92vh;max-height:92dvh;border:0;border-radius:18px;padding:0;margin:auto;background:#fff;color:#233656;text-align:left;font:16px/1.52 Nunito,system-ui,sans-serif;overflow:hidden;box-shadow:0 12px 50px #12244533}
+#tbp-dialog[open]{display:flex;flex-direction:column}
+#tbp-dialog::backdrop{background:#172d5380}
+#tbp-dialog .tbp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;flex:none;border-bottom:1px solid #d6e0ef}
+#tbp-dialog .tbp-bottom{justify-content:flex-end;border-top:1px solid #d6e0ef;border-bottom:none}
+#tbp-dialog h2{margin:0;color:#203355;font:bold 20px/1.3 Nunito,system-ui,sans-serif}
+#tbp-dialog .tbp-body{padding:18px 22px;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere;white-space:normal}
+#tbp-dialog h3{margin:18px 0 4px;color:#203355;font:bold 17px/1.4 Nunito,system-ui,sans-serif}
+#tbp-dialog h3:first-child{margin-top:0}
+#tbp-dialog p{margin:0 0 10px;font:inherit;color:inherit}
+#tbp-dialog p:last-child{margin:0}
+#tbp-dialog a{color:#164d91;text-decoration:underline}
+#tbp-dialog button{cursor:pointer;border:none;background:#345fae;color:white;font:700 16px system-ui;border-radius:10px;padding:10px 18px}
+#tbp-dialog .tbp-x{background:transparent;color:#203355;padding:7px;font-size:21px}
+</style>
+<dialog id="tbp-dialog" aria-labelledby="tbp-title">
+<div class="tbp-bar"><h2 id="tbp-title">Privacy bij het Klasbord</h2><button class="tbp-x" type="button" aria-label="Sluiten" onclick="this.closest('dialog').close()">✕</button></div>
+<div class="tbp-body" tabindex="0">
+<h3>Wat vul je in?</h3>
+<p>Gebruik liefst alleen de voornaam. Zijn er twee kinderen met dezelfde voornaam? Voeg dan de eerste letter van de achternaam toe, zoals <strong>Sam B.</strong> en <strong>Sam D.</strong></p>
+<p>Kies liefst een vertrouwd klassymbool, zoals een zebra. Gebruik liever geen foto van een kind.</p>
+<p>Schrijf bij <strong>Bevindingen</strong> alleen wat je nodig hebt om een kind te begeleiden, bijvoorbeeld ‘Oefent nog met knippen’. Laat informatie over gezondheid of de thuissituatie weg.</p>
+<h3>Waar staan de gegevens?</h3>
+<p>Zisa Tools PRO bewaart je bord online via Google Firebase, gekoppeld aan je PRO-account. Op het bord staan de namen, klassymbolen, taken, voortgang, smileys en bevindingen. Tijdens het werken kan je browser tijdelijk een kopie bewaren.</p>
+<h3>Wat zien de kinderen?</h3>
+<p>Op het klasbord ziet de klas in één overzicht wie aan welke taak werkt en wat al klaar is. Als je smileys toont, ziet de klas die ook.</p>
+<p>Je bevindingen gaan niet mee via de QR-code. Ze kunnen wel in het pdf-rapport staan. Open je bevindingen en rapporten daarom buiten het zicht van de klas.</p>
+<h3>Hoe deel je het bord via de QR-code?</h3>
+<p>Een kind heeft geen eigen account nodig. Bij het openen van de link meldt Google Firebase de browser tijdelijk aan met een technische code. Daarvoor hoeft het kind geen naam of e-mailadres in te vullen.</p>
+<p>Iedereen met de QR-code of de link kan het gedeelde bord bekijken en registraties aanpassen. Deel de code alleen in je klas. De link werkt tot je de sessie stopt, maximaal <strong>7 uur</strong> vanaf de start.</p>
+<p>Op het gedeelde bord staan voornamen, taken met hoekprenten, voortgang en smileys. Klassymbolen zie je er alleen als je daarvoor kiest. Wat je in het vak voor de voornaam typt, wordt ook gedeeld.</p>
+<p>Klaar? Kies <strong>Stop en bewaar op mijn bord</strong>. Daarmee sluit je de gedeelde weergave en neem je de registraties over op je eigen bord.</p>
+<h3>Wat kun je wissen?</h3>
+<p>Met <strong>Reset dag</strong> wis je alleen de voortgang en smileys. De namen en bevindingen blijven staan. Stop eerst een lopende QR-sessie. Je kunt één leerling met de bijbehorende gegevens wissen of via <strong>Klas wissen</strong> alle leerlinggegevens van dit bord verwijderen. Je eigen hoekprenten, taken en instellingen blijven dan bewaard.</p>
+<p>Met <strong>Heel bord verwijderen</strong> verdwijnen ook je eigen hoekprenten, taken en instellingen. Wissen is definitief.</p>
+<p>Controleer elk bord apart. Namen die je zelf in andere teksten hebt gezet, kunnen blijven staan. Gedownloade pdf’s en reservekopieën verwijder je zelf volgens de afspraken van je school.</p>
+<h3>Wat als je abonnement afloopt?</h3>
+<p>Je abonnement stopt op de einddatum. Wil je verlengen? Betaal dan zelf via hetzelfde PRO-account. De eerste 60 dagen na afloop blijven je gegevens bewaard. Je krijgt daardoor geen extra toegang. Na die 60 dagen komt je account in aanmerking voor controle. Er wordt daarbij momenteel niets automatisch gewist.</p>
+<h3>Vragen of geen toegang meer?</h3>
+<p>Mail naar <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a>. Stuur geen leerlingnamen of klaslijsten mee.</p>
+</div>
+<div class="tbp-bar tbp-bottom"><button type="button" onclick="this.closest('dialog').close()">Sluiten</button></div>
+</dialog>
 <div id="app">
 <!-- WELCOME SCREEN -->
 
@@ -342,7 +391,7 @@
 </div><div class="overlay hidden" id="notes-overlay">
 <div class="modal" style="max-width:500px;">
 <div class="modal-title" id="notes-title">🔒 Bevindingen</div>
-<p class="modal-sub">Deze notities zijn <strong>alleen voor jou</strong> — nooit zichtbaar op het smartboard. Ze worden opgeslagen en komen in het PDF rapport.</p>
+<p class="modal-sub">Je bevindingen worden bewaard op je eigen bord en kunnen in het pdf-rapport staan. Ze gaan niet mee via de QR-code. Open ze buiten het zicht van de klas.</p>
 <textarea id="notes-input" placeholder="bv. Had veel hulp nodig · Werkte vlot en zelfstandig · Verstoorde de rust · Meer uitdaging nodig…" style="min-height:140px;"></textarea>
 <div class="modal-btns"><button class="btn btn-secondary" onclick="closeNotesModal()">Annuleren</button><button class="btn btn-primary" onclick="saveNotes()">Opslaan</button></div>
 </div>
@@ -444,7 +493,7 @@
 <li><strong>⠳ Slepen</strong> — versleep namen in de lijst om de volgorde aan te passen.</li>
 <li><strong>✎</strong> — naam aanpassen van een leerling.</li>
 <li><strong>📋</strong> — taken individueel aan/uitzetten voor die leerling (differentiatie).</li>
-<li><strong>🔒</strong> — jouw privé-bevindingen per leerling. Nooit zichtbaar op het bord, wel in het PDF-rapport.</li>
+<li><strong>🔒</strong> — je bevindingen per leerling. Ze kunnen in het pdf-rapport staan en gaan niet mee via de QR-code.</li>
 <li><strong>🌼</strong> — klassymbool toevoegen bij een leerling. Die verschijnt op het bord.</li>
 </ul>
 </div>
