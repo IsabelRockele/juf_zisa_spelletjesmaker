@@ -156,3 +156,25 @@ html body :is(.stap .choice-btn,#start-screen .knop-keuze,.keuzemenu .type-knop,
   #start-screen-container .keuzescherm {gap:16px}
   #start-screen-container .knop-keuze {width:34vw;height:34vw;font-size:4em}
 }
+/* Keuzeprenten staan alleen in het startscherm. */
+#boosterLauncher .launcher-card .launcher-icon,
+#modus-startscherm .modus-kaart-icoon,
+#setup-scherm .choice-card > span:first-child,
+.start-actions .start-card .start-icon {
+  display:grid;place-items:center;align-self:center;justify-self:center;
+  width:112px;height:112px;max-width:100%;margin:0 auto 8px;
+  background:transparent;border:0;box-shadow:none;
+}
+#boosterLauncher .launcher-card > span:first-child {height:118px;margin:0 auto 4px}
+#boosterLauncher .launcher-zebra img {height:116px;width:116px}
+#boosterLauncher .launcher-icon img,#modus-startscherm .modus-kaart-icoon img,
+#setup-scherm .choice-card > span:first-child img,.start-actions .start-icon img {
+  display:block;width:100%;height:100%;object-fit:contain;max-height:112px;pointer-events:none
+}
+@media (max-width:680px), (max-height:740px) {
+  #boosterLauncher .launcher-card > span:first-child,#boosterLauncher .launcher-zebra img,
+  #modus-startscherm .modus-kaart-icoon,#setup-scherm .choice-card > span:first-child,
+  .start-actions .start-card .start-icon {width:86px;height:86px}
+}
+#boosterLauncher .launcher-card > span:first-child {flex:0 0 auto}
+#setup-scherm .choice-card > span:first-child {height:auto;aspect-ratio:1}

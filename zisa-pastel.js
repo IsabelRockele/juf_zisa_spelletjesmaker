@@ -22,7 +22,7 @@
   function navigation() {
     const ownBack = [...document.querySelectorAll(backSelector)].find(b => !banner?.contains(b) && b.getClientRects().length);
     if (banner && ownBack && (banner.querySelector('a')?.href === ownBack.href ||
-        (tool==='Leeskaartjes' && ownBack.getAttribute('onclick')?.includes(banner.querySelector('a')?.getAttribute('href'))) ||
+        (['Leeskaartjes','kruiswoordpuzzel'].includes(tool) && ownBack.getAttribute('onclick')?.includes(banner.querySelector('a')?.getAttribute('href'))) ||
         ['rekendriehoek','rekenvierkanten','rekenpiramide','rekenweg','tempotoetsen','blokkenbouwsels'].includes(tool))
         && !banner.querySelector('button,input,select,[role=status]') && banner.querySelectorAll('a').length===1) {
       banner.classList.add('zt-duplicate');
@@ -30,7 +30,7 @@
     }
     const back = ownBack || banner?.querySelector('a') || $(backSelector) ||
       $('a[href$="/app.html"],a[href$="../index.html"],#menuLink,.topbar .back');
-    if (back) {
+    if (back && !back.matches('#kies-avi-knop,#kies-getal-knop,#kies-tafel-knop')) {
       back.classList.add('zt-back');
       if (!back.children.length && /pro-menu|keuzemenu|terug naar (het )?(menu|overzicht|de tools)|rekenoefeningen/i.test(back.textContent))
         back.textContent = '← Terug naar overzicht';
@@ -54,6 +54,21 @@
     }
     return true;
   }
+  // Geef alleen de links naar de categorietegels dezelfde naam.
+  function overviewLinks(){
+    for(const a of document.querySelectorAll('a[href]')){
+      if(a.origin!==location.origin || !/^\/(?:index\.html|(?:ontdek|pro)\/app\.html)$/.test(a.pathname))continue;
+      if(!/^(?:[←⬅⟵↩★\s️]*)(?:terug|alle (?:pro-|ontdek-)?tools|keuzemenu|pro-menu)/i.test(a.textContent.trim()))continue;
+      if(a.querySelector('img,svg,button') || a.textContent.length>64)continue;
+      a.classList.add('zt-back');
+      if(!a.children.length)a.textContent='← Terug naar overzicht';
+    }
+    for(const a of document.querySelectorAll('a[href$="getalkeuze.html"]')){
+      if(a.matches('.menu-knop,.zt-back'))a.textContent='← Terug naar leerjaarkeuze';
+    }
+  }
+  overviewLinks();
+  window.addEventListener('load',overviewLinks,{once:true});
   if (tool === 'hexagon' && edition === 'ontdek' && !$('#menuBtn') && !window.ONTDEK_TAAL) {
     const link=document.createElement('a');
     link.href='app.html#puzzels';
@@ -228,7 +243,13 @@
   }
   if(tool==='leesbundels' && header){
     const link=$('.leesbooster-back');
-    if(link)header.prepend(link);
+    if(link){
+      const overview=document.createElement('a');
+      overview.href=edition==='gratis'?'/index.html':'/'+edition+'/app.html';
+      overview.className='zt-back';
+      overview.textContent='← Terug naar overzicht';
+      header.prepend(overview,link);
+    }
     const group=document.createElement('div');
     group.className='zt-actions';
     for(const id of ['downloadPdf','downloadSolutions','printPdf']){
@@ -305,18 +326,29 @@
     header.append(direct);
     followButton(printSource,direct);
   }
-  if(header && tool==='spelling'){
+  // De woordenkeuze hangt af van het doel en blijft in de betreffende stap.
+  if(tool==='spelling'){
     for(const source of document.querySelectorAll('#open-woordenkiezer,#wd-paneel-open-kiezer')){
-      const button=document.createElement('button');
-      button.type='button';
-      button.className='zt-library';
-      button.textContent='Woordenbibliotheek';
-      button.title=source.textContent.trim();
-      header.append(button);
-      followButton(source,button);
-      relay(source);
+      source.textContent='Woordenbibliotheek';
+      source.title='Bekijk de woorden voor je gekozen doel en pas je selectie aan';
     }
   }
+  function choiceHint(el, text, insertBefore=false){
+    if(!el)return;
+    const hint=document.createElement('p');
+    hint.className='zt-choice-hint no-print';
+    const [first,rest]=text.split('Bibliotheek');
+    hint.append(first);
+    if(rest!==undefined){
+      const name=document.createElement('strong');
+      name.textContent='Bibliotheek';
+      hint.append(name,rest);
+    }
+    if(insertBefore)el.before(hint);
+    else el.replaceWith(hint);
+  }
+  if(tool==='sudoku')choiceHint($('#themeSelect'),'Kies een thema met prenten uit de bibliotheek of upload je eigen afbeeldingen.',true);
+  if(tool==='doolhof')choiceHint($('#vorm-kiezer'),'Kies een vorm of gebruik je eigen afbeelding.',true);
   const library=$('#catalogBtn,#openCatalogBtn');
   const inlineLibrary=$('#pixelCatalogus,#puntCatalogus');
   if(tool==='schaduw' && header && $('#library-tab')){
@@ -330,6 +362,36 @@
     const open=document.createElement('button');
     open.type='button';open.className='zt-library';open.textContent='Bibliotheek';
     header.append(open);
+    if(tool==='reken_en_kleur'){
+      choiceHint($('.drawing-start-help'),'Teken zelf in het raster of kies een kant-en-klare tekening uit de Bibliotheek bovenaan.');
+    }
+    if(tool==='coderen')choiceHint($('#left-panel .section-title p'),'Teken zelf of kies een voorbeeld uit de Bibliotheek bovenaan.');
+    if(tool==='hexagon')choiceHint($('#gridControlsGroup .group-help'),'Teken zelf op de zeshoeken of kies een voorbeeld uit de Bibliotheek bovenaan.');
+    if(tool==='pixelart')choiceHint(inlineLibrary,'Maak zelf een patroon of kies een voorbeeld uit de Bibliotheek bovenaan.',true);
+    if(tool==='punttekening'){
+      choiceHint($('#imageInput'),'Upload je eigen afbeelding of kies een kleurplaat uit de Bibliotheek bovenaan.',true);
+      const status=$('#status');
+      if(status && /catalogus/i.test(status.textContent))status.textContent='Gebruik bij voorkeur een duidelijke kleurplaat.';
+    }
+    if(tool==='zoekverschillen'){
+      choiceHint($('#uploadImageBtn')?.parentElement.querySelector('.group-help'),'Upload je eigen afbeelding of kies een kleurplaat uit de Bibliotheek bovenaan.');
+      const info=$('.catalog-choice p');
+      if(info)info.textContent='Kies in de Bibliotheek een kleurplaat met een groen label. De tool maakt 5 tot 10 verschillen en een oplossing.';
+    }
+
+    const title=$('#catalogModal #modal-title,#modal-header #modal-title,#catalogTitle');
+    if(title){
+      const updateTitle=()=>{
+        if(title.textContent.trim()==='Catalogus')title.textContent='Bibliotheek';
+        if(title.textContent.trim()==='Kleurplaten kiezen')title.textContent='Bibliotheek met kleurplaten';
+      };
+      updateTitle();
+      new MutationObserver(updateTitle).observe(title,{childList:true});
+    }
+    if(inlineLibrary)open.addEventListener('click',()=>{
+      const heading=inlineLibrary.querySelector('.catalog-head strong,.catalogus-kop strong');
+      if(heading)heading.textContent='Bibliotheek';
+    });
     if(library){
       followButton(library,open);
       relay(library);

@@ -131,7 +131,7 @@ const RekenKleur=(()=>{
     if(c.mode==='platen')return artwork(c);
     const d=c.drawing;
     KleurBron.validate(d);
-    if(!d.drawingMatrix.some(row=>row.some(v=>v!==blank)))fail('Kies een tekening uit de catalogus of teken zelf in het raster.');
+    if(!d.drawingMatrix.some(row=>row.some(v=>v!==blank)))fail('Kies een tekening uit de bibliotheek of teken zelf in het raster.');
     if(c.mode==='spiegelen'){
       if(!d.mirrorAxisColumn||d.mirrorAxisColumn>=d.gridWidth)fail('Kies eerst een spiegelas binnen het raster.');
       if(d.drawingMatrix.some(row=>row.slice(0,Math.max(0,2*d.mirrorAxisColumn-d.gridWidth)).some(v=>v!==blank)))fail('Het spiegelbeeld past niet rechts van de as. Schuif de spiegelas naar links.');
@@ -170,7 +170,7 @@ const RekenKleur=(()=>{
     $('task').parentElement.hidden=true;
     details.className='rkOpties';
     details.innerHTML=`
-      <div id="rkRaster">
+      <div id="rkRaster"><p class="zt-choice-hint no-print">Teken zelf via ‘Tekenen, bewerken of laden’ of kies een tekening uit de bibliotheek.</p>
         <label>Tekening<select id="rkFiguur"></select></label>
         <canvas id="rkMini" aria-label="Voorbeeld van de tekening"></canvas>
         <button type="button" id="rkEdit">Tekenen, bewerken of laden</button>

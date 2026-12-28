@@ -6,7 +6,7 @@
   <title>Zoek de verschillen – werkbladmaker</title>
   <link rel="stylesheet" href="zoekverschillen.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
-<link rel="stylesheet" href="./zisa-pastel.css?v=4"><script defer src="./zisa-pastel.js?v=4" data-tool="zoekverschillen"></script><link rel="stylesheet" href="./zisa-uitleg.css?v=1"><script defer src="./zisa-uitleg.js?v=1"></script></head>
+<link rel="stylesheet" href="./zisa-pastel.css?v=9"><script defer src="./zisa-pastel.js?v=9" data-tool="zoekverschillen"></script><link rel="stylesheet" href="./zisa-uitleg.css?v=1"><script defer src="./zisa-uitleg.js?v=1"></script></head>
 <body>
   <header class="app-header">
     <button onclick="window.location.href='index.html'" id="menuBtn">Keuzemenu</button>
@@ -117,7 +117,7 @@
                 <div class="canvas-stage"><canvas id="canvasVerschillen" width="400" height="600" willReadFrequently="true"></canvas><canvas id="solutionOverlayCanvas" width="400" height="600" aria-hidden="true"></canvas></div>
             </div>
         </div>
-        <p id="status-text">Upload een afbeelding om te beginnen.</p>
+        <p id="status-text">Upload een afbeelding of kies een kleurplaat uit de Bibliotheek.</p>
     </div>
 
     <div id="right-panel-buttons">
@@ -159,9 +159,9 @@
   <div id="help-modal-overlay" class="dialog-overlay hidden">
     <section class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
       <div class="dialog-header"><h2 id="helpTitle">Zo maak je een zoekplaat</h2><button id="closeHelpBtn" class="close-dialog" aria-label="Sluiten">×</button></div>
-      <div class="help-choice automatic"><strong>De makkelijkste manier: automatisch</strong><span>Open de catalogus en kies een kleurplaat met het groene label. Kies daarna 5–10 verschillen en klik op <b>Maak automatisch … verschillen</b>. De tool maakt de tweede afbeelding en de oplossing voor jou.</span></div>
+      <div class="help-choice automatic"><strong>De makkelijkste manier: automatisch</strong><span>Open de Bibliotheek en kies een kleurplaat met het groene label. Kies daarna 5–10 verschillen en klik op <b>Maak automatisch … verschillen</b>. De tool maakt de tweede afbeelding en de oplossing voor jou.</span></div>
       <div class="help-choice manual"><strong>Of maak de verschillen zelf</strong><span>Upload een eigen afbeelding of kies eender welke kleurplaat en bewerk de rechterafbeelding met de gereedschappen.</span></div>
-      <ol class="help-steps"><li><strong>Kies een afbeelding.</strong><span>Voor automatisch: open de catalogus en kies een kleurplaat met het groene label.</span></li><li><strong>Kies het aantal verschillen.</strong><span>Kies 5, 6, 7, 8, 9 of 10.</span></li><li><strong>Maak de puzzel.</strong><span>Klik op de automatische knop, of gebruik de gereedschappen wanneer je alles zelf wilt aanpassen.</span></li><li><strong>Download.</strong><span>Pas titel en opdrachtzin aan. Download daarna het werkblad en eventueel de oplossing als PDF.</span></li></ol>
+      <ol class="help-steps"><li><strong>Kies een afbeelding.</strong><span>Voor automatisch: open de Bibliotheek en kies een kleurplaat met het groene label.</span></li><li><strong>Kies het aantal verschillen.</strong><span>Kies 5, 6, 7, 8, 9 of 10.</span></li><li><strong>Maak de puzzel.</strong><span>Klik op de automatische knop, of gebruik de gereedschappen wanneer je alles zelf wilt aanpassen.</span></li><li><strong>Download.</strong><span>Pas titel en opdrachtzin aan. Download daarna het werkblad en eventueel de oplossing als PDF.</span></li></ol>
       <button id="helpDoneBtn" class="primary-btn">Ik begrijp het</button>
     </section>
   </div>
