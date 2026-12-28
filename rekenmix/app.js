@@ -205,6 +205,8 @@ function makeBlock(b,i){
     ${b.source?'<div class="native"></div>':'<div class="exercises" style="--cols:'+Math.min(b.count,mathColumns(b))+'">'+range(b.count,j=>'<div>'+exercise(b,j,answers)+'</div>')+'</div>'}
     <div class="tools">${Object.entries(actions).map(([k,label])=>`<button data-action="${k}" title="${label}" aria-label="${label}" ${(k==='up'&&!i)||(k==='down'&&i===state.blocks.length-1)?'disabled':''}>${icon(k)}</button>`).join('')}</div>`;
   el.querySelector('h3 span:last-child').textContent=b.task;
+  // De gedeelde opdrachtzin-opmaak kiest kleur en kader. Houd de tekst hier op 14 pt.
+  for(const label of el.querySelectorAll('h3,h3 > span'))label.style.setProperty('font-size','14pt','important');
   if(!b.source&&b.math){
     const plus=document.createElement('button');
     plus.className='extraOef';plus.textContent='+ Oefening';plus.disabled=b.count>=18;
@@ -256,20 +258,39 @@ function makeBlock(b,i){
   };
   return el;
 }
-// Dezelfde beslissingen per rij voor werkblad en correctiesleutel.
+// Een eerdere rijafbreking in één van beide weergaven geldt voor allebei.
+// Meet na zo'n wijziging opnieuw vanaf dat beslispunt, want de rest schuift op.
 let paginaPlan=null;
 function volgensBlad(keuze){
-  if(!paginaPlan)return keuze;
-  if(!answers){paginaPlan.push(keuze);return keuze}
-  return paginaPlan.shift();
+  const plan=paginaPlan;
+  if(!plan)return keuze;
+  const i=plan.index++,oud=plan.keuzes[i];
+  if(oud===undefined)return plan.keuzes[i]=keuze;
+  // Getalinzicht geeft het laatste passende rijnummer, -2 voor verplaatsen,
+  // -1 voor alles. Bij sommen kiezen we het kleinste passende aantal kolommen.
+  // Voor rijen gebruiken beide weergaven de vroegste paginaovergang.
+  const eerder=typeof keuze==='boolean'?keuze&&!oud:
+    keuze!==-1&&(oud===-1||keuze<oud);
+  if(eerder){
+    plan.keuzes.length=i;
+    plan.hermeet=true;
+    return plan.keuzes[i]=keuze;
+  }
+  return oud;
 }
 function render(){
-  if(!answers)return tekenBundel();
-  paginaPlan=[];
+  const gevraagd=answers;
+  paginaPlan={index:0,keuzes:[],hermeet:false};
   try{
-    answers=false;tekenBundel();
-    answers=true;tekenBundel();
-  }finally{answers=true;paginaPlan=null}
+    answers=!gevraagd;
+    tekenBundel();
+    do{
+      answers=!answers;
+      paginaPlan.index=0;
+      paginaPlan.hermeet=false;
+      tekenBundel();
+    }while(paginaPlan.hermeet||answers!==gevraagd);
+  }finally{answers=gevraagd;paginaPlan=null}
 }
 function tekenBundel(){
   $('titelPlaats').value=state.titelPlaats||'all';
@@ -288,21 +309,11 @@ function tekenBundel(){
     }
     const el=makeBlock(b,i);
     page.append(el);
+    MixTekst.pasAan(el);
     if(volgensBlad(page.querySelector('.block')!==el&&(b.newPage||el.offsetTop+el.offsetHeight>1064))){
       page=makePage();page.append(el);
     }
   });
-  if(answers)for(const p of pages.children){
-    const last=p.querySelector('.block:last-child');
-    if(!last||last.offsetTop+last.offsetHeight<=1060)continue;
-    const blocks=[...p.querySelectorAll(':scope > .block')];
-    const top=blocks[0].offsetTop;
-    const ratio=(1048-top)/(last.offsetTop+last.offsetHeight-top);
-    if(ratio>0&&ratio<1)for(const block of blocks){
-      block.style.width=block.offsetWidth+'px';
-      block.style.zoom=ratio;
-    }
-  }
   const n=pages.children.length;
   document.querySelectorAll('.paperfoot span:last-child').forEach((el,i)=>el.textContent=state.pageNumbers===false?'':(i+1)+' / '+n);
   $('status').textContent=state.blocks.length+' oefenblok'+(state.blocks.length===1?'':'ken')+'  ·  '+n+' pagina'+(n===1?'':'’s')+'  ·  A4';

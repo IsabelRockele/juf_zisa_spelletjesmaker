@@ -112,6 +112,7 @@ const Werkvormen=(()=>{
     host.classList.add('werkMix','vorm-'+b.source.cfg.mode);
     host.innerHTML=(answers?b.source.solution:b.source.sheet).replaceAll('MIXID','werk'+i);
     block.querySelector('h3').append(plus);page.append(block);
+      MixTekst.pasAan(block);
     if(b.type===11){
       block.classList.add('hartBlok');
       const fit=()=>{

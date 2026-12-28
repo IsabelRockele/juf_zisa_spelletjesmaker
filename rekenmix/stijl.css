@@ -323,3 +323,34 @@ aside{background:#fffcf5}
 .hartMix.werkblad-verbinden .werkblad-inhoud{position:relative}
 .hartMix .hartLijnen{position:absolute;top:calc(3mm + 2px);left:calc(50mm - 9px);width:calc(100% - 100mm + 18px);height:calc(100% - 6mm + 4px)}
 
+
+/* Houd ruimte vrij voor de vaste knoppen naast de scrolbare opties. */
+@media screen {
+  aside:has(> :is(#getallen,#bundle,#meetPaneel,#klokPaneel,#kalPaneel,#vsPaneel,#geldPaneel):not([hidden])) {
+    display:flex;
+    flex-direction:column;
+    overflow:auto;
+  }
+  aside > :is(#getallen,#bundle,#meetPaneel,#klokPaneel,#kalPaneel,#vsPaneel,#geldPaneel):not([hidden]) {
+    flex:1 1 0;
+    min-height:0;
+    height:auto;
+    overflow:auto;
+  }
+  aside > :is(#getallen,#bundle,#meetPaneel,#klokPaneel,#kalPaneel,#vsPaneel,#geldPaneel) > iframe {
+    min-height:100px;
+  }
+}
+
+.mix-clock-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;font:14pt/1.3 Arial}
+.mix-clock-cards canvas{display:block;margin:auto;height:auto}
+.mix-clock-line{min-height:32px;border-bottom:1px solid #607988;margin:0 auto 4px;width:94%;line-height:30px}
+.mix-clock-line:has(+ div){margin-bottom:4mm}
+.mix-clock-answer{padding:5px;border:1px solid #607988;border-radius:5px}
+.mix-clock-period{margin-top:5px}
+
+.mix-duration{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mix-duration>div{display:flex;flex-direction:column;border:1px solid #b8cfdd;border-radius:8px;gap:8px;padding:8px}
+.mix-duration>div>div:last-child{display:flex;justify-content:center;gap:28px;margin-top:auto}
+.mix-duration canvas{width:100%;margin:0}
+.mix-duration b{display:inline-block;width:25px;height:25px;border:1px solid;margin-right:8px;vertical-align:middle}

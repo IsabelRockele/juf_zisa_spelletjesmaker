@@ -247,7 +247,7 @@ const Puzzels=(()=>{
     const w=1+Math.max(...pad.map(v=>v.col))-x,h=1+Math.max(...pad.map(v=>v.row))-y;
     canvas.width=w*80+4;canvas.height=h*80+4;
     ctx.scale(2,2);ctx.translate(1-40*x,1-40*y);
-    PuzzelBron.tekenPad(ctx,grid);
+    MixTekst.teken(ctx,()=>PuzzelBron.tekenPad(ctx,grid));
     canvas.style.maxWidth=Math.min(100,100*w/h)+'%';
     return canvas;
   }
@@ -258,6 +258,7 @@ const Puzzels=(()=>{
     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     const kader=c.kader&&!answers?a.full.flatMap((rij,i)=>rij.filter((_,j)=>a.display[i][j]==='___')):[];
     canvas.width=1008;canvas.height=1008+(kader.length?212:0);ctx.scale(2,2);
+    MixTekst.teken(ctx,()=>{
     if(c.kind==='cirkel')PuzzelBron.cirkel.drawSingleCircle(ctx,answers?a.solution:a.display,252,252,250);
     if(c.kind==='rooster')PuzzelBron.rooster.draw(ctx,a,{grid:c.size,soort:c.decimalen?'komma':'natuurlijk',decimalen:c.decimalen},answers);
     if(c.kind==='vierkant'){
@@ -266,6 +267,7 @@ const Puzzels=(()=>{
       PuzzelBron.vierkant.tekenGrid(ctx,a.full,a.display,2,2+y,500/n,500/n,n,n,answers);
       canvas.dataset.kader=y;
     }
+    });
     return canvas;
   }
   function tekenEigenPad(pad,klaar){
@@ -350,6 +352,7 @@ const Puzzels=(()=>{
     });
     plus.className='extraOef';row.querySelector('h3').append(plus);
     page.append(row);
+      MixTekst.pasAan(row);
     if(volgensBlad(page.querySelector('.block')!==row&&(b.newPage||row.offsetTop+row.offsetHeight>1058))){
       page=makePage();page.append(row);
     }

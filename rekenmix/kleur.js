@@ -313,12 +313,14 @@ const RekenKleur=(()=>{
       plus.before(png);
     }
     page.append(block);
+      MixTekst.pasAan(block);
     if(volgensBlad(page.querySelector('.block')!==block&&(b.newPage||block.offsetTop+block.offsetHeight>1058))){
       page=makePage();page.append(block);
     }
     const svg=host.querySelector('svg');
     const space=1054-block.offsetTop-block.offsetHeight+svg.getBoundingClientRect().height/(block.getBoundingClientRect().width/block.offsetWidth);
     svg.style.maxHeight=Math.max(100,space)+'px';
+    MixTekst.pasAan(host);
     return page;
   }
   return {options,create,place,modes};

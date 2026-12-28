@@ -451,22 +451,21 @@ const Geld=(()=>{
       const grid=section.querySelector('.kaders-grid');
       const cols=getComputedStyle(grid).display==='grid'?2:1;
       const tooTall=()=>block.offsetTop+block.offsetHeight>1058;
-      if(section.scrollWidth>host.clientWidth)section.style.zoom=host.clientWidth/section.scrollWidth;
-      const winkel=b.source.cfg?.type?.startsWith('winkel')||!!root.querySelector('.mandje-item-wrap,.winkel-poster');
-      // Op een lege pagina mogen twee winkelkaders iets kleiner naast de voettekst passen.
-      const pastSamen=()=>winkel&&list.length>cols&&page.querySelector('.block')===block&&
-        block.offsetTop+block.offsetHeight-host.offsetHeight*.115<=1050;
-      while(volgensBlad(tooTall()&&list.length>cols&&!pastSamen())){
+      for(const kop of section.querySelectorAll('.kiezen-tabel th')){
+        kop.style.whiteSpace='normal';
+        kop.style.overflowWrap='normal';
+        if(kop.cellIndex===1)kop.style.width='21%';
+        kop.style.paddingInline='2px';
+      }
+      MixTekst.pasAan(section);
+      while(volgensBlad(tooTall()&&list.length>cols)){
         const n=list.length%cols||cols;
         list.splice(-n).forEach(card=>card.remove());
       }
       if(volgensBlad(tooTall()&&page.querySelector('.block')!==block)){
         block.remove();page=makePage();continue;
       }
-      if(tooTall()){
-        const room=1050-block.offsetTop-block.offsetHeight+host.offsetHeight;
-        section.style.zoom=(Number(section.style.zoom)||1)*room/host.offsetHeight;
-      }
+      if(tooTall())MixTekst.illustratie(section,block);
       list.forEach((card,j)=>{
         const id=offset+j,del=document.createElement('button');
         del.className='btn-x-kader';del.textContent='×';del.title='Verwijder oefening '+(id+1);

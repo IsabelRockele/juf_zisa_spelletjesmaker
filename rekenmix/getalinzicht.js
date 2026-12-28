@@ -198,6 +198,42 @@ const Getalinzicht=(()=>{
       css.replaceSync((base+'\n'+source.extra).replaceAll(':root',':host').replaceAll('body.','.')+`
         :host{display:block;color:#193553;font:16px "Segoe UI",sans-serif;print-color-adjust:exact}
         #sheet{width:684px!important;max-width:none!important;padding:0!important;margin:0!important;display:flow-root}
+        #sheet .gi4-g5-riddle-answer,#sheet .gi4-frac-compare-final{gap:2px;flex-wrap:wrap}
+        #sheet .gi4-g5-connect-rule{padding-inline:3px;white-space:normal}
+        #sheet .gi4-build-number-card{grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:10px}
+        #sheet .gi4-build-number-row{grid-template-columns:minmax(0,1fr) 108px;gap:4px}
+        #sheet .gi4-line{min-width:0;max-width:100%;box-sizing:border-box}
+        #sheet .gi4-short-value-row{gap:3px;flex-wrap:wrap}
+        #sheet .gi4-jump-row{grid-template-columns:66px repeat(5,minmax(0,1fr) 66px);gap:1px}
+        #sheet .gi4-jump-arrow-svg{width:100%;max-width:100%}
+        #sheet .gi4-connect-row{grid-template-columns:minmax(0,1fr) 114px 158px;gap:8px}
+        #sheet .gi4-connect-row.dots{grid-template-columns:minmax(0,1fr) 105px 110px}
+        #sheet .gi4-decimal-thousand-grid{grid-template-columns:minmax(0,1fr)}
+        #sheet .gi4-decimal-thousand-card{min-width:0;padding:6px}
+        #sheet .gi4-decimal-thousand-place-wrap{grid-template-columns:44% 54%;gap:2%}
+        #sheet .gi4-decimal-thousand-material-fractions,#sheet .gi4-decimal-thousand-model:is(.amount-model,.gi4-decimal-thousand-material-exercise *){
+          grid-template-columns:17% 34% 30% 16%;gap:1%
+        }
+        #sheet .gi4-decimal-thousand-equivalent-color-table td,#sheet .gi4-decimal-table th{
+          overflow-wrap:anywhere;white-space:normal;padding-inline:1px;hyphens:auto
+        }
+        #sheet .gi4-decimal-place-table :is(th,td){min-width:0;padding-inline:1px;width:auto}
+        #sheet .gi4-decimal-place-table :is(.answer-col,.prompt-col){width:21%}
+        #sheet .gi4-decimal-thousand-write-list{gap:6px;grid-template-columns:minmax(0,1fr)}
+        #sheet :is(.gi4-g5-fraction-arrow-work,.gi4-g5-common-short-top,.gi4-g5-common-down-arrows,.gi4-g5-common-short-bottom){max-width:100%}
+        #sheet :is(.gi4-g5-arrow-grid,.gi4-decimal-hundred-compare-grid){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+        #sheet :is(.gi4-decimal-mixed-intro-grid,.hundred-intro-rows){grid-template-columns:minmax(0,1fr)!important}
+        #sheet .gi4-g5-operator-equation{gap:3px;flex-wrap:wrap}
+        #sheet .gi4-g5-connect-rule{flex-wrap:wrap;gap:3px}
+        #sheet .gi4-common-steps{grid-template-columns:360px 1fr}
+        #sheet .gi4-decimal-thousand-amount-material{grid-template-columns:minmax(0,1fr)}
+        #sheet .gi4-decimal-thousand-amount-work{grid-template-columns:17% 34% 30% 16%;gap:1%}
+        #sheet .gi4-decimal-thousand-model > div{max-width:100%;min-width:0;justify-content:center;flex-wrap:wrap}
+        #sheet .gi4-decimal-thousand-model .model-cubes{grid-template-columns:1fr}
+        #sheet .gi4-decimal-thousand-model .model-plates{gap:2px}
+        #sheet .gi4-decimal-thousand-material-text{margin-block:4px;line-height:1.2}
+        #sheet .gi4-decimal-thousand-model .model-plates svg.compact{width:100px;height:44px}
+        #sheet .gi4-g5-connect-rule.dot-right i{right:-2px}
         .mixControl{display:block!important;pointer-events:auto;background:white;border-radius:20px;padding:3px 7px;border:1px solid #cad7de;color:#087971;cursor:pointer;font:bold 14px "Segoe UI";position:absolute;right:2px;top:2px;z-index:10}
         .mixControl.del{background:#fff5f5;color:#ad2834;font-size:17px;padding:0;width:23px;height:23px}
         @media (hover:hover){.mixControl.del{opacity:0}:host(:hover) .mixControl.del,.mixControl.del:focus{opacity:1}}
@@ -240,6 +276,12 @@ const Getalinzicht=(()=>{
         }
       }
       // Bepaal de overgangen tussen volledige rijen, ook in geneste rasters.
+      for(const row of sheet.querySelectorAll('.seq-row')){
+        row.style.setProperty('flex-wrap','wrap','important');
+        row.style.setProperty('height','auto','important');
+        row.style.rowGap='8px';
+      }
+      MixTekst.pasAan(root);
       const top=wrap.getBoundingClientRect().top;
       const ranges=[...sheet.querySelectorAll('.exercise,.keep-together,.row-delete-wrap,.title-row,:scope > *')].filter(n=>n.offsetHeight&&!n.querySelector('.exercise,.keep-together,.row-delete-wrap')).map(n=>{
         const r=n.getBoundingClientRect();return [Math.floor(r.top-top),Math.ceil(r.bottom-top),n.matches(".title-row")];
@@ -252,17 +294,25 @@ const Getalinzicht=(()=>{
       }
       const height=Math.max(wrap.scrollHeight,Math.ceil(wrap.getBoundingClientRect().height));
       if(height-stops.at(-1)<40)stops.pop();
-      const scale=Math.min(1,host.clientWidth/Math.max(1,wrap.scrollWidth));
+      // Grote, samengestelde schema's alleen tussen volledige stappen splitsen.
+      for(const part of sheet.querySelectorAll('.gi4-decimal-thousand-material-exercise,.gi4-decimal-thousand-amount-material,.gi4-decimal-thousand-zoom-exercise,.gi4-decimal-thousand-axis-zoom-wrap')){
+        const bottom=Math.ceil(part.getBoundingClientRect().bottom-top);
+        if(bottom<height-40&&!stops.includes(bottom))stops.push(bottom);
+      }
+      for(const part of sheet.querySelectorAll('.gi4-common-steps,.gi4-decimal-thousand-axis-result')){
+        const before=Math.floor(part.getBoundingClientRect().top-top);
+        if(before>100&&!stops.includes(before))stops.push(before);
+      }
+      stops.sort((a,b)=>a-b);
       const room=1055-el.offsetTop-el.offsetHeight+host.offsetHeight;
-      const end=offset+room/scale;
+      const end=offset+room;
       let cut=height<=end?height:stops.filter(y=>y>offset&&y<=end).at(-1);
       const grens=volgensBlad(!cut?-2:cut===height?-1:stops.indexOf(cut));
       cut=grens===-2?undefined:grens===-1?height:stops[grens];
       if(!cut&&page.querySelector('.block')!==el){el.remove();page=makePage();continue}
       cut??=stops.find(y=>y>offset)||height;
-      const zoom=Math.min(scale,room/Math.max(1,cut-offset));
-      host.style.cssText='pointer-events:auto;overflow:hidden;height:'+Math.ceil((cut-offset)*zoom)+'px';
-      wrap.style.cssText='width:684px;transform-origin:top left;transform:scale('+zoom+') translateY(-'+offset+'px)';
+      host.style.cssText='pointer-events:auto;overflow:hidden;height:'+Math.ceil(cut-offset)+'px';
+      wrap.style.cssText='width:684px;transform:translateY(-'+offset+'px)';
       for(const button of root.querySelectorAll('.mixControl')){
         const rect=button.getBoundingClientRect(),box=host.getBoundingClientRect();
         if(rect.top>=box.bottom||rect.bottom<=box.top)button.remove();

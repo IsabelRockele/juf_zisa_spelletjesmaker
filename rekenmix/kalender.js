@@ -80,6 +80,10 @@ const Kalender=(()=>{
     .mini .kal-dag-nr,.mini .kal-dag-header{font-size:11px;padding:1px}
     .mini .kal-maand-naam{font-size:13px;margin:3px}
     .mini .markering{background:#ffedab;border-color:#de9b28}
+    .tijdsbesef-oefening:has(.verhaal){display:flex;align-items:center;gap:14px;padding:8px 26px 8px 8px;border:1px solid #b8cfdd}
+    .tijdsbesef-oefening:has(.verhaal) canvas{width:135px}
+    .verhaal{flex:1;font-size:14pt}
+    .verhaal .antwoord{border-bottom:1px solid #333;min-height:32px;margin-top:12px}
     .tijdsbesef-raster+.tijdsbesef-raster{margin-top:10px}
     .wis{background:white;border:1px solid #fcc;color:#b11;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:13px;padding:0;flex-shrink:0;line-height:1}
     .antwoord{color:#087755;font-weight:700}
@@ -176,11 +180,22 @@ const Kalender=(()=>{
         row.append(line);remove(row,j);rows.push(row);
       });
     }else if(tijd){
-      const cols=data.variant==='verhalen'?1:2;
+      // Bij twee kolommen wordt ook de tekst in de afbeelding gehalveerd.
+      const cols=1;
       items.forEach((v,j)=>{
         if(j%cols===0)rows.push(div('tijdsbesef-raster'+(cols===1?' breed':'')));
         const cell=div('tijdsbesef-oefening');
-        cell.append(m.Tijdsbesef.canvas(data,v,answers));remove(cell,j);rows.at(-1).append(cell);
+        const canvas=m.Tijdsbesef.canvas(data,v,answers);
+        if(data.variant==='verhalen'){
+          const picture=document.createElement('canvas');
+          picture.width=188;picture.height=180;
+          picture.getContext('2d').drawImage(canvas,8,8,188,180,0,0,188,180);
+          const story=div('verhaal'),line=div('antwoord');
+          story.textContent=v.vraag;
+          if(answers)line.textContent=v.antwoord;
+          story.append(line);cell.append(picture,story);
+        }else cell.append(canvas);
+        remove(cell,j);rows.at(-1).append(cell);
       });
     }else{
       const holder=d.createElement('div');
@@ -208,12 +223,18 @@ const Kalender=(()=>{
       const root=host.attachShadow({mode:'open'});root.adoptedStyleSheets=[style];
       if(strip)root.append(strip.cloneNode(true));
       page.append(block);
+      if(strip)MixTekst.pasAan(root);
       return {block,root,off};
     }
     if(b.newPage&&page.querySelector('.block'))page=makePage();
     let part=start(0);
     rows.forEach((row,j)=>{
       part.root.append(row);
+      if(row.matches('.oef-rij')&&!tel){
+        const answer=row.querySelector('span:nth-child(3)');
+        if(answer)answer.style.minWidth='45mm';
+      }
+      MixTekst.pasAan(row);
       if(volgensBlad(part.block.offsetTop+part.block.offsetHeight>1058&&(j>part.off||page.querySelector('.block')!==part.block))){
         row.remove();if(j===part.off)part.block.remove();
         page=makePage();part=start(j);part.root.append(row);

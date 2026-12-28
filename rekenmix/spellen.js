@@ -242,12 +242,11 @@ const Rekenspellen=(()=>{
         host.querySelectorAll('[marker-end="url(#'+old+')"]').forEach(x=>x.setAttribute('marker-end','url(#'+node.id+')'));
       });
       page.append(block);
+      MixTekst.pasAan(block);
       if(volgensBlad(page.querySelector('.block')!==block&&(b.newPage||block.offsetTop+block.offsetHeight>1058))){
         page=makePage();page.append(block);
       }
-      if(block.offsetTop+block.offsetHeight>1058){
-        host.style.zoom=Math.min(1,(1054-block.offsetTop-block.offsetHeight+host.offsetHeight)/host.offsetHeight);
-      }
+      if(block.offsetTop+block.offsetHeight>1058)MixTekst.illustratie(host,block);
     });
     return page;
   }

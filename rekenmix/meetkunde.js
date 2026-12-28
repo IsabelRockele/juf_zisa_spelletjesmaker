@@ -235,6 +235,17 @@ const Meetkunde=(()=>{
     let part=start();
     for(const row of rows){
       part.content.append(row);
+      for(const grid of row.querySelectorAll('.figure-object-grid'))grid.style.setProperty('grid-template-columns','repeat(3,minmax(0,1fr))','important');
+      for(const grid of row.querySelectorAll('div[style]')){
+        if(grid.style.gridTemplateColumns!=='1fr 1fr'||!grid.textContent.includes('Berekening'))continue;
+        grid.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+        for(const node of grid.querySelectorAll('div,span')){
+          node.style.minWidth='0';
+          node.style.maxWidth='100%';
+          if(node.textContent.includes('omtrek'))node.style.whiteSpace='normal';
+        }
+      }
+      MixTekst.pasAan(row);
       if(volgensBlad(part.block.offsetTop+part.block.offsetHeight>1058&&(part.content.children.length>1||page.querySelector('.block')!==part.block))){
         row.remove();if(!part.content.children.length)part.block.remove();
         page=makePage();part=start();part.content.append(row);

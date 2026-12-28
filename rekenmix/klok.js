@@ -276,7 +276,67 @@ const Klok=(()=>{
     for(let off=0;off<b.count;off+=size){
       const row=document.createElement('div');row.className='klokRij';
       const sub=key?{...a,[key]:a[key].slice(off,off+size)}:{...a};
-      row.append(draw(sub));
+      if(a.type==='tijdsduur'){
+          const cards=document.createElement('div');
+          cards.className='mix-clock-cards mix-duration';
+          for(const v of sub.vragen){
+            const card=document.createElement('div');
+            const image=document.createElement('canvas');
+            image.width=800;image.height=360;
+            image.getContext('2d').drawImage(m.Tijdsduur.canvas(v,false),6,6,788,354,6,6,788,354);
+            const description=document.createElement('div');
+            description.textContent=v.vraag;
+            const choices=document.createElement('div');
+            for(const word of ['kort','lang']){
+              const label=document.createElement('span'),box=document.createElement('b');
+              if(answers&&word===v.antwoord)box.textContent='×';
+              label.append(box,word);choices.append(label);
+            }
+            card.append(image,description,choices);cards.append(card);
+          }
+          row.append(cards);
+        }else if(a.type==='kloklezen'&&a.klokType!=='digitaal'){
+        const cards=document.createElement('div');cards.className='mix-clock-cards';
+          for(const time of sub.tijden){
+            const card=document.createElement('div');
+            const face=document.createElement('canvas');
+            const color=a.gekleurdeHulpklok, guide=!color&&a.voorOverHulpType&&a.voorOverHulpType!=='geen';
+            const extra=color?0:guide?(a.toon24Uur?64:32):a.toon24Uur?16:0;
+            const radius=a.toon24Uur?88:100;
+            const h=color?196:214+extra;
+            face.width=660;face.height=h*3;
+            const ctx=face.getContext('2d');ctx.scale(3,3);
+            face.style.width='min(100%,220px)';
+            MixTekst.teken(ctx,()=>{
+            if(color)m.HulpKlok.tekenKlok(ctx,110,h/2,70,time,true);
+            else m.KlokLezen.tekenEnkeleKlok(ctx,110,h/2,radius,time,a);
+            });
+            card.append(face);
+            const add=(cls,text)=>{
+              const el=document.createElement('div');el.className=cls;el.textContent=text;card.append(el);
+            };
+            const near=time.soort==='bijna'||time.soort==='netover';
+            if(near||a.invulmethode==='analoog'||a.invulmethode==='beide'){
+              const hint=a.toonHulpAnaloog&&!color&&!near;
+              const prefix=near?(time.soort==='bijna'?'bijna ':'net over '):
+                !hint?'':time.minuut===30?'half ':[15,45].includes(time.minuut)?'kwart ':'';
+              add('mix-clock-start',('Het is '+prefix).trim());
+              const phrase=m.HulpKlok.zin(time);
+              const blank=hint&&time.minuut===0?'___ uur':prefix==='kwart '?'voor / over ___':'';
+              add('mix-clock-line',answers?(prefix&&phrase.startsWith(prefix)?phrase.slice(prefix.length):phrase):blank);
+            }
+            if(!near&&a.invulmethode!=='analoog'){
+              const wake=hour=>add('mix-clock-answer',answers?String(hour).padStart(2,'0')+':'+String(time.minuut).padStart(2,'0'):':');
+              const hour=time.uur%12;
+              if(a.tijdnotatie==='24uur'){
+                add('mix-clock-period','ochtend / voormiddag');wake(hour);
+                add('mix-clock-period','namiddag / avond');wake(hour+12);
+              }else wake(hour||12);
+            }
+            cards.append(card);
+          }
+          row.append(cards);
+        }else row.append(draw(sub));
       const cols=a.wekkers?4:a.type==='schrijven'?1:size;
       if(key)sub[key].forEach((_,j)=>{
         const id=off+j,del=document.createElement('button');
@@ -294,11 +354,31 @@ const Klok=(()=>{
         del.onclick=e=>{e.stopPropagation();adjust(b,i,id)};row.append(del);
       });
       host.append(row);
+      MixTekst.pasAan(row);
+      // Lange begripsvragen passen op twee regels binnen hun eigen kolom.
+      if(a.type==='begrippen')for(const text of row.querySelectorAll('svg text')){
+        const x=+text.getAttribute('x'), ruimte=(x<104?104:200)-x;
+        if(text.getAttribute('text-anchor')!=='start'||text.getComputedTextLength()<=ruimte||ruimte<40)continue;
+        const woorden=text.textContent.split(' ');
+        text.textContent='';
+        let line;
+        for(const woord of woorden){
+          const vorige=line?.textContent;
+          if(line)line.textContent+=' '+woord;
+          if(!line||line.getComputedTextLength()>ruimte){
+            if(line)line.textContent=vorige;
+            const span=document.createElementNS(text.namespaceURI,'tspan');
+            span.setAttribute('x',x);
+            if(line)span.setAttribute('dy','1.15em');
+            span.textContent=woord;text.append(span);line=span;
+          }
+        }
+      }
       if(volgensBlad(tall()&&(off&&host.childElementCount>1||page.querySelector('.block')!==part))){
         row.remove();if(!host.childElementCount)part.remove();
         page=makePage();start(off);host.append(row);
       }
-      if(tall())row.style.zoom=Math.max(.1,1-(part.offsetTop+part.offsetHeight-1050)/row.offsetHeight);
+      if(tall())MixTekst.illustratie(row,part);
     }
     return page;
   }

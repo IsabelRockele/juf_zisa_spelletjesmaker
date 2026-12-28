@@ -230,6 +230,7 @@ const Meten=(()=>{
         cell.append(tools);row.append(cell);
       });
       part.host.append(row);
+      MixTekst.pasAan(row);
       if(volgensBlad(part.block.offsetTop+part.block.offsetHeight>1058&&(part.host.childElementCount>1||page.querySelector('.block')!==part.block))){
         row.remove();if(!part.host.children.length)part.block.remove();
         page=makePage();part=start(j);part.host.append(row);

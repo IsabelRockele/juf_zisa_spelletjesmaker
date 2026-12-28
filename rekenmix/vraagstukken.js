@@ -220,6 +220,7 @@ const Vraagstukken=(()=>{
       const del=document.createElement('button');del.className='wis';del.textContent='×';del.title='Verwijder vraagstuk '+(j+1);
       del.onclick=e=>{e.stopPropagation();wijzig(j)};kaart.append(del);
       part.root.append(kaart);
+      MixTekst.pasAan(kaart);
       if(volgensBlad(part.block.offsetTop+part.block.offsetHeight>1058&&(j>part.off||page.querySelector('.block')!==part.block))){
         kaart.remove();if(j===part.off)part.block.remove();
         page=makePage();part=start(j);part.root.append(kaart);

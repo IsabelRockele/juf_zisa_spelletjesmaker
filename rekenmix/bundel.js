@@ -406,13 +406,23 @@ const Bundel = (() => {
           cols--;
         }
       }
+      MixTekst.sommen(root);
+      // Behoud dezelfde kolommen voor de opgaven en de antwoorden.
+      if(getComputedStyle(grid).display==='grid'){
+        let cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+        const set=n=>grid.style.setProperty('grid-template-columns','repeat('+n+',minmax(0,1fr))','important');
+        const teBreed=()=>grid.scrollWidth>el.clientWidth+1||
+          [...grid.children].some(c=>c.scrollWidth>c.clientWidth+2);
+        while(cols>1&&teBreed())set(--cols);
+        const samen=volgensBlad(cols);
+        if(samen!==cols)set(samen);
+        MixTekst.pasAan(root);
+      }
       if(offset){
         if(grid!==body)while(grid.previousElementSibling)grid.previousElementSibling.remove();
         Array.from(grid.children).slice(0,offset).forEach(node=>node.remove());
       }
       const wrap=root.firstElementChild;
-      const available=el.clientWidth;
-      if(wrap.scrollWidth>available)wrap.style.zoom=available/wrap.scrollWidth;
       const children=Array.from(grid.children);
       const rows=[];
       for(const node of children){
@@ -443,10 +453,7 @@ const Bundel = (() => {
         if(getComputedStyle(card).position==='static')card.style.position='relative';
         card.append(btn);
       });
-      if(tooTall()){
-        const height=el.querySelector('.native').offsetHeight;
-        if(height>0)wrap.style.zoom=(parseFloat(wrap.style.zoom)||1)*Math.max(0.1,1-(el.offsetTop+el.offsetHeight-1050)/height);
-      }
+      if(tooTall())MixTekst.illustratie(wrap,el);
       if(kept===children.length||!kept)return page;
       offset+=kept;
     }
