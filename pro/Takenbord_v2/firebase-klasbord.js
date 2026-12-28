@@ -38,6 +38,7 @@ const FIREBASE_CONFIG = {
  catch(e){failure();throw e}
  };
  function save(k,value){
+ if(wissen||blocked)return Promise.reject(Error("Bord vergrendeld"));
  const data=JSON.parse(JSON.stringify(value));
  pending++;const op=chain.then(async()=>{
  const ref=doc(k);
@@ -53,7 +54,70 @@ const FIREBASE_CONFIG = {
  chain=op.catch(failure).finally(()=>{pending--});return op;
  }
  window.fbSave=(k,v)=>save(k,v);
- window.fbDelete=async k=>doc(k).delete();
+ const uitleg=tekst=>Object.assign(Error(tekst),{uitleg:tekst});
+ const anders='Het bord is intussen gewijzigd. Open het opnieuw en controleer de wijzigingen.';
+ let wissen=false;
+ let kanaal;
+ try{kanaal=new BroadcastChannel('tb-wissen-v1')}catch{}
+ function ruimOp(k){
+   try{sessionStorage.removeItem('tb:'+uid+':'+k)}catch{alert('Controleer de tijdelijke kopie in deze browser.')}
+ }
+ if(kanaal)kanaal.onmessage=({data})=>{
+   if(!uid||data.uid!==uid)return;
+   ruimOp(data.k);
+   if(baseline.has(data.k)&&data.k!=='_meta'){
+     document.body.inert=true;
+     blocked=true;
+     alert('Dit bord werd in een ander venster gewijzigd. Sluit dit venster en open het bord opnieuw.');
+   }
+ };
+ window.fbLeesBron=async k=>(await doc(k).get({source:'server'})).data();
+ window.fbWis=async(k,actie,id,naam='',type='')=>{
+   if(!/^(klas_|kind_)[a-zA-Z0-9_-]+$/.test(k)||!['klas','leerling','bord'].includes(actie)||wissen||blocked||pending)
+     return alert('Wacht tot alles bewaard is en open zo nodig het bord opnieuw.');
+   const heel=actie==='bord',ref=doc(k),eigenaar=uid;
+   const verwacht=type?serialize((await ref.get({source:'server'})).data()||null):baseline.get(k);
+   const index=baseline.get('_meta');
+   if(!verwacht||verwacht==='null'||(heel&&!type))return alert('Open eerst het bewaarde bord.');
+   const voor=JSON.parse(verwacht);
+   if(actie==='leerling'){
+     const p=voor.pupils.find(p=>p.id===id);
+     if(!p)return alert('Controleer de leerling.');
+     naam=[p.voornaam,p.achternaam].filter(Boolean).join(' ');
+   }
+   BordWis.vraag(actie,naam,async()=>{
+     if(wissen||blocked||pending||uid!==eigenaar)throw uitleg(anders);
+     wissen=true;pending++;
+     try{
+       const meta=await db.runTransaction(async tx=>{
+         if(uid!==eigenaar||blocked||doc(k).path!==ref.path)throw uitleg(anders);
+         const huidig=(await tx.get(ref)).data();
+         if(serialize(huidig)!==verwacht)throw uitleg(anders);
+         if((await tx.get(db.doc('klasbord/'+uid+'/qr/'+k))).exists)
+           throw uitleg('Er loopt nog een QR-sessie. Kies eerst “Stop en bewaar op mijn bord” en probeer daarna opnieuw.');
+         let lijst;
+         if(type){
+           lijst=(await tx.get(doc('_meta'))).data();
+           if(!['klasbord','kindbord'].includes(type)||!lijst||serialize(lijst)!==index||
+             lijst[type]?.filter(b=>b.storageKey===k&&b.id===id&&b.naam===naam).length!==1||
+             [...(lijst.klasbord||[]),...(lijst.kindbord||[])].filter(b=>b.storageKey===k).length!==1)throw uitleg(anders);
+         }
+         if(heel){
+           if((lijst.graadsklassen||[]).some(g=>[g.bord1,g.bord2].some(b=>b?.storageKey===k||b?.bordid===id)))
+             throw uitleg('Dit bord hoort bij een graadsklas. Ontkoppel het daar eerst of kies alleen “Klas wissen”.');
+           lijst[type]=lijst[type].filter(b=>b.storageKey!==k);
+           tx.set(doc('_meta'),lijst);tx.delete(ref);return lijst;
+         }
+         tx.set(ref,BordWis.schoon(huidig,actie,id));
+       });
+       blocked=true;document.body.inert=true;ruimOp(k);
+       if(meta)try{localStorage.setItem('borden_v1',JSON.stringify(meta))}catch{}
+       kanaal?.postMessage({uid,k});
+       const url=new URL(location.href);url.searchParams.delete('samen');
+       location.replace(url.href);
+     }finally{pending--;wissen=false}
+   });
+ };
  window.fbLoadMeta=()=>window.fbLoad('_meta');
  window.fbSaveMeta=m=>save('_meta',m);
  window.startBoardShare=async boards=>{

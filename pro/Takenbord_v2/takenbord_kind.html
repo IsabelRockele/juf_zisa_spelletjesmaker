@@ -880,10 +880,10 @@ body.ipad-modus #timer-popup { display:none !important; }
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <link rel="stylesheet" href="samen.css"><script src="samen.js?v=tb7"></script><script src="firebase-klasbord.js?v=tb7"></script>
+  <link rel="stylesheet" href="samen.css"><script src="samen.js?v=tb7"></script><script src="wis.js?v=wis1"></script><script src="firebase-klasbord.js?v=wis1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
-<body>
+<body inert><div id="tb-laden" role="status" style="position:fixed;inset:0;display:grid;place-items:center;background:#f1f5fb;color:#213452;z-index:99999">Je bord wordt geladen…</div>
 <div class="pro-header">
   <div class="pro-header-left">
     <a href="../app.html" class="pro-back-btn">← Terug naar menu</a>
@@ -958,7 +958,7 @@ body.ipad-modus #timer-popup { display:none !important; }
             <textarea id="setupBulkInput" style="width:100%;min-height:100px;font-size:15px;padding:12px 14px;border:1.5px solid #e0e7ff;border-radius:10px;resize:vertical;font-family:inherit;color:#1a202c;background:#f7fafc;line-height:1.6;margin-bottom:12px;box-sizing:border-box;" placeholder="Jana De Smedt&#10;Thomas Peeters&#10;Lena&#10;..."></textarea>
             <div style="display:flex;gap:10px;">
               <button type="button" onclick="addBulkPupilsFromSetup()" style="flex:1;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;border:none;background:#3b82f6;color:#fff;">➕ Toevoegen</button>
-              <button type="button" onclick="clearAllPupilsFromSetup()" style="flex:1;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;border:none;background:#e2e8f0;color:#4a5568;">🗑 Lijst leeg</button>
+              <button type="button" onclick="clearAllPupilsFromSetup()" style="flex:1;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;border:none;background:#e2e8f0;color:#4a5568;">🗑 Klas wissen</button>
             </div>
           </div>
 
@@ -1365,17 +1365,7 @@ function addBulkPupilsFromSetup(){
   showSetupStatus(`${lines.length} namen toegevoegd aan het bord.`);
 }
 
-function clearAllPupilsFromSetup(){
-  if(!confirm('Wil je alle leerlingen van dit kindbord wissen?')) return;
-
-    state.pupils = [];
-  state.progress = {};
-  state.personalAssignments = {};
-  saveState();
-  renderNames();
-  renderSetupAddedList();
-  showSetupStatus('Alle leerlingen zijn verwijderd van het bord.');
-}
+function clearAllPupilsFromSetup(){return fbWis(STORAGE_KEY,'klas')}
 
 function goToNamesScreen(){
   if(!state.pupils || !state.pupils.length){
@@ -1819,15 +1809,7 @@ function renderSetupAddedList(){
   });
 }
 
-function removeSetupPupil(pupilId){
-  state.pupils = state.pupils.filter(pupil => pupil.id !== pupilId);
-  delete state.progress[pupilId];
-  delete state.personalAssignments[pupilId];
-  saveState();
-  renderNames();
-  renderSetupAddedList();
-  showSetupStatus('Leerling verwijderd van het bord.');
-}
+function removeSetupPupil(id){return fbWis(STORAGE_KEY,'leerling',id)}
 
 function allTasks(){
   const overrides = state.taskLabelOverrides || {};
@@ -2848,56 +2830,10 @@ if('ontouchstart' in window || navigator.maxTouchPoints > 0){
 
 window.fbOnReady(async uid=>{
  if(!uid)return;
- await loadState();initKindbordAfterLoad();
+ await loadState();initKindbordAfterLoad();document.body.inert=false;document.getElementById('tb-laden')?.remove();
  if(new URLSearchParams(location.search).has('samen'))openQrTakenbord();
  });
-function openKindNewSchoolYear(){
-  closeTeacherModal();
-  document.getElementById('kind-nsy-overlay').classList.add('show');
-}
-
-function doKindNewSchoolYear(){
-  const keepTasks    = document.getElementById('knsy-keep-tasks').checked;
-  const keepIcons    = document.getElementById('knsy-keep-icons').checked;
-  const wipePupils   = document.getElementById('knsy-wipe-pupils').checked;
-  const wipeProgress = document.getElementById('knsy-wipe-progress').checked;
-
-  if(!wipePupils && !wipeProgress){
-    alert('Selecteer minstens één item om te wissen.');
-    return;
-  }
-  if(wipePupils){
-    state.pupils = [];
-    state.notes = {};
-    state.personalAssignments = {};
-    state.pupilPhotos = {};
-  }
-  if(wipeProgress){
-    state.progress = {};
-  }
-  if(!keepTasks){
-    state.customTasks = [];
-    state.activeTasks = [];
-    state.taskLabelOverrides = {};
-  }
-  if(!keepIcons){
-    state.customIcons = {};
-  }
-  saveState();
-  document.getElementById('kind-nsy-overlay').classList.remove('show');
-  renderNames();
-  renderSetupAddedList();
-  // Ga terug naar setup als leerlingen gewist
-  if(wipePupils) goBackToSetup();
-  // Toast
-  const wiped = [];
-  if(wipePupils) wiped.push('leerlingen');
-  if(wipeProgress) wiped.push('voortgang');
-  if(!keepTasks) wiped.push('taken');
-  if(!keepIcons) wiped.push('afbeeldingen');
-  // Simpele melding
-  alert('🎒 Klaar voor nieuwe klas! Gewist: ' + wiped.join(', ') + '.');
-}
+function openKindNewSchoolYear(){closeTeacherModal();return clearAllPupilsFromSetup()}
 
 // Toon bordnaam
 (function(){
@@ -3564,45 +3500,6 @@ button.invoer-btn-primary { background:#3b82f6; color:#fff; }
 #kb-badge-inst { display:none; }
 #kb-stap-inst  { display:none; }
 </style>
-<!-- NIEUW SCHOOLJAAR MODAL -->
-<div class="overlay" id="kind-nsy-overlay">
-<div class="popup" style="text-align:left;max-width:460px;width:100%;">
-<h3 style="font-size:20px;margin-bottom:4px;">🎒 Nieuw schooljaar starten</h3>
-<p style="font-size:14px;color:#6b7280;margin-bottom:14px;">Kies wat je bewaart voor volgend schooljaar.</p>
-
-<div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#92400e;line-height:1.7;">
-  ⚠️ Maak eerst een backup als je de voortgang nog nodig hebt.
-</div>
-
-<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
-  <label style="display:flex;align-items:flex-start;gap:10px;padding:9px 12px;background:#f8fafc;border-radius:10px;border:2px solid #e0e7ff;cursor:pointer;">
-    <input type="checkbox" id="knsy-keep-tasks" checked style="width:17px;height:17px;margin-top:1px;flex-shrink:0;accent-color:#6366f1;">
-    <div><div style="font-size:13px;font-weight:800;color:#1f2937;">📋 Taken bewaren</div>
-    <div style="font-size:11px;color:#6b7280;margin-top:1px;">Alle taken, eigen toegevoegde taken en aangepaste namen blijven.</div></div>
-  </label>
-  <label style="display:flex;align-items:flex-start;gap:10px;padding:9px 12px;background:#f8fafc;border-radius:10px;border:2px solid #e0e7ff;cursor:pointer;">
-    <input type="checkbox" id="knsy-keep-icons" checked style="width:17px;height:17px;margin-top:1px;flex-shrink:0;accent-color:#6366f1;">
-    <div><div style="font-size:13px;font-weight:800;color:#1f2937;">🖼️ Eigen afbeeldingen bij taken bewaren</div>
-    <div style="font-size:11px;color:#6b7280;margin-top:1px;">De afbeeldingen die je bij taken hebt toegevoegd.</div></div>
-  </label>
-  <label style="display:flex;align-items:flex-start;gap:10px;padding:9px 12px;background:#fff5f5;border-radius:10px;border:2px solid #fecaca;cursor:pointer;">
-    <input type="checkbox" id="knsy-wipe-pupils" checked style="width:17px;height:17px;margin-top:1px;flex-shrink:0;accent-color:#dc2626;">
-    <div><div style="font-size:13px;font-weight:800;color:#dc2626;">🗑️ Leerlingen wissen</div>
-    <div style="font-size:11px;color:#6b7280;margin-top:1px;">Alle namen, klassymbolen en bevindingen worden verwijderd.</div></div>
-  </label>
-  <label style="display:flex;align-items:flex-start;gap:10px;padding:9px 12px;background:#fff5f5;border-radius:10px;border:2px solid #fecaca;cursor:pointer;">
-    <input type="checkbox" id="knsy-wipe-progress" checked style="width:17px;height:17px;margin-top:1px;flex-shrink:0;accent-color:#dc2626;">
-    <div><div style="font-size:13px;font-weight:800;color:#dc2626;">🗑️ Voortgang wissen</div>
-    <div style="font-size:11px;color:#6b7280;margin-top:1px;">Alle vinkjes en smileys worden leeggemaakt.</div></div>
-  </label>
-</div>
-
-<div style="display:flex;gap:8px;justify-content:flex-end;">
-  <button type="button" class="close-btn" onclick="document.getElementById('kind-nsy-overlay').classList.remove('show')">Annuleren</button>
-  <button type="button" class="apply-btn teacher-btn" onclick="doKindNewSchoolYear()">🎒 Starten</button>
-</div>
-</div>
-</div>
 
   <script src="../device-id.js"></script>
   <script src="../guard.js">
@@ -3918,7 +3815,7 @@ function openLaadUitBibliotheekKind(){
       var storageKey = b.storageKey || (item.type === 'kindbord' ? 'kind_'+b.id : 'klas_'+b.id);
       // Probeer pupil-count
       var n = 0;
-      try { n = (JSON.parse(localStorage.getItem(storageKey)||'{}')).pupils.length || 0; } catch(e){}
+
       var rij = document.createElement('div');
       rij.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#f8fafc;border:1.5px solid #e0e7ff;border-radius:12px;cursor:pointer;transition:all .12s;gap:10px;';
       rij.onmouseover = function(){ this.style.borderColor='#059669';this.style.background='#ecfdf5'; };
@@ -3948,10 +3845,10 @@ function closeKindBib(){
   _kindBibBronKey = null;
 }
 
-function uitvoerenKindBib(){
-  if(!_kindBibBronKey) return;
-  var bronData = {};
-  try { bronData = JSON.parse(localStorage.getItem(_kindBibBronKey)||'{}'); } catch(e){}
+async function uitvoerenKindBib(){
+  if(!_kindBibBronKey)return;
+  let bronData;try{bronData=await fbLeesBron(_kindBibBronKey)}catch{}
+  if(!bronData)return alert('Het bronbord kon niet worden geladen.');
 
   var optNamen     = document.getElementById('bib-opt-namen').checked;
   var optTaken     = document.getElementById('bib-opt-taken').checked;

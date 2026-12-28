@@ -13,11 +13,11 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <link rel="stylesheet" href="samen.css"><script src="samen.js?v=tb7"></script><script src="firebase-klasbord.js?v=tb7"></script>
+  <link rel="stylesheet" href="samen.css"><script src="samen.js?v=tb7"></script><script src="wis.js?v=wis1"></script><script src="firebase-klasbord.js?v=wis1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
 </head>
-<body>
+<body inert><div id="tb-laden" role="status" style="position:fixed;inset:0;display:grid;place-items:center;background:#f1f5fb;color:#213452;z-index:99999">Je bord wordt geladen…</div>
 <div class="pro-header">
   <div class="pro-header-left">
     <a href="../app.html" class="pro-back-btn">← Terug naar menu</a>
@@ -419,8 +419,8 @@
 <p>Alles staat terug op nul. Namen en taken blijven staan.</p>
 </div>
 <div class="period-option" id="po3" onclick="selectPeriod(3)">
-<h4>🗑️ Volledig leeg beginnen</h4>
-<p>Alles wordt gewist: namen, taken, voortgang en bevindingen. Bv. voor een nieuw schooljaar.</p>
+<h4>Nieuw schooljaar · Klas wissen</h4><p>Verwijder de leerlinggegevens. Je eigen taken, hoekprenten en instellingen blijven.</p>
+
 </div>
 <div class="info-box amber" style="margin-top:10px;">💡 Maak eerst een <strong>💾 backup</strong> via Export voordat je iets wist!</div>
 <div class="modal-btns">
@@ -550,7 +550,7 @@ Als de tijd om is klinkt een geluidssignaal en knippert de timer rood tot je op 
 </div>
 </div>
 </div>
-<script src="klasbord.js?v=tb7"></script>
+<script src="klasbord.js?v=wis1"></script>
 
 <!-- TIMER POPUP -->
 <div id="timer-popup" style="display:none;position:fixed;z-index:8000;background:#fff;border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.22);border:3px solid #e0e7ff;padding:14px 16px;user-select:none;top:80px;right:30px;min-width:180px;">
@@ -652,7 +652,7 @@ body{padding-top:44px!important;}
 
   <div style="border-top:1px solid #e2e8f0;padding-top:12px;">
     <div style="font-size:13px;font-weight:800;color:#374151;margin-bottom:8px;">🎒 Nieuw schooljaar</div>
-    <p style="font-size:12px;color:#6b7280;margin-bottom:8px;line-height:1.6;">Start een nieuwe klas. Kies zelf wat je bewaart en wat je wist.</p>
+    <p style="font-size:12px;color:#6b7280;margin-bottom:8px;line-height:1.6;">Start een nieuwe klas. Je taken, eigen hoekprenten en instellingen blijven bewaard.</p>
     <button class="btn btn-ghost" onclick="closeBM();openNewSchoolYear()" style="width:100%;">🎒 Nieuw schooljaar starten</button>
   </div>
 

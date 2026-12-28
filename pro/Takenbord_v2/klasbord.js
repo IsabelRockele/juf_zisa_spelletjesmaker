@@ -228,7 +228,7 @@ function bulkReplace(){
     saveState(); renderPupilList(); renderBoard();
   });
 }
-function removePupil(id){ state.pupils=state.pupils.filter(p=>p.id!==id);delete state.progress[id];delete state.pupilTaskOverrides[id];delete state.notes[id];saveState();renderPupilList();renderBoard(); }
+function removePupil(id){return fbWis(STORAGE_KEY,'leerling',id)}
 function sortAlpha(){ state.pupils.sort((a,b)=>sortKey(a).localeCompare(sortKey(b),'nl'));saveState();renderPupilList();renderBoard(); }
 function toggleNumbers(){ state.showNumbers=document.getElementById('toggle-numbers').checked;saveState();renderPupilList();renderBoard(); }
 function toggleLastname(){ state.showLastname=document.getElementById('toggle-lastname').checked;saveState();renderPupilList();renderBoard(); }
@@ -313,37 +313,7 @@ function loadClassListAction(replace){ if(!_loadNames)return;if(replace){const n
 function openBackupModal(){ document.getElementById('backup-modal').classList.remove('hidden'); }
 function closeBM(){ document.getElementById('backup-modal').classList.add('hidden'); }
 
-function openNewSchoolYear(){
-  document.getElementById('new-school-year-modal').classList.remove('hidden');
-}
-function closeNewSchoolYear(){
-  document.getElementById('new-school-year-modal').classList.add('hidden');
-}
-function doNewSchoolYear(){
-  const keepTasks    = document.getElementById('nsy-keep-tasks').checked;
-  const keepIcons    = document.getElementById('nsy-keep-icons').checked;
-  const wipePupils   = document.getElementById('nsy-wipe-pupils').checked;
-  const wipeProgress = document.getElementById('nsy-wipe-progress').checked;
-  if(!wipePupils && !wipeProgress){
-    alert('Selecteer minstens één item om te wissen.');
-    return;
-  }
-  if(wipePupils){ state.pupils=[];state.notes={};state.pupilTaskOverrides={};state.pupilPhotos={}; }
-  if(wipeProgress){ state.progress={}; }
-  if(!keepTasks){ state.customTasks=[];state.activeTasks=[];state.taskLabelOverrides={}; }
-  if(!keepIcons){ state.customIcons={}; }
-  saveState();
-  closeNewSchoolYear();
-  renderPupilList();
-  renderBoard();
-  const wiped=[];
-  if(wipePupils) wiped.push('leerlingen');
-  if(wipeProgress) wiped.push('voortgang');
-  if(!keepTasks) wiped.push('taken');
-  if(!keepIcons) wiped.push('afbeeldingen');
-  showToast('🎒 Klaar voor nieuwe klas! Gewist: '+wiped.join(', '));
-}
-
+function openNewSchoolYear(){return fbWis(STORAGE_KEY,'klas')}
 
 function renderShell(){
   const isB = currentMode === 'board';
@@ -406,7 +376,8 @@ function openLaadUitBibliotheek(){
       (all[type]||[]).forEach(function(bord){
         if(bord.id === huidigBordId) return;
         const opt = document.createElement('option');
-        opt.value = 'klas_' + bord.id;
+        if(!['klasbord','kindbord'].includes(type))return;
+        opt.value = bord.storageKey || (type==='kindbord'?'kind_':'klas_') + bord.id;
         opt.textContent = (bord.naam||'Naamloos') + ' (' + type + ')';
         select.appendChild(opt);
         n++;
@@ -424,15 +395,9 @@ function laadUitBibliotheek(){
   const bronKey = select ? select.value : '';
   if(!bronKey){ showToast('Kies eerst een bronbord.'); return; }
 
-  // Probeer eerst localStorage, dan Firebase
-  let bronData = null;
-  try { bronData = JSON.parse(sessionStorage.getItem('tb:'+firebase.auth().currentUser.uid+':'+bronKey)||'null'); } catch(e){}
+  if(window.fbLeesBron){
 
-  if(bronData){
-    _verwerkBibliotheekData(bronData);
-  } else if(window.fbLoad){
-    showToast('Bezig met laden...');
-    window.fbLoad(bronKey).then(function(data){
+    window.fbLeesBron(bronKey).then(function(data){
       if(!data){ showToast('Bord niet gevonden.'); return; }
       _verwerkBibliotheekData(data);
     }).catch(function(){ showToast('Kon bord niet laden.'); });
@@ -760,7 +725,7 @@ function doNewPeriod(){
   if(!selectedPeriodOption) return;
   if(selectedPeriodOption===1){ state.progress={}; }
   else if(selectedPeriodOption===2){ state.progress={}; state.notes={}; }
-  else { state.pupils=[];state.progress={};state.notes={};state.activeTasks=[];state.customTasks=[];state.pupilTaskOverrides={}; }
+  else {document.getElementById('new-period-overlay').classList.add('hidden');return openNewSchoolYear()}
   saveState();
   document.getElementById('new-period-overlay').classList.add('hidden');
   renderShell();
@@ -893,7 +858,7 @@ function renderPupilList(){
         +'<button class="row-btn" onclick="openPupilTasksModal(\''+p.id+'\')" title="Taken aanpassen">\uD83D\uDCCB</button>'
         +'<button class="row-btn notes-btn '+noteCls+'" onclick="openNotesModal(\''+p.id+'\')" title="Bevindingen">\uD83D\uDD12</button>'
         +'<button class="row-btn" onclick="startEdit(\''+p.id+'\')" title="Naam aanpassen">\u270E</button>'
-        +'<button class="row-btn del" onclick="confirmAction(\'custom\',\''+fullN+' verwijderen?\',()=>removePupil(\''+p.id+'\'))" title="Verwijderen">\u2715</button>'
+        +'<button class="row-btn del" onclick="removePupil(\''+p.id+'\')" title="Verwijderen">\u2715</button>'
       +'</div>'
       +'</div>';
   });
@@ -992,7 +957,7 @@ function renderPupilList(){
         +'<button class="row-btn" onclick="openPupilTasksModal(\''+p.id+'\')" title="Taken aanpassen">\uD83D\uDCCB</button>'
         +'<button class="row-btn notes-btn '+noteCls+'" onclick="openNotesModal(\''+p.id+'\')" title="Bevindingen">\uD83D\uDD12</button>'
         +'<button class="row-btn" onclick="startEdit(\''+p.id+'\')" title="Naam aanpassen">\u270E</button>'
-        +'<button class="row-btn del" onclick="confirmAction(\'custom\',\''+fullN+' verwijderen?\',()=>removePupil(\''+p.id+'\'))" title="Verwijderen">\u2715</button>'
+        +'<button class="row-btn del" onclick="removePupil(\''+p.id+'\')" title="Verwijderen">\u2715</button>'
       +'</div>'
       +'</div>';
   });
@@ -1574,7 +1539,7 @@ function initKlasbordAfterLoad(){
 
 window.fbOnReady(async uid=>{
  if(!uid)return;
- await loadState();initKlasbordAfterLoad();
+ await loadState();initKlasbordAfterLoad();document.body.inert=false;document.getElementById('tb-laden')?.remove();
  if(new URLSearchParams(location.search).has('samen'))openQrModal();
  });
 // ── TIMER ────────────────────────────────────────────────────────────────────
