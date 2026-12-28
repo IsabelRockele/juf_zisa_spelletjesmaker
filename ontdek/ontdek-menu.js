@@ -1,6 +1,92 @@
 import { startOntdekAuth } from './ontdek-auth.js';
-import '../zisa-bezoekers.js';
-window.startZisaBezoekers('ontdek');
+// Alleen vaste tellercodes, zonder bezoekerscode of browseropslag.
+const telcodes = new Map(Object.entries({
+  "Zisa’s Rekenmix": "t_zisa_s_rekenmix",
+  "Bundel bewerkingen": "t_bundel_bewerkingen",
+  "Tempotoetsen": "t_tempotoetsen",
+  "Bundel getalinzicht": "t_bundel_getalinzicht",
+  "Werkblad cijferen": "t_werkblad_cijferen",
+  "Geld oefenen": "t_geld_oefenen",
+  "Bundel meetkunde": "t_bundel_meetkunde",
+  "Reken en kleur": "t_reken_en_kleur",
+  "Rekenweg": "t_rekenweg",
+  "Rekenvierkant": "t_rekenvierkant",
+  "Rekenpiramide": "t_rekenpiramide",
+  "Rekendriehoek": "t_rekendriehoek",
+  "Rekencirkel": "t_rekencirkel",
+  "Rekenrooster": "t_rekenrooster",
+  "Rekenspellen": "t_rekenspellen",
+  "Loopspel": "t_loopspel",
+  "Rekenavonturen": "t_rekenavonturen",
+  "Verliefde harten": "t_verliefde_harten",
+  "MAB en schema": "t_mab_en_schema",
+  "Bundel taalsystematiek": "t_bundel_taalsystematiek",
+  "Bundel spelling": "t_bundel_spelling",
+  "Leesbooster": "t_leesbooster",
+  "Zisa Lezen": "t_zisa_lezen",
+  "Leeskaartjes per AVI": "t_leeskaartjes_per_avi",
+  "Leesspel – eigen woorden": "t_leesspel_eigen_woorden",
+  "Handschrift": "t_handschrift",
+  "Woordzoeker": "t_woordzoeker",
+  "Kruiswoordpuzzel": "t_kruiswoordpuzzel",
+  "Geheime boodschap": "t_geheime_boodschap",
+  "Lettercode": "t_lettercode",
+  "Lettertetris": "t_lettertetris",
+  "Galgje": "t_galgje",
+  "Sudoku": "t_sudoku",
+  "Zoek de verschillen": "t_zoek_de_verschillen",
+  "Doolhof": "t_doolhof",
+  "Pijlenpuzzel": "t_pijlenpuzzel",
+  "Slangendoolhof": "t_slangendoolhof",
+  "Hexagonaal raster": "t_hexagonaal_raster",
+  "Schaduw": "t_schaduw",
+  "Punttekening": "t_punttekening",
+  "Pixelart": "t_pixelart",
+  "Bouwplaten": "t_bouwplaten",
+  "Coderen": "t_coderen",
+  "Blokkenbouwsels": "t_blokkenbouwsels",
+  "Pentomino Studio": "t_pentomino_studio",
+  "Plattegrond": "t_plattegrond",
+  "Zisa Muziekatelier": "t_zisa_muziekatelier",
+  "Zisa's tekenwereld": "t_zisa_s_tekenwereld",
+  "Bingo": "t_bingo",
+  "Vier op een rij": "t_vier_op_een_rij",
+  "Rad": "t_rad",
+  "QR-generator": "t_qr_generator",
+  "Zisa Spelen": "t_zisa_spelen",
+  "Onze wereldbol": "t_onze_wereldbol",
+  "Zon en planeten": "t_zon_en_planeten",
+  "Bordklok": "t_bordklok",
+  "Bundel kloklezen": "t_bundel_kloklezen",
+  "Bundel kalenders": "t_bundel_kalenders",
+  "Timer": "t_timer",
+  "Stiltemeter": "t_stiltemeter",
+  "Opvolging huistaken": "t_opvolging_huistaken",
+  "Takenbord": "t_takenbord",
+  "Planbord": "t_planbord"
+}));
+const geldigeCodes = new Set(telcodes.values());
+function startOntdekTeller() {
+  if (window.top !== window.self || location.hostname !== 'tools.jufzisa.be' || window.ontdekTellerActief) return;
+  window.ontdekTellerActief = true;
+  function tel(code) {
+    try {
+      fetch('https://europe-west1-zisa-spelletjesmaker-pro.cloudfunctions.net/recordZisaTraffic', {
+        method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error', keepalive:true,
+        headers:{'Content-Type':'application/json'}, body:JSON.stringify({site:'ontdek',tel:code})
+      }).catch(()=>{});
+    } catch {}
+  }
+  tel('start');
+  document.addEventListener('click', event => {
+    if (event.button !== 0 || event.target.closest('button,input,select,textarea,.favorite-toggle')) return;
+    const link = event.target.closest('a.img-link.ontdek-beschikbaar[data-ontdek-tel]');
+    if (!link || link.classList.contains('tool-hidden') || link.getAttribute('href') === '#') return;
+    const code = link.dataset.ontdekTel;
+    if (geldigeCodes.has(code)) tel(code);
+  }, true);
+}
+startOntdekTeller();
 
 const BESCHIKBAAR = new Map([
   ['Onze wereldbol', '../wereldbol/index.html?edition=ontdek&v=20261205-8'],
@@ -209,6 +295,7 @@ document.querySelectorAll('a.img-link').forEach((link) => {
   }
   if (BESCHIKBAAR.has(label)) {
     link.href = BESCHIKBAAR.get(label);
+    link.dataset.ontdekTel = telcodes.get(label);
     link.removeAttribute('onclick');
     link.classList.add('ontdek-beschikbaar');
     if(label==='Rekenavonturen'||label==='Stiltemeter') link.onclick=function(){window.open(this.href,'_blank','popup=yes,width=1440,height=900,resizable=yes,scrollbars=yes,noopener,noreferrer');return false;};
