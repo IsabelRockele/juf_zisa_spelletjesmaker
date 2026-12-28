@@ -137,3 +137,14 @@ hr { width: 100%; margin: 17px 0; border: 0; border-top: 1px solid var(--line); 
     #main-content, #center-panel { display: block; width: 100%; margin: 0; padding: 0; box-shadow: none; background: #fff; }
     #mainCanvas { border: 0; box-shadow: none; }
 }
+
+@media screen {
+    #center-panel {
+        width: min(100%, 620px, max(340px, calc(80dvh - 174px)));
+        box-sizing: border-box;
+        margin-inline: auto;
+    }
+}
+@media screen and (min-width: 901px) {
+    #center-panel { position: sticky; top: 12px; }
+}

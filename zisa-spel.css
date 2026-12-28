@@ -1,0 +1,124 @@
+body.zs {
+  --ink:#243e55; --edge:#eadfe7; --mint:#dff4ed; --rose:#fae3ed;
+  --lilac:#eee6fb; --sky:#e5f1ff; --sun:#ffe19b; --peach:#ffe7d4;
+  margin:0!important; padding:0!important; background:#faf8fa!important; color:var(--ink);
+  font:500 16px/1.45 ZisaMenu,sans-serif; display:block; min-width:0;
+}
+.zs .zs-top {
+  position:relative!important; inset:auto!important; margin:0!important; padding:11px 22px!important;
+  display:flex!important; justify-content:flex-start!important; flex-wrap:wrap; align-items:center;
+  gap:10px; box-sizing:border-box; width:100%; height:auto!important; min-height:64px;
+  color:var(--ink)!important; background:white!important; border:0; border-bottom:1px solid var(--edge);
+  box-shadow:none!important; z-index:5!important; font:750 15px ZisaMenu,sans-serif;
+}
+.zs .zs-top .zt-back {order:-3!important; margin:0!important; width:auto; flex:none}
+.zs .zs-top .zt-edition {order:-2!important;margin:0!important}
+.zs .zs-top h1.zs-title {font:700 23px ZisaRond,sans-serif!important;color:var(--ink)!important;letter-spacing:-.03em;margin:0 auto 0 6px!important}
+.zs .zs-top button,.zs .zs-left :is(button,.actie-knop),.zs .controls :is(button,.upload-label),.zs #wheelViewControls button,.zs #custom-modal button {
+  background:var(--sky)!important;color:#285279!important;box-shadow:none!important;
+  border:1px solid transparent!important; border-radius:12px!important;font:800 15px/1.35 ZisaMenu,sans-serif!important;
+  min-height:40px;padding:9px 13px!important;cursor:pointer;text-shadow:none!important;box-sizing:border-box;
+}
+.zs .zs-top button {position:static!important;margin:0!important;background:var(--lilac)!important;color:#60408a!important;width:auto!important}
+.zs .zs-top .zs-pdf,.zs .zs-left #start-spel-link,.zs .controls .generate-btn,.zs #wheelViewControls #downloadListBtn {background:var(--mint)!important;color:#155d51!important}
+.zs .zs-top .zs-print,.zs #wheelViewControls #restartBtn {background:#fff0c7!important;color:#794915!important}
+.zs button:disabled {opacity:.55;cursor:default!important}
+.zs :is(button:enabled,.actie-knop,.upload-label):hover {filter:brightness(.965);transform:none}
+.zs :focus-visible {outline:3px solid #337786;outline-offset:2px}
+.zs .zs-layout {display:grid;grid-template-columns:clamp(355px,30vw,430px) minmax(0,1fr);gap:20px;padding:18px 22px;min-height:0}
+.zs:has(.zs-layout) {display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;overflow:hidden}
+.zs .zs-layout :is(.zs-left,.zs-right) {
+  position:static!important;box-sizing:border-box;width:auto!important;height:auto!important;min-height:0;
+  overflow:auto;scrollbar-color:#d6bfd0 transparent;scrollbar-width:thin;
+  margin:0!important; padding:18px!important; border:1px solid var(--edge);border-radius:19px;
+  background:white!important;color:var(--ink)!important;box-shadow:0 4px 16px #58314f05!important;display:block;
+}
+.zs .zs-layout .zs-right {background:#f1f3f7!important}
+.zs .zs-layout .zs-left .container {width:auto;max-width:none;box-shadow:none;padding:0;margin:0}
+.zs .zs-left :is(hr,h1,.container>p),.zs .zs-left #instructie-paneel {display:none}
+.zs .zs-layout :is(h2,h3,legend) {color:var(--ink);font:800 17px/1.32 ZisaMenu,sans-serif;text-align:left;margin:12px 0}
+.zs .zs-layout :is(.zs-label,.zs-left>h2,.zs-right>h2) {font:700 20px ZisaRond,sans-serif;margin:2px 0 16px}
+.zs .zs-left :is(.keuzemenu,.optie-groep,.bordstijl-keuze,.spelregels-uitleg,#actie-paneel) {padding:12px 0;margin:0;border:0;border-top:1px solid var(--edge);background:white;box-shadow:none;text-align:left;min-width:0}
+.zs .zs-left .knoppen-groep {display:flex;flex-wrap:wrap;gap:7px}
+.zs .zs-left .knoppen-groep button {flex:1 1 auto;margin:0;width:auto}
+.zs .zs-left :is(.menu-knop,.actie-knop,#genereer-bord-knop,.export-container,.uitleg-spelbestand-knop,.getal-knop) {display:block;width:100%;margin:7px 0;text-align:center;text-decoration:none}
+.zs .zs-left .verborgen {display:none!important}
+.zs .zs-left :is(#kies-woorden-knop,#kies-avi-knop),.zs .zs-tabs button:first-child {background:var(--mint)!important;color:#195a50!important}
+.zs .zs-left :is(#kies-getallen-knop,#kies-getal-knop,#save-bingo-library),.zs .zs-tabs button:nth-child(2) {background:var(--lilac)!important;color:#64428e!important}
+.zs .zs-left :is(#kies-tafels-knop,#kies-tafel-knop),.zs .zs-tabs button:nth-child(3) {background:var(--peach)!important;color:#87491b!important}
+.zs .zs-left #kies-reken-knop,.zs .zs-tabs button:nth-child(4),.zs #wheelViewControls #newOptionsBtn {background:var(--rose)!important;color:#883c62!important}
+.zs .zs-tabs button:nth-child(6) {background:#fff1c8!important;color:#80521c!important}
+.zs .zs-left :is(#genereer-bord-knop,#maak-kaarten-knop),.zs .controls #showWheelTopBtn {background:var(--sun)!important;color:#6b3b0a!important;border-color:#efc46e!important}
+.zs .zs-left :is(#import-spel-knop,#export-spel-knop,#uitleg-spelbestand-knop) {background:#f5f7fb!important;color:#34546c!important; border-color:#dde5ef!important}
+.zs .zs-left :is(button.active,button.selected),.zs .controls :is(button.selected,button[aria-pressed=true]) {box-shadow:inset 0 0 0 2px currentColor,inset 0 -4px currentColor!important}
+.zs .zs-left :is(.bordstijl-opties,.radio-groep,#tafel-checkboxes) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.zs .zs-left :is(label, p, .reken-optie-groep) {color:var(--ink);font:600 15px/1.45 ZisaMenu,sans-serif}
+.zs .zs-left .ontdek-uitleg,.zs .ontdek-bingo-info {font-size:14px; margin-bottom:16px}
+.zs .zs-prompt {background:white;border:1px solid #e2e7ed;border-radius:16px;text-align:center;margin:0 auto;padding:clamp(28px,8vh,92px) 20px}
+.zs .zs-prompt p {margin:0 auto;max-width:420px;color:#51667c}
+.zs .zs-prompt h3 {text-align:center;font:700 21px ZisaRond,sans-serif;margin:22px 0 10px}
+.zs .zs-example {display:grid;grid-template-columns:repeat(7,1fr);padding:10px;gap:4px;width:154px;background:var(--sky);border-radius:14px;margin:auto}
+.zs .zs-example span {border-radius:50%;aspect-ratio:1;background:white}
+.zs .zs-example span:nth-last-child(-n+4) {background:#f1a4a8}
+.zs .zs-example span:nth-last-child(5),.zs .zs-example span:nth-last-child(10) {background:var(--sun)}
+[data-zisa-tool=bingo] .zs-example {grid-template-columns:repeat(3,1fr);width:134px;background:#eae5f8}
+[data-zisa-tool=bingo] .zs-example span {border-radius:7px;background:white;display:grid;place-items:center;font:800 18px ZisaMenu,sans-serif}
+[data-zisa-tool=bingo] .zs-example span:nth-child(odd) {background:var(--mint)}
+.zs .zs-stage {overflow:hidden;position:relative}
+.zs .zs-stage iframe {position:absolute;top:0;left:0;width:1120px;border:0;transform-origin:top left;background:white}
+.zs #custom-modal {color:var(--ink);border-radius:18px;max-height:85dvh;overflow:auto;max-width:90vw;box-sizing:border-box}
+.zs #custom-modal #modal-genereer-knop {background:var(--sun)!important;color:#694117!important}
+.zs .controls-columns>.column[hidden],.zs .page-intro,.zs .step-label,.zs #showWheelBtn,.zs .selection-status-icon {display:none!important}
+.zs.options-view>.container {padding:18px;max-width:1180px;margin:auto}
+.zs .controls {padding:20px;box-shadow:none;border:1px solid var(--edge);background:white;overflow:visible}
+.zs .controls-header {padding:0 0 12px;margin:0 0 12px}
+.zs .controls-columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(295px,32%);gap:14px;align-items:start}
+.zs .controls-columns .choice-help {grid-column:1/-1;background:none;border:0;justify-content:start;padding:0;color:#435d75;font-size:15px;margin:0}
+.zs .zs-tabs {grid-column:1/-1;display:flex;overflow:auto;gap:6px;padding:3px}
+.zs .zs-tabs button {flex:1 0 auto;margin:0;width:auto}
+.zs .controls-columns>.column {grid-column:1;grid-row:3;min-width:0;border:1px solid var(--edge);background:#fff;box-shadow:none;padding:18px}
+.zs .controls-columns>.column:before {display:none}
+.zs .controls .column-intro {min-height:0}
+.zs #selectionStatus {grid-column:2;grid-row:3;display:flex;flex-direction:column;align-items:stretch;position:sticky;top:12px;gap:14px;padding:18px;box-shadow:none;background:#f8f6fc;border:1px solid #e6deef}
+.zs #selectionStatus .solutions-choice {background:white;border:1px solid var(--edge)}
+.zs #selectionStatus #showWheelTopBtn {width:100%;margin:0}
+.zs .controls :is(.option-group,.upload-label) {background:#f4f7fb!important;color:var(--ink)!important}
+@media(min-width:801px){
+ .zs .zs-layout .main-content.zs-left {display:flex;flex-direction:column;overflow:hidden}
+ .zs .main-content.zs-left .container {flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding-right:6px}
+ .zs .zs-left #genereer-bord-knop {flex:none;margin:12px 0 0}
+}
+@media(max-width:800px){
+ .zs:has(.zs-layout) {display:block;height:auto;overflow:auto}
+ .zs .zs-layout,.zs .controls-columns {display:block;padding:10px}
+ .zs .zs-layout .zs-right,.zs .controls-columns>.column {margin-top:12px!important}
+ .zs .zs-top {padding:10px!important;gap:6px}
+ .zs .zs-top h1.zs-title {font-size:18px!important}
+ .zs .zs-top button {font-size:13px!important;min-height:36px}
+ .zs #selectionStatus {position:static;padding:11px;margin-bottom:12px}
+ .zs .controls {padding:4px}
+ .zs .controls-header {padding:12px;flex-wrap:wrap}
+ .zs .zs-left .knoppen-groep {display:flex}
+ .zs .ontdek-bingo-info {grid-template-columns:1fr}
+}
+
+.zs .zs-left :is(#avi-selectie,#getal-selectie,#avi-start-subkeuze,#avi-start-klankkeuze,#tafel-selectie,#reken-selectie) {background:#f7f8fb;color:var(--ink);border-radius:14px;padding:12px}
+.zs .zs-left :is(.klank-knop,.tafel-knop-select) {padding:6px!important;min-width:34px}
+.zs #custom-modal {width:min(490px,90vw);text-align:left}
+.zs #custom-modal input[type=number] {display:block;padding:9px;border:1px solid #d5dfec;border-radius:10px;font:inherit;width:100%;box-sizing:border-box}
+.zs #instructie-paneel[hidden] {display:none!important}
+.zs .zs-left #actie-paneel {margin-top:12px}
+.zs .zs-left .export-container {max-width:100%}
+.zs .zs-left button {white-space:normal;height:auto}
+.zs .zs-top #open-bingo-library {white-space:normal}
+.zs .zs-left .bordstijl-mini {max-width:100%}
+.zs .zs-left :is(#reken-selectie,#tafel-selectie) label {color:var(--ink)}
+
+.zs .zs-top .brand {display:none!important}
+.zs .zs-left #herstel-melding {position:static;background:#fff2cf;color:#65431a;border-radius:12px;padding:10px;box-sizing:border-box;margin-bottom:12px}
+.zs .zs-left #herstel-melding button {margin:4px 0}
+@media(max-width:800px){
+ .zs .zs-top #open-bingo-library {flex-basis:100%}
+ .zs .zs-top :is(.zs-pdf,.zs-print) {flex:1}
+ .zs #selectionStatus {margin-top:12px}
+}

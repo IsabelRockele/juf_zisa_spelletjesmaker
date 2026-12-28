@@ -210,7 +210,7 @@ async function handleAction(event) {
 async function saveCurrent() {
   const data = currentGame();
   if (!data) return notify("Kies eerst welk soort bingo je wilt maken.");
-  if (!hasExactCards(data)) return notify("Maak eerst de bingokaarten. Ze openen in een apart venster. Sluit dat venster daarna en kies hier opnieuw ‘Bewaar in mijn bibliotheek’. Zo bewaren we exact dezelfde kaarten voor je leerlingen.");
+  if (!hasExactCards(data)) return notify("Maak eerst de bingokaarten. Je ziet ze in het voorbeeld. Kies daarna opnieuw ‘Bewaar in mijn bibliotheek’. Zo bewaren we exact dezelfde kaarten voor je leerlingen.");
   if (!loaded) await loadList(true);
   if (games.length >= LIMIT) return notify("Je bibliotheek is vol (15/15). Exporteer eventueel eerst een oud spel als JSON en verwijder dat spel daarna, of bewaar je huidige spel alleen als JSON.");
   const proposal = uniqueName(data.levelNaam || LABELS[gameType(data)]);

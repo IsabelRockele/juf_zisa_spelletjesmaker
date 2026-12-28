@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const containerHTML = `<div class="bord-container" style="position:relative">${bordHTML}${watermerkHTML}</div>`;
         const pdfScript = `<script>window.onload=()=>{const knop=document.getElementById('download-pdf-knop');knop.addEventListener('click',async()=>{knop.textContent='Bezig met genereren...';knop.disabled=true;try{const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});const bladen=[document.querySelector('.vier-op-rij-bord'),document.querySelector('.spelregels-blad')];for(let i=0;i<bladen.length;i++){const canvas=await html2canvas(bladen[i],{scale:3,useCORS:true});if(i)pdf.addPage();const breedte=pdf.internal.pageSize.getWidth()-20;const hoogte=pdf.internal.pageSize.getHeight()-20;const factor=Math.min(breedte/canvas.width,hoogte/canvas.height);const w=canvas.width*factor,h=canvas.height*factor;pdf.addImage(canvas.toDataURL('image/png'),'PNG',10+(breedte-w)/2,10+(hoogte-h)/2,w,h);}pdf.save('4-op-een-rij-spelbord.pdf');}catch(error){console.error(error);alert('De PDF kon niet worden gemaakt. Probeer opnieuw.');}finally{knop.textContent='Download als PDF';knop.disabled=false;}})}<\/script>`;
         
-        const policyScript = `<script>window.addEventListener("load",()=>{const p=document.getElementById("print-knop"),e=document.getElementById("download-pdf-knop"),w=document.getElementById("ontdek-watermerk"),policy=window.opener?.VierOpRijDownloadPolicy;p.addEventListener("click",async()=>{if(policy?.authorize&&!await policy.authorize("print"))return;if(w)w.style.display="none";window.addEventListener("afterprint",()=>{if(w)w.style.display="grid"},{once:true});window.print()});if(policy?.authorize)e.addEventListener("click",async event=>{if(e.dataset.toegestaan==="ja"){delete e.dataset.toegestaan;return}event.preventDefault();event.stopImmediatePropagation();if(!await policy.authorize("pdf"))return;if(w)w.style.display="none";e.dataset.toegestaan="ja";e.click();const herstel=setInterval(()=>{if(!e.disabled){clearInterval(herstel);if(w)w.style.display="grid"}},250)},true)})<\/script>`;
+        const policyScript = `<script>window.addEventListener("load",()=>{const p=document.getElementById("print-knop"),e=document.getElementById("download-pdf-knop"),w=document.getElementById("ontdek-watermerk"),policy=window.parent?.VierOpRijDownloadPolicy;p.addEventListener("click",async()=>{if(policy?.authorize&&!await policy.authorize("print"))return;if(w)w.style.display="none";window.addEventListener("afterprint",()=>{if(w)w.style.display="grid"},{once:true});window.print()});if(policy?.authorize)e.addEventListener("click",async event=>{if(e.dataset.toegestaan==="ja"){delete e.dataset.toegestaan;return}event.preventDefault();event.stopImmediatePropagation();if(!await policy.authorize("pdf"))return;if(w)w.style.display="none";e.dataset.toegestaan="ja";e.click();const herstel=setInterval(()=>{if(!e.disabled){clearInterval(herstel);if(w)w.style.display="grid"}},250)},true)})<\/script>`;
         // Voeg lang="nl" toe voor eventuele automatische woordafbreking door de browser
         return `<html lang="nl"><head><title>4-op-een-Rij Spelbord</title>${printStyles}<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script><script src="/afdruk-voet.js?v=1"><\/script></head><body>${actieKnoppenHTML}${containerHTML}${regelsHTML}${pdfScript}${policyScript}</body></html>`;
     }
@@ -316,9 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bordHTML += '</div>';
     
         const printPagina = genereerPrintbarePagina(bordHTML);
-        const printWindow = window.open('', '_blank');
-        printWindow.document.write(printPagina);
-        printWindow.document.close();
+        window.zisaSpelVoorbeeld(printPagina);
     }
 
     function vulAviNiveaus() {

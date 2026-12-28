@@ -140,6 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('bingoGameState', JSON.stringify(gameState));
             kaartItemsLijst = [...itemsVoorKaart]; 
 
+            window.zisaSpelVoorbeeld(null);
             gekozenSpelTitel.textContent = levelNaam;
             instructiePaneel.classList.add('verborgen');
             actiePaneel.classList.remove('verborgen');
@@ -204,8 +205,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         const downloadBtn = document.getElementById('download-pdf-knop');
                         downloadBtn.disabled = true;
                         downloadBtn.textContent = 'Bezig met genereren...';
-                        if (window.opener?.BingoDownloadPolicy?.authorize) {
-                            const toegestaan = await window.opener.BingoDownloadPolicy.authorize('pdf');
+                        if (window.parent?.BingoDownloadPolicy?.authorize) {
+                            const toegestaan = await window.parent.BingoDownloadPolicy.authorize('pdf');
                             if (!toegestaan) {
                                 downloadBtn.disabled = false;
                                 downloadBtn.textContent = '📄 Download als PDF';
@@ -275,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
             for (let i = 0; i < kaartenset.length; i++) {
                 const kaartItems = kaartenset[i];
                 kaartenHTML += `<div class="bingokaart"><h3>Bingokaart ${i + 1}</h3><div class="bingo-grid">`;
-                kaartItems.forEach(item => { kaartenHTML += `<div class="bingo-vakje">${item}</div>`; });
+                kaartItems.forEach(item => { kaartenHTML += `<div class="bingo-vakje">${String(item).replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</div>`; });
                 kaartenHTML += `</div></div>`;
             }
             
@@ -290,9 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const opgeslagenSpel = JSON.parse(localStorage.getItem('bingoGameState') || '{}');
             if (Array.isArray(opgeslagenSpel.bingokaarten) && opgeslagenSpel.bingokaarten.length && opgeslagenSpel.kaartConfiguratie) {
                 const html = genereerPrintbarePagina(opgeslagenSpel.bingokaarten, opgeslagenSpel.kaartConfiguratie.kaartGrootte);
-                const printWindow = window.open('', '_blank');
-                printWindow.document.write(html);
-                printWindow.document.close();
+                window.zisaSpelVoorbeeld(html);
                 return;
             }
             toonKaartOptiesModal();
@@ -371,9 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('bingo-library-ready-help')?.classList.remove('verborgen');
             const html = genereerPrintbarePagina(kaartenset, kaartGrootte);
             if (html) {
-                const printWindow = window.open('', '_blank');
-                printWindow.document.write(html);
-                printWindow.document.close();
+                window.zisaSpelVoorbeeld(html);
             }
             modalOverlay.classList.add('verborgen');
         });
