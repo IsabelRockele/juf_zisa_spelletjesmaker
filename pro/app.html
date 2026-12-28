@@ -269,113 +269,28 @@
     .suggest-btn:hover .tooltip { display: block; }
 
     /* Modal */
-    .suggest-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-    }
-    .suggest-overlay.open { display: flex; }
-
-    .suggest-modal {
-      background: #fff;
-      border-radius: 16px;
-      padding: 28px 28px 24px;
-      width: min(420px, 90vw);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-      font-family: inherit;
-      position: relative;
-    }
-    .suggest-modal h3 {
-      font-size: 1.15rem;
-      color: #2a2a2a;
-      margin-bottom: 4px;
-    }
-    .suggest-modal .modal-sub {
-      font-size: 0.8rem;
-      color: #888;
-      margin-bottom: 18px;
-    }
-    .suggest-modal label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: bold;
-      color: #555;
-      margin-bottom: 4px;
-    }
-    .suggest-modal input,
-    .suggest-modal textarea {
-      width: 100%;
-      border: 1.5px solid #ddd;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      color: #2a2a2a;
-      margin-bottom: 14px;
-      outline: none;
-      transition: border-color 0.15s;
-      resize: none;
-    }
-    .suggest-modal input:focus,
-    .suggest-modal textarea:focus { border-color: #ffcf56; }
-
-    .suggest-modal .modal-btns {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-    }
-    .suggest-modal .btn-annuleer {
-      background: #f0f0f0;
-      color: #555;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .suggest-modal .btn-annuleer:hover { background: #e0e0e0; }
-    .suggest-modal .btn-verstuur {
-      background: #ffcf56;
-      color: #7a4500;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 18px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .suggest-modal .btn-verstuur:hover { background: #ffd97d; }
-    .suggest-modal .btn-verstuur:disabled { opacity: 0.5; cursor: default; }
-
-    .suggest-modal .modal-feedback {
-      font-size: 0.82rem;
-      text-align: center;
-      margin-top: 10px;
-      min-height: 1.2em;
-    }
-    .suggest-modal .modal-feedback.ok { color: #2d6a2d; }
-    .suggest-modal .modal-feedback.err { color: #a02020; }
-
-    .modal-close {
-      position: absolute;
-      top: 12px; right: 14px;
-      background: none;
-      border: none;
-      font-size: 1.2rem;
-      cursor: pointer;
-      color: #aaa;
-      line-height: 1;
-    }
-    .modal-close:hover { color: #555; }
+    #pro-contact {box-sizing:border-box; width:min(490px,94vw);max-width:94vw;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:22px;margin:auto;padding:0;background:#fffcf6;color:#153f41;font:17px/1.45 Nunito,"Segoe UI",Arial,sans-serif;box-shadow:0 16px 70px #123f4038;text-align:left}
+    #pro-contact::backdrop {background:#12373570}
+    #pro-contact .pc-inhoud {position:relative;padding:28px}
+    #pro-contact .pc-kop {display:flex;align-items:center;gap:12px;padding-right:25px}
+    #pro-contact .pc-kop svg {flex:none}
+    #pro-contact h2 {margin:0;color:inherit;font:700 22px/1.27 Comfortaa,"Segoe UI",sans-serif}
+    #pro-contact p {margin:16px 0;color:inherit;font:inherit}
+    #pro-contact button {cursor:pointer;font:inherit;color:inherit;background:transparent;border:0}
+    #pro-contact .pc-sluit {position:absolute;top:10px;right:10px;width:40px;height:40px;font:26px Arial;border-radius:50%}
+    #pro-contact .pc-sluit:hover {background:#f4ead5}
+    #pro-contact .pc-mail {display:flex;align-items:center;justify-content:center;gap:10px;background:#165952;color:white;text-decoration:none;font-weight:bold;border-radius:14px;padding:13px 10px}
+    #pro-contact .pc-mail:hover {background:#10433e}
+    #pro-contact .pc-klein,#pro-contact .pc-tip {font-size:15px;line-height:1.45;color:#435e5b;margin:10px 0 18px}
+    #pro-contact .pc-web {background:#e2f1e9;border-radius:15px;padding:16px 18px}
+    #pro-contact .pc-rij {display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:6px}
+    #pro-contact #pc-adres {user-select:all;overflow-wrap:anywhere}
+    #pro-contact .pc-kopie {background:white;font-weight:700;font-size:15px;padding:10px 14px;border:1px solid #9abfb3;border-radius:11px}
+    #pro-contact .pc-kopie:hover {background:#fff5d5}
+    #pro-contact [role=status]:not(:empty) {margin-top:7px;font-size:15px}
+    #pro-contact .pc-tip {margin:18px 0 0;padding-left:13px;border-left:4px solid #f1c967}
+    #pro-contact :focus-visible {outline:3px solid #277f79;outline-offset:3px}
+    @media(max-width:480px){#pro-contact .pc-inhoud{padding:21px}#pro-contact h2{font-size:19px}#pro-contact .pc-kopie{width:100%}#pro-contact .pc-kop{gap:9px}#pro-contact .pc-web{padding:14px}}
 
     /* ═══════════════════════════
        HOOFDINHOUD
@@ -706,37 +621,32 @@
     <button id="logout" class="btn-logout">↩ Uitloggen</button>
     <a href="../pro/handleiding-zisa-tools-pro.pdf?v=1" class="help-btn" download>❓ Handleiding PRO</a>
     <a href="./privacy.html" class="help-btn" target="_blank">🔒 Privacyverklaring</a>
-    <button class="suggest-btn" onclick="document.getElementById('suggestOverlay').classList.add('open')">
-    <span class="tooltip">Idee voor een nieuwe tool?</span>
-💡 Foutje of idee melden <span style="background:#fff4;border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;margin-left:2px;">?</span>
-    </button>
+    <button class="suggest-btn" id="pro-contact-open" type="button" aria-haspopup="dialog" aria-controls="pro-contact">💡 Foutje of idee melden</button>
   </div>
 </nav>
 
-<!-- ═══ SUGGESTIE MODAL ═══ -->
-<div class="suggest-overlay" id="suggestOverlay">
-  <div class="suggest-modal">
-    <button class="modal-close" aria-label="Sluiten" onclick="sluitModal()">✕</button>
-    <h3>💡 Foutje of idee melden</h3>
-    <p class="modal-sub">Werkt er iets niet of heb je een idee? Laat het gerust weten.</p>
-
-    <label for="sug-naam">Jouw naam (optioneel)</label>
-    <input type="text" id="sug-naam" placeholder="bv. Juf An"/>
-
-    <label for="sug-bericht">Jouw bericht *</label>
-    <textarea id="sug-bericht" rows="4" placeholder="Beschrijf wat er fout loopt of wat je graag zou zien…"></textarea>
-
-    <p style="font-size:0.72rem;color:#999;margin-bottom:12px;">🔒 Je naam en suggestie worden enkel gebruikt om jouw vraag te beantwoorden en niet gedeeld met derden.</p>
-    <p class="contactmail">Contact via e-mail · <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a></p>
-    <div class="modal-btns">
-      <button class="btn-annuleer" onclick="sluitModal()">Annuleer</button>
-      <button class="btn-verstuur" id="sug-verstuur" onclick="verstuurSuggestie()">✉ Verstuur</button>
+<dialog id="pro-contact" aria-labelledby="contact-titel" aria-describedby="contact-uitleg">
+  <div class="pc-inhoud">
+    <button class="pc-sluit" type="button" aria-label="Sluiten" autofocus>×</button>
+    <div class="pc-kop">
+      <svg width="37" height="40" viewBox="0 0 40 44" fill="none" stroke="#154e48" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path fill="#ffe29a" d="M14 33C14 26 7 26 7 17a13 13 0 0 1 26 0c0 9-7 9-7 16Z"/><path d="M15 37h10m-7 4h4m-2-9V21m-4-4 4 4 4-4M2 9l2 1m32 0 2-1M2 24l2-1m32 0 2 1"/></svg>
+      <h2 id="contact-titel">Foutje of idee melden</h2>
     </div>
-    <div class="modal-feedback" id="sug-feedback"></div>
+    <p id="contact-uitleg">Iets gezien dat niet klopt? Of heb je een idee voor een tool? Mail me gerust.</p>
+    <a class="pc-mail" href="mailto:zebrapost@jufzisa.be?subject=Zisa%20Tools%20PRO%20%E2%80%93%20Foutje%20of%20idee">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+      Open mijn mailapp
+    </a>
+    <p class="pc-klein">Het adres en het onderwerp staan al klaar. Je schrijft en verstuurt de mail zelf.</p>
+    <div class="pc-web">
+      <strong>Gebruik je webmail?</strong>
+      <div class="pc-rij"><span id="pc-adres" tabindex="0">zebrapost@jufzisa.be</span>
+      <button class="pc-kopie" type="button">Kopieer adres</button></div>
+      <div role="status" aria-live="polite"></div>
+    </div>
+    <p class="pc-tip">Vermeld de naam van de tool. Laat namen, foto’s en andere gegevens van leerlingen weg, ook op schermafbeeldingen.</p>
   </div>
-</div>
-
-</nav>
+</dialog>
 
 <!-- ═══ HOOFDINHOUD ═══ -->
 <main class="main" id="content">
@@ -1361,63 +1271,42 @@ window.startProTeller = function(){
 </script>
 
 <script>
-  function sluitModal() {
-    document.getElementById('suggestOverlay').classList.remove('open');
-    document.getElementById('sug-naam').value = '';
-    document.getElementById('sug-bericht').value = '';
-    document.getElementById('sug-feedback').textContent = '';
-    document.getElementById('sug-feedback').className = 'modal-feedback';
-    document.getElementById('sug-verstuur').disabled = false;
-  }
-
-  document.getElementById('suggestOverlay').addEventListener('click', function(e) {
-    if (e.target === this) sluitModal();
-  });
+  (() => {
+    const dialoog = document.getElementById('pro-contact');
+    const open = document.getElementById('pro-contact-open');
+    const adres = dialoog.querySelector('#pc-adres');
+    const status = dialoog.querySelector('[role=status]');
+    open.addEventListener('click', () => {
+      status.textContent = '';
+      dialoog.showModal();
+    });
+    dialoog.querySelector('.pc-sluit').addEventListener('click', () => dialoog.close());
+    dialoog.addEventListener('click', e => {
+      if (e.target === dialoog) dialoog.close();
+    });
+    dialoog.addEventListener('close', () => {
+      (open.closest('details:not([open])')?.querySelector('summary') || open).focus();
+    });
+    dialoog.querySelector('.pc-kopie').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(adres.textContent.trim());
+        status.textContent = 'Adres gekopieerd.';
+      } catch {
+        if (!dialoog.open) return;
+        adres.focus();
+        const bereik = document.createRange();
+        bereik.selectNodeContents(adres);
+        const selectie = window.getSelection();
+        selectie.removeAllRanges();
+        selectie.addRange(bereik);
+        status.textContent = 'Kopieer het geselecteerde adres met je toestel.';
+      }
+    });
+  })();
   document.getElementById('updatesOverlay').addEventListener('click', function(e) {
     if (e.target === this) this.classList.remove('open');
   });
 
-  async function verstuurSuggestie() {
-    const naam = document.getElementById('sug-naam').value.trim();
-    const bericht = document.getElementById('sug-bericht').value.trim();
-    const feedback = document.getElementById('sug-feedback');
-    const btn = document.getElementById('sug-verstuur');
-
-    if (!bericht) {
-      feedback.textContent = 'Vul je suggestie in voor je verstuurt.';
-      feedback.className = 'modal-feedback err';
-      return;
-    }
-
-    btn.disabled = true;
-    feedback.textContent = 'Versturen…';
-    feedback.className = 'modal-feedback';
-
-    try {
-      const res = await fetch('https://formspree.io/f/xpqopoqy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          naam: naam || '(anoniem)',
-          bericht: bericht
-        })
-      });
-
-      if (res.ok) {
-        feedback.textContent = '✅ Bedankt! Jouw suggestie is verstuurd.';
-        feedback.className = 'modal-feedback ok';
-        document.getElementById('sug-naam').value = '';
-        document.getElementById('sug-bericht').value = '';
-        setTimeout(sluitModal, 2500);
-      } else {
-        throw new Error('Fout bij versturen');
-      }
-    } catch {
-      feedback.textContent = '❌ Er ging iets mis. Probeer later opnieuw.';
-      feedback.className = 'modal-feedback err';
-      btn.disabled = false;
-    }
-  }
 </script>
 
 <script type="module">
