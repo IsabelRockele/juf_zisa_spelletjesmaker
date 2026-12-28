@@ -349,7 +349,16 @@
    .main:not(:has(.section-panel.active)) > .zisa-plank {width:min(92%,1020px,115vh);margin-top:5vh}
  }
 </style>
-<script defer src="startintro.js"></script><script defer src="startmenu.js?v=terug1"></script>
+<script>
+  // Wacht alleen bij terugkeer met het startbord tot de categorie is gekozen.
+  if (location.hash || history.state?.zisaTerug || document.referrer.startsWith(location.origin+'/')) {
+    const wachtOpCategorie = document.createElement('style');
+    wachtOpCategorie.textContent = ':is(.pro-start-welcome,.zisa-plank,.zisa-intro){display:none!important}.main .section-panel{visibility:hidden!important}';
+    document.head.append(wachtOpCategorie);
+    document.addEventListener('DOMContentLoaded', () => wachtOpCategorie.remove(), {once:true});
+  }
+</script>
+<script defer src="startintro.js"></script><script defer src="startmenu.js?v=terug2"></script>
 <link rel="stylesheet" href="startinfo.css?v=1">
 <script defer src="/zisa-venster.js?v=1"></script></head>
 <body>

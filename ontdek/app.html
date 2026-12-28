@@ -634,7 +634,16 @@
 <style>a.img-link.live-board-tool:before{content:'↗ Opent apart';position:absolute;z-index:3;left:8px;top:8px;padding:4px 7px;border-radius:999px;background:#173f73;color:#fff;font-size:.58rem;font-weight:900;box-shadow:0 3px 9px rgba(23,63,115,.2)}</style>
 <style>.nav-btn.active.cat-wereld{background:#168a78}.tool-image-stage.stage-wereld{background:#edf8f6;border-color:#168a78}</style>
 <link rel="stylesheet" href="../startstijl.css?v=vorm1">
-<script defer src="../startintro.js"></script><script defer src="../startmenu.js?v=terug1"></script>
+<script>
+  // Wacht alleen bij terugkeer met het startbord tot de categorie is gekozen.
+  if (location.hash || history.state?.zisaTerug || document.referrer.startsWith(location.origin+'/')) {
+    const wachtOpCategorie = document.createElement('style');
+    wachtOpCategorie.textContent = ':is(.pro-start-welcome,.zisa-plank,.zisa-intro){display:none!important}.main .section-panel{visibility:hidden!important}';
+    document.head.append(wachtOpCategorie);
+    document.addEventListener('DOMContentLoaded', () => wachtOpCategorie.remove(), {once:true});
+  }
+</script>
+<script defer src="../startintro.js"></script><script defer src="../startmenu.js?v=terug2"></script>
 <link rel="stylesheet" href="../startinfo.css?v=1">
 <script defer src="/zisa-venster.js?v=1"></script></head>
 <body>

@@ -551,7 +551,16 @@
 <style>.zisa-lezen-card{background:linear-gradient(145deg,#dff6ff,#fff5cb)!important;border:2px solid #47b7e8!important}.zisa-lezen-card .tool-image-stage{background:#fff!important}.zisa-lezen-card .img-label{color:#e91662;font-size:1rem!important}.zisa-lezen-card:after{content:'📚 LEES • DENK • SPEEL';color:#1768ac;font-size:.62rem;font-weight:900;text-align:center;margin-top:5px}</style>
 <style>.nav-btn.active.cat-wereld{background:#168a78}.tool-image-stage.stage-wereld{background:#edf8f6;border-color:#168a78}</style>
 <link rel="stylesheet" href="../startstijl.css?v=vorm1">
-<script defer src="../startintro.js"></script><script defer src="../startmenu.js?v=terug1"></script>
+<script>
+  // Wacht alleen bij terugkeer met het startbord tot de categorie is gekozen.
+  if (location.hash || history.state?.zisaTerug || document.referrer.startsWith(location.origin+'/')) {
+    const wachtOpCategorie = document.createElement('style');
+    wachtOpCategorie.textContent = ':is(.pro-start-welcome,.zisa-plank,.zisa-intro){display:none!important}.main .section-panel{visibility:hidden!important}';
+    document.head.append(wachtOpCategorie);
+    document.addEventListener('DOMContentLoaded', () => wachtOpCategorie.remove(), {once:true});
+  }
+</script>
+<script defer src="../startintro.js"></script><script defer src="../startmenu.js?v=terug2"></script>
 <script defer src="./installeren.js"></script>
 <style>
 .boven-account #pro-installeren {
@@ -1257,7 +1266,7 @@ window.startProTeller = function(){
       statusEl.className = 'status good';
       statusEl.textContent = 'Voorbeeldmodus — geen echte PRO-gegevens geladen';
       contentEl.style.display = 'flex';
-      window.showProOverview?.();
+      if(!proUserNavigated)window.showProOverview?.();
     }
     else if (!u) { location.href = '../pro/'; }
     else { userPill.textContent = u.email ?? u.uid; }

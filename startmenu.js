@@ -322,7 +322,7 @@
     main.addEventListener('click',onthoudKlik,true);
     main.addEventListener('auxclick',onthoudKlik,true);
 
-    window.addEventListener('pageshow',event=>{
+    function herstelCategorie(event) {
       let bewaard;
       try {
         bewaard=sessionStorage.getItem(terugKey);
@@ -341,8 +341,18 @@
         knop=knopVoor(categorieVan(bron) || bewaard);
       }
       if (!knop) return;
+      // Behoud het bestaande moment van de toestemmingscontrole bij Klasmanagement.
+      if (knop.dataset.target==='klasmanagement' && event.type==='DOMContentLoaded') {
+        window.addEventListener('pageshow',()=>{search.value='';knop.click()},{once:true});
+        return;
+      }
       if (search.value) search.value='';
       knop.click();
+    }
+    // Alle menuknoppen zijn nu gekoppeld. Wacht niet op prenten en audio.
+    document.addEventListener('DOMContentLoaded',herstelCategorie,{once:true});
+    window.addEventListener('pageshow',event=>{
+      if (event.persisted) herstelCategorie(event);
     });
 
 
