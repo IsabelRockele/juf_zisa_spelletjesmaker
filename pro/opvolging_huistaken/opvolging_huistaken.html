@@ -66,6 +66,7 @@
 @media(max-width:520px){.leerling-item{align-items:flex-start;flex-direction:column}.wisActies>*{flex:1}}
 @media print{#wisVenster,.wisKnop{display:none!important}}
 </style>
+<style>#hwBewaren{padding:16px 20px;background:#edf6ff;border:1px solid #c9dff5;color:#1c3e60;border-radius:16px;line-height:1.55}#hwBewaren[hidden]{display:none}#hwBewaren p{margin:4px 0 0}#hwBewaren div+div{border-top:1px solid #c9dff5;margin-top:12px;padding-top:12px}</style>
 </head>
 <body>
 <script>window.hwReady = new Promise(resolve => { window.onProReady = resolve; });</script>
@@ -143,6 +144,7 @@
 
      <section class="view is-active" id="view-dashboard">
   <div class="dashboard-stack">
+    <aside id="hwBewaren" aria-label="Bewaartermijnen" hidden></aside>
     <article class="card dashboard-hero dashboard-hero-simple">
       <div class="dashboard-hero-left">
         <div class="card-topline">Startscherm</div>
@@ -621,7 +623,8 @@
       <p>Zisa Tools PRO bewaart je klaslijst, start- en einddatums, dagelijkse registraties en opmerkingen online via Google Firebase. Die gegevens zijn gekoppeld aan je PRO-account. Andere leerkrachten hebben er via hun eigen account geen toegang toe.</p>
 
       <h4>Wanneer verdwijnen de gegevens?</h4>
-      <p>Je kunt twee schooljaren bewaren. De gegevens verdwijnen niet vanzelf bij de start van een nieuw schooljaar of zodra je abonnement afloopt.</p>
+      <p>Je kunt twee schooljaren bewaren. Vanaf 1 september herinnert het dashboard je aan eerdere schooljaren waarin nog leerlinggegevens staan. Controleer volgens de afspraken van je school wat je nog nodig hebt.</p>
+      <p>Je abonnement stopt op de einddatum. Je verlengt zelf door te betalen. Gebruik daarvoor hetzelfde account. De eerste 60 dagen na afloop blijven je gegevens bij de abonnementscontrole bewaard. Die periode geeft geen extra toegang. Na 60 dagen telt de controle de situatie mee voor beoordeling. Er wordt niets automatisch gewist.</p>
       <p><strong>Uitschrijven</strong> geeft een leerling een einddatum. De naam, registraties en opmerkingen blijven bewaard.</p>
       <p>Met <strong>Wissen</strong> verwijder je de leerling en alle bijbehorende registraties en opmerkingen uit het gekozen schooljaar. Je kunt ook de hele klas voor dat jaar wissen. Controleer elk schooljaar apart. Wissen is definitief.</p>
       <p>Vermeldingen in opmerkingen bij andere leerlingen blijven staan. Ook gedownloade pdf’s blijven op je toestel. Bewaar en verwijder ze volgens de afspraken van je school.</p>
@@ -654,6 +657,6 @@
 
 <script src="../device-id.js"></script>
 <script type="module" src="../guard.js"></script>
-<script type="module" src="js/opvolging_huistaken-app.js?v=pro-wissen-20261228"></script>
+<script type="module" src="js/opvolging_huistaken-app.js?v=pro-bewaren-20261228"></script>
 </body>
 </html>

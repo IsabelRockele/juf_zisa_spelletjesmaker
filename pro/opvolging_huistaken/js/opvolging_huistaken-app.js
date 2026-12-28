@@ -326,6 +326,7 @@ async function start({user, expiresAt}) {
     setupPage();
     state.firebaseHydrating = false;
     state.firebaseReady = true;
+    renderDashboard();
     work.hidden = work.inert = false;
     notice("Huistaken geladen");
   } catch {
@@ -394,7 +395,44 @@ function getVolgendSchooljaar(huidig) {
   return `${startJaar + 1}-${startJaar + 2}`;
 }
 
+function bewaarmelding(jaren, vervalt, nu = Date.now()) {
+  const parts = new Intl.DateTimeFormat("nl-BE",{timeZone:"Europe/Brussels",year:"numeric",month:"numeric"}).formatToParts(nu);
+  const start = Number(parts.find(p=>p.type==="year").value) - Number(Number(parts.find(p=>p.type==="month").value)<9);
+  const oudeJaren = Object.keys(jaren).filter(id=>{
+    const jaar = jaren[id];
+    return /^\d{4}-\d{4}$/.test(id) && Number(id.slice(5))===Number(id.slice(0,4))+1 &&
+      Number(id.slice(0,4))<start && (jaar?.leerlingen?.length || Object.keys(jaar?.entries || {}).length);
+  }).sort();
+  const berichten = [];
+  if (oudeJaren.length) {
+    berichten.push(["Heb je de gegevens van "+oudeJaren.join(" en ")+" nog nodig?",
+      "Controleer dit volgens de afspraken van je school. Zijn de gegevens niet meer nodig? Kies het juiste schooljaar en ga naar Klaslijst. Daar kun je één leerling of alle leerlinggegevens van dat jaar wissen."]);
+  }
+  if (Number.isFinite(vervalt) && vervalt > nu && vervalt - nu <= 30*86400000) {
+    const datum = new Intl.DateTimeFormat("nl-BE",{timeZone:"Europe/Brussels",dateStyle:"long"}).format(vervalt);
+    berichten.push(["Je PRO-abonnement loopt af op "+datum+".",
+      "Je verlengt zelf door te betalen. Gebruik hetzelfde account. Na de einddatum kun je Huistaken pas weer openen als je verlenging verwerkt is. De controle wist niets."]);
+  }
+  return berichten;
+}
+
+function toonBewaarmelding(container, berichten) {
+  if(!container) return;
+  container.replaceChildren();
+  container.hidden = !berichten.length;
+  for(const [titel,tekst] of berichten){
+    const blok = document.createElement("div");
+    const kop = document.createElement("strong");
+    kop.textContent = titel;
+    const uitleg = document.createElement("p");
+    uitleg.textContent = tekst;
+    blok.append(kop,uitleg);
+    container.append(blok);
+  }
+}
+
 function renderDashboard() {
+  if (state.firebaseReady) toonBewaarmelding(document.getElementById("hwBewaren"), bewaarmelding(state.schoolYearData, deadline));
   const schooljaarEl = document.getElementById("dashboardSchooljaar");
   const actieveEl = document.getElementById("dashboardActieveLeerlingen");
   const totaalEl = document.getElementById("dashboardTotaalLeerlingen");
