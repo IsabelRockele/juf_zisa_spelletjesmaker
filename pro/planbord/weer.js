@@ -1,5 +1,5 @@
 // === WEER ===
-// Weer-vak met actuele temperatuur via Open-Meteo API (gratis, geen key nodig)
+// Weer-vak met actuele temperatuur via WeatherAPI.com via de PRO-Worker
 // Locatie is instelbaar per vak via een ⚙ knop.
 
 // Standaard locatie: Bornem (Belgium)
@@ -10,7 +10,7 @@ const WEER_STANDAARD_LOCATIE = {
 };
 
 // Cache per locatie zodat we niet bij elke render opnieuw fetchen
-// Sleutel = "lat,lon" (afgerond op 2 decimalen), waarde = { temperatuur, weercode, opgehaald }
+// Sleutel = "lat,lon", waarde = { temperatuur, weercode, opgehaald }
 const _weerCachePerLocatie = new Map();
 const CACHE_GELDIGHEID_MS = 10 * 60 * 1000; // 10 minuten
 
@@ -23,8 +23,10 @@ function _maakWeerVakHTML() {
         <div class="weer-icoon-groot">⏳</div>
         <div class="weer-temperatuur">--°</div>
       </div>
-      <div class="weer-omschrijving">aan het laden...</div>
+      <div class="weer-omschrijving" aria-live="polite">aan het laden...</div>
+      <button type="button" class="weer-herstel" hidden style="background:white;color:#18538c;border:1px solid currentColor;border-radius:12px;padding:3px 8px;cursor:pointer;font:600 14px sans-serif">Opnieuw proberen</button>
       <div class="weer-locatie-label"></div>
+      <small style="font-size:clamp(10px,3.8cqw,16px);line-height:1.15;opacity:.85;flex:none">WeatherAPI.com</small>
     </div>
     <button class="weer-instellen" type="button" title="Locatie aanpassen">⚙</button>
   `;
@@ -39,6 +41,8 @@ function _initWeer(vak) {
     vak.dataset.weerNaam = WEER_STANDAARD_LOCATIE.naam;
   }
 
+  const herstel=vak.querySelector('.weer-herstel');
+  herstel.addEventListener('click',e=>{ e.stopPropagation(); _haalWeerOp(vak,true); });
   // Klik op weer-inhoud → vernieuwen
   const weerInhoud = vak.querySelector('.weer-inhoud');
   if (weerInhoud) {
@@ -62,7 +66,8 @@ function _initWeer(vak) {
   }
 
   _toonLocatieLabel(vak);
-  _haalWeerOp(vak, false);
+  // Eerst de opgeslagen gemeente laten herstellen.
+  queueMicrotask(() => { if (vak.isConnected) _haalWeerOp(vak, false); });
 }
 
 // === LOCATIE-LABEL TONEN ===
@@ -78,12 +83,14 @@ async function _vraagWeerLocatie(vak) {
   const huidigeNaam = vak.dataset.weerNaam || '';
   const ingave = prompt(
     'Geef een stad of dorp in (België, Nederland of elders):',
-    huidigeNaam
+    huidigeNaam.split(',')[0]
   );
   if (ingave === null) return; // geannuleerd
   const opgeschoond = ingave.trim();
   if (!opgeschoond) return;
 
+  const actie={};
+  _weerZoekactie.set(vak,actie);
   // Toon laad-status
   const icoon = vak.querySelector('.weer-icoon-groot');
   const temp = vak.querySelector('.weer-temperatuur');
@@ -94,8 +101,9 @@ async function _vraagWeerLocatie(vak) {
 
   try {
     const locatie = await _zoekLocatie(opgeschoond);
+    if (_weerZoekactie.get(vak)!==actie) return;
     if (!locatie) {
-      alert(`Geen locatie gevonden voor "${opgeschoond}".\nProbeer een ander dorp of stad.`);
+      if (locatie===null) alert(`Geen locatie gevonden voor "${opgeschoond}".\nProbeer een ander dorp of stad.`);
       _haalWeerOp(vak, false); // herstel vorige weergave
       return;
     }
@@ -105,138 +113,90 @@ async function _vraagWeerLocatie(vak) {
     _toonLocatieLabel(vak);
     _haalWeerOp(vak, true);
   } catch (err) {
-    console.warn('Kon locatie niet opzoeken:', err);
-    alert('Kon de locatie niet opzoeken. Controleer je internetverbinding.');
+    if (_weerZoekactie.get(vak)!==actie) return;
+    alert('Opzoeken lukt nu niet. Je vorige gemeente blijft staan.');
     _haalWeerOp(vak, false);
   }
 }
 
-// === LOCATIE ZOEKEN VIA OPEN-METEO GEOCODING ===
-async function _zoekLocatie(zoekterm) {
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(zoekterm)}&count=1&language=nl&format=json`;
-  const respons = await fetch(url);
-  if (!respons.ok) throw new Error('Geocoding netwerkfout');
-  const data = await respons.json();
-  if (!data.results || data.results.length === 0) return null;
-  const r = data.results[0];
-  // Maak een mooie naam: "Lier" of "Lier, België"
-  let naam = r.name;
-  if (r.country && r.country !== 'België' && r.country !== 'Belgium') {
-    naam += `, ${r.country}`;
+// PRO • WeatherAPI.com. Alleen het bovenliggende PRO-venster kent Firebase.
+const _weerLopend = new Map();
+const _weerZoekactie = new WeakMap();
+async function _zoekLocatie(town) {
+  const {towns}=await window.parent.proPlanbordWeer({town});
+  if (!towns.length) return null;
+  let r=towns[0];
+  if (towns.length>1) {
+    const opties=towns.map((t,i)=>(i+1)+'. '+[t.naam,t.regio,t.land].filter(Boolean).join(', '));
+    const keuze=prompt('Welke plaats bedoel je? Typ het nummer.\n'+opties.join('\n'),'1');
+    if (!keuze) return false;
+    r=towns[Number(keuze)-1];
+    if (!r) return false;
   }
-  return { latitude: r.latitude, longitude: r.longitude, naam };
+  const naam=r.naam+(!r.land||['België','Belgium'].includes(r.land)?'':', '+r.land);
+  return {...r,naam};
 }
 
-// === WEER OPHALEN ===
-async function _haalWeerOp(vak, forceer) {
-  const lat = parseFloat(vak.dataset.weerLat);
-  const lon = parseFloat(vak.dataset.weerLon);
-  if (isNaN(lat) || isNaN(lon)) return;
-
-  // Cache-sleutel per locatie
-  const cacheSleutel = `${lat.toFixed(2)},${lon.toFixed(2)}`;
-  const nu = Date.now();
-  const gecachet = _weerCachePerLocatie.get(cacheSleutel);
-
-  if (!forceer && gecachet && (nu - gecachet.opgehaald < CACHE_GELDIGHEID_MS)) {
-    _renderWeer(vak, gecachet);
+async function _haalWeerOp(vak, forceer=false) {
+  const lat=Number(vak.dataset.weerLat),lon=Number(vak.dataset.weerLon);
+  const key=lat+','+lon;
+  const klopt=()=>Number(vak.dataset.weerLat)===lat && Number(vak.dataset.weerLon)===lon;
+  const vorig=_weerCachePerLocatie.get(key);
+  if (vorig && Date.now()-vorig.opgehaald < (forceer?30000:CACHE_GELDIGHEID_MS)) {
+    _renderWeer(vak,vorig);
     return;
   }
-
-  // Toon laad-status
-  const icoon = vak.querySelector('.weer-icoon-groot');
-  const omschr = vak.querySelector('.weer-omschrijving');
-  if (icoon) icoon.textContent = '⏳';
-  if (omschr) omschr.textContent = 'aan het laden...';
-
+  const toon=(icoon,tekst)=>{
+    vak.querySelector('.weer-herstel').hidden=icoon==='⏳'; vak.querySelector('.weer-icoon-groot').textContent=icoon;
+    vak.querySelector('.weer-omschrijving').textContent=tekst;
+    vak.querySelector('.weer-temperatuur').textContent='--°';
+  };
+  toon('⏳','weer ophalen…');
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`;
-    const respons = await fetch(url);
-    if (!respons.ok) throw new Error('Netwerkfout: ' + respons.status);
-    const data = await respons.json();
-    if (!data.current) throw new Error('Onverwachte respons');
-
-    const weergegevens = {
-      temperatuur: Math.round(data.current.temperature_2m),
-      weercode: data.current.weather_code,
-      opgehaald: nu,
-    };
-    _weerCachePerLocatie.set(cacheSleutel, weergegevens);
-    _renderWeer(vak, weergegevens);
-
-    // Update andere weer-vakken die DEZELFDE locatie tonen
-    document.querySelectorAll('.vak[data-vaktype="weer"]').forEach((ander) => {
-      if (ander === vak) return;
-      const aLat = parseFloat(ander.dataset.weerLat);
-      const aLon = parseFloat(ander.dataset.weerLon);
-      if (!isNaN(aLat) && !isNaN(aLon)) {
-        const aSleutel = `${aLat.toFixed(2)},${aLon.toFixed(2)}`;
-        if (aSleutel === cacheSleutel) _renderWeer(ander, weergegevens);
-      }
-    });
-  } catch (err) {
-    console.warn('Kon weer niet ophalen:', err);
-    if (icoon) icoon.textContent = '❓';
-    if (omschr) omschr.textContent = 'weer niet bekend';
-    const temp = vak.querySelector('.weer-temperatuur');
-    if (temp) temp.textContent = '--°';
+    if (!_weerLopend.has(key)) {
+      const job=window.parent.proPlanbordWeer({lat,lon}).then(data=>{
+        const result={...data,opgehaald:Date.now()};
+        _weerCachePerLocatie.set(key,result);
+        return result;
+      }).finally(()=>_weerLopend.delete(key));
+      _weerLopend.set(key,job);
+    }
+    const result=await _weerLopend.get(key);
+    if (klopt()) _renderWeer(vak,result);
+  } catch {
+    if (klopt()) toon('🌡️','');
   }
 }
 
-// === RENDER WEER ===
-function _renderWeer(vak, data) {
-  const icoon = vak.querySelector('.weer-icoon-groot');
-  const temp = vak.querySelector('.weer-temperatuur');
-  const omschr = vak.querySelector('.weer-omschrijving');
-
-  const beschrijving = _weercodeNaarTekst(data.weercode);
-  const emoji = _weercodeNaarEmoji(data.weercode);
-
-  if (icoon) icoon.textContent = emoji;
-  if (temp) temp.textContent = data.temperatuur + '°';
-  if (omschr) omschr.textContent = beschrijving;
+const _weerTypes=[
+  [[1000],'☀️','helder'],[[1003],'⛅','half bewolkt'],[[1006,1009],'☁️','bewolkt'],
+  [[1012,1030],'🌫️','nevel'],[[1015,1018,1045,1048],'🌫️','stof in de lucht'],
+  [[1021,1024,1027],'🌬️','stof- of zandstorm'],[[1033,1036],'🌫️','rook'],[[1039,1042],'🌫️','smog'],
+  [[1063],'🌦️','kans op regen'],[[1066],'🌨️','kans op sneeuw'],[[1069],'🌨️','kans op natte sneeuw'],
+  [[1072],'🌧️','kans op ijzel'],[[1087],'⛈️','kans op onweer'],[[1114],'🌨️','stuifsneeuw'],
+  [[1117],'🌨️','sneeuwstorm'],[[1135],'🌫️','mist'],[[1147],'🌫️','aanvriezende mist'],
+  [[1150,1153],'🌦️','motregen'],[[1168,1171,1198,1201],'🌧️','ijzelregen'],
+  [[1180,1183],'🌧️','lichte regen'],[[1186,1189],'🌧️','regen'],[[1192,1195],'🌧️','zware regen'],
+  [[1204,1207,1249,1252],'🌨️','natte sneeuw'],[[1210,1213],'❄️','lichte sneeuw'],
+  [[1216,1219],'❄️','sneeuw'],[[1222,1225],'❄️','zware sneeuw'],[[1237,1261,1264],'🌨️','ijskorrels'],
+  [[1240,1243],'🌦️','regenbuien'],[[1246],'🌧️','stortregen'],[[1255,1258],'🌨️','sneeuwbuien'],
+  [[1273,1276],'⛈️','onweer met regen'],[[1279,1282],'⛈️','onweer met sneeuw']
+];
+function _renderWeer(vak,data) {
+  vak.querySelector('.weer-herstel').hidden=true; const [,icoon,tekst]=_weerTypes.find(([codes])=>codes.includes(data.weercode))||[[],'🌡️',''];
+  vak.querySelector('.weer-icoon-groot').textContent=icoon;
+  vak.querySelector('.weer-temperatuur').textContent=data.temperatuur+'°';
+  vak.querySelector('.weer-omschrijving').textContent=tekst;
 }
-
-// === WEERCODE MAPPING (WMO codes van Open-Meteo) ===
-function _weercodeNaarEmoji(code) {
-  if (code === 0) return '☀️';
-  if (code === 1) return '🌤️';
-  if (code === 2) return '⛅';
-  if (code === 3) return '☁️';
-  if (code >= 45 && code <= 48) return '🌫️';
-  if (code >= 51 && code <= 57) return '🌦️';
-  if (code >= 61 && code <= 67) return '🌧️';
-  if (code >= 71 && code <= 77) return '❄️';
-  if (code >= 80 && code <= 82) return '🌧️';
-  if (code >= 85 && code <= 86) return '🌨️';
-  if (code >= 95) return '⛈️';
-  return '🌤️';
-}
-
-function _weercodeNaarTekst(code) {
-  if (code === 0) return 'helder';
-  if (code === 1) return 'overwegend zonnig';
-  if (code === 2) return 'half bewolkt';
-  if (code === 3) return 'bewolkt';
-  if (code >= 45 && code <= 48) return 'mistig';
-  if (code === 51) return 'lichte motregen';
-  if (code === 53) return 'motregen';
-  if (code === 55) return 'dichte motregen';
-  if (code === 56 || code === 57) return 'ijzel';
-  if (code === 61) return 'lichte regen';
-  if (code === 63) return 'regen';
-  if (code === 65) return 'zware regen';
-  if (code === 66 || code === 67) return 'ijzelregen';
-  if (code === 71) return 'lichte sneeuw';
-  if (code === 73) return 'sneeuw';
-  if (code === 75) return 'zware sneeuw';
-  if (code === 77) return 'sneeuwkorrels';
-  if (code === 80) return 'lichte regenbuien';
-  if (code === 81) return 'regenbuien';
-  if (code === 82) return 'zware regenbuien';
-  if (code === 85) return 'lichte sneeuwbuien';
-  if (code === 86) return 'sneeuwbuien';
-  if (code === 95) return 'onweer';
-  if (code === 96 || code === 99) return 'onweer met hagel';
-  return 'onbekend';
-}
+// Bij slepen vangt Planbord de klik op het buitenste vak op.
+let _weerStart;
+window.addEventListener('pointerdown', e=>{
+  const inhoud=e.target.closest?.('.weer-inhoud');
+  _weerStart=inhoud&&!e.target.closest('button')?{vak:inhoud.closest('.vak'),x:e.clientX,y:e.clientY}:null;
+},true);
+window.addEventListener('click', e=>{
+  const start=_weerStart;
+  _weerStart=null;
+  if(start && e.target===start.vak && Math.hypot(e.clientX-start.x,e.clientY-start.y)<5)
+    _haalWeerOp(start.vak,true);
+},true);

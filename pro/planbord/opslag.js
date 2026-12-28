@@ -96,8 +96,8 @@ function exporteerBord() {
           kleur,
           titel,
           titelNiveau,
-          weerLat: parseFloat(el.dataset.weerLat) || null,
-          weerLon: parseFloat(el.dataset.weerLon) || null,
+          weerLat: Number.isFinite(parseFloat(el.dataset.weerLat)) ? parseFloat(el.dataset.weerLat) : null,
+          weerLon: Number.isFinite(parseFloat(el.dataset.weerLon)) ? parseFloat(el.dataset.weerLon) : null,
           weerNaam: el.dataset.weerNaam || '',
         });
       } else if (vaktype === 'werkstijl') {
@@ -255,7 +255,7 @@ function importeerBord(data) {
           vak.dataset.weerLon = el.weerLon;
           vak.dataset.weerNaam = el.weerNaam || '';
           if (typeof _toonLocatieLabel === 'function') _toonLocatieLabel(vak);
-          if (typeof _haalWeerOp === 'function') _haalWeerOp(vak, true);
+          if (typeof _haalWeerOp === 'function') _haalWeerOp(vak, false);
         }
       } else if (el.vaktype === 'werkstijl') {
         const t = vak.querySelector('.vak-titel');
