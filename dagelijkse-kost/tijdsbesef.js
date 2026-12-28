@@ -56,7 +56,7 @@ const Tijdsbesef = (() => {
     return {type:'tijdsbesef',variant,vragen};
   }
   function canvas(inst,v,antwoord=false) {
-    const c=document.createElement('canvas'); c.width=800; c.height=inst.variant==='cirkel'?795:inst.variant==='verhalen'?414:585;
+    const c=document.createElement('canvas'); c.width=800; c.height=inst.variant==='cirkel'?940:inst.variant==='verhalen'?414:585;
     const x=c.getContext('2d'); x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
     x.strokeStyle='#b8cfdd';x.lineWidth=2;x.strokeRect(3,3,c.width-6,c.height-6);
     function tekst(s,px,py,size=28,color='#222'){x.font=`${size}px Arial`;x.fillStyle=color;x.textAlign='center';x.fillText(s,px,py);}
@@ -66,7 +66,7 @@ const Tijdsbesef = (() => {
       const lijnBreedte=aantal?205:breedte;
       x.strokeStyle='#333';x.lineWidth=.65;x.beginPath();
       for(const hoogte of [y-tussenruimte,y]){x.moveTo(links,hoogte);x.lineTo(links+lijnBreedte,hoogte);}x.stroke();
-      if(aantal){const eenheidGrootte=34;x.textAlign='left';x.font=`${eenheidGrootte}px Arial`;x.fillStyle='#222';x.fillText(antwoord?aantal[2]:aantal[2].startsWith('nacht')?'nachten':'dagen',links+lijnBreedte+18,y);}
+      if(aantal){const eenheidGrootte=inst.variant==='cirkel'?48:34;x.textAlign='left';x.font=`${eenheidGrootte}px Arial`;x.fillStyle='#222';x.fillText(antwoord?aantal[2]:aantal[2].startsWith('nacht')?'nachten':'dagen',links+lijnBreedte+18,y);}
       if(antwoord){x.textAlign='left';x.font=`${lettergrootte}px Arial`;x.fillStyle='#087daf';x.fillText(aantal?aantal[1]:v.antwoord,links+5,y-1);}
     }
     if(inst.variant==='cirkel') {
@@ -75,18 +75,18 @@ const Tijdsbesef = (() => {
       x.strokeStyle='#89aec7';x.lineWidth=8;x.beginPath();x.arc(400,330,225,-Math.PI/2+.43,einde);x.stroke();
       const ex=400+225*Math.cos(einde),ey=330+225*Math.sin(einde);
       x.fillStyle='#89aec7';x.beginPath();x.moveTo(ex,ey);x.lineTo(ex+31*Math.sin(einde)+17*Math.cos(einde),ey-31*Math.cos(einde)+17*Math.sin(einde));x.lineTo(ex+31*Math.sin(einde)-17*Math.cos(einde),ey-31*Math.cos(einde)-17*Math.sin(einde));x.fill();
-      for(let i=0;i<7;i++) {const a=-Math.PI/2+i*2*Math.PI/7,px=400+Math.cos(a)*225,py=330+Math.sin(a)*225;
-        prent(prenten[i],px-32,py-87,64,60);
-        x.fillStyle='#fff';x.strokeStyle='#9abacf';x.lineWidth=1.5;x.beginPath();x.roundRect(px-88,py-22,176,44,5);x.fill();x.stroke();
-        tekst(dagen[i],px,py+9,28);
-        if(i===v.van||i===v.tot){x.fillStyle=i===v.van?'#167ea0':'#ef8338';x.beginPath();x.arc(px+87,py-24,13,0,7);x.fill();}
+      for(let i=0;i<7;i++) {const a=-Math.PI/2+i*2*Math.PI/7,px=400+Math.cos(a)*259,py=330+Math.sin(a)*225;
+        prent(prenten[i],px-32,py-98,64,60);
+        x.fillStyle='#fff';x.strokeStyle='#9abacf';x.lineWidth=1.5;x.beginPath();const half=[101,98,126,133,91,112,92][i];x.roundRect(px-half,py-31,2*half,62,5);x.fill();x.stroke();
+        tekst(dagen[i],px,py+16,48);
+        if(i===v.van||i===v.tot){x.fillStyle=i===v.van?'#167ea0':'#ef8338';x.beginPath();x.arc(px+half-12,py-34,16,0,7);x.fill();}
       }
       if(antwoord) for(let j=0;j<v.stappen;j++){const a=-Math.PI/2+(v.van+j)*2*Math.PI/7,b=a+2*Math.PI/7;
         x.strokeStyle='#087daf';x.lineWidth=4;x.beginPath();x.arc(400,330,125,a+.05,b-.08);x.stroke();
         const a2=b-.08,px=400+125*Math.cos(a2),py=330+125*Math.sin(a2);x.fillStyle='#087daf';x.beginPath();x.moveTo(px,py);x.lineTo(px+17*Math.sin(a2)+7*Math.cos(a2),py-17*Math.cos(a2)+7*Math.sin(a2));x.lineTo(px+17*Math.sin(a2)-7*Math.cos(a2),py-17*Math.cos(a2)-7*Math.sin(a2));x.fill();
       }
-      tekst(v.vraag,400,625);tekst('Van de blauwe stip naar de oranje stip.',400,660,22);
-      tekst('→',180,746,36);schrijflijn(236,750,450,38,38);
+      tekst(v.vraag,400,655,48);tekst('Van de blauwe stip',400,717,48);tekst('naar de oranje stip.',400,773,48);
+      tekst('→',145,894,48);schrijflijn(208,894,450,50,48);
     } else if(inst.variant==='nachten') {
       prent(prenten[v.van],70,45,240,260);prent(prenten[v.tot],490,45,240,260);
       tekst('→',400,205,70,'#ed8238');tekst(dagen[v.van],190,355,34);tekst(dagen[v.tot],610,355,34);

@@ -307,6 +307,7 @@ const DagelijkseTaal = (() => {
       const line=node.matches('.article-gap,.ov04-kolom-lijn,.ov07-lijn-cel,.ov08-lijn-cel,.to-lijn,.ov11-lijn,.ov15-lijn,.ov40-lijn');
       if(!line && !(answer.matches('.answer') && node.querySelector('img[data-line-copy]') && !node.textContent.trim()))node.style.opacity='0';
       node.after(answer);
+      window.dagLettermaat?.(answer);
     }
     for(const {node,answer,rect,width,height} of changes){
       if(answer.matches('.match-solved'))drawConnections(answer);
@@ -324,7 +325,7 @@ const DagelijkseTaal = (() => {
       const box=answer.getBoundingClientRect();
       const h=Math.max(answer.scrollHeight,box.height/scale);
       const w=Math.max(answer.scrollWidth,box.width/scale);
-      const ratio=Math.min(1,width/(w||1),available/(h||1));
+      const ratio=answer.textContent.trim()?1:Math.min(1,width/(w||1),available/(h||1));
       const x=(rect.left-box.left)/scale;
       const y=(rect.top-box.top)/scale+(line?-h*ratio:Math.max(0,(height-h*ratio)/2));
       answer.style.setProperty('left',x+'px','important');
@@ -1529,6 +1530,8 @@ const DagelijkseTaal = (() => {
     style.textContent += `
       .ov08-rooster.ov08-tweekoloms,.ov07-rooster.ov07-tweekoloms {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important}
       .ov08-lijn-cel,.ov07-lijn-cel {min-width:100px}
+      /* Ook de lege regel reserveert ruimte voor beide mogelijke lidwoorden. */
+      .text-exercise .inline-gap[data-dk-answer] {min-width:94px!important}
       .day-solution {font-weight:inherit}
       span.day-solution:empty {display:none}
       [data-dk-text]+.day-solution,.day-solution.answer,.day-solution.article-answer {color:#006855!important;font-weight:700}

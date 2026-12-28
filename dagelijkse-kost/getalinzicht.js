@@ -366,7 +366,7 @@ const Getalinzicht=(()=>{
         }
       }
       // Bepaal de overgangen tussen volledige rijen, ook in geneste rasters.
-      const top=wrap.getBoundingClientRect().top;
+      window.dagLettermaat?.(root);const top=wrap.getBoundingClientRect().top;
       const ranges=[...sheet.querySelectorAll('.exercise,.keep-together,.row-delete-wrap,.title-row,:scope > *')].filter(n=>n.offsetHeight&&!n.querySelector('.exercise,.keep-together,.row-delete-wrap')).map(n=>{
         const r=n.getBoundingClientRect();return [Math.floor(r.top-top),Math.ceil(r.bottom-top),n.matches(".title-row")];
       }).sort((a,b)=>a[0]-b[0]);

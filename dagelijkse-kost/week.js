@@ -591,7 +591,7 @@ const DagKeuzes=(()=>{
     }
     .day-field-label {display:none}
     .ov16-basistabel.day-small .day-field-label {
-      display:block;font:700 13px/1.5 Arial;color:#295467
+      display:block;font:700 14pt/1.5 Arial;color:#295467
     }
     .ov16-basistabel.day-small .ov16-antwoord:not(.day-solution) {
       display:block;white-space:nowrap;overflow:hidden;text-overflow:clip
@@ -655,6 +655,70 @@ const DagKeuzes=(()=>{
       }
     }
   }
+  // Meet op het A4-blad (96 CSS-pixels per inch), vóór de voorbeeldzoom.
+  const minimumPx=14*96/72;
+  function lettermaat(container,tekeningen=false){
+    const changes=[];
+    const elements=tekeningen?container.querySelectorAll('svg text,svg tspan'):
+      [container,...container.querySelectorAll('*:not(svg,svg *)')];
+    if(tekeningen){
+      // Een proef op halve breedte mag de volgende meting niet beïnvloeden.
+      for(const node of elements){
+        if(!node.dayOriginalFont)node.dayOriginalFont=[node.style.fontSize,node.style.getPropertyPriority('font-size')];
+        else node.style.setProperty('font-size',...node.dayOriginalFont);
+      }
+    }
+    for(const node of elements){
+      if(!node.matches || node.closest('style,script,button,.tools,.daily-source-actions,.daily-word-actions'))continue;
+      if(node.closest('.no-print')&&!node.matches('.mini'))continue;
+      if(!node.matches('input,textarea,[data-dk-text]')&&
+        ![...node.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
+      const css=getComputedStyle(node);
+      const m=node.getScreenCTM?.();
+      const scale=m?Math.hypot(m.a,m.b):(node.currentCSSZoom||1);
+      const px=minimumPx/scale;
+      if(scale>0 && parseFloat(css.fontSize)<px-.001){
+        changes.push([node,px,parseFloat(css.lineHeight)]);
+      }
+    }
+    for(const [node,px,line] of changes){
+      node.style.setProperty('font-size',px+'px','important');
+      if(!tekeningen&&line<px*1.1)node.style.setProperty('line-height','1.15','important');
+    }
+  }
+  window.dagLettermaat=lettermaat;
+  // De tekenmodules rekenen in canvas-eenheden. Teken opnieuw op de
+  // definitieve kaartbreedte, zonder de resolutie van het canvas te wijzigen.
+  window.dagCanvas=(ctx,draw)=>{
+    const canvas=ctx.canvas, fill=ctx.fillText, matrix=ctx.getTransform();
+    let lastWidth=0;
+    canvas.dagTeken=()=>{
+      const width=canvas.getBoundingClientRect().width;
+      if(!width||Math.abs(width-lastWidth)<.01)return;
+      lastWidth=width;
+      ctx.save();
+      ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.setTransform(matrix);
+      ctx.fillText=function(text,x,y,max){
+        const m=this.getTransform();
+        const min=minimumPx*canvas.width/width/Math.hypot(m.a,m.b);
+        const font=this.font;
+        this.font=font.replace(/([0-9.]+)px/,(_,v)=>Math.max(min,+v)+'px');
+        if(canvas.closest('.daily-clock-cards')&&this.fillStyle==='#448866'){
+          const middle=canvas.height/6,dy=y-middle,dx=x-110;
+          // Minuten op een eigen binnenring. Houd de wijzerplaat vrij.
+          const distance=Math.hypot(dx,dy);
+          const target=distance<52?45:distance<80?(distance<63?67:70):distance;
+          if(distance){x=110+dx*target/distance;y=middle+dy*target/distance}
+        }
+        fill.call(this,text,x,y,...(max?[max]:[]));
+        this.font=font;
+      };
+      try{draw()}finally{delete ctx.fillText;ctx.restore()}
+    };
+    draw();
+  };
+
   function prepare(el,last,single){
     const i=Number(el.dataset.block), b=state.blocks[i];
     el.classList.add('day-block');
@@ -820,6 +884,10 @@ const DagKeuzes=(()=>{
     };
     const lang=el.querySelector('.daily-language-body')?.shadowRoot;
     if(lang){
+      for(const item of lang.querySelectorAll('.ov01-zin-blok,.ov08-eigen-blok,.ov11-zin-extra,.ov40-extra,.to-verbind-extra')){
+        item.style.setProperty('box-sizing','border-box','important');
+        item.style.setProperty('max-width','100%','important');
+      }
       for(const table of lang.querySelectorAll('.ov16-basistabel')){
         if(!lang.adoptedStyleSheets.includes(spellingLayout))lang.adoptedStyleSheets.push(spellingLayout);
         table.classList.toggle('day-small',small);
@@ -853,9 +921,9 @@ const DagKeuzes=(()=>{
     if(!host)return grids;
     if(b.type===0 && single && root){
       const sheet=root.querySelector('#sheet');
-      // De vier rangen met hun bijbehorende tabellen moeten samen binnen het kader passen.
+      // Laat de rangtabellen samen op de beschikbare breedte staan.
       if(sheet.querySelector('.gi4-decimal-thousand-amount-material .amount-model')){
-        sheet.style.setProperty('min-width','972px','important');
+        sheet.style.setProperty('min-width','0','important');
       }
       const groups=new Set([...sheet.querySelectorAll('[data-minus]')].map(n=>n.parentElement));
       for(const node of groups){
@@ -876,6 +944,18 @@ const DagKeuzes=(()=>{
     }
     if(b.type===8&&root){
       const content=root.querySelector('.page-content');
+      // Gemeten zijden blijven in cm. Laat de antwoordzin over twee regels lopen.
+      for(const cell of content?.querySelectorAll('section div[style*="88mm"]')||[]){
+        if(!cell.querySelector('div[style*="width:"][style*="cm"]'))continue;
+        cell.parentElement.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+        cell.parentElement.style.maxWidth='100%';
+        cell.style.minWidth='0';
+        cell.style.padding='3mm 2mm';
+        const lines=cell.lastElementChild;
+        lines.lastElementChild.style.whiteSpace='normal';
+        lines.lastElementChild.style.marginTop='2mm';
+        lines.children[1]?.style.setProperty('padding-top','1mm');
+      }
       if(!root.adoptedStyleSheets.includes(geometryLayout))root.adoptedStyleSheets.push(geometryLayout);
       // Meetopdrachten en constructies behouden hun gedrukte schaal.
       if(content && !content.querySelector('[class*="measure"],[class*="perimeter"],[class*="construct"],[class*="length"],[class*="area"]')){
@@ -921,8 +1001,18 @@ const DagKeuzes=(()=>{
     }
     if(b.type===9&&root){
       for(const label of root.querySelectorAll('.vs-bew-label,.vs-antw-label,.vs-antw-tekst')){
-        label.style.setProperty('font-size','14px','important');
+        label.style.setProperty('font-size','14pt','important');
         label.style.setProperty('line-height','1.35','important');
+      }
+    }
+    if(b.type===6&&root){
+      for(const mini of root.querySelectorAll('.mini')){
+        mini.style.flexWrap='wrap';
+        for(const month of mini.children)month.style.flex='1 1 270px';
+      }
+      for(const day of root.querySelectorAll('.kal-dag-nr,.kal-dag-header')){
+        day.style.whiteSpace='nowrap';
+        day.style.paddingInline='0';
       }
     }
     if(b.type===6||b.type===9){
@@ -950,6 +1040,11 @@ const DagKeuzes=(()=>{
     }
     if(host.matches('.puzzelRij'))grid(host,292,2,14);
     if(b.type===11){
+      for(const n of host.querySelectorAll('.werkblad-hart')){
+        n.style.transform=n.style.transform.replace(/scale\([^)]+\)/g,'');
+        n.style.scale='none';
+        n.querySelector('span')?.style.setProperty('font-size','max(14pt,18cqmin)','important');
+      }
       const area=host.querySelector('.werkblad-inhoud');
       area.style.height='auto';
       area.style.gridTemplateRows='none';
@@ -1014,8 +1109,15 @@ const DagKeuzes=(()=>{
     el.style.width=width+'px';
     const b=state.blocks[el.dataset.block];
     if(el.classList.contains('daily-clocks')){
-      const max=width<400?2:3;
+      const max=el.querySelector('.daily-duration')?(width<400?1:2):width<400?(el.querySelector('.daily-clock-cards canvas')?1:2):3;
       el.style.setProperty('--clock-columns',Math.min(b.dailyExercisesPerRow||max,max));
+    }
+    if(!el.dayFont){
+      if([1,2,3].includes(b.type))el.querySelector('.native')?.shadowRoot?.firstElementChild?.style.removeProperty('zoom');
+      const inner=el.querySelector('.native,.daily-language-body')?.shadowRoot;
+      lettermaat(el);
+      if(inner)lettermaat(inner);
+      el.dayFont=true;
     }
     el.dayGrids=[];
     const grid=el.querySelector(':scope > .exercises');
@@ -1090,9 +1192,38 @@ const DagKeuzes=(()=>{
     }
     // Sommige bronrasters verbergen hun overloop intern. Meet beide versies
     // voor de kolomkeuze, ook wanneer de buitenkant geen overloop meldt.
+    if(b.type===5&&host&&!el.classList.contains('daily-clocks')){
+      const type=b.source.data.type;
+      if(width<400&&!['maateenheden','kloklezen'].includes(type))return 4;
+      for(const svg of host.querySelectorAll('.klokRij svg')){
+        if(type==='maateenheden'){
+          svg.style.width='684px';
+          svg.style.maxWidth='none';
+          svg.style.overflow='visible';
+          if(width<400&&svg.getBBox().width>86)return 4;
+        }else if(type==='kloklezen'){
+          const count=svg.querySelectorAll('text').length;
+          const clocks=Math.max(1,svg.querySelectorAll('text[text-anchor="middle"]').length||Math.floor(count/2));
+          if(width<400&&clocks>2)return 4;
+          const key=svg.parentNode.nextElementSibling;
+          if(key?.matches('.klokAntwoord')){
+            key.style.gridTemplateColumns='repeat('+clocks+',1fr)';
+            key.style.width=Math.min(100,clocks*66/192*100)+'%';
+          }
+        }
+      }
+    }
     if(width<400&&b.type===1&&root?.querySelector('.hv-uitleg'))return 4;
     if(width<400&&sums&&(sums.matches('.gl-grid,.mg-grid,.komma-aftrek-brug-splitsen,.komma-transformeren-honderdsten')||
        sums.querySelector('.scht-t-col4,.scht-lijn')))return 4;
+    if(b.type===0&&host?.style.overflow==='hidden'&&single){
+      const wrap=root.firstElementChild;
+      wrap.style.transform='none';
+      host.style.height='auto';
+      host.style.overflow='visible';
+      wrap.style.width='100%';
+      root.querySelector('#sheet')?.style.setProperty('width','100%','important');
+    }
     if(b.type===0&&host?.style.overflow==='hidden'&&width>400){
       const wrap=root.firstElementChild;
       // De bron meet met zijn eigen paginabreedte. Pas de volledige rij
@@ -1175,6 +1306,23 @@ const DagKeuzes=(()=>{
           const root=el.querySelector('.native')?.shadowRoot;
           if(root)rekenTekeningen(root);
         }
+        for(const el of pair){
+          const inner=el.querySelector('.native,.daily-language-body')?.shadowRoot;
+          lettermaat(inner||el,true);
+          if(b.type===5){
+            for(const svg of el.querySelectorAll('.klokRij svg')){
+              const lines=new Map();
+              for(const text of svg.querySelectorAll('text')){
+                const y=text.getAttribute('y'),last=lines.get(y);
+                const x=Number(text.dataset.startX??=text.getAttribute('x'));
+                if(text.getAttribute('text-anchor')==='middle')continue;
+                text.setAttribute('x',Math.max(x,last||x));
+                const rect=text.getBBox();
+                lines.set(y,rect.x+rect.width+1);
+              }
+            }
+          }
+        }
         const height=Math.max(...pair.map(el=>el.offsetHeight));
         return {height,extra};
       };
@@ -1196,7 +1344,7 @@ const DagKeuzes=(()=>{
       const colChoice=b.dailyColumn??Number(y[1]<y[0]);
       const lower=Math.max(...y);
       let hole=null;
-      if(!wide && box.extra>2 && !source.classList.contains('daily-clocks')){
+      if(!wide && (box.height>bottom-150 || box.extra>2 && !source.classList.contains('daily-clocks'))){
         wide=true;
         box=size(710);
       }
@@ -1222,8 +1370,38 @@ const DagKeuzes=(()=>{
           box=half;
         }else box=size(710);
       }
+      // Verkort bij een volle pagina eerst marges en afbeeldingen. Meet
+      // de letters opnieuw in de effectieve schaal, voor beide bladen.
+      const bodies=pair.map(el=>el.querySelector(':scope > .daily-language-body,:scope > .native,:scope > .exercises'));
+      if(wide && bodies.every(Boolean)){
+        const room=bottom-(page.querySelector('.day-slot')?150:Math.max(...y))-2;
+        const widths=bodies.map(n=>n.offsetWidth);
+        let zoom=1;
+        for(let pass=0;pass<9 && (box.height>room||box.extra>1);pass++){
+          const next=Math.min(zoom*(room-10)/box.height,zoom*674/(684+box.extra));
+          if(pass===0 && box.extra>0 && box.height<room-75){
+            bodies.forEach((body,k)=>body.style.width=Math.max(300,widths[k]-box.extra-3)+'px');
+            box.height=Math.max(...pair.map(n=>n.offsetHeight));
+            box.extra=Math.max(0,...bodies.map((n,k)=>n.scrollWidth-widths[k]));
+            continue;
+          }
+          if(next<.43)break;
+          zoom=next;
+          bodies.forEach((body,k)=>{
+            body.style.width=((widths[k]-Math.max(0,box.extra)-2)/zoom)+'px';
+            body.style.zoom=zoom;
+          });
+          for(const body of bodies){
+            const r=body.shadowRoot||body;
+            lettermaat(r);
+            lettermaat(r,true);
+          }
+          box.height=Math.max(...pair.map(n=>n.offsetHeight));
+          box.extra=Math.max(0,...bodies.map((n,k)=>Math.ceil(n.scrollWidth*zoom-widths[k])));
+        }
+      }
       let {height,extra}=box;
-      const scale=wide?710/(710+extra):1;
+      const scale=wide&&extra>2?710/(710+extra):1;
       const body=current.querySelector(':scope > .daily-language-body,:scope > .native,:scope > .exercises');
       const bodyHeight=body?.offsetHeight,bodyWidth=body?.offsetWidth;
       const over=(wide?lower:y[colChoice])+Math.ceil(height*scale)-bottom;
@@ -1251,13 +1429,14 @@ const DagKeuzes=(()=>{
         if(body && bodyHeight>height*(1-factor)){
           const ratio=Math.max(.1,(bodyHeight-height*(1-factor)-2)/bodyHeight);
           body.style.width=bodyWidth+'px';
-          body.style.zoom=ratio;
+          body.style.zoom=ratio*(Number(body.style.zoom)||1);
         }else current.style.zoom=factor;
       }
       // Ook het zichtbare kader volgt de grootste van werkblad en sleutel.
       current.style.minHeight=(Math.ceil(height*factor)/(Number(current.style.zoom)||1))+'px';
       slot.append(current);
       page.append(slot);
+      for(const canvas of current.querySelectorAll('canvas'))canvas.dagTeken?.();
       if(solved && b.dailyLanguage)DagelijkseTaal.showKey(current);
       if(solved&&b.type===0){
         // De opgeslagen lijnen gebruiken de coördinaten van de aparte tool.

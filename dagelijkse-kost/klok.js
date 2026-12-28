@@ -284,19 +284,54 @@ const Klok=(()=>{
       const row=document.createElement('div');row.className='klokRij';
       const sub=key?{...a,[key]:a[key].slice(off,off+size)}:{...a};
 
-        if(a.type==='kloklezen' && a.klokType!=='digitaal'){
+        if(a.type==='tijdsduur'){
+          const cards=document.createElement('div');
+          cards.className='daily-clock-cards daily-duration';
+          for(const v of sub.vragen){
+            const card=document.createElement('div');
+            const image=document.createElement('canvas');
+            image.width=800;image.height=360;
+            image.getContext('2d').drawImage(m.Tijdsduur.canvas(v,false),6,6,788,354,6,6,788,354);
+            const description=document.createElement('div');
+            description.textContent=v.vraag;
+            const choices=document.createElement('div');
+            for(const word of ['kort','lang']){
+              const label=document.createElement('span'),box=document.createElement('b');
+              if(answers&&word===v.antwoord)box.textContent='×';
+              label.append(box,word);choices.append(label);
+            }
+            card.append(image,description,choices);cards.append(card);
+          }
+          row.append(cards);
+        }else if(a.type==='kloklezen' && a.klokType==='digitaal' && !sub.tijden.some(t=>t.isStopwatch)){
+          const cards=document.createElement('div');cards.className='daily-clock-cards';
+          for(const time of sub.tijden){
+            const card=draw({...sub,tijden:[time]});
+            const svg=card.querySelector('svg');
+            svg.setAttribute('viewBox','8 8 62 60');
+            svg.style.maxWidth='220px';svg.style.margin='auto';
+            const answer=card.querySelector('.klokAntwoord');
+            if(answer)answer.style.display='block';
+            cards.append(card);
+          }
+          row.append(cards);
+        }else if(a.type==='kloklezen' && a.klokType!=='digitaal'){
           const cards=document.createElement('div');cards.className='daily-clock-cards';
           for(const time of sub.tijden){
             const card=document.createElement('div');
             const face=document.createElement('canvas');
             const color=a.gekleurdeHulpklok, guide=!color&&a.voorOverHulpType&&a.voorOverHulpType!=='geen';
             const extra=color?0:guide?(a.toon24Uur?64:32):a.toon24Uur?16:0;
-            const h=184+extra;
+            const radius=a.toon24Uur?88:100;
+            const h=color?196:214+extra;
             face.width=660;face.height=h*3;
             face.style.width='min(100%,'+(color?202:174)+'px)';
             const ctx=face.getContext('2d');ctx.scale(3,3);
-            if(color)m.HulpKlok.tekenKlok(ctx,110,h/2,66,time,true);
-            else m.KlokLezen.tekenEnkeleKlok(ctx,110,h/2,73,time,a);
+            face.style.width='min(100%,220px)';
+            window.dagCanvas(ctx,()=>{
+            if(color)m.HulpKlok.tekenKlok(ctx,110,h/2,70,time,true);
+            else m.KlokLezen.tekenEnkeleKlok(ctx,110,h/2,radius,time,a);
+            });
             card.append(face);
             const add=(cls,text)=>{
               const el=document.createElement('div');el.className=cls;el.textContent=text;card.append(el);
@@ -346,7 +381,7 @@ const Klok=(()=>{
           const buttons=row.querySelectorAll('.quickDel');
           buttons.forEach((button,j)=>{
             button.style.right='0';
-            groep.children[Math.floor(j/2)].append(button);
+            groep.children[a.type==='tijdsduur'?j:Math.floor(j/2)].append(button);
           });
         }
         host.append(row);

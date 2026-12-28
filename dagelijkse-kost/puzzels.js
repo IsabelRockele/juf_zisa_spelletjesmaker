@@ -258,14 +258,14 @@ const Puzzels=(()=>{
     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     const kader=c.kader&&!answers?a.full.flatMap((rij,i)=>rij.filter((_,j)=>a.display[i][j]==='___')):[];
     canvas.width=1008;canvas.height=1008+(kader.length?212:0);ctx.scale(2,2);
-    if(c.kind==='cirkel')PuzzelBron.cirkel.drawSingleCircle(ctx,answers?a.solution:a.display,252,252,250);
+    window.dagCanvas(ctx,()=>{if(c.kind==='cirkel')PuzzelBron.cirkel.drawSingleCircle(ctx,answers?a.solution:a.display,252,252,250);
     if(c.kind==='rooster')PuzzelBron.rooster.draw(ctx,a,{grid:c.size,soort:c.decimalen?'komma':'natuurlijk',decimalen:c.decimalen},answers);
     if(c.kind==='vierkant'){
       const y=kader.length?PuzzelBron.vierkant.tekenAntwoordKader(ctx,kader,2,2,500):0;
       const n=a.full.length;
       PuzzelBron.vierkant.tekenGrid(ctx,a.full,a.display,2,2+y,500/n,500/n,n,n,answers);
       canvas.dataset.kader=y;
-    }
+    }});
     return canvas;
   }
   function tekenEigenPad(pad,klaar){

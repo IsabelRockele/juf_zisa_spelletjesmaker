@@ -192,3 +192,14 @@ body #pages .page.day-packed > h2 {margin-bottom:7px;padding-block:3px}
   background:rgba(222,248,241,.76);color:#075b54;font-size:16px;font-weight:900;
   display:grid;place-items:center;text-shadow:0 0 4px white,0 0 8px white;
 }
+
+.day-block>h3 {font-size:14pt}
+.day-block .klokRij > div > div:has(> svg) {overflow:hidden}
+.day-block .daily-clock-line {height:auto;min-height:29px}
+
+.block:not(.daily-clocks) .daily-duration {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.daily-duration>div {display:flex;flex-direction:column;align-items:center;border:1px solid #b8cfdd;font:14pt/1.2 Arial;padding:4px 6px 8px;gap:6px}
+.daily-duration canvas {width:100%;max-width:255px;margin:0}
+.daily-duration>div>div:nth-child(3) {display:flex;gap:35px;margin-top:auto}
+.daily-duration span {display:flex;align-items:center;gap:8px}
+.daily-duration b {border:1px solid #333;display:grid;place-items:center;width:22px;height:22px;color:#087daf;line-height:1}
