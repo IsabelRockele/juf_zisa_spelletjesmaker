@@ -834,14 +834,14 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
   .zt-edit-heading,.zt-sheet-top {display:none!important}
 }
 @media screen {
-  [data-zt-editable], .zt-sheet-top button {cursor:text}
-  [data-zt-editable]:is(:focus,:hover), .zt-sheet-top button:is(:hover,:focus-visible) {background:#f2f6fc!important;outline:1px dashed #7992ad!important}
+  [data-zt-editable], .zt-sheet-top button:not(.zt-pencil) {cursor:text}
+  [data-zt-editable]:is(:focus,:hover), .zt-sheet-top button:not(.zt-pencil):is(:hover,:focus-visible) {background:#f2f6fc!important;outline:1px dashed #7992ad!important}
   [data-zisa-tool="bundel_getallen"] #sheet .sheetHeader :is(.edit-hint-btn,.sheet-title-hint) {display:none!important}
   .zt-sheet-top {
     background:white;width:100%;max-width:794px;margin:auto;padding:4.5% 6% 2%;
     text-align:center;container-type:inline-size;
   }
-  .zt-sheet-top button {
+  .zt-sheet-top button:not(.zt-pencil) {
     display:block!important;width:100%!important;height:auto!important;min-height:0;
     margin:0!important;padding:0 0 10px!important;border-radius:0!important;
     color:#23394e!important;background:none!important;box-shadow:none!important;
@@ -872,3 +872,32 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
 }
 [data-zisa-tool="bundel_getallen"].exporting .zt-identity {display:none!important}
 [data-zisa-tool="bundel_getallen"] #sheet:not(:has(> .sheetHeader:only-child)) {background:white}
+
+/* Bewerken hoort alleen bij de bediening, nooit bij het werkblad. */
+@media screen {
+  html body button.zt-pencil:not([hidden]) {
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    box-sizing:border-box!important;flex:none!important;gap:5px!important;
+    width:124px!important;max-width:100%!important;height:28px!important;min-height:28px!important;
+    padding:0 6px!important;margin:0!important;border:1px solid #e3d9f4!important;
+    background:#f6f1fc!important;color:#684991!important;border-radius:10px!important;
+    font:700 12px/1.2 ZisaMenu,sans-serif!important;letter-spacing:normal!important;
+    text-transform:none!important;white-space:nowrap!important;cursor:pointer!important;
+    box-shadow:none!important;transform:none!important;transition:none!important;
+  }
+  html body button.zt-pencil:is(:hover,:focus-visible):not([hidden]) {
+    background:#eee4fc!important;outline:2px solid #9272bb!important;outline-offset:1px;
+  }
+  html body button.zt-pencil svg {width:15px;height:15px;flex:none}
+  html body > button.zt-pencil-side {position:fixed!important;z-index:15}
+  html body :is(.zt-sheet-top,.sheetHeader) > button.zt-pencil:not([hidden]) {display:flex!important;margin:0 0 8px auto!important}
+  html body button.zt-pencil[hidden] {display:none!important}
+}
+@media print {
+  html body button.zt-pencil, html body .zt-edit-heading {display:none!important;visibility:hidden!important}
+}
+
+@media screen { [data-zt-pencil] {cursor:text} }
+html[data-zt-printing] body button.zt-pencil:not([hidden]), html[data-zt-printing] body .zt-edit-heading {
+  display:none!important;visibility:hidden!important
+}

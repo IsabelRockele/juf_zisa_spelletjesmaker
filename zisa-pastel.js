@@ -106,6 +106,112 @@
     dialog.showModal();
     input.select();
   }
+  // Houd de bewerkknop buiten het blad. Ook exports die de schermopmaak
+  // kopiëren of de titel als tekst uitlezen, krijgen zo alleen de titel.
+  const pencil = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1zM14 6l4 4M4 16l4 4"/></svg>Titel aanpassen';
+  function labelPencil(button) {
+    button.classList.add('zt-pencil','no-print');
+    button.dataset.html2canvasIgnore = 'true';
+    button.innerHTML = pencil;
+  }
+  function titleHint(schedule) {
+    const writer = $('#worksheetTitleView .worksheet-title-edit-btn');
+    if (writer) {
+      labelPencil(writer);
+      return () => {};
+    }
+    const hint = document.createElement('button');
+    hint.type = 'button';
+    hint.hidden = true;
+    labelPencil(hint);
+    const extra = {
+      lettercode:'.lettercode-sheet-header h2', woordzoeker:'#previewTitel',
+      spelling:'#hb-pages .hb-boekje-titel'
+    };
+    const selector = '.zt-sheet-top > button:not(.zt-pencil),[data-zt-editable]' + (extra[tool] ? ',' + extra[tool] : '');
+    const watcher = new ResizeObserver(schedule);
+    let anchor;
+    function follow(title) {
+      if (anchor === title) return;
+      watcher.disconnect();
+      anchor = title;
+      if (title) watcher.observe(title);
+    }
+    function dock(slot) {
+      hint.hidden = !slot;
+      if (!slot) return;
+      if (hint.classList.contains('zt-pencil-side')) hint.classList.remove('zt-pencil-side');
+      if (hint.parentElement !== slot) slot.prepend(hint);
+    }
+    function position() {
+      if (!anchor?.isConnected) return;
+      const rect = anchor.getBoundingClientRect();
+      const bounds = anchor.closest('.zt-reading-head,.ws-header')?.getBoundingClientRect() || rect;
+      const range = document.createRange();
+      range.selectNodeContents(anchor);
+      const text = range.getBoundingClientRect();
+      const x = Math.round(bounds.right - 124);
+      const y = Math.round((text.top + text.bottom) / 2 - 14);
+      if (text.right + 8 > x || !text.width) {
+        dock(anchor.closest('.zt-sheet-top,#sheet > .sheetHeader:only-child') || $('.zt-head:not(.zt-duplicate)') || $('.zt-banner'));
+        return;
+      }
+      if (hint.parentElement !== document.body) document.body.append(hint);
+      if (!hint.classList.contains('zt-pencil-side')) hint.classList.add('zt-pencil-side');
+      // Volg de scrollende pagina zonder over een werkbalk of dialoog te zweven.
+      const under = document.elementFromPoint(x + 62, y + 14);
+      const area = anchor.closest('.zt-reading-head,.ws-header') || anchor;
+      hint.hidden = !area.contains(under) || x < 0 || x + 124 > innerWidth;
+      hint.style.left = x + 'px';
+      hint.style.top = y + 'px';
+    }
+    function reposition() {
+      hint.style.pointerEvents = 'none';
+      position();
+      hint.style.pointerEvents = '';
+    }
+    document.addEventListener('scroll', () => {
+      if (hint.classList.contains('zt-pencil-side')) reposition();
+    },true);
+    window.addEventListener('resize',schedule);
+    document.fonts.ready.then(schedule);
+    return () => {
+      const title = Array.from(document.querySelectorAll(selector)).find(el => el.getClientRects().length);
+      // Bij een gestapelde indeling kan het blad achter de keuzes staan.
+      if (tool === 'meetkundebundelmaker' && innerWidth <= 1100 && title) {
+        follow(null);
+        dock($('#previewTitle')?.parentElement);
+        hint.onclick = () => title.click();
+        return;
+      }
+      if (tool === 'coderen' && !title && $('#output-container .zt-sheet-top')) {
+        follow(null);
+        dock($('.canvas-heading'));
+        hint.onclick = () => $('#output-container .zt-sheet-top > button:not(.zt-pencil)')?.click();
+        return;
+      }
+      follow(title);
+      if (!title) {
+        const slot = tool === 'punttekening' && $('#downloadPdf:not(:disabled)') ? $('.preview-panel .panel-heading') :
+          tool === 'zoekverschillen' && $('#downloadPdfBtn:not(:disabled)') ? $('label[for="worksheetTitle"]') : null;
+        dock(slot);
+        if (slot) hint.onclick = () => editTitle(hint,slot);
+        return;
+      }
+      if (extra[tool] && title.matches(extra[tool]) && !title.dataset.ztPencil) {
+        title.dataset.ztPencil = 'true';
+        title.addEventListener('click', () => { if (!title.isContentEditable) editTitle(title,title); });
+      }
+      hint.onclick = () => {
+        if (title.isContentEditable) {
+          title.focus();
+          const selection = window.getSelection();
+          selection.selectAllChildren(title);
+        } else title.click();
+      };
+      reposition();
+    };
+  }
   function updateHeadings() {
     const editable = {
       leesbooster:'.zt-reading-title',
@@ -150,11 +256,11 @@
           control = document.createElement('button');
           control.type = 'button';
           control.className = 'zt-change-title no-print';
-          control.textContent = 'Titel aanpassen';
+          labelPencil(control);
           control.onclick = () => editTitle(control,host);
           slot.after(control);
         }
-        control.hidden = !host.querySelector('.bundel-pdf-paginas,canvas,.objecten-kolom,.schaduwen-kolom');
+        control.hidden = !host.querySelector('.bundel-pdf-paginas,canvas,.kolom');
       }
     }
     for (const host of document.querySelectorAll(previews[tool])) {
@@ -188,17 +294,20 @@
   }
   if (previews[tool] || nativeHeadings[tool]) {
     let queued = false;
+    let showHint;
     function schedule() {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(() => { queued = false; updateHeadings(); });
+      requestAnimationFrame(() => { queued = false; updateHeadings(); showHint(); });
     }
     function start() {
+      showHint = titleHint(schedule);
       new MutationObserver(schedule).observe(document.body,{subtree:true, childList:true,
         attributes:true,attributeFilter:['class','disabled']});
       document.addEventListener('input',schedule);
       window.addEventListener('load',schedule);
-      window.addEventListener('afterprint',schedule);
+      window.addEventListener('beforeprint', () => { root.dataset.ztPrinting = 'true'; });
+      window.addEventListener('afterprint', () => { delete root.dataset.ztPrinting; schedule(); });
       schedule();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',start,{once:true});
