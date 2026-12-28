@@ -21,6 +21,7 @@ import { getStorage } from "firebase-admin/storage";
 import type { Request, Response } from "express";
 import PDFDocument from "pdfkit";
 import { createHash, randomBytes } from "crypto";
+import { proInvoicePath } from './pro-invoices';
 export { proInvoices } from './pro-invoices';
 import { createReadingFunctions } from './reading-http';
 
@@ -2701,6 +2702,42 @@ const BUYER_OVERVIEW_EXCLUDED_EMAIL_HASHES = new Set([
   "5aab705ef9929322f0ec4753db82ff0d6bbf9a77ae1e354cf8e432b8d83b9464",
 ]);
 
+// Disabled until the intended owner's Firebase UID is configured.
+function canOpenProInvoice(user: { uid: string; token: { email_verified?: boolean; email?: string } } | undefined) {
+  const owner = process.env.PRO_INVOICE_ADMIN_UID?.trim();
+  return !!owner && user?.uid === owner && user.token.email_verified === true &&
+    SCHOOL_ADMIN_EMAILS.has(String(user.token.email || '').trim().toLowerCase());
+}
+
+export const adminProInvoice = onCall(
+  { region: REGION, enforceAppCheck: true, maxInstances: 2 },
+  async (req) => {
+    if (!req.auth || !canOpenProInvoice(req.auth)) throw new HttpsError('permission-denied', 'Geen toegang.');
+    const user = await auth.getUser(req.auth.uid);
+    if (user.disabled || !user.emailVerified || !user.email ||
+        user.email.toLowerCase() !== req.auth.token.email?.toLowerCase() ||
+        !req.auth.token.auth_time || req.auth.token.auth_time * 1000 < Date.parse(user.tokensValidAfterTime || '')) {
+      throw new HttpsError('permission-denied', 'Meld je opnieuw aan.');
+    }
+    const { collection, id, email, number } = req.data || {};
+    const unavailable = () => new HttpsError('not-found', 'Factuur niet beschikbaar.');
+    if (!['orders','Orders','Bestellingen'].includes(collection) ||
+        typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,180}$/.test(id) ||
+        typeof email !== 'string' || !email || typeof number !== 'string') throw unavailable();
+    const order = (await db.collection(collection).doc(id).get()).data();
+    const path = order && proInvoicePath(order);
+    if (!order || !path || !['koop','monthly','wachtlijst'].includes(order.source) ||
+        order.invoiceNumber !== number || String(order.email || '').trim().toLowerCase() !== email ||
+        BUYER_OVERVIEW_EXCLUDED_EMAIL_HASHES.has(createHash('sha256').update(email).digest('hex'))) throw unavailable();
+    try {
+      const [pdf] = await getStorage().bucket().file(path).download();
+      if (pdf.toString('ascii', 0, 5) !== '%PDF-') throw unavailable();
+      return { number, pdf: pdf.toString('base64') };
+    } catch { throw unavailable(); }
+  }
+);
+
+
 export const adminListBuyers = onCall(
   { region: REGION, enforceAppCheck: true },
   async (req) => {
@@ -2738,7 +2775,10 @@ export const adminListBuyers = onCall(
       seen.add(key);
       const product = order.source === "monthly" || /\bmaand\b/i.test(order.description || "") ? "Maand"
         : ["koop", "wachtlijst"].includes(order.source) || /jaar/i.test(order.description || "") ? "Jaar" : "Pro";
-      const purchase = { product, date: order.paidAt?.toMillis?.() || order.invoiceAssignedAt?.toMillis?.() || 0, number: String(order.invoiceNumber || "") };
+      const purchase = { product,
+        ...(canOpenProInvoice(req.auth) && proInvoicePath(order) && ['koop','monthly','wachtlijst'].includes(order.source)
+          ? { proInvoice: { collection: doc.ref.parent.id, id: doc.id } } : {}),
+        date: order.paidAt?.toMillis?.() || order.invoiceAssignedAt?.toMillis?.() || 0, number: String(order.invoiceNumber || "") };
       buyer.purchases.push(purchase);
       if (order.licenseCode) {
         const key = JSON.stringify([buyer.email, order.licenseCode]);

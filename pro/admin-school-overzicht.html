@@ -501,7 +501,25 @@
   <link rel="stylesheet" href="../startstijl.css?v=inlogmerk1">
   <link rel="stylesheet" href="./accountstijl.css?v=1">
   <script defer src="../startmenu.js?v=inlogmerk1"></script>
-</head>
+<style>.kopers-tabel details ul{list-style:none;padding:0;margin:6px 0}
+.kopers-tabel details li{font-size:14px;padding:9px 0;line-height:1.55}
+.kopers-tabel details li+li{border-top:1px solid #d5e4de}
+.pdf-acties,.pdf-venster>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pdf-acties {margin:5px 0 2px}
+.pdf-acties button,.pdf-venster button,.pdf-venster a{cursor:pointer;font:750 14px/1.3 "Nunito Zisa",sans-serif;border:1px solid #98cbbd;background:#d9f3e8;color:#164e49;border-radius:11px;padding:8px 11px;text-decoration:none}
+.pdf-acties button+button,.pdf-venster a{background:#e2f1ff;color:#214a67;border-color:#aecfe5}
+.pdf-acties button:hover,.pdf-venster button:hover,.pdf-venster a:hover{filter:brightness(.94)}
+.pdf-acties button:disabled{opacity:.6;cursor:progress}
+.pdf-venster{width:min(900px,96vw);height:92vh;height:92dvh;border:0;border-radius:18px;padding:0;color:#154847;background:#fffcf6}
+.pdf-venster[open]{display:flex;flex-direction:column;margin:auto;inset:0}
+.kopers-tabel th:nth-child(4){white-space:nowrap}
+.pdf-venster::backdrop{background:#102e36aa}
+.pdf-venster>div{padding:12px 16px}
+.pdf-venster strong{margin-right:auto}
+.pdf-venster iframe{border:0;width:100%;flex:1;min-height:0}
+@media(min-width:950px){.kopers-tabel td:last-child:has(details[open]){width:333px}}
+
+</style></head>
 
 <body>
 
@@ -535,7 +553,7 @@
         </div>
         <p>Bekijk particuliere Pro-aankopen en aparte aankopen van Zisa Lezen.</p>
         <div class="kopers-filters">
-        <label>Zoeken <input id="kopers-zoek" type="search" placeholder="Naam of e-mailadres"></label>
+        <label>Zoeken <input id="kopers-zoek" type="search" placeholder="Naam, e-mail of factuurnummer"></label>
         <label>Pro-abonnement
           <select id="kopers-geldig">
             <option value="">Alle kopers</option>
@@ -570,7 +588,7 @@
         </div>
         <div style="overflow-x:auto">
           <table class="kopers-tabel">
-            <thead><tr><th>Koper</th><th>Aankoopverloop</th><th>Pro tot</th><th>Lezen tot</th><th>Geschiedenis</th></tr></thead>
+            <thead><tr><th>Koper</th><th>Aankoopverloop</th><th>Pro tot</th><th>Lezen tot</th><th>Geschiedenis en facturen</th></tr></thead>
             <tbody id="kopers-rijen"></tbody>
           </table>
         </div>
@@ -654,7 +672,7 @@
     import { getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
-    import { setupBuyers } from "./admin-kopers.js?v=8";
+    import { setupBuyers } from "./admin-kopers.js?v=9";
 
     let alleSchoolData = []; // bewaar volledige dataset voor zoeken
 
@@ -666,7 +684,7 @@
       if (!app) { showToast('Fout: Firebase niet geïnitialiseerd.', 'error'); return; }
 
       const fns = getFunctions(app, "europe-west1");
-      setupBuyers(httpsCallable(fns, "adminListBuyers"));
+      setupBuyers(httpsCallable(fns, "adminListBuyers"), httpsCallable(fns, "adminProInvoice"));
       const adminListSchoolOrders = httpsCallable(fns, "adminListSchoolOrders");
       const adminResendPasswordReset = httpsCallable(fns, "adminResendPasswordReset");
       const adminExtendLicense = httpsCallable(fns, "adminExtendLicense");

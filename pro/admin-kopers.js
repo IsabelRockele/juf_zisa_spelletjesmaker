@@ -1,4 +1,4 @@
-export function setupBuyers(loadBuyers) {
+export function setupBuyers(loadBuyers, loadInvoice) {
   const element = id => document.getElementById("kopers" + id);
   const panel = element("");
   const search = element("-zoek");
@@ -30,7 +30,7 @@ export function setupBuyers(loadBuyers) {
     }
     visible = buyers.filter(buyer => (!filter.value || buyer.labels.has(filter.value)) &&
       matchesPlan(buyer, active.value, now) &&
-      `${buyer.name} ${buyer.email}`.toLowerCase().includes(query));
+      `${buyer.name} ${buyer.email} ${buyer.purchases.filter(p=>p.proInvoice).map(p=>p.number).join(" ")}`.toLowerCase().includes(query));
     const direction = order.value === "oldest" ? 1 : -1;
     const expiry = buyer => {
       if (active.value === "yearEnd" || active.value === "monthEnd") return buyer[active.value];
@@ -57,11 +57,12 @@ export function setupBuyers(loadBuyers) {
       row.insertCell().textContent = formatDate(buyer.readingEnd);
       const history = document.createElement("details");
       const summary = document.createElement("summary");
-      summary.textContent = `${buyer.purchases.length} aankopen`;
+      summary.textContent = `${buyer.purchases.length} ${buyer.purchases.length === 1 ? "aankoop" : "aankopen"}`;
       const list = document.createElement("ul");
       for (const purchase of [...buyer.purchases].reverse()) {
         const item = document.createElement("li");
         item.textContent = [formatDate(purchase.date), purchase.product, purchase.number].filter(Boolean).join(" · ");
+        invoiceButtons(item, purchase, buyer, loadInvoice);
         list.append(item);
       }
       history.append(summary, list);
@@ -178,4 +179,80 @@ function describeBuyer(buyer) {
     summary.push("Zisa Lezen");
   }
   return { ...buyer, labels, summary: summary.join(" · ") };
+}
+
+function invoiceButtons(item, purchase, buyer, loadInvoice) {
+  const ref = purchase.proInvoice;
+  if (!ref || !loadInvoice || purchase.product === 'Zisa Lezen') return;
+  const actions = document.createElement('div');
+  actions.className = 'pdf-acties';
+  const notice = document.createElement('div');
+  notice.setAttribute('role','status');
+  const buttons = [];
+  function button(label, view) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-label', label + ' ' + purchase.number);
+    b.onclick = async () => {
+      buttons.forEach(el => el.disabled = true);
+      notice.textContent = 'Factuur ophalen…';
+      try {
+        const {data} = await loadInvoice({...ref, number: purchase.number, email: buyer.email});
+        if (!item.isConnected || document.getElementById('kopers').hidden || !item.closest('details').open) return;
+        const raw = atob(data.pdf);
+        if (data.number !== purchase.number || !raw.startsWith('%PDF-')) throw Error('pdf');
+        const pdf = new Blob([Uint8Array.from(raw, c => c.charCodeAt(0))], {type:'application/pdf'});
+        const url = URL.createObjectURL(pdf);
+        const save = document.createElement('a');
+        save.download = 'Facturen_live_' + purchase.number.slice(0,4) + '_' + purchase.number + '.pdf';
+        save.href = url;
+        save.textContent = 'Factuur downloaden';
+        if (!view) {
+          document.body.append(save);
+          save.click();
+          save.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          notice.textContent = 'Download gestart.';
+          return;
+        }
+        notice.textContent = '';
+        const dialog = document.createElement('dialog');
+        dialog.className = 'pdf-venster';
+        const bar = document.createElement('div');
+        const heading = document.createElement('strong');
+        heading.textContent = 'Factuur ' + purchase.number;
+        dialog.setAttribute('aria-label',heading.textContent);
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = 'Sluiten';
+        close.onclick = () => dialog.close();
+        const frame = document.createElement('iframe');
+        frame.title = heading.textContent;
+        frame.src = url + '#view=FitH&navpanes=0';
+        bar.append(heading,save,close);
+        dialog.append(bar,frame);
+        document.body.append(dialog);
+        const hide = () => dialog.close();
+        dialog.onclose = () => {
+          window.removeEventListener('pagehide',hide);
+          dialog.remove();
+          URL.revokeObjectURL(url);
+        };
+        window.addEventListener('pagehide',hide);
+        dialog.showModal();
+        close.focus();
+      } catch {
+        notice.textContent = 'Factuur niet beschikbaar. Vernieuw het overzicht of meld je opnieuw aan.';
+      } finally {
+        if (notice.textContent === 'Factuur ophalen…') notice.textContent = '';
+        buttons.forEach(el => el.disabled = false);
+      }
+    };
+    buttons.push(b);
+    actions.append(b);
+  }
+  button('Factuur bekijken',true);
+  button('Factuur downloaden',false);
+  item.append(actions,notice);
 }
