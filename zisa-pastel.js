@@ -12,6 +12,256 @@
   const edition = ['ontdek','pro'].includes(requested) ? requested : 'gratis';
   const $ = sel => document.querySelector(sel);
   root.dataset.zisaTool = tool;
+  // Eén instelling voor opdrachtzinnen. Alleen de vormgeving wordt bewaard.
+  function opdrachtStijlen() {
+    const targets = {
+      bundel_getallen:['.title-row-inner','.exercise-title'],
+      rekenmix:['.page .block > h3','.page .block > h3 > span:nth-child(2)'],
+      rekenbundel:['.opdrachtzin-wrapper','.opdrachtzin-tekst'],
+      kalender:['.preview-opdracht'],kloklezen:['.preview-opdracht'],
+      geldrekenen:['.oefening-sectie > .sectie-titel'],
+      blokkenbouwsels:['.opdrachtkader','.opdracht-zin,.opdracht-zin-deel'],
+      taalsystematiek:['.exercise-intro .instruction'], meetkundebundelmaker:['.exercise .prompt'],
+      spelling:['.ov01-stappen,.ov01-zin-vraag,.opdracht-instructie,.ov29-opdracht','.ov01-stap-rij > span:last-child,.ov01-zin-vraag,.opdracht-instructie,.ov29-opdracht'],
+      leesbooster:['.block .level-note'],leesbundels:['.paper .instruction'],
+      tempotoetsen:['.tp-opdracht'], lettertetris:['.worksheet-subtitle'],
+      woordzoeker:['#previewOpdracht','#opdrachtzin'], zoekverschillen:['#worksheetInstruction'],
+      lettercode:['.lettercode-sheet-header p'],doolhof:['#worksheetInstruction'],
+      coderen:['.code-opdrachtzin'],'reken-doolhof-generator':['.ws-header > div:last-child:not(:has(span)),.zt-padzin'],
+      rekenrooster:[],rekencirkels:[],pijlenpuzzel:[],sudoku:[],slangendoolhof:[],
+      reken_en_kleur:['#worksheet-preview-instruction','#worksheetInstructionInput'],
+      rekenpiramide:['.zo-zin'],rekendriehoek:['.zo-zin'],rekenvierkanten:['.zo-zin'],rekenweg:['.zo-zin'],
+      schrijfgenerator:[],punttekening:[],schaduw:[],kruiswoordpuzzel:['.zt-kruiszin']
+    };
+    if (!Object.hasOwn(targets,tool)) return;
+    if(window.parent!==window){
+      try{if(/dagelijkse[-_]?kost|klasmanagement/i.test(parent.location.pathname))return}catch{}
+    }
+    const [box,field=box]=targets[tool];
+    const names={A:'Zachtblauw kader',B:'Lijntje links',C:'Zachtlila kader',D:'Enkel een onderlijn'};
+    const key='zisa.opdrachtstijl.v1', edits=new Map(), drawn=new Set(), sources=new WeakMap();
+    let choice='A';
+    function read(){try{const v=localStorage.getItem(key);return Object.hasOwn(names,v)?v:'A'}catch{return 'A'}}
+    const clean=t=>t.trim().replace(/\s+/g,' ');
+    const text=t=>edits.get(clean(t))??t;
+    const helpTargets={
+      spelling:'.ov01-zin-blok,.ov11-zin-extra,.ov12-zin-extra,.g2-ov01-modelleer,.ov05-verlengsteun,.ov06-woordbank,.ov11-woordbank,.ov15-woordbank,.ov16-regelkaart,.ov22-uitleg,.ov22-woordbank,.ov29-uitleg,.ov32-uitleg,.ov32-woordbank,.ov35-uitleg,.wd-leerlingenblad-tip',
+      taalsystematiek:'.exercise-intro .hint,.exercise-intro .example,.lesson-tip',
+      meetkundebundelmaker:'.perimeter-help',
+      bundel_getallen:'.gi4-g5-info-card',
+      leesbundels:'.paper .hint,.paper .win-examples',
+      rekenbundel:'.hv-uitleg'
+    };
+    const colors={
+      blauw:['Zachtblauw','#eff6fc','#afcde5'],lila:['Zachtlila','#f5f0fb','#cfc0e2'],
+      mint:['Mintgroen','#e8f7f1','#a5d2c1'],geel:['Zachtgeel','#fff8dd','#eacb76'],wit:['Wit','#ffffff','#95aaba']
+    };
+    const helpKey='zisa.hulpkleur.v1';
+    function helpChoice(){
+      try{const v=localStorage.getItem(helpKey);if(Object.hasOwn(colors,v))return v}catch{}
+      return 'auto';
+    }
+    function palette(){
+      const value=helpChoice();
+      const [,fill,stroke]=colors[value==='auto'?({A:'blauw',B:'wit',C:'lila',D:'wit'})[choice]:value];
+      return {fill,stroke};
+    }
+    function tint(){
+      if(!helpTargets[tool])return;
+      const {fill,stroke}=palette();
+      root.style.setProperty('--zo-hulp',fill);
+      root.style.setProperty('--zo-rand',stroke);
+    }
+    function colorMenu(){
+      if(!helpTargets[tool])return;
+      const select=document.createElement('select');
+      select.id='zo-hulp';
+      select.add(new Option('Volg de opdrachtstijl','auto'));
+      for(const [k,[name]] of Object.entries(colors))select.add(new Option(name,k));
+      select.value=helpChoice();
+      const label=document.createElement('label');
+      label.textContent='Kleur hulpkaders';label.htmlFor=select.id;
+      label.append(select);
+      const sample=()=>{
+        const [,fill,stroke]=colors[select.value==='auto'?({A:'blauw',B:'wit',C:'lila',D:'wit'})[modal.querySelector('input:checked').value]:select.value];
+        select.style.setProperty('background-color',fill,'important');
+        select.style.setProperty('border-color',stroke,'important');
+      };
+      modal.querySelector('p').after(label);
+      modal.onchange=sample;sample();
+    }
+    const style=document.createElement('style');
+    const rules={
+      A:'background:#eff6fc!important;border:1px solid #afcde5!important;border-radius:10px!important',
+      B:'border-left:4px solid #7e9fbd!important',
+      C:'background:#f5f0fb!important;border:1px solid #cfc0e2!important;border-radius:10px!important',
+      D:'border-bottom:1px solid #95aaba!important'
+    };
+    const selector=box?'html[data-zisa-tool="'+tool+'"] body :is('+box+'):not(:empty)':'.zo-unused';
+    style.textContent=`
+      .zo-control, .zo-dialog {font:600 15px/1.4 Nunito,Arial,sans-serif;color:#203b52}
+      html body button.zo-control {flex:0 0 auto;background:#f4efff!important;border:1px solid #ded0f4!important;border-radius:12px!important;color:#583b77!important;padding:8px 12px!important;font:800 14px Nunito,Arial!important;cursor:pointer;min-height:38px;white-space:nowrap}
+      @media screen {aside>.zo-control,.zt-options>.zo-control,#left-panel>.zo-control {display:block!important;width:calc(100% - 24px)!important;margin:8px 12px!important;align-self:center;grid-column:1/-1}}
+      .zo-dialog {width:min(485px,94vw);max-height:88dvh;box-sizing:border-box;padding:22px;border:1px solid #eadfe6;border-radius:20px;margin:auto;background:white;overflow:auto}
+      .zo-dialog:not([open]){display:none!important}
+      .zo-dialog::backdrop{background:#19364c52}
+      .zo-dialog h2{margin:0 0 12px;font:800 21px Nunito,Arial;color:#203b52}
+      .zo-dialog label {display:flex;align-items:center;gap:8px;margin:9px 0;cursor:pointer}
+      .zo-dialog input[type=radio]{appearance:auto;display:inline-block;width:17px;height:17px;accent-color:#62408b;margin:0}
+      .zo-dialog label span {flex:1}
+      .zo-dialog input:checked+span::after {content:'✓';float:right}
+      .zo-dialog textarea {font:inherit;color:inherit;display:block;width:100%;padding:8px;box-sizing:border-box;border:1px solid #b6c8d6;border-radius:9px;background:white;resize:vertical}
+      .zo-dialog footer {position:sticky;bottom:-22px;background:white;display:flex;justify-content:flex-end;gap:10px;padding:14px 0}
+      .zo-dialog button {cursor:pointer;padding:9px 16px;background:#fff;color:#254561;border:1px solid #d5e0e6;border-radius:10px;font:inherit}
+      .zo-dialog button:last-child{background:#ffdf98;color:#644319;border-color:#efc36b}
+      @media print{html body button.zo-control,html body dialog.zo-dialog{display:none!important}}
+      ${selector},.zo-dialog label span {color:#1c3c58!important;font:700 11.5pt/1.3 Nunito,Arial,sans-serif!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere;box-shadow:none!important;text-align:left!important;padding:6px 10px!important;background:white!important;border:0!important;border-radius:0!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+      ${selector} :is(.exercise-title,.opdrachtzin-tekst,.opdracht-zin,.opdracht-zin-deel,.ov01-stap-rij,.ov01-stappen-label,.ov01-stap-rij span:not(.ov01-vakje)) {color:inherit!important;font:inherit!important;background:transparent!important}
+      ${selector} :is(.title-delete-btn,.title-add-btn){color:#264967!important;background:white!important}
+      ${Object.keys(names).map(k=>selector.replace('html','html[data-opmaak="'+k+'"]')+',.zo-dialog label span[data-k="'+k+'"]{'+rules[k]+'}').join('\n')}
+    `;
+    if(helpTargets[tool]){
+      style.textContent+='html[data-zisa-tool="'+tool+'"] body :is('+helpTargets[tool]+'){background-color:var(--zo-hulp)!important;border-color:var(--zo-rand)!important;color:#1c3c58!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}'+
+        '.zo-dialog #zo-hulp{font:inherit;color:#1c3c58;max-width:60%;margin-left:auto;border:1px solid;padding:7px;border-radius:8px}'+
+        'html body :is(.ov22-uitleg,.ov29-uitleg,.ov32-uitleg,.ov35-uitleg,.ov16-regelkaart,.ov06-woordbank)>:is(b,.ov06-bank-titel){color:#1c3c58!important}.hv-uitleg svg>rect:first-child{fill:var(--zo-hulp)!important;stroke:var(--zo-rand)!important}';
+    }
+    document.head.append(style);
+    const control=document.createElement('button'),modal=document.createElement('dialog');
+    control.type='button';control.className='zo-control no-print';control.title='Opmaak en tekst van de opdrachtzinnen aanpassen';
+    modal.className='zo-dialog no-print';modal.setAttribute('aria-label','Opdrachtzinnen');
+    for(const el of [control,modal])el.dataset.html2canvasIgnore='true';
+    function prepare(host=document,collect=false) {
+      const entries=new Map();
+      if(field)for(const el of host.querySelectorAll(field)){
+        if(el.closest('.zo-dialog')||el.querySelector('button,input,canvas,svg,select'))continue;
+        const input=el.matches('input,textarea');
+        const raw=input?el.value:el.textContent;
+        if(!raw?.trim())continue;
+        const old=sources.get(el);
+        if(old&&old.shown!==raw)sources.delete(el);
+        const original=old?.shown===raw?old.original:raw;
+        if(!input&&text(original)!==raw&&document.activeElement!==el){
+          if(!sources.has(el)) sources.set(el,{original,shown:text(original),nodes:[...el.childNodes]});
+          const saved=sources.get(el);
+          saved.shown=text(original);
+          if(saved.shown===original)el.replaceChildren(...saved.nodes);
+          else el.textContent=saved.shown;
+        }
+        if(collect&&(el.getClientRects().length||input||tool==='kloklezen'||tool==='leesbundels'||tool==='tempotoetsen'))entries.set(clean(original),input?el:null);
+      }
+      return entries;
+    }
+    function apply(v){
+      choice=root.dataset.opmaak=v;tint();
+      control.textContent='Opdrachtzinnen · '+v;
+      prepare();
+      window.dispatchEvent(new Event('zisa-opdracht'));
+    }
+    control.onclick=()=>{
+      modal.innerHTML='<h2>Opmaak opdrachtzinnen</h2>'+Object.entries(names).map(([k,n])=>'<label><input type="radio" name="zo-style" value="'+k+'" '+(choice===k?'checked':'')+'><span data-k="'+k+'">'+k+' · '+n+'</span></label>').join('')+'<p>Je keuze geldt voor alle werkbladen op dit toestel.</p><h2>Tekst aanpassen</h2>';
+      colorMenu();
+      const entries=prepare(document,true),inputs=[];
+      for(const t of drawn)if(!entries.has(t))entries.set(t,null);
+      if(entries.size)modal.insertAdjacentHTML('beforeend','<p>Dezelfde zin wijzigt overal op dit werkblad.</p>');
+      if(!entries.size)modal.insertAdjacentHTML('beforeend','<p>Maak eerst een oefening met een opdrachtzin.</p>');
+      for(const [t,el] of entries){
+        const a=document.createElement('textarea');
+        a.rows=2;a.value=el?el.value:text(t);a.setAttribute('aria-label','Opdrachtzin '+(inputs.length+1));
+        a.maxLength=el?.maxLength>0?el.maxLength:Math.max(180,t.length);
+        modal.append(a);inputs.push({t,el,a});
+      }
+      modal.insertAdjacentHTML('beforeend','<footer><button type="button">Annuleren</button><button type="button">Toepassen</button></footer>');
+      modal.querySelector('button').onclick=()=>modal.close();
+      modal.querySelector('button:last-child').onclick=()=>{
+        for(const {t,el,a} of inputs){
+          if(a.value===(el?el.value:text(t)))continue;
+          const value=clean(a.value)||t;
+          if(el){if(el.value!==value){el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}))}}
+          else if(value===t)edits.delete(t);else edits.set(t,value);
+        }
+        const v=modal.querySelector('input:checked').value;
+        try{
+          if(helpTargets[tool])localStorage.setItem(helpKey,modal.querySelector('#zo-hulp').value);
+          localStorage.setItem(key,v);
+        }catch{}
+        modal.close();apply(v);
+      };
+      modal.showModal();modal.scrollTop=0;
+    };
+    window.addEventListener('storage',e=>{if(e.key===key||e.key===helpKey)apply(read())});
+    function frame(doc,x,y,w,h){
+      doc.setLineWidth(choice==='B'?1:.27);
+      if(choice==='B'||choice==='D'){
+        if(choice==='B'){doc.setDrawColor('#7e9fbd');doc.line(x,y,x,y+h)}
+        else{doc.setDrawColor('#95aaba');doc.line(x,y+h,x+w,y+h)}
+      }else{
+        doc.setFillColor(choice==='C'?'#f5f0fb':'#eff6fc');doc.setDrawColor(choice==='C'?'#cfc0e2':'#afcde5');
+        doc.roundedRect(x,y,w,h,2,2,'FD');
+      }
+      doc.setTextColor('#1c3c58');
+    }
+    function pdf(doc,t,x,y,w,h=10){
+      if(!t)return;
+      const font=doc.getFont(),size=doc.getFontSize(),color=doc.getTextColor(),line=doc.getLineWidth(),fill=doc.getFillColor(),stroke=doc.getDrawColor();
+      doc.setFont('helvetica','bold');
+      let fs=11.5,rows;
+      do{doc.setFontSize(fs);rows=doc.splitTextToSize(text(t),w-6);if(rows.length*fs*.41<h-1)break;fs-=.5}while(fs>=5);
+      frame(doc,x,y,w,h);
+      doc.text(rows,x+3,y+h/2+fs*.12-(rows.length-1)*fs*.203);
+      doc.setFont(font.fontName,font.fontStyle);doc.setFontSize(size);doc.setTextColor(color);doc.setDrawColor(stroke);doc.setFillColor(fill);doc.setLineWidth(line);
+    }
+    function canvas(ctx,t,x,y,w,h){
+      drawn.add(clean(t));ctx.save();ctx.beginPath();
+      if(choice==='B'||choice==='D'){
+        ctx.strokeStyle=choice==='B'?'#7e9fbd':'#95aaba';ctx.lineWidth=choice==='B'?4:1;
+        ctx.moveTo(x,y+h);ctx.lineTo(choice==='B'?x:x+w,choice==='B'?y:y+h);
+      }else{
+        ctx.fillStyle=choice==='C'?'#f5f0fb':'#eff6fc';ctx.strokeStyle=choice==='C'?'#cfc0e2':'#afcde5';ctx.lineWidth=1;
+        ctx.roundRect(x,y,w,h,8);ctx.fill();
+      }
+      ctx.stroke();ctx.fillStyle='#1c3c58';const two=tool==='pijlenpuzzel';ctx.font='700 '+Math.round(h*(two ? .29 : .51))+'px Nunito,Arial';ctx.textAlign='left';ctx.textBaseline='middle';
+      if(two){
+        const words=text(t).split(' ');let first='';
+        while(words.length&&ctx.measureText(first+' '+words[0]).width<w-20)first+=(first?' ':'')+words.shift();
+        ctx.fillText(first,x+10,y+h*.29,w-20);
+        ctx.fillText(words.join(' '),x+10,y+h*.71,w-20);
+      }else ctx.fillText(text(t),x+10,y+h/2,w-20);ctx.restore();
+    }
+    function preview(before,t){
+      if(!before)return;
+      const line=document.querySelector('.zo-zin')||document.createElement('p');
+      line.className='zo-zin';line.textContent=t;
+      if(!line.isConnected)before.before(line);
+    }
+    window.ZisaOpdracht={palette,preview,frame,pdf,canvas,text,prepare,drawn};
+    choice=root.dataset.opmaak=read();tint();
+    control.textContent='Opdrachtzinnen · '+choice;
+    function mount(changes){
+      const bar=document.querySelector('.zt-head .zt-actions')||document.querySelector('.zt-head');
+      if(!bar)return;
+      if(tool==='spelling'){
+        const side=[...document.querySelectorAll('#modus-werkblad aside.sidebar,#hb-sidebar,aside.wd-paneel-zijbalk')].find(el=>el.getClientRects().length);
+        if(side&&control.parentNode!==side)side.prepend(control);
+      }
+      if(!control.isConnected){
+        const left=tool==='rekenweg'?null:$('aside.zt-split > .zt-options,aside.settings-panel,aside.tp-zijbalk,aside.sidebar:has(.sidebar-content),aside#left-panel,div#left-panel,aside.panel.controls,aside.zt-play-options,aside.settings')||
+          (tool==='rekenmix'?$('aside'):['leesbooster','schrijfgenerator'].includes(tool)?$('.sidebar'):null);
+        if(left)left.prepend(control);
+        else if(bar.classList.contains('zt-actions'))bar.before(control);
+        else bar.append(control);
+      }
+      if(!modal.isConnected)document.body.append(modal);
+      if(edits.size&&(!changes||changes.some(c=>c.addedNodes.length)))prepare();
+    }
+
+    setTimeout(()=>{
+      if(tool==='rekenweg')preview($('#drawingCanvasContainer'),'Los op.');
+      if(tool==='rekenvierkanten')preview($('.canvas-frame'),'Vul de ontbrekende getallen in. Elke rij en elke kolom moet kloppen.');
+      mount();const observer=new MutationObserver(mount);
+      observer.observe(document.body,{childList:true,subtree:true});
+      if(tool==='spelling')for(const el of document.querySelectorAll('#modus-werkblad,#modus-herhaling,#modus-weekdictee'))observer.observe(el,{attributes:true,attributeFilter:['style','hidden']})},0);
+  }
+  opdrachtStijlen();
   // Naam, datum en titel delen één bron met de bestaande werkbladmakers.
   const titleFields = {
     rekenmix:'#title', rekenbundel:'#bundel-titel', meetkundebundelmaker:'#title',

@@ -251,7 +251,7 @@ window.SpellingHerhalingsbundelPDF = (function() {
     const hoogte = 2 * PADDING_VERT + LABEL_HOOGTE + stappen.length * REGEL_HOOGTE;
     
     // Teken kader
-    tekenKader(pdf, x, y, breedte, hoogte, {
+    if(window.ZisaOpdracht)ZisaOpdracht.frame(pdf,x,y,breedte,hoogte);else tekenKader(pdf, x, y, breedte, hoogte, {
       vulKleur: KLEUR_GEEL_VUL,
       randKleur: KLEUR_GEEL_RAND,
       randDikte: 0.7,
@@ -282,14 +282,16 @@ window.SpellingHerhalingsbundelPDF = (function() {
     
     // Teken elke stap; legende NAAST eerste stap (rechts)
     for (let i = 0; i < stappen.length; i++) {
-      const stap = stappen[i];
+      const stap = window.ZisaOpdracht?.text(stappen[i]) ?? stappen[i];
+      pdf.setFont(FONT_FAMILIE,"bold");pdf.setFontSize(FONT_GROOTTE_INHOUD);
+      const stapGrootte = Math.min(FONT_GROOTTE_INHOUD,FONT_GROOTTE_INHOUD*(breedte-2*PADDING_HOR-CHECKBOX_GROOTTE-3)/Math.max(1,pdf.getTextWidth(stap)));
       // Checkbox verticaal centreren op de tekst-x-midden.
       // Voor 15pt font is x-midden ongeveer cy - 1.5mm.
       const checkboxY = cy - 1.5 - CHECKBOX_GROOTTE / 2;
       tekenCheckbox(pdf, x + PADDING_HOR, checkboxY, CHECKBOX_GROOTTE);
       tekenTekst(pdf, x + PADDING_HOR + CHECKBOX_GROOTTE + 3, cy, stap, {
-        size: FONT_GROOTTE_INHOUD,
-        kleur: KLEUR_TEKST
+        size: stapGrootte, vet:true,
+        kleur: [28,60,88]
       });
       
       // Legende rechts NAAST eerste stap (op dezelfde Y)
@@ -2835,8 +2837,10 @@ window.SpellingHerhalingsbundelPDF = (function() {
     const WOORD_SPACING = 3;
     const RIJ_SPACING = 3;
     
-    const KLEUR_ORANJE = [217, 119, 6];
-    const KLEUR_BANK_BG = [255, 251, 240];
+    const rgb = hex => hex.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
+    const hulp = window.ZisaOpdracht?.palette();
+    const KLEUR_ORANJE = hulp ? rgb(hulp.stroke) : [217, 119, 6];
+    const KLEUR_BANK_BG = hulp ? rgb(hulp.fill) : [255, 251, 240];
     
     pdf.setFont(FONT_FAMILIE, "normal");
     pdf.setFontSize(13);

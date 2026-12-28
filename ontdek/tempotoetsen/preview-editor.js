@@ -139,6 +139,7 @@ window.TempotoetsenPreview = (() => {
     werkPdfBij(model);
   }
 
+  window.addEventListener('zisa-opdracht',()=>{if(actief?.host?.querySelector('.tp-opdracht'))werkPdfBij(actief)});
   async function werkPdfBij(model) {
     if (actief !== model) return;
     const versie = model.versie = (model.versie || 0) + 1;

@@ -310,6 +310,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // Helper: teken één opdrachtzin-kader op gegeven x/breedte/y
     function drawLabelBox(text, x, y, w) {
       var h = labelH - 6 * scale;
+      if(window.ZisaOpdracht)return ZisaOpdracht.canvas(c,text,x,y,w,h);
       c.save();
       c.fillStyle = "#f0f0f0";
       c.strokeStyle = "#888888";
@@ -374,7 +375,9 @@ document.addEventListener("DOMContentLoaded", function() {
     return offCanvas;
   }
 
+  window.addEventListener('zisa-opdracht',renderPreviewCanvas);
   function renderPreviewCanvas() {
+    window.ZisaOpdracht?.drawn.clear();
     var previewCanvas = document.getElementById("mainCanvas");
     if (!previewCanvas) return;
     var ctx = previewCanvas.getContext("2d");
@@ -565,6 +568,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // Helper: één label-vakje tekenen
     function drawLabelBoxPDF(text, x, y, w) {
+      if(window.ZisaOpdracht)return ZisaOpdracht.pdf(doc,text,x,y,w,labelH);
       doc.setFillColor(240, 240, 240);
       doc.setDrawColor(120, 120, 120);
       doc.setLineWidth(0.4);

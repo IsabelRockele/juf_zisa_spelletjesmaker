@@ -4081,7 +4081,7 @@ function generateSpringpad() {
     // Opdrachtzin bovenaan het kader (altijd tonen, ook als ze gelijk zijn)
     const opDiv = document.createElement('div');
     opDiv.style.cssText = 'font-size:14pt;font-weight:700;color:#1a4e8a;font-style:italic;margin-bottom:8px;line-height:1.3;';
-    opDiv.textContent = cfg.opdracht || '';
+    opDiv.classList.add("zt-padzin");opDiv.textContent = cfg.opdracht || '';
     wrapper.appendChild(opDiv);
 
     const oefDiv = document.createElement('div');

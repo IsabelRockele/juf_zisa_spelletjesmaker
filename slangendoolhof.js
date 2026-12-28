@@ -88,6 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // --- Functie om de puzzel (opnieuw) te tekenen ZONDER oplossing ---
+    window.addEventListener('zisa-opdracht',()=>{redrawPuzzle();if(isSolutionVisible)showSolution()});
     function redrawPuzzle() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = "white";
@@ -133,7 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         ctx.fillStyle = "#66758a";
         ctx.font = "15px Arial";
-        ctx.fillText("Volg elk kronkelpad en verbind de oefening met het juiste antwoord.", 54, 82);
+        if(window.ZisaOpdracht){ZisaOpdracht.canvas(ctx,"Volg elk kronkelpad en verbind de oefening met het juiste antwoord.",54,62,692,30);}else{ctx.fillText("Volg elk kronkelpad en verbind de oefening met het juiste antwoord.", 54, 82);}
 
         ctx.strokeStyle = "#aebdca";
         ctx.lineWidth = 1.5;

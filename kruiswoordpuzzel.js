@@ -645,7 +645,7 @@ document.addEventListener("DOMContentLoaded", () => {
             werkbladContainer.innerHTML = `
                 <div class="zt-identity"><span>Naam:</span><span>Datum:</span></div>
                 <h2 style="text-align:center;border-bottom:2px solid #264563;padding-bottom:8px">Het verborgen woord</h2>
-                <p>Vul de omschrijvingen in. Schrijf het woord in het rooster. Welk woord lees je in de gekleurde vakjes?</p>
+                <p class="zt-kruiszin">Vul de omschrijvingen in. Schrijf het woord in het rooster. Welk woord lees je in de gekleurde vakjes?</p>
                 ${omschrijvingenHTML}
                 ${roosterHTML}
                 ${verborgenWoordOplossing}
@@ -713,7 +713,7 @@ document.addEventListener("DOMContentLoaded", () => {
             
             ctx.fillStyle = "#000";
             ctx.font = `${instructionFontSize}px Arial`;
-            ctx.fillText("Vul de omschrijvingen in. Schrijf het woord in het rooster. Welk woord lees je in de gekleurde vakjes?", totalWidth / 2, currentY);
+            if(window.ZisaOpdracht){ZisaOpdracht.canvas(ctx,"Vul de omschrijvingen in. Schrijf het woord in het rooster. Welk woord lees je in de gekleurde vakjes?",24,currentY-22,totalWidth-48,32);}else{ctx.fillText("Vul de omschrijvingen in. Schrijf het woord in het rooster. Welk woord lees je in de gekleurde vakjes?", totalWidth / 2, currentY);}
             currentY += instructionFontSize + 30;
 
             ctx.textAlign = "left";

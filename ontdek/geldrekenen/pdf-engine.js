@@ -242,11 +242,11 @@ function drawWorkbookLabelAndLine(label, x, yText, lineStartX, lineEndX, fontSiz
     doc.setFillColor(235, 235, 240);
     doc.setDrawColor(195, 195, 210);
     doc.setLineWidth(0.3);
-    doc.roundedRect(MARGIN_LEFT, y, CONTENT_W, bandH, 2, 2, "FD");
+    if(window.ZisaOpdracht){ZisaOpdracht.frame(doc,MARGIN_LEFT,y,CONTENT_W,bandH);}else{doc.roundedRect(MARGIN_LEFT, y, CONTENT_W, bandH, 2, 2, "FD");}
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(fs);
-    doc.setTextColor(70, 65, 100);
+    doc.setTextColor(28,60,88);
     lines.forEach((line, i) => {
       doc.text(line, MARGIN_LEFT + 4, y + 4.5 + i * lineH);
     });

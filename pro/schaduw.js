@@ -460,6 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } while(order.some((value,index)=>value===index));
         return order;
     }
+    window.addEventListener('zisa-opdracht',()=>{if(librarySheet)drawLibrarySheet()});
     window.addEventListener('zisa-titel', () => { if (librarySheet) drawLibrarySheet(); });
     function drawLibrarySheet() {
         const s = librarySheet;
@@ -471,7 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
         x.fillStyle = '#17324a'; x.font = 'bold 27px Arial'; x.textAlign = 'center';
         x.fillText((window.zisaWerkbladtitel?.('Schaduwen') || 'Schaduwen') + (showingSolution ? ' · oplossing' : ''),397,88,674); x.textAlign = 'left';
         x.font = '16px Arial'; x.fillText('Naam: __________________________________',48,41); x.fillText('Datum: ____________________',516,41);
-        x.font = 'bold 19px Arial'; x.fillText(!s.kind.startsWith('detail') ? 'Verbind elk plaatje met de juiste schaduw.' : 'Omcirkel de juiste schaduw.',48,149);
+        x.font = 'bold 19px Arial'; if(window.ZisaOpdracht){ZisaOpdracht.drawn.clear();ZisaOpdracht.canvas(x,!s.kind.startsWith('detail') ? 'Verbind elk plaatje met de juiste schaduw.' : 'Omcirkel de juiste schaduw.',48,116,698,36);}else{x.fillText(!s.kind.startsWith('detail') ? 'Verbind elk plaatje met de juiste schaduw.' : 'Omcirkel de juiste schaduw.',48,149);}
         x.font = '15px Arial';
         if(!s.kind.startsWith('detail')) {
             // Een vaste geschudde volgorde zonder paren recht tegenover elkaar.

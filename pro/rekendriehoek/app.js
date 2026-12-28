@@ -71,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const settings = leesSettings();
     huidigeDriehoeken = Generator.genereerSet(settings);
     Preview.render(huidigeDriehoeken, toonOplossing);
+    if(window.ZisaOpdracht)ZisaOpdracht.preview(document.getElementById('previewContainer'),pdfOpties(false).opdracht);
   }
 
   // ── Live updates bij wijzigen instellingen ─────────────────────────────
@@ -91,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toonOplossingBtn.classList.toggle('active', toonOplossing);
     toonOplossingBtn.textContent = toonOplossing ? '👁 Verberg oplossing' : '👁 Toon oplossing';
     Preview.render(huidigeDriehoeken, toonOplossing);
+    if(window.ZisaOpdracht)ZisaOpdracht.preview(document.getElementById('previewContainer'),pdfOpties(false).opdracht);
   });
 
   function pdfOpties(metOplossing) {

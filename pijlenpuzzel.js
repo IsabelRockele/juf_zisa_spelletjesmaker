@@ -37,7 +37,7 @@ if(typeof document!=='undefined'){
   ctx.fillStyle='white';ctx.fillRect(0,0,1240,1754);
   text("Zisa Tools",85,80,20,'#3478b8');text('Pijlenpuzzel',85,145,48);text(`${p.theme}  ·  Niveau ${p.level}${answer?'  ·  OPLOSSING':''}`,85,192,27);
   line(85,220,1155,220);text('Naam: __________________________',85,270,24);text('Datum: ______________',815,270,24);
-  text('Help '+ACTORS[p.theme]+'. Volg de pijlen vanaf START.',85,330,27);text(p.level===3?'Het getal zegt hoeveel stappen je zet. Omcirkel het eindvoorwerp.':'Elke pijl is één stap. Omcirkel het voorwerp waar je uitkomt.',85,370,25);
+  if(window.ZisaOpdracht){ZisaOpdracht.canvas(ctx,'Help '+ACTORS[p.theme]+'. Volg de pijlen vanaf START.'+' '+(p.level===3?'Het getal zegt hoeveel stappen je zet. Omcirkel het eindvoorwerp.':'Elke pijl is één stap. Omcirkel het voorwerp waar je uitkomt.'),85,291,1070,92);}else{text('Help '+ACTORS[p.theme]+'. Volg de pijlen vanaf START.',85,330,27);text(p.level===3?'Het getal zegt hoeveel stappen je zet. Omcirkel het eindvoorwerp.':'Elke pijl is één stap. Omcirkel het voorwerp waar je uitkomt.',85,370,25);}
   const cw=125,ch=95,top=405;
   p.commands.forEach((c,i)=>{const row=Math.floor(i/8),items=Math.min(8,p.commands.length-row*8),start=(1240-items*cw)/2;const x=start+(i%8)*cw,y=top+row*ch;ctx.strokeStyle='#c9dceb';ctx.strokeRect(x,y,cw,ch);text(String(i+1),x+10,y+22,17,'#66758a');arrow(c.dx,c.dy,x+55,y+56);if(p.level===3)text(String(c.steps),x+99,y+65,25);});
   const gy=top+Math.ceil(p.commands.length/8)*ch+150,gx=140,spacingX=960/(p.cols-1),spacingY=(1465-gy)/(p.rows-1);const point=([x,y])=>[gx+x*spacingX,gy+y*spacingY];
@@ -50,7 +50,8 @@ if(typeof document!=='undefined'){
   for(let c=0;c<p.cols;c++){const [x,y]=point([c,p.rows-1]);line(x,y+10,x,y+35);picture(p.objects[c],x,y+101,Math.min(140,spacingX*.86));if(answer&&c===p.path.at(-1)[0]){ctx.beginPath();ctx.ellipse(x,y+101,Math.min(82,spacingX*.47),Math.min(82,spacingX*.47),0,0,Math.PI*2);ctx.strokeStyle='#3478b8';ctx.lineWidth=5;ctx.stroke();}}
   line(85,1660,1155,1660);text(p.theme+' · Puzzel '+(pages.indexOf(p)+1)+' · Ruimtelijk inzicht en logisch denken',620,1700,19,'#66758a','center');
  }
- function refresh(){draw(pages[page],solution);$('pageLabel').textContent=`Werkblad ${page+1} van ${pages.length}`;$('previous').disabled=page===0;$('next').disabled=page===pages.length-1;$('toggleSolutionBtn').textContent=solution?'Verberg oplossing':'Toon oplossing';}
+ window.addEventListener('zisa-opdracht',()=>{if(ready)refresh()});
+ function refresh(){window.ZisaOpdracht?.drawn.clear();draw(pages[page],solution);$('pageLabel').textContent=`Werkblad ${page+1} van ${pages.length}`;$('previous').disabled=page===0;$('next').disabled=page===pages.length-1;$('toggleSolutionBtn').textContent=solution?'Verberg oplossing':'Toon oplossing';}
  async function generate(){
   const request=++generationId,theme=$('theme').value,level=Number($('level').value),count=Number($('count').value);
   ready=false;loading(true);$('status').textContent='Afbeeldingen laden…';

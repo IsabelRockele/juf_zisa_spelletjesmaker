@@ -1593,7 +1593,7 @@ document.addEventListener('DOMContentLoaded', () => {
         doc.setFontSize(9);
         doc.setTextColor(102, 121, 141);
         const sameTheme = mazes.every(maze => maze.theme === mazes[0].theme);
-        doc.text(sameTheme ? themes[0].instruction : 'Vind bij elk doolhof de weg van de ingang naar de uitgang.', 105, 45, { align: 'center' });
+        if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,document.getElementById('worksheetInstruction').textContent,15,40.5,180,7);}else{doc.text(sameTheme ? themes[0].instruction : 'Vind bij elk doolhof de weg van de ingang naar de uitgang.', 105, 45, { align: 'center' });}
         const customSolo = count === 1 && mazes[0].shape === 'custom' && mazes[0].theme === 'none';
         const layouts = count === 1
             ? [customSolo ? { x: 20, y: 48, size: 170 } : { x: 30, y: 49, size: 150 }]

@@ -172,14 +172,15 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
 
+  window.addEventListener('zisa-opdracht',teken);
   function teken(){
     const c=cfg(),W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#173f66';ctx.font='700 27px Arial';ctx.textAlign='left';ctx.fillText('Naam:',60,72);ctx.strokeStyle='#40566b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(145,76);ctx.lineTo(500,76);ctx.stroke();
     ctx.fillText('Datum:',760,72);ctx.beginPath();ctx.moveTo(860,76);ctx.lineTo(1175,76);ctx.stroke();
     ctx.textAlign='center';ctx.fillStyle='#0f4f86';ctx.font='800 42px Arial';ctx.fillText(c.titel,W/2,145);
     ctx.strokeStyle='#2877b8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(60,170);ctx.lineTo(W-60,170);ctx.stroke();
-    roundRect(60,195,W-120,62,12,'#edf5ff','#8ebbe0');ctx.fillStyle='#174a73';ctx.font='italic 700 23px Arial';ctx.textAlign='left';
-    ctx.fillText('Vul de ontbrekende getallen in.',82,235);
+    if(window.ZisaOpdracht){ZisaOpdracht.canvas(ctx,'Vul de ontbrekende getallen in.',60,195,W-120,62);}else{roundRect(60,195,W-120,62,12,'#edf5ff','#8ebbe0');ctx.fillStyle='#174a73';ctx.font='italic 700 23px Arial';ctx.textAlign='left';
+    ctx.fillText('Vul de ontbrekende getallen in.',82,235);}
     if(!puzzles.length){ctx.textAlign='center';ctx.font='24px Arial';ctx.fillStyle='#8a3c2d';ctx.fillText('Kies voldoende tafels of pas de instellingen aan.',W/2,500);return}
     const layout=puzzles.length===1?{cols:1,rows:1}:puzzles.length===2?{cols:2,rows:1}:{cols:2,rows:2};
     const left=70,top=300,gapX=55,gapY=70,availW=W-left*2-gapX*(layout.cols-1),availH=H-top-85-gapY*(layout.rows-1);

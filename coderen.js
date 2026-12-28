@@ -744,7 +744,7 @@ document.addEventListener("DOMContentLoaded", () => {
         doc.setFont(undefined, 'normal');
         doc.setTextColor(35, 55, 75);
         const opdrachtRegels = doc.splitTextToSize('Start bij de rode bol. Voer de codes rij per rij uit. Voorbeeld: 4 --> betekent 4 hokjes naar rechts.', contentWidth);
-        doc.text(opdrachtRegels, pageMargin, currentY);
+        if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,document.querySelector('.code-opdrachtzin')?.textContent.trim().replaceAll('→','-->')||opdrachtRegels.join(' '),pageMargin,currentY-4,contentWidth,opdrachtRegels.length*5+4);}else{doc.text(opdrachtRegels, pageMargin, currentY);}
         currentY += opdrachtRegels.length * 5 + 6;
 
         doc.setFontSize(12);

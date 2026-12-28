@@ -959,12 +959,12 @@ if (!location.pathname.includes("/ontdek/")) window.zisaBladPdf = antwoord => cr
   doc.line(16, 30, 194, 30);
   doc.setDrawColor(119, 174, 216);
   doc.setFillColor(242, 248, 253);
-  doc.roundedRect(16, 33, 178, 12, 2, 2, "FD");
+  if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,instruction,16,33,178,12);}else{doc.roundedRect(16, 33, 178, 12, 2, 2, "FD");
   doc.setFont("helvetica", "italic");
   doc.setFontSize(10.5);
   doc.setTextColor(38, 76, 104);
   const instructionLines = doc.splitTextToSize(instruction, 168);
-  doc.text(instructionLines, 21, 40.5);
+  doc.text(instructionLines, 21, 40.5);}
 
   const pdfImgWidth = isMessageMode ? 120 : 132;
   const pdfImgHeight = isMessageMode ? 120 : 132;

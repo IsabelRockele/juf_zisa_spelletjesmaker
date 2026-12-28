@@ -439,9 +439,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.font = 'bold 6px Arial'; ctx.textAlign = 'center';
         ctx.fillText(cuts ? 'KNIPSTROKEN SUDOKU' : page.solutions ? 'OPLOSSINGEN SUDOKU' : 'SUDOKU',105,25);
         ctx.font = '3.5px Arial'; ctx.fillStyle = '#43566b';
-        ctx.fillText(cuts ? 'Knip de plaatjes uit en plak ze bij de juiste sudoku.' : page.solutions
+        if(window.ZisaOpdracht){ctx.save();ctx.scale(.25,.25);ZisaOpdracht.canvas(ctx,cuts ? 'Knip de plaatjes uit en plak ze bij de juiste sudoku.' : page.solutions
             ? 'De aangevulde vakjes zijn groen gemarkeerd.'
-            : `Elk ${worksheet.type === 'getallen' ? 'getal' : 'plaatje'} komt één keer voor in elke rij, kolom en elk dik omlijnd blok.`,105,33);
+            : `Elk ${worksheet.type === 'getallen' ? 'getal' : 'plaatje'} komt één keer voor in elke rij, kolom en elk dik omlijnd blok.`,40,110,760,32);ctx.restore();}else{ctx.fillText(cuts ? 'Knip de plaatjes uit en plak ze bij de juiste sudoku.' : page.solutions
+            ? 'De aangevulde vakjes zijn groen gemarkeerd.'
+            : `Elk ${worksheet.type === 'getallen' ? 'getal' : 'plaatje'} komt één keer voor in elke rij, kolom en elk dik omlijnd blok.`,105,33);}
         if (cuts) {
             for (const section of page.sections) {
                 const data = worksheet.puzzles[section.index];
@@ -461,7 +463,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.textAlign = 'right'; ctx.fillText(`Pagina ${index+1} van ${total}`,200,290);
         return target;
     }
+    window.addEventListener('zisa-opdracht',renderPreview);
     function renderPreview() {
+        window.ZisaOpdracht?.drawn.clear();
         if (!worksheet || !pages.length) return;
         renderPage(pages[pageIndex],pageIndex,pages.length,canvas); updateButtons();
     }

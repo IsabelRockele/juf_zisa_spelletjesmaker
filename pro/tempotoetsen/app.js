@@ -1361,12 +1361,12 @@ function genereerPdf({ titel, oefeningen, modus, kolommen = null, alleenVoorbeel
   doc.setFillColor(253, 236, 212); // oranje-licht
   doc.setDrawColor(245, 159, 59); // oranje
   doc.setLineWidth(0.5);
-  doc.roundedRect(marge, instrY, breedte - marge * 2, instrHoogte, 3, 3, 'FD');
+  if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,modus==='papier'?instructie:'Schrijf het antwoord van elke oefening op.',marge,instrY,breedte-marge*2,instrHoogte);}else{doc.roundedRect(marge, instrY, breedte - marge * 2, instrHoogte, 3, 3, 'FD');
 
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(197, 122, 28); // oranje-diep
-  doc.text(instructie, marge + 6, instrY + 7.8);
+  doc.text(instructie, marge + 6, instrY + 7.8);}
 
   // --- Oefeningen grid ---
   const isSplitsingen = oefeningen.length > 0
@@ -2348,13 +2348,13 @@ function genereerWeekbladPdf(groepen, weekVan, isHuistaak, alleenVoorbeeld = fal
       doc.setFillColor(253, 236, 212);
       doc.setDrawColor(245, 159, 59);
       doc.setLineWidth(0.4);
-      doc.roundedRect(marge, instrY, breedte - marge * 2, instrHoogte, 2.5, 2.5, 'FD');
+      if(window.ZisaOpdracht)ZisaOpdracht.frame(doc,marge,instrY,breedte-marge*2,instrHoogte);else doc.roundedRect(marge, instrY, breedte - marge * 2, instrHoogte, 2.5, 2.5, 'FD');
 
       // Titel-regel
       doc.setFontSize(10);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(197, 122, 28);
-      doc.text('Beste ouder', marge + 4, instrY + 5.5);
+      doc.text('Beste ouder', marge + 4, instrY + 5.5); if(window.ZisaOpdracht)ZisaOpdracht.pdf(doc,'Maak elke dag één kolom. Noteer de gebruikte tijd.',marge+30,instrY+1,breedte-marge*2-33,7);
 
       // Uitleg-regels
       doc.setFontSize(9);
@@ -2381,12 +2381,12 @@ function genereerWeekbladPdf(groepen, weekVan, isHuistaak, alleenVoorbeeld = fal
       doc.setFillColor(253, 236, 212);
       doc.setDrawColor(245, 159, 59);
       doc.setLineWidth(0.4);
-      doc.roundedRect(marge, instrY, breedte - marge * 2, instrHoogte, 2.5, 2.5, 'FD');
+      if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,document.querySelector('.tp-opdracht')?.textContent||'Elke dag krijg je 1 minuut om zoveel mogelijk oefeningen op te lossen. Klaar? Start!',marge,instrY,breedte-marge*2,instrHoogte);}else{doc.roundedRect(marge, instrY, breedte - marge * 2, instrHoogte, 2.5, 2.5, 'FD');
       doc.setFontSize(10);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(197, 122, 28);
       doc.text('Elke dag krijg je 1 minuut om zoveel mogelijk oefeningen op te lossen. Klaar? Start!',
-        marge + 4, instrY + 6);
+        marge + 4, instrY + 6);}
       kolomStartY = instrY + instrHoogte + 6;
     }
 

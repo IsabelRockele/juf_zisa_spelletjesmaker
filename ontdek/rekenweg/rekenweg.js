@@ -536,11 +536,11 @@ document.addEventListener("DOMContentLoaded", () => {
     doc.setFillColor(234, 243, 255);
     doc.setDrawColor(11, 79, 153);
     doc.setLineWidth(0.5);
-    doc.roundedRect(M, y, beschikB, zinH, 2, 2, 'FD');
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,'Los op.',M,y,beschikB,zinH);}else{doc.roundedRect(M, y, beschikB, zinH, 2, 2, 'FD');
     doc.setFontSize(14);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(26, 45, 64);
-    doc.text('Los op.', M + 4, y + zinH / 2, { baseline: 'middle' });
+    doc.text('Los op.', M + 4, y + zinH / 2, { baseline: 'middle' });}
 
     y += zinH + 8;
 

@@ -1752,7 +1752,7 @@ function drawWorksheetText(ctx, text, x, y, fontSize=14, align='left', color='#3
   ctx.restore();
 }
 
-function drawInstructionBar(ctx, text, x, y, w){
+function drawInstructionBar(ctx, text, x, y, w){ if(window.ZisaOpdracht)return ZisaOpdracht.canvas(ctx,text,x,y,w,26);
   ctx.save();
   ctx.fillStyle = '#f1f1f1';
   ctx.fillRect(x, y, w, 26);
@@ -1825,7 +1825,7 @@ function drawWorksheetItem(ctx, item, pageX, startY, pageW, showInstruction = tr
       ctx.fillStyle = '#1a1a2e';
       ctx.font = 'bold 13px Nunito,sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(getWorksheetTypeLabel(item.type), pageX, y + 14);
+      if(window.ZisaOpdracht)drawInstructionBar(ctx,getWorksheetTypeLabel(item.type),pageX,y,innerW);else ctx.fillText(getWorksheetTypeLabel(item.type), pageX, y + 14);
       y += 30;
     }
 
@@ -2145,7 +2145,9 @@ ctx.fillText(`Datum: ${datum ? datum : '_____________'}`, W - marginX - 80, head
   ctx.fillText('Gemaakt met Zisa Tools · www.jufzisa.be', W/2, H - 10);
 }
 
+window.addEventListener('zisa-opdracht',renderWorksheetPreview);
 function renderWorksheetPreview(){
+  window.ZisaOpdracht?.drawn.clear();
   refreshWorksheetTitleUI();
   const host = document.getElementById('worksheetPreviewPages');
   if(!host) return;

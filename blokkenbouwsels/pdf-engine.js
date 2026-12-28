@@ -773,8 +773,8 @@ const pdfEngine = (() => {
         const boxH = regelsArr.length * regelH + padV * 2;
         doc.setLineWidth(0.7); doc.setDrawColor(60, 58, 80);
         doc.setFillColor(250, 250, 252);
-        drawRoundedRect(MARGIN_LEFT, y, CONTENT_W, boxH, 3, 'FD');
-        doc.setTextColor(20, 20, 20);
+        if(window.ZisaOpdracht){ZisaOpdracht.frame(doc,MARGIN_LEFT,y,CONTENT_W,boxH);}else{drawRoundedRect(MARGIN_LEFT, y, CONTENT_W, boxH, 3, 'FD');}
+        doc.setTextColor(28,60,88);
 
         // Verticaal centreren: totale teksthoogte = regelsArr.length * regelH
         const totaalTekstH = regelsArr.length * regelH;
@@ -785,7 +785,7 @@ const pdfEngine = (() => {
             if (heeftHokjes) {
                 doc.setLineWidth(0.4); doc.setDrawColor(40,40,40); doc.setFillColor(255,255,255);
                 doc.roundedRect(MARGIN_LEFT + padH, regelY - hokjeB + 0.5, hokjeB, hokjeB, 0.5, 0.5, 'FD');
-                doc.setTextColor(20, 20, 20);
+                doc.setTextColor(28,60,88);
                 doc.text(regel, MARGIN_LEFT + padH + hokjeB + 2, regelY);
             } else {
                 doc.text(regel, MARGIN_LEFT + padH, regelY);

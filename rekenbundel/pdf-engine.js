@@ -801,7 +801,7 @@ const somTekst = (delen.length >= 3)
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(12);
         doc.setTextColor(26, 58, 92);
-        doc.text(blok.opdrachtzin, ML, y);
+        if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
         y += ZINRUIMTE;
       }
       for (let rij = 0; rij < aantalRijen; rij++) {
@@ -874,7 +874,7 @@ const somTekst = (delen.length >= 3)
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12);
       doc.setTextColor(26, 58, 92);
-      doc.text(blok.opdrachtzin, ML, y);
+      if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
       y += ZINRUIMTE;
     }
 
@@ -1169,7 +1169,7 @@ const avX = somX + somTotaalB + 4.5;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
 doc.setTextColor(30, 30, 30);
-    doc.text(blok.opdrachtzin, ML, y);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
     y += CIJ_NA_ZIN;
 
     for (let rij = 0; rij < aantalRijen; rij++) {
@@ -1488,7 +1488,7 @@ doc.setTextColor(30, 30, 30);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
     doc.setTextColor(30, 30, 30);
-    doc.text(blok.opdrachtzin, ML, y);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
     y += 6;
 
     for (let rij = 0; rij < aantalRijen; rij++) {
@@ -1742,7 +1742,7 @@ const onthoudH = c;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
     doc.setTextColor(30, 30, 30);
-    doc.text(blok.opdrachtzin, ML, y);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
     y += 6;
 
     for (let rij = 0; rij < aantalRijen; rij++) {
@@ -2046,7 +2046,7 @@ const onthoudH = c;
       checkRuimte(VOOR_ZIN + ZINRUIMTE + hoogte + 6);
       y += VOOR_ZIN;
       doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(26,58,92);
-      doc.text(blok.opdrachtzin, ML, y); y += ZINRUIMTE;
+      if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);} y += ZINRUIMTE;
     }
     for (let i = 0; i < blok.oefeningen.length; i += 2) {
       if (!cel) checkRuimte(hoogte + 6);
@@ -2087,7 +2087,7 @@ const onthoudH = c;
       checkRuimte(VOOR_ZIN + ZINRUIMTE*zinnen.length + (vlakken.length ? vlakken[0].h*schaal : hoogte) + 6 + (kleurcode ? 17 : 0) + (fiche ? hoogte + 22 : 0));
       y += VOOR_ZIN;
       doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(26,58,92);
-      zinnen.forEach(zin=>{doc.text(zin, ML, y); y += ZINRUIMTE;});
+      if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4,CW,ZINRUIMTE*zinnen.length);y+=ZINRUIMTE*zinnen.length;}else{zinnen.forEach(zin=>{doc.text(zin, ML, y); y += ZINRUIMTE;});}
       if(fiche) {
         const kaderY = y;
         doc.setDrawColor(132,170,202);
@@ -2159,7 +2159,7 @@ const onthoudH = c;
     doc.setFont('helvetica','bold');doc.setFontSize(12);
     const regels=doc.splitTextToSize(blok.opdrachtzin,CW);
     checkRuimte(regels.length*6+hoogte+8);
-    y+=3;doc.setTextColor(26,58,92);doc.text(regels,ML,y);y+=regels.length*6;
+    y+=3;doc.setTextColor(26,58,92);if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4,CW,regels.length*6+2);y+=regels.length*6;}else{doc.text(regels,ML,y);y+=regels.length*6;}
     for(let i=0;i<blok.oefeningen.length;i+=kolommen){
       checkRuimte(hoogte+6);
       for(let k=0;k<kolommen&&i+k<blok.oefeningen.length;k++) {
@@ -2177,7 +2177,7 @@ const onthoudH = c;
     const regels=doc.splitTextToSize(blok.opdrachtzin,CW),titelH=regels.length*6;
     const uitlegH=blok.config.uitleg?CW*178/720+5:0;
     checkRuimte(titelH+uitlegH+hoogte+8);
-    y+=3;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);doc.text(regels,ML,y);y+=titelH;
+    y+=3;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4,CW,regels.length*6+2);y+=titelH;}else{doc.text(regels,ML,y);y+=titelH;}
     if(blok.config.uitleg){doc.addImage(await hv.png(hv.uitleg()),'PNG',ML,y,CW,uitlegH-5,undefined,'FAST');y+=uitlegH;}
     for(let i=0;i<blok.oefeningen.length;i+=2){
       checkRuimte(hoogte+6);
@@ -2225,7 +2225,7 @@ const onthoudH = c;
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(12);
         doc.setTextColor(26, 58, 92);
-        doc.text(blok.opdrachtzin, ML, y);
+        if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
         y += ZINRUIMTE;
       }
       const rijY = y;
@@ -2307,7 +2307,7 @@ const onthoudH = c;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
   doc.setTextColor(26, 58, 92);
-  doc.text(blok.opdrachtzin, ML, y);
+  if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
   y += ZINRUIMTE;
 
   for (let rij = 0; rij < aantalRijen; rij++) {
@@ -2396,7 +2396,7 @@ const onthoudH = c;
     const rijH = schema ? 80 : (keten ? 32 : 28), kolW = CW/2, rijen=Math.ceil(blok.oefeningen.length/2);
     // Opdrachtzin en de volledige eerste rij blijven altijd samen.
     checkRuimte(VOOR_ZIN + ZINRUIMTE + rijH + 4);
-    y += VOOR_ZIN; doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(26,58,92); doc.text(blok.opdrachtzin,ML,y); y += ZINRUIMTE;
+    y += VOOR_ZIN; doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(26,58,92); if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin,ML,y);} y += ZINRUIMTE;
     for(let r=0;r<rijen;r++){
       if(r>0) checkRuimte(rijH);
       blok.oefeningen.slice(r*2,r*2+2).forEach((o,i)=>{
@@ -2413,7 +2413,7 @@ const onthoudH = c;
     const stappen=blok.config?.variant==='stappen';
     const kolommen=stappen?2:1,rijH=stappen?105:28,kolW=CW/kolommen;
     checkRuimte(VOOR_ZIN+ZINRUIMTE+rijH+3);y+=VOOR_ZIN;
-    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);doc.text(blok.opdrachtzin,ML,y);y+=ZINRUIMTE;
+    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin,ML,y);}y+=ZINRUIMTE;
     const antwoord=(tekst,x0,y0,w=20)=>{
       doc.setDrawColor(130,170,185);doc.rect(x0,y0-9,w,12,'S');
       if(_metAntwoorden){doc.setTextColor(0,125,180);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(String(tekst),x0+w/2,y0,{align:'center'});}
@@ -2488,7 +2488,7 @@ const onthoudH = c;
     const uitgebreid=blok.config?.variant==='van-getal',verbinden=blok.config?.variant==='verbinden',gemengd=blok.config?.variant==='gemengd-vermenigvuldigen',vraagstukken=blok.config?.variant==='vraagstukken';
     const kolommen=uitgebreid||verbinden||vraagstukken?1:2,rijH=vraagstukken?126:verbinden?150:uitgebreid?94:34,kolW=CW/kolommen;
     checkRuimte(VOOR_ZIN+ZINRUIMTE+rijH+4);y+=VOOR_ZIN;
-    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);doc.text(blok.opdrachtzin,ML,y);y+=ZINRUIMTE;
+    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin,ML,y);}y+=ZINRUIMTE;
     const schrijfAntwoord=(tekst,x0,y0,w=28)=>{doc.setDrawColor(170,180,190);doc.line(x0,y0,x0+w,y0);if(_metAntwoorden){doc.setTextColor(0,125,180);doc.setFont('helvetica','bold');doc.text(String(tekst),x0+2,y0-1);}};
     for(let r=0;r<Math.ceil(blok.oefeningen.length/kolommen);r++){
       if(r>0)checkRuimte(rijH);
@@ -2649,7 +2649,7 @@ const onthoudH = c;
     const variant=blok.config?.variant||'inkleuren', heeftOngelijk=blok.oefeningen.some(o=>o.ongelijknamig);
     const kolAantal=variant==='zonder'?2:1;
     const rijH=variant==='zonder'?30:(variant==='afbeelding'?(heeftOngelijk?92:72):(heeftOngelijk?175:130)), kolW=CW/kolAantal, rijen=Math.ceil(blok.oefeningen.length/kolAantal);
-    checkRuimte(VOOR_ZIN+ZINRUIMTE+rijH+4); y+=VOOR_ZIN; doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);doc.text(blok.opdrachtzin,ML,y);y+=ZINRUIMTE;
+    checkRuimte(VOOR_ZIN+ZINRUIMTE+rijH+4); y+=VOOR_ZIN; doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin,ML,y);}y+=ZINRUIMTE;
     for(let r=0;r<rijen;r++){
       if(r>0)checkRuimte(rijH);
       blok.oefeningen.slice(r*kolAantal,(r+1)*kolAantal).forEach((o,i)=>{
@@ -2712,7 +2712,7 @@ const onthoudH = c;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
     doc.setTextColor(26, 58, 92);
-    doc.text(blok.opdrachtzin, ML, y);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
     y += ZINRUIMTE;
 
     for (let rij = 0; rij < aantalRijen; rij++) {
@@ -2880,7 +2880,7 @@ const onthoudH = c;
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12);
       doc.setTextColor(26, 58, 92);
-      doc.text(blok.opdrachtzin, ML, y);
+      if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
       y += ZINRUIMTE;
     }
 
@@ -3183,7 +3183,7 @@ const onthoudH = c;
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12);
       doc.setTextColor(26, 58, 92);
-      doc.text(blok.opdrachtzin, ML, y);
+      if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
       y += ZINRUIMTE;
     }
 
@@ -3259,7 +3259,7 @@ const onthoudH = c;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
 doc.setTextColor(26, 58, 92);
-    doc.text(blok.opdrachtzin, ML, y);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
     y += ZINRUIMTE;
 
     for (let rij = 0; rij < aantalRijen; rij++) {
@@ -3416,7 +3416,7 @@ doc.setTextColor(26, 58, 92);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
 doc.setTextColor(26, 58, 92);
-    doc.text(blok.opdrachtzin, ML, y);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
     y += SPL_ZINR;
 
     for (let rij = 0; rij < aantalRijen; rij++) {
@@ -4666,7 +4666,7 @@ lijnKort(fx, formY);
           : [blok.opdrachtzin];
         const opdrachtHoogte=opdrachtRegels.length*6;
         checkRuimte(opdrachtHoogte+eersteH+5);
-        doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);doc.text(opdrachtRegels,ML,y);y+=opdrachtHoogte;
+        doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,opdrachtHoogte+2);}else{doc.text(opdrachtRegels,ML,y);}y+=opdrachtHoogte;
         let kol=0,rijMax=0;
         for(const canvas of kaarten){const h=doelW*canvas.height/canvas.width;if(!compact){checkRuimte(h+5);doc.addImage(canvas.toDataURL('image/png'),'PNG',ML,y,doelW,h);y+=h+5;continue;}if(kol===0){checkRuimte(h+5);rijMax=0;}const px=ML+kol*(doelW+5);doc.addImage(canvas.toDataURL('image/png'),'PNG',px,y,doelW,h);rijMax=Math.max(rijMax,h);kol++;if(kol===kolommenPerRij){y+=rijMax+5;kol=0;}}
         if(compact&&kol)y+=rijMax+5;
@@ -4746,7 +4746,7 @@ lijnKort(fx, formY);
     const opdrachtHoogte = opdrachtRegels.length * 6;
     checkRuimte(opdrachtHoogte + eersteH + 5);
     doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(26,58,92);
-    doc.text(opdrachtRegels, ML, y); y += opdrachtHoogte;
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,opdrachtHoogte+2);}else{doc.text(opdrachtRegels, ML, y);} y += opdrachtHoogte;
 
     let kolom = 0, rijMax = 0;
     for (const canvas of canvassen) {
@@ -4795,7 +4795,7 @@ lijnKort(fx, formY);
     checkRuimte(VOOR_ZIN+hoogte+eersteHoogte);
     y+=VOOR_ZIN;
     doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);
-    doc.text(regels,ML,y+5);y+=hoogte;
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,opdrachtzin,ML,y,CW,hoogte-1);y+=hoogte;}else{doc.text(regels,ML,y+5);y+=hoogte;}
   }
 
   function _tekenTafelsBlok(blok) {
@@ -5419,7 +5419,7 @@ lijnKort(fx, formY);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
     doc.setTextColor(26, 58, 92);
-    doc.text(opdrachtRegels, ML, y + 5);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y,CW,opdrachtRegels.length*6+2);}else{doc.text(opdrachtRegels, ML, y + 5);}
     y += opdrachtHoogte;
 
     blok.oefeningen.forEach((oef, i) => {
@@ -5822,7 +5822,7 @@ lijnKort(fx, formY);
      ══════════════════════════════════════════════════════════════ */
   function _tekenRekenrelatiesBlokOud(blok) {
     const soort=blok.config?.soort||'familie', kolommen=soort==='familie'?3:2, kolB=CW/kolommen, kadW=kolB-5, kadH=soort==='familie'?58:soort==='rooster'?57:62;
-    checkRuimte(ZINRUIMTE+kadH+8); doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(40,60,80);doc.text(blok.opdrachtzin||'Los op.',ML,y+4);y+=9;
+    checkRuimte(ZINRUIMTE+kadH+8); doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(40,60,80);if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin||'Los op.',ML,y-1,CW,8);}else{doc.text(blok.opdrachtzin||'Los op.',ML,y+4);}y+=9;
     blok.oefeningen.forEach((o,i)=>{if(i>0&&i%kolommen===0){y+=kadH+6;if(y+kadH>PH-MB)nieuweBladzijde();}const x=ML+(i%kolommen)*kolB+2;doc.setDrawColor(170,195,220);doc.setFillColor(255,255,255);doc.roundedRect(x,y,kadW,kadH,2,2,'FD');
       if(soort==='familie'){const bw=(kadW-12)/3;o.getallen.forEach((n,j)=>{doc.rect(x+6+j*bw,y+5,bw,9);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(30,30,40);doc.text(String(n),x+6+j*bw+bw/2,y+11,{align:'center'});});o.oplossingen.forEach((s,j)=>{const ly=y+24+j*8;doc.setDrawColor(175,195,215);doc.line(x+6,ly,x+kadW-6,ly);if(_metAntwoorden){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(0,112,178);doc.text(s,x+7,ly-1);}});}
       else if(soort==='rooster'){const cell=Math.min(12,(kadW-8)/4),tx=x+(kadW-cell*4)/2,ty=y+5,teken=o.bewerking==='aftrekken'?'-':'+';for(let r=0;r<4;r++)for(let c=0;c<4;c++){doc.setFillColor(r===0||c===0?(r===0&&c===0?255:253):255,r===0||c===0?232:255,r===0||c===0?216:255);doc.setDrawColor(150,175,195);doc.rect(tx+c*cell,ty+r*cell,cell,cell,'FD');let v=r===0?(c===0?teken:o.kolommen[c-1]):c===0?o.rijen[r-1]:o.waarden[r-1][c-1];if((r===0||c===0)||_metAntwoorden){doc.setFont('helvetica',r&&c?'bold':'normal');doc.setFontSize(10);doc.setTextColor(r&&c?0:35,r&&c?112:35,r&&c?178:35);doc.text(String(v),tx+c*cell+cell/2,ty+r*cell+cell*.65,{align:'center'});}}}
@@ -5832,7 +5832,7 @@ lijnKort(fx, formY);
 
   function _tekenRekenrelatiesBlok(blok) {
     const soort=blok.config?.soort||'familie', kolommen=soort==='familie'?3:2, kolB=CW/kolommen, kadW=kolB-5, kadH=soort==='familie'?76:soort==='rooster'?84:92;
-    checkRuimte(ZINRUIMTE+kadH+8); doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(40,60,80);doc.text(blok.opdrachtzin||'Los op.',ML,y+4);y+=9;
+    checkRuimte(ZINRUIMTE+kadH+8); doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(40,60,80);if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin||'Los op.',ML,y-1,CW,8);}else{doc.text(blok.opdrachtzin||'Los op.',ML,y+4);}y+=9;
     blok.oefeningen.forEach((o,i)=>{
       if(i>0&&i%kolommen===0){y+=kadH+6;if(y+kadH>PH-MB)nieuweBladzijde();}
       const x=ML+(i%kolommen)*kolB+2;doc.setLineWidth(.2);doc.setDrawColor(170,195,220);doc.setFillColor(255,255,255);if(soort==='familie'){if(i%3<2)doc.line(x+kadW+2.5,y+3,x+kadW+2.5,y+kadH-3);}else doc.roundedRect(x,y,kadW,kadH,2,2,'FD');
@@ -6300,7 +6300,7 @@ lijnKort(fx, formY);
     checkRuimte(VOOR_ZIN + ZINRUIMTE + totaalH + NABLOK);
     y += VOOR_ZIN;
     doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(26,58,92);
-    doc.text(blok.opdrachtzin, ML, y);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
     y += ZINRUIMTE;
 
     const tx = ML;
@@ -6362,7 +6362,7 @@ lijnKort(fx, formY);
     checkRuimte(VOOR_ZIN + ZINRUIMTE + totaalH + NABLOK);
     y += VOOR_ZIN;
     doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(26,58,92);
-    doc.text(blok.opdrachtzin, ML, y);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
     y += ZINRUIMTE;
 
     const tx = ML;
@@ -6457,7 +6457,7 @@ lijnKort(fx, formY);
     checkRuimte(VOOR_ZIN + ZINRUIMTE + totaalH + NABLOK);
     y += VOOR_ZIN;
     doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(26,58,92);
-    doc.text(blok.opdrachtzin, ML, y);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
     y += ZINRUIMTE;
 
     const tx = ML;
@@ -6540,7 +6540,7 @@ lijnKort(fx, formY);
     checkRuimte(VOOR_ZIN + ZINRUIMTE + RIJ_H + NABLOK);
     y += VOOR_ZIN;
     doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(26,58,92);
-    doc.text(blok.opdrachtzin, ML, y);
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin,ML,y-4.7,CW,8);}else{doc.text(blok.opdrachtzin, ML, y);}
     y += ZINRUIMTE;
 
     for (let rij = 0; rij < aantalRijen; rij++) {

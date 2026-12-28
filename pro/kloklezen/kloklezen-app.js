@@ -3115,7 +3115,9 @@ const Bundel = (() => {
   }
 
   // ── Visuele preview midden ────────────────────────────────────
+  window.addEventListener('zisa-opdracht',renderVisuelePreview);
   function renderVisuelePreview() {
+    if(window.ZisaOpdracht){ZisaOpdracht.drawn.clear();oefeningen.forEach(o=>ZisaOpdracht.drawn.add(o.opdrachtzin.trim()));}
     const container = document.getElementById('bundelPreview');
     if (!container) return;
     delete container.dataset.pdfPaginas;
@@ -3586,8 +3588,8 @@ const Bundel = (() => {
       const regels = doc.splitTextToSize(tekst, pageW - 2 * margin - 8);
       const h = Math.max(10, regels.length * 6 + 4);
       doc.setFillColor(245, 248, 255); doc.setDrawColor(180, 200, 230); doc.setLineWidth(.4);
-      doc.roundedRect(margin, y - 5, pageW - 2 * margin, h, 2, 2, 'FD');
-      doc.text(regels, margin + 4, y + 1);
+      if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,tekst,margin,y-5,pageW-2*margin,h);}else{doc.roundedRect(margin, y - 5, pageW - 2 * margin, h, 2, 2, 'FD');
+      doc.text(regels, margin + 4, y + 1);}
       if (alleenVoorbeeld && actieveGroep !== null) previewAnkers.push({groepId:actieveGroep, pagina:doc.internal.getCurrentPageInfo().pageNumber, y:y - 5, hoogte:h});
       doc.setFont(undefined, 'normal');
       return y + h;

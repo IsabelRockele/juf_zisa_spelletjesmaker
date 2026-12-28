@@ -1119,7 +1119,7 @@ function downloadPdf(){
     return margin;
   }
 
-  function tekenOpdrachtzin(y, tekst){
+  function tekenOpdrachtzin(y, tekst){ if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,tekst,margin,y,pageW-2*margin);return y+14;}
     doc.setFillColor(245,248,255); doc.setDrawColor(180,200,230); doc.setLineWidth(0.4);
     doc.roundedRect(margin,y,pageW-2*margin,10,2,2,'FD');
     doc.setFontSize(14); doc.setFont(undefined,'italic'); doc.setTextColor(26,58,92);

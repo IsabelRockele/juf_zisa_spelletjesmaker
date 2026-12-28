@@ -44,11 +44,11 @@ const PdfEngine = (() => {
     doc.setDrawColor(245, 201, 122);
     doc.setFillColor(255, 244, 230);
     doc.setLineWidth(0.5);
-    doc.roundedRect(MARGIN_X, y, PAGE_W - 2 * MARGIN_X, 10, 2, 2, 'FD');
+    if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,opdracht,MARGIN_X,y,PAGE_W-2*MARGIN_X,10);}else{doc.roundedRect(MARGIN_X, y, PAGE_W - 2 * MARGIN_X, 10, 2, 2, 'FD');
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
     doc.setTextColor(122, 69, 0);
-    doc.text(opdracht, MARGIN_X + 4, y + 6.5);
+    doc.text(opdracht, MARGIN_X + 4, y + 6.5);}
 
     y += 22;
 

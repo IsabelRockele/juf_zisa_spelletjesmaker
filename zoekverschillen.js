@@ -1001,7 +1001,7 @@ document.addEventListener('DOMContentLoaded', () => {
             doc.setFontSize(11);
             doc.setTextColor(50, 50, 58);
             const instructionLines = doc.splitTextToSize(instruction, pageWidth - (margin * 2));
-            doc.text(instructionLines, margin, instructionY);
+            if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,instruction,margin,instructionY-3,pageWidth-margin*2,instructionLines.length*5.2+3);}else{doc.text(instructionLines, margin, instructionY);}
 
             const imageTop = instructionY + (instructionLines.length * 5.2) + 7;
             const imageGap = 9;

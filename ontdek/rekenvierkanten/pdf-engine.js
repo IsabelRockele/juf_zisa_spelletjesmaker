@@ -236,11 +236,11 @@ function pdfTekenKop(doc, isOplossing, paginaNr, aantalPaginas) {
   setFill(doc, [234, 243, 255]);
   setDraw(doc, C.header_lijn);
   doc.setLineWidth(0.5);
-  doc.roundedRect(PDF_M, kadY, zinB, kadH, 2, 2, 'FD');
+  if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,zin,PDF_M,kadY,zinB,kadH);}else{doc.roundedRect(PDF_M, kadY, zinB, kadH, 2, 2, 'FD');
 
   // Tekst verticaal gecentreerd in kader
   setTekst(doc, [26, 45, 64]);
-  doc.text(zin, PDF_W / 2, kadY + kadH / 2, { align: 'center', baseline: 'middle' });
+  doc.text(zin, PDF_W / 2, kadY + kadH / 2, { align: 'center', baseline: 'middle' });}
 
   y += kadH + 6; // witmarge na kader
 

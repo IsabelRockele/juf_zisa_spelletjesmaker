@@ -116,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const instruction = worksheetInstructionInput.value.trim() || WORKSHEET_TEXTS[selectedWorksheetType()].instruction;
         doc.setTextColor(23,63,102); doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.text('Naam:', margin, 13); doc.line(margin + 14, 14, pageWidth / 2 - 8, 14); doc.text('Datum:', pageWidth / 2 + 8, 13); doc.line(pageWidth / 2 + 24, 14, pageWidth - margin, 14);
         doc.setTextColor(15,79,134); doc.setFontSize(17); doc.text(title, pageWidth / 2, 25, {align:'center'}); doc.setDrawColor(40,119,184); doc.setLineWidth(.8); doc.line(margin, 30, pageWidth - margin, 30);
-        doc.setFillColor(237,245,255); doc.setDrawColor(142,187,224); doc.roundedRect(margin, 35, pageWidth - 2 * margin, 12, 2, 2, 'FD'); doc.setTextColor(23,74,115); doc.setFont('helvetica','italic'); doc.setFontSize(10); doc.text(instruction, margin + 4, 42.5, {maxWidth: pageWidth - 2 * margin - 8});
+        doc.setFillColor(237,245,255); doc.setDrawColor(142,187,224); if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,instruction,margin,35,pageWidth-2*margin,12);}else{doc.roundedRect(margin, 35, pageWidth - 2 * margin, 12, 2, 2, 'FD'); doc.setTextColor(23,74,115); doc.setFont('helvetica','italic'); doc.setFontSize(10); doc.text(instruction, margin + 4, 42.5, {maxWidth: pageWidth - 2 * margin - 8});}
         doc.setTextColor(0,0,0); doc.setFont('helvetica','normal'); return 53;
     }
     function showSettingsTab(tab) {

@@ -103,6 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     huidigePiramides = Generator.genereerSet(settings);
     Preview.render(huidigePiramides, toonOplossing);
+    if(window.ZisaOpdracht)ZisaOpdracht.preview(document.getElementById('previewContainer'),pdfOpties(false).opdracht);
   }
 
   // ── Event listeners voor live updates ──────────────────────────────────
@@ -131,6 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toonOplossingBtn.classList.toggle('active', toonOplossing);
     toonOplossingBtn.textContent = toonOplossing ? '👁 Verberg oplossing' : '👁 Toon oplossing';
     Preview.render(huidigePiramides, toonOplossing);
+    if(window.ZisaOpdracht)ZisaOpdracht.preview(document.getElementById('previewContainer'),pdfOpties(false).opdracht);
   });
 
   function pdfOpties(metOplossing) {
