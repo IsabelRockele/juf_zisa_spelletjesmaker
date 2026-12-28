@@ -1380,10 +1380,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- SOLUTION LOGIC & HELPERS ---
     
+    // Voorbeeld en PDF gebruiken dezelfde afbeelding van het actieve doolhof.
+    function refreshActiveMazeImage() {
+        const snapshot = mazeSlotSnapshots[activeMazeSlot];
+        if (snapshot && startCell && endCell) snapshot.image = canvas.toDataURL('image/png');
+        scheduleWorksheetPreview();
+    }
+
     function solveAndShowSolution() {
         solveMaze();
         drawSolution();
-        scheduleWorksheetPreview();
+        refreshActiveMazeImage();
         solveBtn.classList.add('hidden');
         hideBtn.classList.remove('hidden');
     }
@@ -1391,7 +1398,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function hideSolution() {
         solutionPath = [];
         drawAll();
-        scheduleWorksheetPreview();
+        refreshActiveMazeImage();
         hideBtn.classList.add('hidden');
         solveBtn.classList.remove('hidden');
     }
@@ -1515,8 +1522,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function handleEraser(event) {
         if (currentShape !== 'worksheet' || !currentGrid.length || !Array.isArray(currentGrid)) return;
         const rect = canvas.getBoundingClientRect();
-        const mouseX = event.clientX - rect.left - MAZE_PADDING;
-        const mouseY = event.clientY - rect.top - MAZE_PADDING;
+        const mouseX = (event.clientX - rect.left) * canvas.width / rect.width - MAZE_PADDING;
+        const mouseY = (event.clientY - rect.top) * canvas.height / rect.height - MAZE_PADDING;
 
         const gridSize = currentGrid.length;
         const availableSize = CANVAS_SIZE - 2 * MAZE_PADDING;
@@ -1550,7 +1557,7 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (closestWall === 'left' && x > 0) { cell.walls.left = false; currentGrid[y][x - 1].walls.right = false; }
         
         drawAll();
-        scheduleWorksheetPreview();
+        refreshActiveMazeImage();
     }
 
     async function downloadPDF() {

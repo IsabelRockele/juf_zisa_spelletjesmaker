@@ -85,9 +85,9 @@
                     <span class="dash-card-title">Exporteren</span>
                 </div>
                 <div class="dash-card-body action-group">
-                    <button onclick="downloadAlsPdf()" class="download-btn">📄 Downloaden als PDF</button>
+                    <button onclick="document.getElementById('blokken-download').showModal()" class="download-btn">📄 Downloaden als PDF</button>
                     <button id="oplossingen-btn" onclick="toggleOplossingen()" class="oplossingen-btn">👁 Toon oplossingen</button>
-                    <button onclick="downloadAlsPdf(true)" class="download-opl-btn hidden" id="download-opl-btn">📄 PDF met oplossingen</button>
+                    <button onclick="downloadAlsPdf(true)" hidden style="display:none" class="download-opl-btn hidden" id="download-opl-btn">📄 PDF met oplossingen</button>
                     <button onclick="location.reload()" class="clear-btn">🗑 Alles wissen</button>
                 </div>
             </div>
@@ -141,7 +141,7 @@
                         <li>Bij <strong>Aanzichten</strong>: het juiste hokje krijgt een groen kruisje.</li>
                         <li>Bij <strong>Pijlentekening</strong>: de figuur wordt getekend op het ruitjespapier.</li>
                         <li>Bij <strong>Verbinden</strong>: groene verbindingslijnen tonen welk bouwsel bij welk grondplan hoort.</li>
-                        <li>Download met <strong>📄 PDF met oplossingen</strong> voor een apart antwoordblad.</li>
+                        <li>Kies bij <strong>Downloaden</strong> de optie <strong>Oplossingen</strong> voor een apart antwoordblad.</li>
                     </ul>
                 </div>
             </div>
@@ -173,5 +173,11 @@
     <script src="blokken.js?v=1774251161"></script>
     <script src="pdf-engine.js?v=1774251161"></script>
     <script src="script.js?v=1774251161"></script>
+    <dialog id="blokken-download" class="zt-menu" aria-labelledby="blokken-keuze">
+        <h2 id="blokken-keuze">Wat wil je downloaden?</h2>
+        <button type="button" onclick="this.closest('dialog').close(); downloadAlsPdf(false)">Werkblad</button>
+        <button type="button" onclick="this.closest('dialog').close(); downloadAlsPdf(true)">Oplossingen</button>
+        <button type="button" onclick="this.closest('dialog').close()">Sluiten</button>
+    </dialog>
 </body>
 </html>

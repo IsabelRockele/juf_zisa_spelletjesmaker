@@ -298,3 +298,18 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
     #comparisonWorkspace.custom-comparison { grid-template-columns: 1fr; }
     .source-image-wrap { max-width: 260px; margin: 0 auto; }
 }
+
+@media screen {
+    #mazePreviewColumn { width: min(100%, 630px); margin-inline: auto; }
+    .worksheet-maze-grid { align-content: start; padding-top: 3%; }
+    .worksheet-maze-grid.count-1:not(.custom-solo) { grid-template-columns: minmax(0, 76%); }
+    .worksheet-maze-grid.count-2 { grid-template-columns: repeat(2, minmax(0, 38%)); column-gap: 14%; }
+    .worksheet-maze-grid.count-4 { grid-template-columns: repeat(2, minmax(0, 36%)); column-gap: 16%; }
+    .slot-snapshot { pointer-events: none; }
+}
+@media screen and (min-width: 821px) {
+    #center-panel { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
+}
+@media screen and (max-width: 820px) {
+    html[data-zisa-tool="doolhof"] body.zt-editor #main-content:has(.download-panel .zt-relay) { grid-template-columns: minmax(0, 1fr); }
+}
