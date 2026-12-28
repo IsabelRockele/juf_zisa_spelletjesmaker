@@ -34,6 +34,13 @@ const DagelijkseTaal = (() => {
 
   function copyContent(root) {
     const copy = root.cloneNode(true);
+    // Bewaar afleiders wanneer het aantal zinnen kleiner wordt.
+    for(const bank of copy.querySelectorAll('.ov06-bank-woorden')){
+      const words=new Set([...(bank.closest('.werkblad') || copy).querySelectorAll('.ov06-zin-rij[data-woord]')].map(n=>n.dataset.woord));
+      for(const word of bank.querySelectorAll('.ov06-bank-woord')){
+        if(!words.has(word.textContent.trim()))word.dataset.dailyAfleider='';
+      }
+    }
     root.querySelectorAll('canvas').forEach((canvas, i) => {
       const target = copy.querySelectorAll('canvas, img[data-line-copy]')[i];
       const image = document.createElement('img');
@@ -388,6 +395,9 @@ const DagelijkseTaal = (() => {
       button.disabled=false;
       if (spelling) {
         pairOrder(frame.contentWindow);
+        // Alleen dit ingebedde keuzevenster levert losse oefeningen.
+        // De paginering en bediening van de aparte A4-bundel horen hier niet bij.
+        if(frame.contentWindow.SpellingA4)frame.contentWindow.SpellingA4.start=()=>{};
         doc.querySelector('[data-modus="werkblad"]')?.click();
         const make=doc.querySelector('#bundel-voeg-toe');
         const steps=doc.querySelector('#wb-stappenbalk');
@@ -507,10 +517,14 @@ const DagelijkseTaal = (() => {
           if (!wraps.length) throw Error('Kies een spellingdoel, woorden en een oefenvorm.');
           fullSpellingConfigs = wraps.map(wrap => {
             const item = win.SpellingBundel.items.find(entry => String(entry.id) === wrap.dataset.itemId);
-            return item ? {
-              item: structuredClone(item),
+            if(!item) throw Error('De spellingopdracht is niet meer beschikbaar. Kies ze opnieuw.');
+            // De aparte bundel gebruikt DOM-elementen voor zijn A4-indeling.
+            // Laat die in de brontool. Dagelijkse Kost maakt een eigen indeling.
+            const {a4, ...gegevens} = item;
+            return {
+              item: structuredClone(gegevens),
               pool: structuredClone(item.gekozenWoordenSnapshot || win._weekdictee_gekozenWoorden || [])
-            } : null;
+            };
           });
           fragments = wraps.map((wrap, i) => {
             spellingKeys(win,wrap,fullSpellingConfigs[i].item);
@@ -930,7 +944,21 @@ const DagelijkseTaal = (() => {
       if(bank.matches('.to-bank')){
         const visible=bank.textContent.split('·').map(w=>w.trim()).filter(w=>words.includes(w));
         if(words.every(w=>visible.includes(w)))bank.textContent=visible.join(' · ');
-      }else bank.querySelectorAll('.ov06-bank-woord').forEach(n=>{if(!words.includes(n.textContent.trim()))n.remove()});
+      }else{
+         const missing=new Set(words);
+         const spare=[];
+         for(const entry of bank.querySelectorAll('.ov06-bank-woord')){
+           if(missing.delete(entry.textContent.trim()))delete entry.dataset.dailyAfleider;
+           else if(!entry.hasAttribute('data-daily-afleider'))spare.push(entry);
+         }
+         for(const word of missing){
+           const entry=spare.pop() || bank.ownerDocument.createElement('span');
+           entry.className='ov06-bank-woord';
+           entry.textContent=word;
+           if(!entry.parentNode)bank.insertBefore(entry,bank.children[Math.floor(Math.random()*(bank.children.length+1))] || null);
+         }
+         spare.forEach(entry=>entry.remove());
+       }
     }
     for(const group of root.querySelectorAll('.to-verbind')){
       const words=[...group.parentElement.querySelectorAll('.to-verbind-woorden>.to-lijn')].map(n=>n.dataset.dkText);
@@ -1020,7 +1048,7 @@ const DagelijkseTaal = (() => {
 
   const fullWordSource = node => node.dataset.woord || node.dataset.woordTekst;
   const sourceNumber = node => {
-    const label = node.querySelector('b');
+    const label = node.querySelector('.ov06-nr, b');
     return label && /^\d+\.(?:\s|$)/.test(label.textContent) ? label : null;
   };
   function numberSpellingGroup(group) {
@@ -1154,6 +1182,16 @@ const DagelijkseTaal = (() => {
         if (!candidate) throw Error('Deze oefenvorm levert met de gekozen woorden geen los vervangbaar woord.');
         source.SpellingSchrijflijnen.tekenAlle(host);
         const clean = new DOMParser().parseFromString(copyContent(candidate), 'text/html').body.firstElementChild;
+        // Wordt een afleider het antwoord, vul dan de woordbank opnieuw aan.
+        const bank=target.closest('.werkblad')?.querySelector('.ov06-bank-woorden');
+        if(bank){
+          const promoted=[...bank.querySelectorAll('[data-daily-afleider]')].find(n=>n.textContent.trim()===clean.dataset.woord);
+          if(promoted){
+            const usedWords=new Set([...bank.children].map(n=>n.textContent.trim()));
+            const extra=action==='renew' ? target.dataset.woord : config.pool.find(w=>!usedWords.has(w.tekst))?.tekst;
+            if(extra)promoted.textContent=extra;
+          }
+        }
         editParts(target,candidate,action==='add');
         if (action === 'add') target.after(clean);
         else words[position].replaceWith(clean);
