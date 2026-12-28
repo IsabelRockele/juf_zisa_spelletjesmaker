@@ -26,11 +26,39 @@ function revision(data){
   return createHash('sha256').update(JSON.stringify(fingerprint(rest))).digest('hex');
 }
 function version(s){return s.exists?revision(s.data()):null}
+// Identiek in de proefweergave en op de server. Gebruik alleen de interne leerlingcode.
+function planErase(record, action, pupilId) {
+  const full = action === "eraseClass";
+  const pupils = record.leerlingen;
+  const cells = Object.entries(record.entries);
+  if (full) {
+    if (pupilId !== null || (!pupils.length && !cells.length)) return null;
+  } else {
+    if (action !== "erasePupil" || typeof pupilId !== "string" || !pupilId ||
+        pupilId.includes("__") || pupils.filter(p => p.id === pupilId).length !== 1) return null;
+    // Ook verborgen dagen en oude periodes. Bij een onbekend formaat niets gokken.
+    if (cells.some(([key]) => {
+      const parts = key.split("__");
+      return parts.length !== 3 || parts.some(p => !p);
+    })) return null;
+  }
+  const removed = cells.filter(([key]) => full || key.split("__")[1] === pupilId);
+  return {
+    phrase: full ? "WIS KLAS" : "WIS",
+    counts: [full ? pupils.length : 1, removed.length,
+      removed.filter(([,cell]) => String(cell.comment || "").trim()).length],
+    patch: {
+      leerlingen: full ? [] : pupils.filter(p => p.id !== pupilId),
+      entries: full ? {} : Object.fromEntries(cells.filter(([key]) => key.split("__")[1] !== pupilId))
+    }
+  };
+}
+
 async function handle(db,owners,request){
   const uid=request.auth?.uid, input=request.data;
   requireSafe(uid && request.app && input?.uid===uid,'permission-denied');
   const email=String(request.auth.token.email||'').trim().toLowerCase();
-  requireSafe(typeof input.deviceId==='string' && input.deviceId.trim() && ['load','save'].includes(input.action),'invalid-argument');
+  requireSafe(typeof input.deviceId==='string' && input.deviceId.trim() && ['load','save','erasePupil','eraseClass'].includes(input.action),'invalid-argument');
   const root=db.collection('pro_huistaken').doc(uid);
   return db.runTransaction(async tx=>{
     if(!owners.has(email)){
@@ -65,9 +93,6 @@ async function handle(db,owners,request){
     const next=input.years, changes=input.changes;
     requireSafe(map(input.versions)&&Object.keys(versions).length===Object.keys(input.versions).length
       && Object.keys(versions).every(k=>input.versions[k]===versions[k]),'aborted');
-    requireSafe(Array.isArray(next)&&next.length+missing.length<=2&&next.every(year)&&new Set(next).size===next.length
-      && next.includes(input.current)&&years.every(y=>missing.includes(y)||next.includes(y))&&next.every(y=>!missing.includes(y))&&map(changes)
-      && next.every(y=>years.includes(y)||Object.hasOwn(changes,y)));
     function write(ref,key,patch){
       const hwRevision=randomUUID();
       const old=key==="meta"?meta:docs.docs.find(d=>d.id===key);
@@ -75,6 +100,19 @@ async function handle(db,owners,request){
       tx.set(ref,{...patch,hwRevision,
         updatedAt:FieldValue.serverTimestamp()},{mergeFields:[...Object.keys(patch),"hwRevision","updatedAt"]});
     }
+    if(input.action==='erasePupil'||input.action==='eraseClass'){
+      requireSafe(year(input.year) && Object.hasOwn(data,input.year) && !('changes' in input)
+        && !('years' in input) && !('current' in input));
+      const removal=planErase(data[input.year],input.action,input.pupilId);
+      requireSafe(removal && input.confirmation===removal.phrase && Array.isArray(input.counts)
+        && input.counts.length===3 && removal.counts.every((n,i)=>n===input.counts[i]));
+      // Replace both fields in one transaction. Other years, settings and metadata stay intact.
+      write(root.collection('schoolYears').doc(input.year),input.year,removal.patch);
+      return {erased:true,versions};
+    }
+    requireSafe(Array.isArray(next)&&next.length+missing.length<=2&&next.every(year)&&new Set(next).size===next.length
+      && next.includes(input.current)&&years.every(y=>missing.includes(y)||next.includes(y))&&next.every(y=>!missing.includes(y))&&map(changes)
+      && next.every(y=>years.includes(y)||Object.hasOwn(changes,y)));
     for(const [id,payload] of Object.entries(changes)){
       requireSafe(next.includes(id)&&map(payload)&&fields.every(k=>Object.hasOwn(payload,k))
         && Object.keys(payload).every(k=>fields.includes(k)));

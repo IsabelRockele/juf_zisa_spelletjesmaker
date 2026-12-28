@@ -47,6 +47,25 @@
     color: #fff;
   }
 </style>
+<style>#wisVenster{width:min(490px,94vw);max-height:92dvh;overflow:auto;box-sizing:border-box;border:0;border-radius:20px;padding:clamp(18px,4vw,28px);color:#203557;line-height:1.45;box-shadow:0 12px 50px #12274633}
+#wisVenster::backdrop{background:#15264888}
+#wisVenster h2{font-size:23px;margin:6px 0;overflow-wrap:anywhere;line-height:1.2}
+.wisKop{font-weight:bold;font-size:12px;letter-spacing:1px;color:#51658a}
+#wisStart,.wisUitleg{font-size:15px;margin:8px 0 14px}
+#wisGevolg{padding:12px 14px;margin:14px 0;background:#fff2ef;color:#842e26;border-radius:10px;font-weight:bold}
+#wisTekst{display:block;width:100%;margin:7px 0 16px;padding:10px;border:1px solid #8198b7;border-radius:9px;font-size:17px}
+.wisActies,.leerling-item,.leerling-acties{display:flex;flex-wrap:wrap;gap:8px}
+.wisActies{justify-content:flex-end}
+#wisDoe,.wisKnop{font:600 14px system-ui;cursor:pointer;border-radius:10px;padding:9px 12px}
+.wisKnop{background:#fff;border:1px solid #dfb4b1;color:#982f29}
+.wisKnop:hover{background:#fff1ee}
+#wisDoe{color:white;background:#ad3029;border:1px solid #ad3029}
+#wisDoe:disabled{background:#e2e7ef;color:#52637d;border-color:#e2e7ef;cursor:default}
+#wisKlas{margin:18px 0 4px}
+#wisKlas[hidden]{display:none}
+@media(max-width:520px){.leerling-item{align-items:flex-start;flex-direction:column}.wisActies>*{flex:1}}
+@media print{#wisVenster,.wisKnop{display:none!important}}
+</style>
 </head>
 <body>
 <script>window.hwReady = new Promise(resolve => { window.onProReady = resolve; });</script>
@@ -277,15 +296,14 @@
       </div>
       <div class="uitleg-panel-body">
         Voeg leerlingen toe met een startdatum. Wanneer een leerling weggaat, geef je een einddatum in.
-        Leerlingen worden dus niet echt verwijderd, zodat vroegere registraties en PDF’s correct blijven.
-        Wat je hier toevoegt of wijzigt, blijft later bewaard.
+        Bij uitschrijven blijft de historiek bewaard. Met Wissen verwijder je de leerling en de gekoppelde registraties en opmerkingen van dit schooljaar. Controleer elk schooljaar apart.
       </div>
     </div>
 
    <div class="toolbar-row toolbar-row-wrap">
   <button class="primary-btn" id="openAddLeerlingBtn">+ Leerling toevoegen</button>
   <button class="ghost-btn" id="plakLijstBtn">📋 Lijst plakken</button>
-  <small>De volledige klaslijst leegmaken is voorlopig uitgeschakeld.</small>
+  <small>Kies het juiste schooljaar voordat je gegevens wist.</small>
 </div>
 
   <div class="classlist-box">
@@ -297,6 +315,7 @@
   </div>
 
   <ul id="klaslijst" class="simple-list"></ul>
+  <button type="button" id="wisKlas" hidden class="wisKnop">Alle leerlinggegevens van dit schooljaar wissen…</button>
 </div>
   </div>
 </section>
@@ -608,8 +627,23 @@
 </div>
 
 </div>
+<dialog id="wisVenster" aria-labelledby="wisTitel" aria-describedby="wisGevolg">
+  <div class="wisKop">HUISTAKEN &nbsp; / &nbsp; <span id="wisJaar"></span></div>
+  <h2 id="wisTitel"></h2>
+  <p id="wisStart"></p>
+  <p id="wisGevolg"></p>
+  <p class="wisUitleg">Ook verborgen dagen en vroegere rapportperiodes van dit schooljaar tellen mee. Je instellingen, schoollogo en andere schooljaren blijven behouden.</p>
+  <p class="wisUitleg" id="wisKopie"></p>
+  <label for="wisTekst">Typ <strong id="wisWoord"></strong> om te bevestigen.</label>
+  <input id="wisTekst" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="12">
+  <div class="wisActies">
+    <button id="wisStop" type="button" class="ghost-btn" autofocus>Annuleren</button>
+    <button id="wisDoe" type="button" disabled>Definitief wissen</button>
+  </div>
+</dialog>
+
 <script src="../device-id.js"></script>
 <script type="module" src="../guard.js"></script>
-<script type="module" src="js/opvolging_huistaken-app.js?v=pro-20261228-2"></script>
+<script type="module" src="js/opvolging_huistaken-app.js?v=pro-wissen-20261228"></script>
 </body>
 </html>

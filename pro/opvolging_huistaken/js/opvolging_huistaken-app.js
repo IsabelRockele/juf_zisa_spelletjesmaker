@@ -40,6 +40,7 @@ const STATUS_COLORS = {
   "afwezig": [91, 155, 213]
 };
 
+const eraseUi = !!document.getElementById("wisVenster") && !!document.getElementById("wisKlas");
 const state = {
   currentSchoolYear: bepaalSchooljaarTekst(),
   schoolYears: [bepaalSchooljaarTekst()],
@@ -208,6 +209,7 @@ function notice(text, warning = false) {
 }
 
 function lock(text) {
+  cancelChoice();
   closed = true;
   clearTimeout(state.saveTimer);
   state.firebaseReady = false;
@@ -279,7 +281,7 @@ async function flush() {
 retry.onclick = flush;
 reload.onclick = () => location.reload();
 window.addEventListener("beforeunload", e => {
-  if (pending.size && !closed) { e.preventDefault(); e.returnValue = ""; }
+  if ((pending.size || erasing) && !closed) { e.preventDefault(); e.returnValue = ""; }
 });
 document.addEventListener("visibilitychange", () => {
   if (!state.currentUserUid || closed) return;
@@ -820,6 +822,7 @@ function leerlingStatusTekst(leerling) {
 }
 
 function renderKlaslijst() {
+  if (eraseUi) document.getElementById("wisKlas").hidden = !state.leerlingen.length && !Object.keys(state.entries).length;
   const lijst = document.getElementById("klaslijst");
   if (!lijst) return;
 
@@ -844,12 +847,17 @@ function renderKlaslijst() {
           <div class="leerling-acties">
             <button type="button" class="actie-btn actie-bewerk" data-student-id="${leerling.id}" title="Aanpassen">✏️</button>
             <button type="button" class="actie-btn actie-bewerk" data-uitschrijf-id="${leerling.id}" title="Uitschrijven">↩</button>
+            <button type="button" class="wisKnop" data-wis-id="${escapeHtml(leerling.id)}">Wissen…</button>
           </div>
         </li>
       `;
     })
     .join("");
 
+  lijst.querySelectorAll("[data-wis-id]").forEach(b => {
+    if (!eraseUi) b.remove();
+    else b.onclick = () => openErase("erasePupil", b.dataset.wisId);
+  });
   lijst.querySelectorAll("[data-student-id]").forEach((button) => {
     button.addEventListener("click", () => {
       openLeerlingModal(button.dataset.studentId);
@@ -2331,4 +2339,117 @@ renderKlaslijst();
 renderRapportperiodes();
 renderRegistratie();
 switchView(state.currentView || "dashboard");
+}
+
+// Identiek in de proefweergave en op de server. Gebruik alleen de interne leerlingcode.
+function planErase(record, action, pupilId) {
+  const full = action === "eraseClass";
+  const pupils = record.leerlingen;
+  const cells = Object.entries(record.entries);
+  if (full) {
+    if (pupilId !== null || (!pupils.length && !cells.length)) return null;
+  } else {
+    if (action !== "erasePupil" || typeof pupilId !== "string" || !pupilId ||
+        pupilId.includes("__") || pupils.filter(p => p.id === pupilId).length !== 1) return null;
+    // Ook verborgen dagen en oude periodes. Bij een onbekend formaat niets gokken.
+    if (cells.some(([key]) => {
+      const parts = key.split("__");
+      return parts.length !== 3 || parts.some(p => !p);
+    })) return null;
+  }
+  const removed = cells.filter(([key]) => full || key.split("__")[1] === pupilId);
+  return {
+    phrase: full ? "WIS KLAS" : "WIS",
+    counts: [full ? pupils.length : 1, removed.length,
+      removed.filter(([,cell]) => String(cell.comment || "").trim()).length],
+    patch: {
+      leerlingen: full ? [] : pupils.filter(p => p.id !== pupilId),
+      entries: full ? {} : Object.fromEntries(cells.filter(([key]) => key.split("__")[1] !== pupilId))
+    }
+  };
+}
+
+const wis = document.getElementById("wisVenster");
+const confirmText = document.getElementById("wisTekst");
+const submitErase = document.getElementById("wisDoe");
+const cancelErase = document.getElementById("wisStop");
+let choice = null, erasing = false;
+
+function cancelChoice() {
+  if (!eraseUi) return;
+  choice = null;
+  wis.close();
+  confirmText.value = "";
+  submitErase.disabled = true;
+  for (const id of ["wisTitel","wisStart","wisGevolg","wisJaar","wisWoord"]) document.getElementById(id).textContent = "";
+}
+function openErase(action, pupilId) {
+  if (!active() || !state.firebaseReady || erasing || wis.open) return;
+  if (saving || pending.size) {
+    alert("Wacht tot je wijzigingen zijn opgeslagen. Probeer daarna opnieuw.");
+    return;
+  }
+  const year = state.currentSchoolYear;
+  const plan = planErase(state, action, pupilId);
+  if (!plan || !versions[year]) {
+    alert("Deze gegevens kunnen niet eenduidig gekoppeld worden. Er is niets gewist.");
+    return;
+  }
+  const pupil = state.leerlingen.find(p=>p.id === pupilId);
+  document.getElementById("wisKopie").textContent = pupil
+    ? "Gedownloade pdf’s en vermeldingen in opmerkingen bij andere leerlingen blijven bestaan."
+    : "Gedownloade pdf’s blijven op je toestel staan.";
+  const [n,r,c] = plan.counts;
+  choice = {year,action,pupilId,versions:{...versions},counts:plan.counts,confirmation:plan.phrase};
+  document.getElementById("wisJaar").textContent = year;
+  document.getElementById("wisTitel").textContent = pupil ? (pupil.name || "Deze leerling") + " definitief wissen?" : "Alle leerlinggegevens van dit jaar wissen?";
+  document.getElementById("wisStart").textContent = pupil ? leerlingStatusTekst(pupil) : "Dit geldt ook voor uitgeschreven leerlingen en achtergebleven registraties.";
+  const parts = [n + (n===1?" leerling":" leerlingen"),r + (r===1?" registratie":" registraties"),c + (c===1?" opmerking":" opmerkingen")];
+  document.getElementById("wisGevolg").textContent = "Je wist " + parts[0] + ", " + parts[1] + " en " + parts[2] + ". Je kunt dit niet ongedaan maken.";
+  document.getElementById("wisWoord").textContent = plan.phrase;
+  confirmText.value = "";
+  submitErase.disabled = true;
+  wis.showModal();
+}
+if (eraseUi) {
+confirmText.oninput = () => { submitErase.disabled = erasing || !choice || confirmText.value.trim() !== choice.confirmation; };
+cancelErase.onclick = cancelChoice;
+wis.oncancel = e => { e.preventDefault(); if (!erasing) cancelChoice(); };
+document.getElementById("wisKlas").onclick = () => openErase("eraseClass", null);
+submitErase.onclick = async () => {
+  if (!choice || erasing || !active() || !state.firebaseReady || !wis.open ||
+      confirmText.value.trim() !== choice.confirmation) return;
+  if (saving || pending.size || choice.year !== state.currentSchoolYear) {
+    cancelChoice();
+    alert("De gegevens zijn gewijzigd. Controleer je keuze opnieuw.");
+    return;
+  }
+  const {action, ...details} = choice;
+  erasing = true;
+  submitErase.disabled = cancelErase.disabled = confirmText.disabled = true;
+  submitErase.textContent = "Bezig met wissen…";
+  try {
+    const result = await call(action,details);
+    if (!active() || result.erased !== true || !result.versions?.[details.year]) throw new Error();
+    const planned = planErase(state, action, details.pupilId);
+    if (!planned) throw new Error();
+    versions = result.versions;
+    Object.assign(state.schoolYearData[details.year],planned.patch);
+    baseline[details.year] = structuredClone(state.schoolYearData[details.year]);
+    state.editingLeerlingId = state.uitschrijfLeerlingId = null;
+    document.querySelectorAll("#leerlingModal input,#uitschrijfModal input").forEach(i=>i.value="");
+    document.getElementById("uitschrijfLeerlingNaam").textContent = "";
+    loadSchoolYearData(details.year);
+    notice("Leerlinggegevens gewist voor " + details.year + ".");
+  } catch (error) {
+    lock(error.code === "functions/aborted" ?
+      "Een ander toestel heeft wijzigingen opgeslagen. Er is niets gewist. Open opnieuw en controleer je keuze." :
+      "Wissen is niet bevestigd. Open opnieuw om de opgeslagen gegevens te controleren.");
+  } finally {
+    erasing = false;
+    cancelErase.disabled = confirmText.disabled = false;
+    submitErase.textContent = "Definitief wissen";
+    cancelChoice();
+  }
+};
 }
