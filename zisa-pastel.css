@@ -557,3 +557,75 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
   [data-zisa-tool="reken_en_kleur"] .zt-choice-hint ~ .drawing-choice-divider {display:none!important}
   html[data-zisa-tool="reken_en_kleur"] .zt-editor :is(#undoBtn,#redoBtn,#clearDrawingBtn) {padding:8px 5px!important;min-height:54px;font-size:14px!important}
 }
+
+/* De twee uitvoerknoppen vormen één blok. Alleen uitvoermenu's rechts,
+   de bibliotheek, uitleg en inhoudelijke keuzes behouden hun eigen plaats. */
+@media screen {
+  html body .zt-pair:not([hidden]) {
+    display:flex!important;align-items:center;justify-content:flex-end;
+    flex:0 1 auto;gap:7px;flex-wrap:wrap;max-width:100%;margin-left:auto;order:10
+  }
+  html body .zt-pair[hidden],html body .zt-pair button[hidden],
+  html body button.zt-relay:not(.zt-editor *),html body #open-print[hidden],
+  html body #downloadPdf2.zt-duplicate,html body #printPdf2.zt-duplicate {display:none!important}
+  html body .zt-pair > button {
+    background:#e4f4ed!important;color:#17564a!important;border:1px solid #c9e6da!important;
+    padding:9px 13px!important;border-radius:12px!important;font:800 14px/1.3 ZisaMenu,sans-serif!important;
+    width:auto!important;margin:0!important;white-space:nowrap;box-shadow:none!important;cursor:pointer
+  }
+  html body .zt-pair > button.zt-print {background:#fff0c7!important;color:#795419!important;border-color:#f4dfaa!important;order:10}
+  html body .zt-pair > button:disabled {opacity:.55;cursor:default}
+  html body button.zt-pro-only::after {content:" PRO";font-size:.77em;color:#654292}
+  html body dialog:is(.zt-output-menu,#downloadMenu,#blokken-download,.zt-menu[aria-label*="downloaden" i])[open] {
+    position:fixed!important;inset:var(--zt-menu-y,72px) 16px auto auto!important;
+    margin:0!important;transform:none!important;box-sizing:border-box!important;
+    width:min(340px,100vw - 32px)!important;max-width:none!important;
+    max-height:calc(100dvh - var(--zt-menu-y,72px) - 16px)!important;overflow:auto!important;
+    border-radius:18px!important;border:1px solid #e6deea!important;
+    padding:18px!important;background:white!important;color:#213951!important;
+    box-shadow:0 10px 32px #26334c20!important;text-align:left!important
+  }
+  html body dialog:is(.zt-output-menu,#downloadMenu,#blokken-download,.zt-menu[aria-label*="downloaden" i])::backdrop {background:#22384e2b}
+  html body dialog:is(.zt-output-menu,#downloadMenu,#blokken-download,.zt-menu[aria-label*="downloaden" i]) h2 {
+    font:700 18px/1.35 ZisaRond,sans-serif!important;color:#213951!important;margin:0 0 12px!important
+  }
+  html body dialog:is(.zt-output-menu,#downloadMenu,#blokken-download,.zt-menu[aria-label*="downloaden" i]):not(#print-dialog) :is(form,div) {display:block!important;padding:0!important;margin:0!important}
+  html body dialog:is(.zt-output-menu,#downloadMenu,#blokken-download,.zt-menu[aria-label*="downloaden" i]):not(#print-dialog) button {
+    display:block!important;width:100%!important;text-align:left!important;margin:7px 0 0!important;
+    padding:11px 14px!important;font:800 14px/1.35 ZisaMenu,sans-serif!important;
+    background:#e4f4ed!important;color:#17564a!important;border:0!important;
+    border-radius:12px!important;white-space:normal!important;cursor:pointer
+  }
+  html body dialog:is(.zt-output-menu,#downloadMenu,#blokken-download,.zt-menu[aria-label*="downloaden" i]):not(#print-dialog) button:nth-of-type(2){background:#f8e5ee!important;color:#78385a!important}
+  html body dialog:is(.zt-output-menu,#downloadMenu,#blokken-download,.zt-menu[aria-label*="downloaden" i]):not(#print-dialog) button:nth-of-type(3){background:#eee7fc!important;color:#593c80!important}
+  html body dialog:is(.zt-output-menu,#downloadMenu,#blokken-download,.zt-menu[aria-label*="downloaden" i]):not(#print-dialog) button:last-child{background:#f2f5f9!important;color:#425870!important}
+  html body dialog.zt-output-menu p {font:500 14px/1.45 ZisaMenu,sans-serif;color:#425870}
+  html body #werkblad-header:has(.zt-pair) {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  html body #werkblad-header #sluit-werkblad-btn {order:11}
+  html body .zt-shop-output,html body .zt-drawing-output {display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%}
+  html body .zt-drawing-output .zt-pair {flex-wrap:wrap}
+  html body .print-toolbar:has(.zt-pair) {flex-wrap:wrap}
+  html[data-zisa-tool="lettercode"] body.zt-editor .zt-head {position:sticky;top:0;z-index:20}
+  html body #antwoordModaal > div:first-child {margin:72px 16px 16px auto!important;max-width:min(440px,100vw - 32px)!important}
+  html body .zt-pentomino {display:flex;justify-content:flex-end;margin-bottom:12px}
+  html body #bundel-bar .zt-pair {order:10}
+  html body #maker .printButtons:has(.zt-relay) {display:none}
+  @media(max-width:600px){
+    html body .zt-pair>button {font-size:13px!important;padding:8px!important}
+  }
+}
+
+
+@media screen {
+  html body.zt-editor .zt-head:has(>.zt-library) > .zt-actions,
+  html body.zt-editor .zt-head .zt-library-tabs + .zt-actions {margin-left:auto!important}
+  html body .zt-coloring-actions,html body.coloring-tab-open .zt-head > .zt-actions.zt-pair {display:none!important}
+  html body.coloring-tab-open .zt-head > .zt-coloring-actions {display:flex!important;margin-left:auto;order:10}
+  html:is([data-zisa-tool="kalender"],[data-zisa-tool="kloklezen"]) .zt-editor header.zt-head {
+    height:auto!important;min-height:var(--header-h,64px);padding-block:9px;box-sizing:border-box
+  }
+  html:is([data-zisa-tool="lettercode"],[data-zisa-tool="woordzoeker"]) body.zt-editor .zt-head:has(>.zt-actions) {position:sticky!important;top:0!important;z-index:20}
+  html body dialog.zt-menu[open] button[hidden] {display:none!important}
+  html body dialog.zt-menu[open] button.zt-pro-only::after {float:right}
+  html body.zt-editor dialog.zt-menu[open] button[hidden][type=button] {display:none!important}
+}

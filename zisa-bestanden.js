@@ -91,6 +91,14 @@ export function setup(header,sheet,key,edition,tool) {
   });
   const answers = button(dialog,'Oplossingen (PDF)',() => {dialog.close(); key.click();});
   const archive = button(dialog,'Werkblad + oplossingen (ZIP)',() => {dialog.close(); run(true);});
+  const png = document.getElementById('downloadPngBtn');
+  if (png) {
+    const image=button(dialog,'Afbeelding (PNG)',()=>{dialog.close();png.click();});
+    conceal(png);
+    const sync=()=>{image.disabled=png.disabled;image.hidden=!png.getClientRects().length;update();};
+    follow([png],sync);
+    sync();
+  }
   button(dialog,'Sluiten',() => dialog.close());
   document.body.append(dialog);
   header.append(group);
@@ -103,7 +111,7 @@ export function setup(header,sheet,key,edition,tool) {
     worksheet.disabled = sheet.disabled;
     answers.disabled = key.disabled;
     archive.disabled = sheet.disabled || key.disabled;
-    download.disabled = sheet.disabled && key.disabled;
+    download.disabled = sheet.disabled && key.disabled && (!png || png.disabled || !png.getClientRects().length);
     print.disabled = nativePrint ? nativePrint.disabled : sheet.disabled;
   }
   const observer = new MutationObserver(update);
@@ -148,56 +156,312 @@ export function setup(header,sheet,key,edition,tool) {
     } finally { busy.close(); }
   }
 }
-// Bij wisselende werkmodussen alleen de beschikbare, bestaande acties aanbieden.
-// Deze blijven zelf de selectie, limieten en eventuele aanmelding afhandelen.
-export function shortcuts(host, selectors = '#downloadPdfBtn,#downloadPdfOplBtn,#downloadSolutionsPdfBtn,#downloadSolutionPdfBtn,#solutionPdfBtn,#downloadOplossingPdfBtn,#downloadPngBtn,#werkblad-download-pdf,#werkblad-download-png') {
-  const sources = [...document.querySelectorAll(selectors)].filter(e=>!host.contains(e) && !e.closest('dialog,.modal,#werkblad-modal,#werkbladModal,[role=dialog]'));
-  if (!sources.length) return;
-  const group = document.createElement('div');
-  group.className='zt-actions';
-  const trigger = document.createElement('button');
-  trigger.textContent='Downloaden';
-  trigger.type='button';
-  group.append(trigger);
-  host.append(group);
-  for(const source of sources) {
-    source.classList.add('zt-relay');
-    source.setAttribute('aria-hidden','true');
-    source.tabIndex=-1;
+// Eén paar knoppen per werkplek. De bronknoppen blijven de validatie,
+// keuze van de inhoud, accountcontrole en Ontdek-reservering uitvoeren.
+const make = tag => document.createElement(tag);
+function action(label, click) {
+  const button = make('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.onclick = click;
+  return button;
+}
+
+function choose(print, items, note='') {
+  if (!items.length) return;
+  if (items.length === 1 && !note) return items[0].run();
+  const menu = make('dialog');
+  menu.className = 'zt-menu zt-output-menu';
+  const title = make('h2');
+  title.textContent = print ? 'Wat wil je afdrukken?' : 'Wat wil je downloaden?';
+  menu.setAttribute('aria-label',title.textContent);
+  menu.append(title);
+  if (note) {
+    const hint = make('p');
+    hint.textContent = note;
+    menu.append(hint);
   }
-  const available = () => sources.filter(b=>b.isConnected && b.getClientRects().length && getComputedStyle(b).visibility!=='hidden');
-  function refresh() {
-    const list = available();
-    group.hidden = !list.length;
-    trigger.disabled = list.every(b=>b.disabled);
+  for (const item of items) {
+    const option = action(item.label, () => { menu.close(); item.run(); });
+    option.disabled = item.disabled;
+    if(item.pro)option.classList.add('zt-pro-only');
+    menu.append(option);
   }
-  trigger.onclick = () => {
-    const list = available();
-    if (list.length === 1) return list[0].click();
-    const menu=document.createElement('dialog');
-    menu.className='zt-menu';
-    menu.setAttribute('aria-label','Wat wil je downloaden?');
-    menu.innerHTML='<h2>Wat wil je downloaden?</h2>';
-    for (const source of [...list,null]) {
-      const b=document.createElement('button');
-      b.type='button';
-      b.textContent = source ? source.innerText.trim() || source.title || 'PDF' : 'Sluiten';
-      b.disabled = !!source?.disabled;
-      b.onclick = () => { menu.close(); source?.click(); };
-      menu.append(b);
+  menu.append(action('Sluiten', () => menu.close()));
+  menu.onclose = () => menu.remove();
+  document.body.append(menu);
+  menu.showModal();
+}
+
+// Alleen tijdens een gekozen afdrukopdracht de nieuw aangemaakte PDF
+// naar de browser sturen. Verander nooit jsPDF zelf of een bestaande PDF.
+let pending;
+function startPrint(source) {
+  pending?.cancel();
+  const context = source?.ownerDocument.defaultView || window;
+  const events = context.jspdf?.jsPDF?.API?.events;
+  if (!events) return alert('De PDF-module is nog niet geladen. Probeer het opnieuw.');
+  const attachLegacy = event => request.attach(event.detail);
+  const request = {
+    cancel() {
+      clearTimeout(timer);
+      document.removeEventListener('zisa-legacy-pdf',attachLegacy);
+      document.removeEventListener('click',cancelOnNextAction,true);
+      const index = events.indexOf(listener);
+      if (index >= 0) events.splice(index,1);
+      if (pending === request) pending = null;
+    },
+    attach(doc) {
+      if (!doc?.save || pending !== request) return;
+      const save = doc.save;
+      doc.save = function(name,options) {
+        this.save = save;
+        if (pending !== request) return save.call(this,name,options);
+        request.cancel();
+        const job = printPdf(this.output('blob')).catch(error=>alert(error.message));
+        return options?.returnPromise ? job : this;
+      };
     }
-    document.body.append(menu);
-    menu.onclose=()=>menu.remove();
-    menu.showModal();
   };
+  // Bij afgebroken validatie of een aanmeldscherm mag de volgende
+  // download nooit per ongeluk een afdruk worden.
+  const cancelOnNextAction = e => {
+    if (e.isTrusted && e.target.closest('button,a,input,select')) request.cancel();
+  };
+  const listener = ['initialized',function(){ request.attach(this); }];
+  const timer = setTimeout(()=>request.cancel(),120000);
+  pending = request;
+  events.push(listener);
+  document.addEventListener('zisa-legacy-pdf',attachLegacy,{once:true});
+  document.addEventListener('click',cancelOnNextAction,true);
+  if(source)source.click();
+}
+
+function pair(host,items,options={}) {
+  const group = make('div');
+  group.className='zt-actions zt-pair';
+  const download=action('Downloaden',()=>choose(false,items(false),options.note));
+  const print=action('Afdrukken',()=>choose(true,items(true)));
+  print.className='zt-print';
+  if(options.lock) {
+    print.classList.add('zt-pro-only');
+    print.title='Rechtstreeks afdrukken is beschikbaar in Pro';
+  }
+  group.append(download,print);
+  host.append(group);
+  function refresh() {
+    const files=items(false),paper=items(true);
+    group.hidden=!files.length && !paper.length;
+    download.disabled=files.every(item=>item.disabled);
+    print.hidden=!paper.length;
+    print.disabled=paper.every(item=>item.disabled);
+  }
+  refresh();
+  return refresh;
+}
+
+function follow(sources, refresh) {
   const observer = new MutationObserver(refresh);
-  observer.observe(document.head,{childList:true});
-  window.addEventListener("load",refresh,{once:true});
+  const resize = new ResizeObserver(refresh);
   for (const source of sources) {
+    resize.observe(source);
     for(let node=source;node;node=node.parentElement)
       observer.observe(node,{attributeFilter:['class','style','disabled','hidden']});
   }
-  refresh();
+  observer.observe(document.head,{childList:true});
+  window.addEventListener('load',refresh,{once:true});
+  document.addEventListener('DOMContentLoaded',refresh,{once:true});
+}
+
+function conceal(source) {
+  source.classList.add('zt-relay');
+  source.setAttribute('aria-hidden','true');
+  source.tabIndex=-1;
+}
+
+export function shortcuts(host, selectors = '#downloadPdfBtn,#downloadPdfOplBtn,#downloadSolutionsPdfBtn,#downloadSolutionPdfBtn,#solutionPdfBtn,#downloadOplossingPdfBtn,#downloadPngBtn,#werkblad-download-pdf,#werkblad-download-png', options={}) {
+  const sources = [...document.querySelectorAll(selectors)].filter(e=>options.local || (!host.contains(e) && !e.closest('dialog,.modal,#werkblad-modal,#werkbladModal,[role=dialog]')));
+  if (!sources.length) return;
+  const native=options.print;
+  const answer=document.getElementById('antwoordDownloadBtn');
+  const answerText=answer?.textContent;
+  function route(b,print) {
+    pending?.cancel();
+    if (answer && b.id==='downloadAntwoordBtn') {
+      answer.textContent=print?'Antwoordblad afdrukken':answerText;
+      answer.dataset.ztPrint=String(print);
+      b.click();
+      return;
+    }
+    if(print)startPrint(b);
+    else b.click();
+  }
+  if(answer && sources.some(b=>b.id==='downloadAntwoordBtn')) {
+    answer.addEventListener('click',()=>{
+      if(answer.dataset.ztPrint!=='true')return;
+      answer.dataset.ztPrint='false';
+      startPrint();
+    },true);
+  }
+  sources.forEach(conceal);
+  if(native)conceal(native);
+  const visible = b => b.isConnected && b.getClientRects().length && getComputedStyle(b).visibility!=='hidden';
+  const items = print => {
+    const list = sources.filter(visible);
+    if (!list.length) return [];
+    if(print && native && visible(native)) return [{run:()=>native.click(),disabled:native.disabled}];
+    if(answer)list.sort((a,b)=>Number(a.id==='downloadAntwoordBtn')-Number(b.id==='downloadAntwoordBtn'));
+    return list.filter(b=>!print || !/png|svg/i.test(b.id)).map(b=>{
+      const label = ({downloadAntwoordBtn:'Antwoordblad (PDF)',downloadSolutions:'Oplossingen (PDF)',
+        downloadPdf:'Werkblad (PDF)'})[b.id] || (b.id==='downloadPdfBtn' && answer?'Werkblad (PDF)':'') || (b.innerText.trim() || b.title || 'PDF').replace(/^[↓⬇️📄🔑🖨\s]+/u,'');
+      return { label: print ? label.replace(/\s*\(PDF\)|\s+als pdf|^PDF\s+/ig,'') : label,
+        pro:b.matches('.ontdek-pro-slot,.ontdek-pro-lock,[data-pro-locked="true"]') && !/\bpro\b/i.test(label),
+        disabled:b.disabled,run:()=>route(b,print) };
+    });
+  };
+  const refresh=pair(host,items,options);
+  if(location.pathname.startsWith('/ontdek/') && !options.lock){
+    host.lastElementChild.querySelector('.zt-print').title='Afdrukken telt als een PDF-download in Ontdek';
+  }
+  follow(native?[...sources,native]:sources,refresh);
+}
+
+// Voor pagina’s met een eigen afdrukopmaak bewaart de browser diezelfde
+// pagina’s via 'Opslaan als PDF', ook voor vectorfiguren en invulbladen.
+function browserPair(host,sources,labels) {
+  sources.forEach(conceal);
+  const refresh=pair(host,()=>sources.map((b,i)=>({
+    label:labels[i],disabled:b.disabled,run:()=>b.click()
+  })),{note:'Kies in het volgende venster bij Bestemming voor ‘Opslaan als pdf’ en klik op ‘Opslaan’.'});
+  follow(sources,refresh);
+}
+
+export function special(tool,edition,header) {
+  const $=s=>document.querySelector(s);
+  const trial=edition==='ontdek';
+  if(tool==='tekenwereld')watchDrawings();
+  if(tool==='reken_en_kleur' && header && $('#coloring-frame')) {
+    const frame=$('#coloring-frame');
+    const attach=()=>{
+      const doc=frame.contentDocument;
+      const pdf=doc?.getElementById('downloadPdf'),print=doc?.getElementById('print');
+      if(!pdf || !print || pdf.hidden)return;
+      const host=make('div');
+      host.className='zt-coloring-actions';
+      header.querySelector('.zt-coloring-actions')?.remove();
+      header.append(host);
+      const sync=pair(host,paper=>[{
+        disabled:pdf.disabled || (paper && print.disabled),
+        run:()=>paper ? (trial ? startPrint(pdf) : print.click()) : pdf.click()
+      }]);
+      pdf.hidden=print.hidden=true;
+      pdf.style.display=print.style.display='none';
+      follow([pdf,print],sync);
+    };
+    frame.addEventListener('load',attach);
+    if(frame.contentDocument?.readyState==='complete')attach();
+  }
+  if(tool==='geldrekenen' && location.pathname.includes('/winkeltje/'))watchShop();
+  const modal=$('#werkblad-header') || $('#werkblad-knoppen');
+  if (modal && $('#werkblad-download-pdf')) {
+    shortcuts(modal,'#werkblad-download-pdf,#werkblad-download-png',{local:true});
+  }
+  if(tool==='rekenweg' && header)shortcuts(header,'#downloadPngBtn,#downloadPdfBtn',{local:true});
+  if(tool==='harten' && $('#preview-modal .modal-header') && $('#download-pdf-btn'))shortcuts($('#preview-modal .modal-header'),'#download-pdf-btn',{local:true});
+  if(tool==='leesbundels' && header && $('#downloadPdf')) {
+    shortcuts(header,'#downloadPdf,#downloadSolutions',{local:true,print:$('#printPdf'),lock:trial});
+  }
+  if(tool==='leesbooster' && $('#downloadPdf')) {
+    $('#downloadPdf').textContent='Downloaden';
+    if($('#printPdf'))$('#printPdf').textContent='Afdrukken';
+    if(trial)$('#printPdf')?.classList.add('zt-pro-only');
+    for(const id of ['downloadPdf2','printPdf2']) $('#'+id)?.classList.add('zt-duplicate');
+  }
+  if(tool==='meetkundebundelmaker' && header && $('#printSolutions')) {
+    browserPair(header,[$('#print'),$('#printSolutions')],['Werkblad',trial?'Oplossingen · Pro':'Oplossingen']);
+  }
+  if(tool==='blokkenbouwsels' && $('.download-btn')) {
+    const source=$('.download-btn');
+    const print=action('Afdrukken',()=>{
+      if(trial) return (window.openOntdekProInfo || alert)('Rechtstreeks afdrukken is beschikbaar in Pro. In Ontdek kun je de leerling-PDF downloaden binnen je limiet.');
+      const choices=[...document.querySelectorAll('#blokken-download button')].slice(0,2);
+      choose(true,choices.map(b=>({label:b.textContent,run:()=>startPrint(b)})));
+    });
+    print.className='zt-print'+(trial?' zt-pro-only':'');
+
+    source.after(print);
+    const sync=()=>{print.disabled=source.disabled;};
+    follow([source],sync);
+    sync();
+  }
+  if(tool==='geldrekenen' && trial) $('.print-btn')?.classList.add('zt-pro-only');
+  if(tool==='reken-doolhof-generator') {
+    const pdf=$('.btn-dl-all'), png=$('.btn-dl-png'),print=$('.btn-pdf');
+    if(pdf && print) {
+      pdf.textContent='Werkblad (PDF)';
+      print.textContent='Afdrukken';
+      if(trial) print.classList.add('zt-pro-only');
+      if(png) {
+
+        // Beide exportknoppen houden hun eigen limieten en controles.
+        const host=$('#bundel-bar');
+        shortcuts(host,'.btn-dl-all,.btn-dl-png',{local:true,print,lock:trial});
+      }
+    }
+  }
+  if(tool==='rekenmix' && trial && $('#print')) {
+    const source=$('#print');
+    source.textContent='Downloaden';
+    const print=action('Afdrukken',()=>window.zisaPrintMix?.());
+    print.title='Afdrukken telt als een PDF-download in Ontdek';
+    print.className='zt-print';
+
+    source.after(print);
+    const sync=()=>{print.disabled=source.disabled || !window.zisaPrintMix;};
+    window.addEventListener('zisa-mix-ready',sync,{once:true});
+    follow([source],sync);
+    window.addEventListener('load',sync,{once:true});
+    sync();
+  }
+  if(tool==='weerbord' && $('#open-print')) {
+    const src=$('#open-print');
+    const group=make('div');
+    group.className='zt-actions zt-pair';
+    const download=action('Downloaden');
+    const print=action('Afdrukken');
+    print.className='zt-print';
+    src.before(group);
+    group.append(download,print);
+    src.hidden=true;
+    const sync=()=>{download.disabled=print.disabled=src.disabled;};
+    follow([src],sync);
+    sync();
+    const dialog=$('#print-dialog');
+    dialog.classList.add('zt-output-menu');
+    const title=$('#print-title');
+    const hint=make('p');
+    hint.textContent='Kies na het voorbeeld bij Bestemming voor ‘Opslaan als pdf’.';
+    title.parentElement.after(hint);
+    for (const b of [download,print]) b.onclick=()=>{
+      hint.hidden=b!==download;
+      title.textContent=b===download?'Wat wil je downloaden?':'Wat wil je afdrukken?';
+      src.click();
+    };
+  }
+  if(tool==='pentomino_studio_volledige_tool' && $('#maker .printButtons')) {
+    const host=make('div');
+    host.className='zt-pentomino screenOnly';
+    $('#maker').prepend(host);
+    browserPair(host,[...document.querySelectorAll('#maker .printButtons button')],['Alles','Bouwkaarten + oplossingen','Alleen puzzelstukken','Alleen oplossing']);
+  }
+  if(['zisa-lezen','zisa-spelen','keuze-hulpschema'].includes(tool)) {
+    const src=$('#mab-qr-print,#print');
+    if(src){
+      const host=make('div');
+      src.before(host);
+      browserPair(host,[src],[tool==='keuze-hulpschema'?'QR-code':'Klasposter']);
+    }
+  }
 }
 
 // Tempotoetsen bewaart zijn gecombineerde PDF. Alleen op nieuwe exemplaren
@@ -234,4 +498,54 @@ export async function toetsKeuze(bestand, bladen, maakToets, print) {
   link.download=title+'.zip';
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+}
+
+// In het winkeltje ontstaan de productkaartjes en de QR-poster pas in de
+// laatste stap. Houd de twee verschillende opdrachten apart herkenbaar.
+function watchShop() {
+  const update=()=>{
+    for (const source of document.querySelectorAll('#downloadPDF:not(.zt-relay),#downloadStart:not(.zt-relay)')) {
+      const host=make('div');
+      host.className='zt-shop-output';
+      const heading=make('strong');
+      heading.textContent=source.id==='downloadStart'?'QR-poster voor de klas':'Productkaartjes';
+      host.append(heading);
+      source.before(host);
+      shortcuts(host,'#'+source.id,{local:true});
+    }
+  };
+  new MutationObserver(update).observe(document.body,{childList:true,subtree:true});
+  update();
+}
+
+// Tekenwereld maakt een afzonderlijk afdrukvenster met de gekozen figuren.
+// Gebruik steeds diezelfde selectie, ook als het venster als PDF wordt bewaard.
+function watchDrawings() {
+  const update=()=>{
+    for(const src of document.querySelectorAll('button:not(.zt-relay):not(.zt-pair button)')){
+      if(src.closest('dialog'))continue;
+      const label=src.textContent.trim();
+      if(!/^(Print selectie|Print deze wereld|Print dit tekenblad|Klas-QR afdrukken|Print$)/i.test(label))continue;
+      const host=make('div');
+      host.className='zt-drawing-output';
+      if(label!=='Print'){
+        const caption=make('strong');
+        caption.textContent=label.replace(/^Print /,'').replace(/ afdrukken$/,'');
+        host.append(caption);
+      }
+      src.before(host);
+      browserPair(host,[src],['Als PDF bewaren']);
+      const observer=new MutationObserver(()=>{
+        const text=src.textContent.trim();
+        const caption=host.querySelector('strong');
+        if(caption)caption.textContent=text.replace(/^Print /,'').replace(/ afdrukken$/,'');
+      });
+      observer.observe(src,{subtree:true,characterData:true,childList:true});
+    }
+    for(const host of document.querySelectorAll('.zt-drawing-output')) {
+      if(!host.nextElementSibling?.classList.contains('zt-relay'))host.remove();
+    }
+  };
+  new MutationObserver(update).observe(document.body,{childList:true,subtree:true});
+  update();
 }

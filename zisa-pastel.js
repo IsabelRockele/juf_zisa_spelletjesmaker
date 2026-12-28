@@ -109,6 +109,17 @@
       if(text) text.textContent='Terug naar overzicht';
     }
   }
+  const moduleURL = new URL('zisa-bestanden.js?v=8',script.src);
+  if (!visual || ['tekenwereld','weerbord','pentomino_studio_volledige_tool','zisa-lezen','zisa-spelen','keuze-hulpschema'].includes(tool)) {
+    import(moduleURL).then(m=>m.special(tool,edition,header)).catch(console.error);
+    // Bereken de ruimte onder de knoppen ook bij een omgeslagen kopregel.
+    document.addEventListener('click',event=>{
+      const target=event.target.closest('button');
+      if(!target || !target.closest('.zt-actions,.zt-head,.zt-banner,.header-actions,#bundel-bar,header,.topbar'))return;
+      const bottom=Math.ceil(target.getBoundingClientRect().bottom)+10;
+      root.style.setProperty('--zt-menu-y',Math.max(12,Math.min(bottom,innerHeight*.35))+'px');
+    },true);
+  }
   if (visual) return;
   if (header) header.classList.add('zt-head');
   if (tool === 'taalsystematiek' || tool === 'meetkundebundelmaker') {
@@ -250,14 +261,7 @@
       overview.textContent='← Terug naar overzicht';
       header.prepend(overview,link);
     }
-    const group=document.createElement('div');
-    group.className='zt-actions';
-    for(const id of ['downloadPdf','downloadSolutions','printPdf']){
-      const button=document.getElementById(id);
-      if(button)group.append(button);
-    }
-    $('#printPdf')?.classList.add('zt-print');
-    header.append(group);
+
   }
   if(tool==='leesbooster'){
     $('#homeButton')?.classList.add('zt-mode-back');
@@ -318,14 +322,7 @@
     window.addEventListener('load',sync,{once:true});
     sync();
   }
-  const printSource=({kruiswoordpuzzel:$('#vwPrintBtn'),geheimeboodschap:$('#print-knop'),meetkundebundelmaker:$('#print')})[tool];
-  if(header && printSource){
-    relay(printSource);
-    const direct=document.createElement('button');
-    direct.type='button';direct.className='zt-print zt-direct';direct.textContent='Afdrukken';
-    header.append(direct);
-    followButton(printSource,direct);
-  }
+  const printSource=({kruiswoordpuzzel:$('#vwPrintBtn'),geheimeboodschap:$('#print-knop')})[tool];
   // De woordenkeuze hangt af van het doel en blijft in de betreffende stap.
   if(tool==='spelling'){
     for(const source of document.querySelectorAll('#open-woordenkiezer,#wd-paneel-open-kiezer')){
@@ -484,7 +481,7 @@
   };
   const ids = pairs[tool] || ['downloadPdfBtn', $('#downloadPdfOplBtn') ? 'downloadPdfOplBtn' : 'downloadSolutionPdfBtn'];
   const [sheet, key] = ids.map(id => document.getElementById(id));
-  const moduleURL = new URL('zisa-bestanden.js?v=4',script.src);
+
   if (tool === 'rekenmix' && edition !== 'ontdek' && $('#print')) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -520,7 +517,7 @@
     header.append(group);
     new MutationObserver(sync).observe(preview,{childList:true,subtree:true,attributeFilter:['disabled']});
   }
-  if (dashboard || tool==='leesbundels') return;
+  if (dashboard || ['leesbundels','rekenweg','harten','meetkundebundelmaker','reken-doolhof-generator'].includes(tool)) return;
   const locationBar = header || banner || $('.pro-preview .preview-card-header,#generator-screen header,#dashboard .brand,.app-layout .controls-header');
   const nativeActions = {
     schrijfgenerator:'button[onclick="downloadPDF()"]',
@@ -540,6 +537,6 @@
         m.shortcuts(locationBar,nativeActions[tool]);
     }).catch(console.error);
   } else if (locationBar && (nativeActions[tool] || sheet || $('#downloadPdfBtn'))) {
-    import(moduleURL).then(m=>m.shortcuts(locationBar,nativeActions[tool])).catch(console.error);
+    import(moduleURL).then(m=>m.shortcuts(locationBar,nativeActions[tool],{print:printSource,lock:edition==='ontdek' && !!printSource})).catch(console.error);
   }
 })();

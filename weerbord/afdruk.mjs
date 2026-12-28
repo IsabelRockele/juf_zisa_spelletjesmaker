@@ -29,6 +29,17 @@ else{
  if(data.scope==='week'){weekly();if(grade<=2){const p=sheet('Samen vergelijken',niceDate(dates[0])+' tot '+niceDate(dates[4]));p.classList.add('comparison-sheet');p.append(el('p','Kijk naar je weekoverzicht. Vul de zinnen aan. Niet waargenomen of niet gemeten? Laat dat antwoord leeg.','instructions'));const answers=cleanAnswers(data.answers);for(const sentence of sentencesFor(grade)){const section=el('section',undefined,'junior-comparison');section.append(el('h2',sentence.question));if(sentence.help)section.append(el('p',sentence.help,'sentence-help'));const line=el('p',undefined,'fill-sentence');for(const part of sentence.parts){if(typeof part==='string')line.append(document.createTextNode(part));else{const [key,kind]=part;line.append(el('span',filled?answers[key]:'','written-answer answer-'+kind));}}section.append(line);p.append(section);}finish(p);}}else if(data.scope==='days')DAYS.forEach((_,i)=>daily(i));else daily(data.selected);
  document.title=(data.scope==='week'?'Mijn weerweek':'Mijn weeronderzoek')+' · '+data.week;
  print.disabled=true;print.textContent='Afbeeldingen laden…';
- Promise.all([...pages.querySelectorAll('img')].map(n=>n.decode().then(()=>true,()=>false))).then(results=>{if(accountChanged)return;const failed=results.some(v=>!v);print.disabled=failed;print.textContent=failed?'Afbeeldingen ontbreken — laad opnieuw':'Afdrukken / opslaan als PDF';if(failed)pages.before(el('p','Nog niet alle afbeeldingen zijn geladen. Controleer je verbinding en laad deze pagina opnieuw voordat je afdrukt.','error'));});
+ Promise.all([...pages.querySelectorAll('img')].map(n=>n.decode().then(()=>true,()=>false))).then(results=>{if(accountChanged)return;const failed=results.some(v=>!v);print.disabled=failed;print.textContent=failed?'Afbeeldingen ontbreken — laad opnieuw':'Afdrukken';if(failed)pages.before(el('p','Nog niet alle afbeeldingen zijn geladen. Controleer je verbinding en laad deze pagina opnieuw voordat je afdrukt.','error'));});
 }
 print.addEventListener('click',()=>window.print());
+
+const savePdf=document.getElementById('save-pdf');
+if(savePdf){
+  const sync=()=>{savePdf.disabled=print.disabled;};
+  new MutationObserver(sync).observe(print,{attributeFilter:['disabled']});
+  sync();
+  savePdf.onclick=()=>{
+    document.querySelector('.print-toolbar p').textContent='Kies bij Bestemming voor ‘Opslaan als pdf’.';
+    print.click();
+  };
+}

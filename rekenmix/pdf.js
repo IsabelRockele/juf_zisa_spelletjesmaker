@@ -100,7 +100,7 @@ export const RekenmixPDF=(()=>{
     return new Uint8Array(await blob.arrayBuffer());
   }
   let busy=false;
-  async function download(mode,zip){
+  async function download(mode,zip,printPdf){
     if(busy||!state.blocks.length)return;
     const trial=document.documentElement.hasAttribute('data-ontdek');
     if(trial&&mode!=='sheet')return;
@@ -134,6 +134,7 @@ export const RekenmixPDF=(()=>{
       }
       const both=files.length===2;
       const blob=both?zip(files):new Blob([files[0].bytes],{type:'application/pdf'});
+      if(printPdf) return await printPdf(blob);
       const a=document.createElement('a');
       a.href=URL.createObjectURL(blob);
       a.download=both?title+' - Werkblad en oplossingen.zip':files[0].name;

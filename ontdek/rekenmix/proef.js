@@ -1,4 +1,5 @@
-import { RekenmixPDF } from '../../rekenmix/pdf.js';
+import { RekenmixPDF } from '../../rekenmix/pdf.js?v=8';
+import { printPdf } from '../../zisa-bestanden.js?v=8';
 import { getApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 import { startOntdekAuth } from '../ontdek-auth.js';
@@ -93,7 +94,10 @@ const pages=document.getElementById('pages');
 const login=document.getElementById('proeflogin');
 login.onclick=()=>window.openOntdekAuth?.('registreren');
 let bezig=false, vorige=null;
-printKnop.onclick=async()=>{
+printKnop.onclick=()=>uitvoeren(false);
+window.zisaPrintMix=()=>uitvoeren(true);
+window.dispatchEvent(new Event('zisa-mix-ready'));
+async function uitvoeren(afdrukken){
   if(bezig||!state.blocks.length)return;
   bezig=true;
   const main=document.querySelector('main');
@@ -110,7 +114,7 @@ printKnop.onclick=async()=>{
       vorige={versie,uid:currentUser.uid,key:crypto.randomUUID()};
     await authorizeDownload(aantal,vorige.key);
     if(versie!==JSON.stringify(state)||aantal!==pages.childElementCount||vorige.uid!==currentUser?.uid)return;
-    await RekenmixPDF.download('sheet');
+    await RekenmixPDF.download('sheet',null,afdrukken ? printPdf : null);
   }catch(e){if(e.code!=='ONTDEK_LOGIN')alert(e.message)}
   finally{bezig=false;main.inert=false;document.querySelector('header').inert=false}
 };

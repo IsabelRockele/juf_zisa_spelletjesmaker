@@ -86,6 +86,7 @@ window.SpellingPDF = {
       .toPdf()
       .get("pdf", pdf => {
         window.zisaPdfVoet?.(pdf);
+        document.dispatchEvent(new CustomEvent('zisa-legacy-pdf',{detail:pdf}));
         if (!(paginaHoogte > 0)) return;
         const ctx = canvas.getContext("2d");
         // Een rasterrest na de laatste bedrukte pagina kan volledig wit zijn.
