@@ -770,9 +770,9 @@
     const trialNavigation = () => {
       const bar = $('.ontdek-trial-bar');
       if (!bar) return;
-      for(const previous of document.querySelectorAll('.zt-back'))if(!bar.contains(previous) && (previous.pathname==='/ontdek/app.html' || previous.getAttribute('onclick')?.includes('app.html')))previous.classList.add('zt-duplicate');
-      const link=bar.querySelector('a');
+      const link=Array.from(bar.querySelectorAll('a[href]')).find(a=>a.origin===location.origin && a.pathname==='/ontdek/app.html');
       if(link){
+        for(const previous of document.querySelectorAll('.zt-back'))if(!bar.contains(previous) && (previous.pathname==='/ontdek/app.html' || previous.getAttribute('onclick')?.includes('app.html')))previous.classList.add('zt-duplicate');
         link.classList.add('zt-back');
         link.textContent='← Terug naar overzicht';
       }
