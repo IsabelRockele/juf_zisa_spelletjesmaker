@@ -255,7 +255,9 @@
     }
     .pro-mailkop a:hover {text-decoration-thickness:2px}
     .pro-mailkop a:focus-visible {outline:3px solid currentColor;outline-offset:2px}
-</style>
+ .proef{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;padding:8px 10px;background:#fff2c9;font:700 13px Nunito;color:#49345e}.proef a{text-underline-offset:3px}.hero{padding:18px 16px}.hero-inner{max-width:620px}.hero img.zisa{height:60px;width:60px}.card{padding:24px 28px}.container{padding:18px 18px 24px}.intro{margin-bottom:13px}.prijs-strook{margin-bottom:11px}.row{margin-top:16px}
+.bedenk{margin:16px 0 12px;border-left:4px solid #af92cf;border-radius:10px;padding:11px 15px;background:#f7f3fa;font-size:15px;line-height:1.44}.bedenk strong{color:#543b7d}.keuze{display:flex;align-items:flex-start;gap:10px;font-size:15px;font-weight:600;line-height:1.4;margin:12px 0;color:#39334a;cursor:pointer}.keuze input{width:19px;height:19px;flex:none;margin:1px 0;accent-color:#62478a}.keuze a,.bedenk a,.al a{font-weight:800;text-underline-offset:2px}.al{text-align:center;font-size:15px;margin-top:16px}.proefbericht{padding:14px;background:#e2f5ee;border-radius:12px;margin:12px 0;color:#135349;font-weight:700}.bedenk{background:none;border:0;padding:0;margin:13px 0;font-size:14.5px;line-height:1.45;color:#46404f}.bedenk a,.al a{font-weight:650}.al{font-size:14px}.form label{font-size:15px;margin:12px 0 4px}.form input,.form select{font:inherit;border:1px solid #ae99c3;border-radius:9px;padding:9px;width:100%;background:white;color:#39265a}.form button,.form .terug{padding:12px 18px;background:#63468f;color:white;font:700 16px Nunito;border-radius:11px;border:0;cursor:pointer}.form button.alt{background:#eee7f5;color:#513971}.form p{margin:10px 0}.form h2{font-size:22px}.form strong{color:#53387a}.form .overzicht{white-space:pre-line;background:#f8f4fa;padding:14px 18px;border-radius:12px;margin:14px 0}footer{overflow-wrap:anywhere}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #966508;outline-offset:3px}
+@media(max-width:550px){.hero-inner{gap:10px}.hero img.zisa{width:44px;height:44px}.hero-text h1{font-size:19px}.container{padding:14px 10px}.card{padding:19px 15px}.pro-mailkop{flex-wrap:wrap}.keuze,.bedenk{font-size:14px}.proef{font-size:12px}}</style>
 </head>
 <body>
 
@@ -293,16 +295,20 @@
       </div>
       <input id="email" type="email" placeholder="je e-mailadres" autocomplete="email" required />
 
+<label class="keuze"><input id="regels" type="checkbox" required><span>Ik ga akkoord met de <a href="./privacy.html#p11" target="_blank" rel="noopener">abonnementsvoorwaarden van PRO</a>.</span></label>
+<label class="keuze"><input id="meteen" type="checkbox" required><span>Ik wil meteen na betaling starten. Ik begrijp dat ik bij volledige uitvoering van de dienst geen <a target="_blank" rel="noopener" href="./privacy.html#p12">herroepingsrecht</a> meer heb.</span></label>
       <div class="row">
-        <button id="buyBtn">Verder naar betaling</button>
+        <button id="buyBtn">Koop één jaar voor €40</button>
         <a class="annuleer" href="./">← Annuleren</a>
       </div>
       <div id="msg" class="err" role="alert" aria-live="polite"></div>
     </section>
+<style>.service{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin-top:12px}.service a{display:inline-flex;align-items:center;min-height:44px;font:650 15px Nunito,sans-serif;color:#543b7d;text-decoration:underline;text-underline-offset:3px}.bedenk a{font-weight:600}</style>
+<nav class="al service" aria-label="Informatie en hulp"><a href="./privacy.html" target="_blank" rel="noopener">Privacy</a><a href="./privacy.html#p11" target="_blank" rel="noopener">Voorwaarden</a><a href="./herroepen.html?jaar">Aankoop herroepen</a><a href="./privacy.html#contact" target="_blank" rel="noopener">Contact</a></nav>
   </main>
 
   <footer>
-    <p>juf Zisa — Zisa Tools PRO — <a href="https://www.jufzisa.be" target="_blank" rel="noopener">www.jufzisa.be</a></p>
+    <p>Isabel Rockelé · KBO 1026.769.348 · Maasfortbaan 108, 2500 Lier · <a href="https://www.jufzisa.be" target="_blank" rel="noopener">www.jufzisa.be</a></p>
     <p style="margin-top: 6px; font-size: 12px;">Vragen? Mail naar <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a></p>
   </footer>
 
@@ -336,6 +342,7 @@
 
     btn.addEventListener("click", async () => {
       msg.textContent = "";
+      if(!$("regels").reportValidity() || !$("meteen").reportValidity())return;
       const email = (emailEl.value || "").trim().toLowerCase();
       if (!validEmail(email)) { msg.textContent = "Geef een geldig e-mailadres in."; emailEl.focus(); return; }
 
@@ -347,7 +354,7 @@
             const r = await fetch(url, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email })
+              body: JSON.stringify({ email, proKeuze:{versie:"PRO-2026-12-28-v1",akkoord:$("regels").checked,meteen:$("meteen").checked} })
             });
             if (!r.ok) { lastErr = await r.text(); continue; }
             data = await r.json();

@@ -26,6 +26,7 @@ export { proInvoices } from './pro-invoices';
 import { createReadingFunctions } from './reading-http';
 
 // ------------------------------ Init -----------------------------------------
+import {registratie,herroeping,direct,versie} from "./pro-herroeping";
 const REGION = "europe-west1";
 initializeApp();
 
@@ -463,7 +464,7 @@ async function queueEmail(
   );
 }
 
-function emailHtml(opts: { name: string; passwordLink: string }) {
+function emailHtml(opts: { name: string; passwordLink: string; proKeuze?: any; maand?: boolean }) {
   const { name, passwordLink } = opts;
   const btn = (href: string, label: string) =>
     `<a href="${href}" style="display:inline-block;padding:10px 16px;background:#1d4ed8;color:#fff;text-decoration:none;border-radius:8px;font-weight:700">${label}</a>`;
@@ -476,6 +477,7 @@ function emailHtml(opts: { name: string; passwordLink: string }) {
     <p style="margin-top:14px">2) Open daarna de PRO-omgeving:</p>
     <p>${btn(APP_INDEX_URL, "Open Zisa Tools PRO")}</p>
     <p style="margin-top:14px">Veel plezier! Bij vragen kunt u antwoorden op deze e-mail.</p>
+    ${opts.proKeuze?.versie===versie && opts.proKeuze.akkoord===true && opts.proKeuze.meteen===true ? aankoopInfo(!!opts.maand) : ""}
     <p>Vriendelijke groeten,<br>${SELLER_NAME}</p>
   </div>`;
 }
@@ -595,7 +597,7 @@ async function completeOrderByPayment(payment: MolliePayment) {
   await queueEmail(
     email,
     "Uw Zisa Tools PRO – toegang & factuur",
-    emailHtml({ name: email, passwordLink }),
+    emailHtml({ name: email, passwordLink, proKeuze:order.proKeuze, maand:false }),
     [{ filename: `factuur-${invoiceNumber}.pdf`, content: invoiceBase64, type: "application/pdf" }]
   );
 }
@@ -679,7 +681,7 @@ async function completeMonthlyPayment(
   await queueEmail(
     email,
     "Uw Zisa Tools PRO – toegang & factuur",
-    emailHtml({ name: email, passwordLink }),
+    emailHtml({ name: email, passwordLink, proKeuze:order.proKeuze, maand:true }),
     [{ filename: `factuur-${invoiceNumber}.pdf`, content: invoiceBase64, type: "application/pdf" }]
   );
 }
@@ -695,8 +697,10 @@ async function handleCreatePaymentKoop(req: Request, res: Response): Promise<voi
   if (!email) { badRequest(res, "email ontbreekt"); return; }
 
   const orderId = newOrderId();
+  const keuze=registratie(req.body,FieldValue.serverTimestamp());
+  if(!keuze){badRequest(res,"Controleer de voorwaarden en je keuze om meteen te starten.");return}
   await writeOrderAll(orderId, {
-    orderId, email, source: "koop",
+    orderId, email, source: "koop", ...keuze,
     amountEUR: PRICE_EUR_KOOP, description: "Zisa Tools PRO – jaarlicentie",
     status: "open", createdAt: FieldValue.serverTimestamp(),
   });
@@ -756,8 +760,10 @@ async function handleCreateMonthlyPurchase(req: Request, res: Response): Promise
 
   // Order vastleggen (bron = monthly)
   const orderId = newOrderId();
+  const keuze=registratie(req.body,FieldValue.serverTimestamp());
+  if(!keuze){badRequest(res,"Controleer de voorwaarden en je keuze om meteen te starten.");return}
   await writeOrderAll(orderId, {
-    orderId, email, source: "monthly",
+    orderId, email, source: "monthly", ...keuze,
     amountEUR: PRICE_EUR_MONTH, description: "Zisa Tools PRO – maand (prepaid)",
     status: "open", createdAt: FieldValue.serverTimestamp(),
   });
@@ -4081,3 +4087,11 @@ export const scheduledLicenseCleanup = onSchedule(
 export const proHuistaken = require("../huistaken.cjs").create(db, OWNER_EMAILS);
 
 export const proTakenbord = require("../bord.cjs").create(db, OWNER_EMAILS);
+
+export const proHerroeping=onRequest({region:REGION,invoker:"public",cors:"https://tools.jufzisa.be",minInstances:0,maxInstances:2},async(req,res)=>herroeping(db,req,res));
+
+function aankoopInfo(maand:boolean){
+  const prijs=maand?"Eén maand voor €6":"Twaalf maanden voor €40";
+  return "<hr><h2>Jouw bestelling</h2><p>"+prijs+" · Zisa Tools PRO inclusief Zisa Lezen. Betaald via Mollie. Je abonnement stopt vanzelf.</p><p>Je ging akkoord met de abonnementsvoorwaarden en bevestigde het volgende. "+direct+"</p><p>Juf Zisa · Isabel Rockelé · Maasfortbaan 108, 2500 Lier · KBO 1026.769.348 · zebrapost@jufzisa.be</p><p><a href=\"https://tools.jufzisa.be/pro/herroepen.html\">Aankoop herroepen</a> · <a href=\"https://tools.jufzisa.be/pro/privacy.html\">Privacy en voorwaarden</a></p>"+
+    "<div><div><h2>Voorwaarden van PRO</h2>Voor een maand of een jaar, inclusief Zisa Lezen.</div></div><div><h3>Wat koop je?</h3>Je betaalt per gebruiker één keer <b>€ 6 voor één maand</b> of <b>€ 40 voor twaalf maanden</b>. Na betaling krijg je toegang met het e-mailadres waarmee je bestelt. Je hebt internet en een recente browser nodig.</div><div><h3>Moet je opzeggen?</h3>Nee, je abonnement stopt vanzelf. Verleng je vóór de einddatum met hetzelfde e-mailadres? Dan komt de nieuwe periode erbij. Je verliest geen betaalde dagen.</div><div><h3>Wie mag je account gebruiken?</h3>Je account is persoonlijk, ook als je school betaalt. Je kunt twee toestellen registreren. Deel je wachtwoord niet. Je mag leerlinglinks en QR-codes gebruiken met je klas. Voor AI-vraagstukken heb je tien aanvragen per dag.</div><div><h3>Wat mag je met je werkbladen doen?</h3>Je mag je gedownloade werkbladen blijven gebruiken en afdrukken voor je eigen klas, leerlingen die je begeleidt of je gezin, ook na de gewone einddatum. Verkoop het materiaal niet door en zet het niet openbaar online.</div><div><h3>Werkt iets niet zoals afgesproken?</h3>Mail me via <a href=\"mailto:zebrapost@jufzisa.be\">zebrapost@jufzisa.be</a>. Als consument heb je tijdens je abonnement recht op kosteloos herstel en, als de wet dat voorziet, een prijsvermindering of beëindiging.</div><div><h3>Van gedachten veranderd?</h3>Lees op <a href=\"#p12\">pagina 12 hoe je je aankoop kunt herroepen</a>. Je wettelijke rechten blijven gelden. ‘Gezien en verder’ bij de privacymelding is geen akkoord met deze voorwaarden.</div><div><div><h2>Je aankoop herroepen</h2>Als consument heb je 14 kalenderdagen bedenktijd.</div></div><div><h3>Wanneer gaat de bedenktijd in?</h3>Je hebt 14 kalenderdagen na het sluiten van de overeenkomst om zonder reden van je aankoop af te zien. Bij een zuiver beroepsmatige aankoop geldt dit wettelijke recht niet.</div><div><h3>Mag je meteen starten?</h3>Ja. Als je dat uitdrukkelijk vraagt, start PRO meteen na betaling. Je houdt je 14 dagen bedenktijd. Bij volledige uitvoering vervalt het recht. Bij PRO is dat pas aan het einde van de gekochte periode. De bedenktijd wordt hierdoor niet langer.</div><div><h3>Hoe laat je het me weten?</h3>Kies op de maand- of jaarbestelpagina <b>‘Aankoop herroepen’</b> en vul je naam, e-mailadres van je bestelling en factuurnummer in. Je ontvangt per mail een ontvangstbewijs. De extra controle via die mail is vrijwillig en verandert je meldingsdatum niet. Je kunt ook een duidelijke verklaring sturen naar <a href=\"mailto:zebrapost@jufzisa.be\">zebrapost@jufzisa.be</a> of naar het adres hieronder. Verstuur je bericht vóór de termijn afloopt.</div><div><h3>Wat krijg je terug?</h3>Bij herroeping eindigt je recht op toegang voor die aankoop. Je krijgt het volledige bedrag terug, tenzij je vooraf de nodige uitleg kreeg én uitdrukkelijk vroeg om meteen te starten. Dan mag ik alleen het deel van de abonnementsprijs inhouden dat overeenkomt met de tijd dat je abonnement liep tot je melding. Ik betaal je zo snel mogelijk en uiterlijk 14 dagen na je melding terug via dezelfde betaalwijze, zonder extra kosten.</div><div><h3>Modelformulier voor herroeping (vrijblijvend)</h3>Aan Juf Zisa · Isabel Rockelé, Maasfortbaan 108, 2500 Lier, België · zebrapost@jufzisa.be<br>Ik herroep mijn aankoop van Zisa Tools PRO voor [één maand of één jaar], besteld op [datum].<br>Naam en adres · e-mailadres van de bestelling · datum<br>Handtekening alleen op papier. Je mag ook je eigen woorden gebruiken.</div><div>Verleng je een lopend abonnement? Herroep je alleen de verlenging, dan behoud je de eerder betaalde periode.</div>";
+}
