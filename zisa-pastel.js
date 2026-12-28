@@ -6,7 +6,7 @@
   const query = new URLSearchParams(location.search);
   const shared = ['wereldbol','zon-en-planeten','bordklok','tekenwereld','Zisa-Muziekatelier',
     'pentomino_studio_volledige_tool','zisa-lezen-m3-compleet'].includes(tool);
-  const requested = (tool === 'rad' && query.get('mode') === 'ontdek' && 'ontdek') || location.pathname.match(/\/(pro|ontdek)\//)?.[1] ||
+  const requested = (['rad','QR'].includes(tool) && query.get('mode') === 'ontdek' && 'ontdek') || location.pathname.match(/\/(pro|ontdek)\//)?.[1] ||
     (shared && (query.get('edition') || query.get('editie') ||
       (query.get('ontdek') === '1' ? 'ontdek' : query.get('pro') === '1' ? 'pro' : ''))) || 'gratis';
   const edition = ['ontdek','pro'].includes(requested) ? requested : 'gratis';
@@ -703,6 +703,52 @@
   let header = $('body > header:not(.pro-header), #pro-inhoud > header.topbar, .app-shell > .app-header, .app > .hero, body > .topbar, body > .hero, .geld-nav, .shell > header, .studio-nav, #radTopbar, .topbar-inner, .app-header');
   let banner = $('body > .pro-header, body > .pro-banner, .pro-shell > .pro-header');
   const backSelector = '.leesbooster-back,header>button[onclick*="window.location.href"],body>a[href="index.html"],a[href="/index.html#digitaal"],.keuzemenu-btn-pro,#start-screen .btn-terug,#sidebar .terug,#menuLink,.geld-nav a:first-child,.menu-knop,.menu-btn,.back-btn,.keuzemenu-knop,.keuzemenu-btn,.terug-link,.edition-back,.back-button,#menuBtn,#naarTools,#qrMenuLink,#radMenuLink,.overview-link,.back-home,.back-link,.home-button,.topbar .terug,nav[aria-label="Wereldoriëntatie"] a:first-child';
+  // Geef de categorie ook door bij een nieuw venster of een ontbrekende referrer.
+  const groepen = {
+    reken: 'rekenmix rekenbundel tempotoetsen bundel_getallen geldrekenen meetkundebundelmaker reken_en_kleur rekenweg rekenvierkanten rekenpiramide rekendriehoek rekencirkels rekenrooster reken-doolhof-generator loopspel drakeneiland harten keuze-hulpschema wiskanjers-2 handelend-tot20 min100 plus100 min_versie2 min_versie3 plus_versie2 plus_versie3 Tot_1000',
+    taal: 'spelling taalsystematiek leesbooster leesbundels zisa-lezen Leeskaartjes lees schrijfgenerator woordzoeker kruiswoordpuzzel geheimeboodschap lettercode lettertetris galgje zisa-lezen-m3-compleet',
+    puzzels: 'sudoku doolhof zoekverschillen slangendoolhof pijlenpuzzel hexagon schaduw',
+    creatief: 'pixelart coderen punttekening blokkenbouwsels pentomino_studio_volledige_tool bouwplaat plattegrond tekenwereld Zisa-Muziekatelier',
+    spel: 'bingo vieropeenrij rad QR zisa-spelen',
+    wereld: 'wereldbol zon-en-planeten weerbord kompas',
+    tijd: 'bordklok kloklezen kalender timer',
+    digitaal: 'digitale-missies'
+  };
+  const categorie = Object.keys(groepen).find(k=>groepen[k].split(' ').includes(tool));
+  const menuPad = edition==='gratis'?'/index.html':'/'+edition+'/app.html';
+  if (categorie) {
+    if (tool==='bordklok' || (tool==='zisa-lezen-m3-compleet' && query.get('ontdek')==='1')) {
+      const bar = $('body > header');
+      if (bar) {
+        const terug = document.createElement('a');
+        terug.className='zt-back back-link no-print';
+        terug.href=menuPad+'#'+categorie;
+        terug.textContent='← Terug naar overzicht';
+        bar.prepend(terug);
+      }
+    }
+    function routeer(link) {
+      if (!link || link.origin!==location.origin || link.pathname!==menuPad || link.search) return;
+      if (!link.matches('.zt-back,.back-link,.menu-knop') && !/terug|keuzemenu|reken-oefeningen|alle tools/i.test(link.textContent)) return;
+      if (!link.hash) link.hash=categorie;
+    }
+    // Behoud bestaande knoppen, doelvensters en interne terugstappen.
+    function koppelTerugknoppen() {
+      if (self===top) document.querySelectorAll('a[href]').forEach(routeer);
+      for (const btn of document.querySelectorAll('button[onclick]')) {
+        const actie=btn.getAttribute('onclick');
+        const match=actie.match(/^\s*(?:window\.)?location\.href\s*=\s*['"]([^'"]+\.html)['"];?\s*$/);
+        if (!match) continue;
+        const url=new URL(match[1],document.baseURI);
+        if (url.origin===location.origin && url.pathname===menuPad)
+          btn.setAttribute('onclick',actie.replace(match[1],match[1]+'#'+categorie));
+      }
+    }
+    document.addEventListener('DOMContentLoaded',koppelTerugknoppen,{once:true});
+    window.addEventListener('load',koppelTerugknoppen,{once:true});
+    document.addEventListener('click',e=>routeer(e.target.closest('a[href]')),true);
+    document.addEventListener('auxclick',e=>routeer(e.target.closest('a[href]')),true);
+  }
   function navigation() {
     const ownBack = [...document.querySelectorAll(backSelector)].find(b => !banner?.contains(b) && b.getClientRects().length);
     if (banner && ownBack && (banner.querySelector('a')?.href === ownBack.href ||
@@ -742,7 +788,7 @@
   function overviewLinks(){
     for(const a of document.querySelectorAll('a[href]')){
       if(a.origin!==location.origin || !/^\/(?:index\.html|(?:ontdek|pro)\/app\.html)$/.test(a.pathname))continue;
-      if(!/^(?:[←⬅⟵↩★\s️]*)(?:terug|alle (?:pro-|ontdek-)?tools|keuzemenu|pro-menu)/i.test(a.textContent.trim()))continue;
+      if(!/^(?:[←⬅⟵↩★\s️]*)(?:terug|alle (?:pro-|ontdek-)?tools|keuzemenu|pro-menu|reken-oefeningen)/i.test(a.textContent.trim()))continue;
       if(a.querySelector('img,svg,button') || a.textContent.length>64)continue;
       a.classList.add('zt-back');
       if(!a.children.length)a.textContent='← Terug naar overzicht';
@@ -768,7 +814,7 @@
   if (banner) banner.classList.add('zt-banner');
   if (edition === 'ontdek') {
     const trialNavigation = () => {
-      const bar = $('.ontdek-trial-bar');
+      const bar = $('.ontdek-trial-bar,.ontdek-tijd-bar');
       if (!bar) return;
       const link=Array.from(bar.querySelectorAll('a[href]')).find(a=>a.origin===location.origin && a.pathname==='/ontdek/app.html');
       if(link){

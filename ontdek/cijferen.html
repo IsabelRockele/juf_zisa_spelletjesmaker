@@ -42,11 +42,11 @@
         const banner=d.querySelector('.pro-banner span:nth-child(2)');if(banner)banner.textContent='Werkblad Cijferen — Zisa Tools Ontdek';
         const toolbar=d.querySelector('.toolbar-titel');if(toolbar)toolbar.textContent='📄 Werkblad preview';
         d.querySelectorAll('a[href="../app.html"]').forEach(link=>{
-          link.href='/ontdek/app.html';
+          link.href='/ontdek/app.html#reken';
           link.target='_top';
           link.addEventListener('click',event=>{
             event.preventDefault();
-            window.location.href='/ontdek/app.html';
+            window.location.href='/ontdek/app.html#reken';
           });
         });
         const toevoegen=d.querySelector('#tab-cijferen .btn-toevoegen');

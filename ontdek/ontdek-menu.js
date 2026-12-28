@@ -54,7 +54,7 @@ const BESCHIKBAAR = new Map([
   ['Plattegrond', './plattegrond.html'],
   ['Zisa Muziekatelier', '../Zisa-Muziekatelier/tool/index.html?edition=ontdek'],
   ['Bundel kloklezen', './kloklezen/kloklezen.html'],
-  ['Bordklok', '../bordklok/index.html'],
+  ['Bordklok', '../bordklok/index.html?edition=ontdek'],
   ['Bundel kalenders', './kalender/kalender.html'],
   ['Timer', './timer.html'],
   ['Stiltemeter', './stiltemeter.html'],
