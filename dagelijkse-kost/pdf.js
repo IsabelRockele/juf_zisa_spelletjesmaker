@@ -57,7 +57,7 @@ export const RekenmixPDF=(()=>{
         if(/^on|^srcset$|^loading$/i.test(a.name))node.removeAttribute(a.name);
       }
       if(!svg)node.removeAttribute('style');
-      await styles(el,node);
+      await styles(el,node);if(el.matches('.day-mono .day-title img'))node.style.filter='grayscale(1)';
       if(el.matches('img'))node.src=await embed(el.currentSrc||el.src);
       if(el.matches('canvas'))node.src=el.toDataURL();
       if(el.matches('image')){

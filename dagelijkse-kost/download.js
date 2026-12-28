@@ -1,4 +1,4 @@
-import { RekenmixPDF } from './pdf.js';
+import { RekenmixPDF } from './pdf.js?v=dagtitel-1';
 (()=>{
   // ZIP zonder extra compressie. De PDF's bevatten al gecomprimeerde beelden.
   function zip(files){

@@ -243,6 +243,12 @@ const DagKeuzes=(()=>{
   const daySheet = i => i === active ? state : days[i].sheet;
   const visible = () => days.map((_,i)=>i).filter(i=>length===5 || i!==Number(free.value));
   const options = names.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('');
+  const titleColour=document.createElement('label');
+  titleColour.innerHTML='Titel <select aria-label="Titelkleur voor de hele week"><option value="colour">Kleur</option><option value="mono">Zwart-wit</option></select>';
+  const colourChoice=titleColour.querySelector('select');
+  $('space').closest('label').before(titleColour);
+  colourChoice.onchange=()=>render();
+
   const toolbar = document.createElement('div');
   toolbar.className = 'toolbar week-bar';
   toolbar.innerHTML = `
@@ -849,6 +855,7 @@ const DagKeuzes=(()=>{
     const heading=page.querySelector('h2');
     if(heading){
       const title=document.createElement('span');
+      heading.classList.toggle('day-mono',colourChoice.value==='mono');
       title.className='day-title';
       title.textContent=state.title;
       const chef=new Image(38,38);

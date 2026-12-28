@@ -204,7 +204,29 @@ body #pages .page.day-packed > h2 {margin-bottom:7px;padding-block:3px}
 .daily-duration span {display:flex;align-items:center;gap:8px}
 .daily-duration b {border:1px solid #333;display:grid;place-items:center;width:22px;height:22px;color:#087daf;line-height:1}
 
-/* De extra knop voor opdrachtzinnen deelt de zijbalk met het keuzepaneel. */
+/* Dagelijkse Kost heeft een eigen vaste opmaak. */
+body aside > button.zo-control {display:none!important}
+body #pages .page > h2:is([data-zt-editable],h2):has(> .day-title) {
+  display:flex!important;padding:4px 10px!important;align-items:center;justify-content:center;gap:14px;
+  color:#125852!important;background:#edf9f4!important;
+  border:2px solid #287971!important;border-radius:22px!important;
+  print-color-adjust:exact;-webkit-print-color-adjust:exact;
+}
+body #pages .page > h2:is([data-zt-editable],h2):has(> .day-title)::before,
+body #pages .page > h2:is([data-zt-editable],h2):has(> .day-title)::after {
+  content:"";flex:1 1 0;max-width:92px;border-top:2px dashed #57968a;
+}
+body #pages .day-title {min-width:0;font-weight:900}
+body #pages .page > h2.day-mono:has(> .day-title) {
+  color:#222!important;background:#fff!important;border-color:#444!important;
+}
+body #pages .page > h2.day-mono:has(> .day-title)::before,
+body #pages .page > h2.day-mono:has(> .day-title)::after {border-color:#666}
+.day-mono .day-title img {filter:grayscale(1)}
+@media print {
+  body #pages .page > h2:not(.day-mono):has(> .day-title) {color:#143e39!important}
+}
+
 @media screen {
   aside:has(> :is(#getallen,#bundle,#meetPaneel,#klokPaneel,#kalPaneel,#vsPaneel,#geldPaneel,.daily-language-dialog):not([hidden])) {
     display:flex;
