@@ -24,13 +24,14 @@ const PdfEngine = (() => {
   const HRK_RIJ_H  = HRK_KAD_H + 8;  // rij hoogte incl. ruimte eronder
  const HRK_MIN    = ZINRUIMTE + HRK_RIJ_H + 4;
 
-  let doc, y, _lampBase64Cache, _metAntwoorden = false;
+  let bundelKop, doc, y, _lampBase64Cache, _metAntwoorden = false;
 
   /* ── Hulpfuncties ────────────────────────────────────────── */
   function nieuweBladzijde() { 
     doc.addPage(); 
     y = MT; 
-    _tekenVoettekst(); // Voeg deze regel toe
+    _tekenVoettekst();
+    if(window.ZisaTitels?.all)y+=ZisaTitels.repeatPdf(doc,bundelKop,ML,y,CW); // Voeg deze regel toe
   }
   function checkRuimte(nodig) { if (y + nodig > PH - MB) nieuweBladzijde(); }
   function lijn(x1, y1, x2, y2, rgb, dikte) {
@@ -4613,6 +4614,7 @@ lijnKort(fx, formY);
     doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     _lampBase64Cache = null;
     _metAntwoorden = metAntw;
+    bundelKop=titel||'Rekenbundel';
     y = MT;
     _tekenVoettekst();
 

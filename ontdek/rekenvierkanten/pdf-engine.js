@@ -202,7 +202,7 @@ function pdfTekenKop(doc, isOplossing, paginaNr, aantalPaginas) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(20);
   const titel = isOplossing ? 'Rekenvierkant — Antwoordsleutel' : 'Rekenvierkant';
-  doc.text(titel, PDF_W / 2, y + 6, { align: 'center' });
+  if(paginaNr===1||window.ZisaTitels?.all!==false)doc.text(titel, PDF_W / 2, y + 6, { align: 'center' });
 
   // Paginanummer klein rechts naast titel als meerdere pagina's
   if (aantalPaginas > 1) {

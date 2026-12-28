@@ -381,7 +381,7 @@ window.GI_Pdf = (() => {
     const plakjes = [];
     let startY = 0;
     while (startY < canvas.height) {
-      const maxY = startY + pageH_px;
+      const maxY = startY + pageH_px - (startY>0 && window.ZisaTitels?.all ? 14*pxPerMm : 0);
       let snij = startY;
       for (const g of gesorteerd) {
         if (g > startY && g <= maxY && !isVerbodenSnede(g) && !isKaartRand(g)) snij = g;
@@ -618,7 +618,8 @@ window.GI_Pdf = (() => {
 
         const imgH = renderH / pxPerMm;
         // Vanaf pagina 2 begint de inhoud 5 mm hoger.
-        const contentTop = i === 0 ? MT : MT - 5;
+        let contentTop = i === 0 ? MT : MT - 5;
+        if(i>0&&window.ZisaTitels?.all)contentTop+=ZisaTitels.repeatPdf(pdf,sheet.querySelector('.sheetHeader h2')?.textContent.trim(),ML,contentTop,usableW);
         pdf.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', ML, contentTop, usableW, imgH);
       });
 

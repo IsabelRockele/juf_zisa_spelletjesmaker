@@ -44,6 +44,7 @@ window.SpellingPDF = {
         const nieuw = blad.cloneNode(false);
         nieuw.style.setProperty("padding-top", "10mm", "important");
         vakken = rooster.cloneNode(false);
+        if(window.ZisaTitels?.all){const title=blad.querySelector('.zt-bundeltitel');if(title)nieuw.append(title.cloneNode(true))}
         nieuw.append(vakken, voet.cloneNode(true));
         pagina.after(nieuw);
         pagina = nieuw;

@@ -37,7 +37,7 @@ const PdfEngine = (() => {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(18);
     doc.setTextColor(11, 79, 153);
-    doc.text(titel, PAGE_W / 2, y + 4, { align: 'center' });
+    if(doc.getNumberOfPages()===1||window.ZisaTitels?.all!==false)doc.text(titel, PAGE_W / 2, y + 4, { align: 'center' });
 
     y += 10;
 

@@ -12,6 +12,79 @@
   const edition = ['ontdek','pro'].includes(requested) ? requested : 'gratis';
   const $ = sel => document.querySelector(sel);
   root.dataset.zisaTool = tool;
+  // De grote bundeltitel staat los van de namen van de oefeningen.
+  const pageTitles = (() => {
+    const defaults = {
+      spelling:false, rekenbundel:false, bundel_getallen:false, blokkenbouwsels:false,
+      geldrekenen:false, taalsystematiek:true, leesbooster:true, leesbundels:true,
+      schrijfgenerator:true, tempotoetsen:true, 'reken-doolhof-generator':true,
+      rekendriehoek:true, rekenpiramide:true, rekenvierkanten:true, rekencirkels:true,
+      sudoku:true, pijlenpuzzel:true
+    };
+    if (!Object.hasOwn(defaults,tool)) return;
+    if(window.parent!==window){
+      try{if(/dagelijkse[-_]?kost|klasmanagement/i.test(parent.location.pathname))return}catch{}
+    }
+    const style=document.createElement('style');
+    style.textContent=`
+      .zt-page-rule {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font:700 15px Nunito,Arial;color:#23394e}
+      .zt-page-rule select {font:inherit;color:#223a52;background:white;border:1px solid #cddbe7;border-radius:9px;padding:8px;max-width:65%}
+      html[data-zisa-tool=spelling] .werkblad .zt-bundeltitel {
+        color:#23394e;font:800 21px/1.23 Nunito,Arial,sans-serif;overflow-wrap:anywhere;
+        text-align:center;border-bottom:2px solid #264563;padding:2px 0 7px;margin:7px 0 10px;
+      }
+      html[data-zisa-tool=spelling] body .werkblad .zt-opdrachttitel {
+        font:800 17px/1.25 Nunito,Arial,sans-serif!important;color:#23394e!important;
+        background:transparent!important;text-align:left!important;border:0!important;
+        margin:7px 0 5px!important;padding:0!important;overflow-wrap:anywhere;
+      }
+      html[data-zisa-tool=spelling] #preview .zt-bundeltitel {cursor:pointer}
+      html[data-zisa-tool=spelling] .werkblad .ov01-header:has(.zt-opdrachttitel){margin-bottom:7px}
+      html[data-zt-herhaal=nee][data-zisa-tool=taalsystematiek] .page ~ .page > header h2,
+      html[data-zt-herhaal=nee][data-zisa-tool=leesbooster] .paper ~ .paper .zt-reading-title,
+      html[data-zt-herhaal=nee][data-zisa-tool=leesbundels] .paper ~ .paper .page-head > b,
+      html[data-zt-herhaal=nee][data-zisa-tool=tempotoetsen] .tp-papier ~ .tp-papier header h2,
+      html[data-zt-herhaal=nee][data-zisa-tool=reken-doolhof-generator] .worksheet ~ .worksheet .ws-header > div:has(>span:only-child){display:none!important}
+      @media print{.zt-page-rule{display:none!important}}
+    `;
+    document.head.append(style);
+    let repeat=defaults[tool];
+    function set(value){
+      repeat=value;
+      root.dataset.ztHerhaal=value?'ja':'nee';
+    }
+    set(repeat);
+    function options(dialog,before){
+      const label=document.createElement('label');
+      label.className='zt-page-rule no-print';
+      label.innerHTML='Grote titel<select aria-label="Grote titel tonen"><option value="first">Alleen op de eerste pagina</option><option value="all">Op elke pagina</option></select>';
+      label.querySelector('select').value=repeat?'all':'first';
+      before.before(label);
+    }
+    function save(dialog){
+      const field=dialog.querySelector('.zt-page-rule select');
+      if(!field)return;
+      set(field.value==='all');
+      if(tool==='spelling'){
+        const preview=$('#preview'),week=$('#wd-paneel-preview');
+        if(preview)window.zisaSpellingKop(preview);
+        if(week)window.zisaSpellingKop(week,'wd-paneel-preview');
+      }
+    }
+    function repeatPdf(doc,t,x,y,width){
+      if(!repeat||!t)return 0;
+      const font=doc.getFont(),size=doc.getFontSize(),color=doc.getTextColor(),line=doc.getLineWidth(),stroke=doc.getDrawColor();
+      doc.setFont('helvetica','bold');doc.setFontSize(18);
+      const points=Math.min(18,18*width/Math.max(1,doc.getTextWidth(t)));
+      doc.setFontSize(points);doc.setTextColor(35,57,78);
+      doc.text(t,x+width/2,y+6,{align:'center'});
+      doc.setDrawColor(38,69,99);doc.setLineWidth(.45);doc.line(x,y+9,x+width,y+9);
+      doc.setFont(font.fontName,font.fontStyle);doc.setFontSize(size);doc.setTextColor(color);doc.setDrawColor(stroke);doc.setLineWidth(line);
+      return 14;
+    }
+    return {options,save,repeatPdf,get all(){return repeat}};
+  })();
+  if(pageTitles)window.ZisaTitels=pageTitles;
   // Eén instelling voor opdrachtzinnen. Alleen de vormgeving wordt bewaard.
   function opdrachtStijlen() {
     const targets = {
@@ -22,7 +95,7 @@
       geldrekenen:['.oefening-sectie > .sectie-titel'],
       blokkenbouwsels:['.opdrachtkader','.opdracht-zin,.opdracht-zin-deel'],
       taalsystematiek:['.exercise-intro .instruction'], meetkundebundelmaker:['.exercise .prompt'],
-      spelling:['.ov01-stappen,.ov01-zin-vraag,.opdracht-instructie,.ov29-opdracht','.ov01-stap-rij > span:last-child,.ov01-zin-vraag,.opdracht-instructie,.ov29-opdracht'],
+      spelling:['.ov01-stappen,.ov01-zin-vraag,.opdracht-instructie,.ov29-opdracht','.ov01-stap-rij > span:last-child,.spelling-opdracht-doel:not(.ov01-stappen-label),.ov01-zin-vraag,.opdracht-instructie,.ov29-opdracht'],
       leesbooster:['.block .level-note'],leesbundels:['.paper .instruction'],
       tempotoetsen:['.tp-opdracht'], lettertetris:['.worksheet-subtitle'],
       woordzoeker:['#previewOpdracht','#opdrachtzin'], zoekverschillen:['#worksheetInstruction'],
@@ -127,8 +200,8 @@
     }
     document.head.append(style);
     const control=document.createElement('button'),modal=document.createElement('dialog');
-    control.type='button';control.className='zo-control no-print';control.title='Opmaak en tekst van de opdrachtzinnen aanpassen';
-    modal.className='zo-dialog no-print';modal.setAttribute('aria-label','Opdrachtzinnen');
+    control.type='button';control.className='zo-control no-print';control.title=pageTitles?'Kies waar de grote titel verschijnt en pas de opdrachtzinnen aan':'Opmaak en tekst van de opdrachtzinnen aanpassen';
+    modal.className='zo-dialog no-print';modal.setAttribute('aria-label',pageTitles?'Titel en opdrachtzinnen':'Opdrachtzinnen');
     for(const el of [control,modal])el.dataset.html2canvasIgnore='true';
     function prepare(host=document,collect=false) {
       const entries=new Map();
@@ -153,13 +226,13 @@
     }
     function apply(v){
       choice=root.dataset.opmaak=v;tint();
-      control.textContent='Opdrachtzinnen · '+v;
+      control.textContent=(pageTitles?'Titel en opdrachtzinnen · ':'Opdrachtzinnen · ')+v;
       prepare();
       window.dispatchEvent(new Event('zisa-opdracht'));
     }
     control.onclick=()=>{
       modal.innerHTML='<h2>Opmaak opdrachtzinnen</h2>'+Object.entries(names).map(([k,n])=>'<label><input type="radio" name="zo-style" value="'+k+'" '+(choice===k?'checked':'')+'><span data-k="'+k+'">'+k+' · '+n+'</span></label>').join('')+'<p>Je keuze geldt voor alle werkbladen op dit toestel.</p><h2>Tekst aanpassen</h2>';
-      colorMenu();
+      colorMenu();pageTitles?.options(modal,modal.querySelectorAll("h2")[1]);
       const entries=prepare(document,true),inputs=[];
       for(const t of drawn)if(!entries.has(t))entries.set(t,null);
       if(entries.size)modal.insertAdjacentHTML('beforeend','<p>Dezelfde zin wijzigt overal op dit werkblad.</p>');
@@ -184,7 +257,7 @@
           if(helpTargets[tool])localStorage.setItem(helpKey,modal.querySelector('#zo-hulp').value);
           localStorage.setItem(key,v);
         }catch{}
-        modal.close();apply(v);
+        pageTitles?.save(modal);modal.close();apply(v);
       };
       modal.showModal();modal.scrollTop=0;
     };
@@ -235,7 +308,7 @@
     }
     window.ZisaOpdracht={palette,preview,frame,pdf,canvas,text,prepare,drawn};
     choice=root.dataset.opmaak=read();tint();
-    control.textContent='Opdrachtzinnen · '+choice;
+    control.textContent=(pageTitles?'Titel en opdrachtzinnen · ':'Opdrachtzinnen · ')+choice;
     function mount(changes){
       const bar=document.querySelector('.zt-head .zt-actions')||document.querySelector('.zt-head');
       if(!bar)return;
@@ -293,13 +366,50 @@
   }
   window.zisaWerkbladtitel = (fallback, key) => ownTitles.get(key || headingKey(root)) || fallback;
   if (tool === 'spelling') {
-    window.zisaSpellingKop = (scope,key = 'preview') => {
-      const title = ownTitles.get(key);
-      if (!title) return;
-      for (const el of scope.querySelectorAll('h2[data-bewerk-id^="titel"], .ov01-titel, .weekdictee-titel')) {
-        const badge = el.querySelector('.oplossingen-badge');
-        el.textContent = title;
-        if (badge) el.append(badge);
+    window.zisaSpellingKop = (scope,key = 'preview',start=0) => {
+      const week=key==='wd-paneel-preview';
+      const title=ownTitles.get(key)||(week?'Weekdictee':'Spellingbundel');
+      const sheets=[...scope.querySelectorAll('.werkblad')];
+      const firstWeekTitle=scope.querySelector('.weekdictee-titel');
+      sheets.forEach((sheet,index)=>{
+        const show=start+index===0||pageTitles?.all;
+        if(week){
+          const heading=sheet.querySelector('.weekdictee-titel');
+          if(heading&&ownTitles.has(key)){
+            const badge=heading.querySelector('.oplossingen-badge');
+            heading.textContent=title;
+            if(badge)heading.append(badge);
+          }
+          let copy=sheet.querySelector('.zt-week-copy');
+          if(index&&!heading&&show&&firstWeekTitle){
+            if(!copy){copy=document.createElement('div');copy.className='zt-week-copy zt-bundeltitel';sheet.prepend(copy)}
+            copy.textContent=ownTitles.get(key)||firstWeekTitle.textContent;
+          }else copy?.remove();
+          return;
+        }
+        const task=sheet.querySelector('h2[data-bewerk-id^="titel"],.ov01-titel,.g2-ov01-titel');
+        if(task)task.classList.add('zt-opdrachttitel');
+        let main=sheet.querySelector('.zt-bundeltitel');
+        if(!show){main?.remove();return}
+        if(!main){
+          main=document.createElement('div');
+          main.className='zt-bundeltitel';
+          main.setAttribute('role','heading');main.setAttribute('aria-level','1');
+          if(task)task.before(main);
+          else sheet.prepend(main);
+        }
+        if(main.textContent!==title)main.textContent=title;
+      });
+      if(scope.id==='preview' && scope.isConnected){
+        for(const sheet of sheets){
+          const paper=sheet.closest('.bundel-papier');
+          if(!paper?.clientWidth||!paper.clientHeight)continue;
+          const footer=paper.querySelector('.ov01-voettekst,.g2-ov01-voettekst');
+          const space=paper.clientHeight-(footer?footer.offsetHeight+10:0);
+          const scale=Math.min(1,space/Math.max(1,sheet.scrollHeight),paper.clientWidth/Math.max(1,sheet.scrollWidth));
+          sheet.style.transform='scale('+scale+')';
+          paper.dataset.schaal=scale;
+        }
       }
     };
   }
@@ -319,6 +429,8 @@
     dialog.className = 'zt-edit-heading';
     dialog.innerHTML = '<form method="dialog"><label>Titel van het werkblad<input required></label><div><button value="cancel" formnovalidate>Annuleren</button><button value="save" type="submit">Bewaren</button></div></form>';
     const input = dialog.querySelector('input');
+    if(tool==='spelling')dialog.querySelector('label').firstChild.textContent='Grote titel van de bundel';
+    pageTitles?.options(dialog,dialog.querySelector('form > div'));
     input.maxLength = source?.maxLength > 0 ? source.maxLength : 60;
     input.value = source?.value ?? (button.classList.contains('zt-change-title')
       ? window.zisaWerkbladtitel(getComputedStyle(root).getPropertyValue('--zt-titel').trim().slice(1,-1))
@@ -329,6 +441,7 @@
       const value = input.value.trim();
       dialog.remove();
       if (dialog.returnValue !== 'save' || !value) return;
+      pageTitles?.save(dialog);
       if (tool === 'schrijfgenerator') {
         $('#worksheetTitleInput').value = value;
         window.saveWorksheetTitleEdit();
@@ -440,6 +553,12 @@
         hint.onclick = () => $('#output-container .zt-sheet-top > button:not(.zt-pencil)')?.click();
         return;
       }
+      if(tool==='spelling' && title?.matches('#preview .zt-bundeltitel') && $('#wb-preview-acties')?.getClientRects().length){
+        follow(null);
+        dock($('#wb-preview-acties'));
+        hint.onclick=()=>title.click();
+        return;
+      }
       follow(title);
       if (!title) {
         const slot = tool === 'punttekening' && $('#downloadPdf:not(:disabled)') ? $('.preview-panel .panel-heading') :
@@ -465,7 +584,7 @@
   function updateHeadings() {
     const editable = {
       leesbooster:'.zt-reading-title',
-      spelling:'#preview .ov01-titel, #preview h2[data-bewerk-id^="titel"], #wd-paneel-preview .weekdictee-titel',
+      spelling:'#preview .zt-bundeltitel, #wd-paneel-preview .weekdictee-titel',
       kruiswoordpuzzel:'#vwWerkbladContainer > h2',
       'reken-doolhof-generator':'.ws-naam-datum + div > span'
     };
@@ -538,7 +657,7 @@
       const field = titleSource(host);
       let value = (field?.value ?? field?.textContent ?? '').trim();
       if (tool === 'lettercode' && value) value = 'Lettercode — ' + value;
-      const label = value || window.zisaWerkbladtitel(css.getPropertyValue('--zt-titel').trim().slice(1,-1),headingKey(host));
+      const label = value || window.zisaWerkbladtitel(tool==='spelling'&&headingKey(host)==='preview'?'Spellingbundel':css.getPropertyValue('--zt-titel').trim().slice(1,-1),headingKey(host));
       if (button.textContent !== label) button.textContent = label;
     }
   }

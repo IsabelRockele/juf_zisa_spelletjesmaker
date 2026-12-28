@@ -437,7 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.fillText('Datum: _______________',135,14);
         const cuts = page.kind === 'cuts';
         ctx.font = 'bold 6px Arial'; ctx.textAlign = 'center';
-        ctx.fillText(cuts ? 'KNIPSTROKEN SUDOKU' : page.solutions ? 'OPLOSSINGEN SUDOKU' : 'SUDOKU',105,25);
+        if(index===0||cuts||page.solutions||window.ZisaTitels?.all!==false)ctx.fillText(cuts ? 'KNIPSTROKEN SUDOKU' : page.solutions ? 'OPLOSSINGEN SUDOKU' : 'SUDOKU',105,25);
         ctx.font = '3.5px Arial'; ctx.fillStyle = '#43566b';
         if(window.ZisaOpdracht){ctx.save();ctx.scale(.25,.25);ZisaOpdracht.canvas(ctx,cuts ? 'Knip de plaatjes uit en plak ze bij de juiste sudoku.' : page.solutions
             ? 'De aangevulde vakjes zijn groen gemarkeerd.'

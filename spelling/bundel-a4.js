@@ -143,10 +143,12 @@ window.SpellingA4 = (() => {
     papier.dataset.schaal = schaal;
   }
 
-  function meet(html) {
+  function meet(html, start=0) {
     const bak = document.createElement("div");
     bak.style.cssText = "position:absolute;left:-99999px;top:0;width:21cm;visibility:hidden";
     bak.innerHTML = html;
+    window.zisaSpellingKop?.(bak,'preview',start);
+    window.ZisaOpdracht?.prepare(bak);
     document.body.append(bak);
     try {
       window.SpellingSchrijflijnen?.tekenAlle(bak);
@@ -416,7 +418,7 @@ window.SpellingA4 = (() => {
 
 
   function toon(wrap,item,bundel) {
-    const paginas = meet(bouw(item, bundel.toonOplossingenInPreview ? 1 : 0));
+    const paginas = meet(bouw(item, bundel.toonOplossingenInPreview ? 1 : 0),bundel.items.indexOf(item));
     const wis = wrap.querySelector(".bundel-item-verwijder-knop");
     wrap.replaceChildren(wis);
     wrap.classList.add("letter-preview","bundel-voorbeeld");

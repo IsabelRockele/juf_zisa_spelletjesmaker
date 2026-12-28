@@ -35,7 +35,8 @@ const pdfEngine = (() => {
   function addPage() {
     doc.addPage();
     y = MARGIN_TOP;
-    drawFooter(); // Voeg deze regel toe
+    drawFooter();
+    if(window.ZisaTitels?.all)y+=ZisaTitels.repeatPdf(doc,document.querySelector('#werkblad .werkblad-titel')?.textContent.trim(),MARGIN_LEFT,y,CONTENT_W); // Voeg deze regel toe
   }
 
   function drawFooter() {

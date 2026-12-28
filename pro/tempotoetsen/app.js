@@ -2315,7 +2315,7 @@ function genereerWeekbladPdf(groepen, weekVan, isHuistaak, alleenVoorbeeld = fal
       if (allesInvulblad) hoofdtitel = 'Tempotoets — Weekblad (invulblad)';
       else hoofdtitel = 'Tempotoets — Weekblad';
     }
-    doc.text(hoofdtitel, marge, 15);
+    if(!bladIdx||window.ZisaTitels?.all!==false)doc.text(hoofdtitel, marge, 15);
 
     // Blad-aanduiding rechts in header bij 2 bladen
     if (aantalBladen > 1) {

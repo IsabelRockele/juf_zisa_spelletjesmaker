@@ -26,6 +26,7 @@ const pdfEngine = (() => {
         doc.addPage();
         y = MARGIN_TOP;
         drawFooter();
+    if(window.ZisaTitels?.all)y+=ZisaTitels.repeatPdf(doc,document.querySelector('#werkblad .werkblad-titel')?.textContent.trim(),MARGIN_LEFT,y,CONTENT_W);
     }
 
     function drawFooter() {

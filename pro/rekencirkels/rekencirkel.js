@@ -528,7 +528,7 @@ document.addEventListener("DOMContentLoaded", function() {
     doc.setFontSize(20);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(20, 20, 20);
-    doc.text("Rekencirkels", pageW / 2, margin + 15, { align: "center" });
+    if(doc.getNumberOfPages()===1||window.ZisaTitels?.all!==false)doc.text("Rekencirkels", pageW / 2, margin + 15, { align: "center" });
     // Lijn onder titel
     doc.setDrawColor(80, 80, 80);
     doc.setLineWidth(0.5);

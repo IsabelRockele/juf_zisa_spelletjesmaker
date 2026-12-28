@@ -410,6 +410,8 @@ window.SpellingBundel = {
     const meetvak = document.createElement("div");
     meetvak.style.cssText = "position:absolute;left:-99999px;top:0;width:21cm;visibility:hidden";
     meetvak.innerHTML = html;
+    window.zisaSpellingKop?.(meetvak);
+    window.ZisaOpdracht?.prepare(meetvak);
     document.body.append(meetvak);
     try {
       window.SpellingSchrijflijnen?.tekenAlle(meetvak);
@@ -892,6 +894,7 @@ window.SpellingBundel = {
     const kloon = document.createElement("div");
     kloon.innerHTML = bundelHTML;
     window.zisaSpellingKop?.(kloon);
+    window.ZisaOpdracht?.prepare(kloon);
     // Voorkom dat de preview-fallback een trage prent vervangt vóór de export.
     kloon.querySelectorAll("img[onerror]").forEach(img => img.removeAttribute("onerror"));
 

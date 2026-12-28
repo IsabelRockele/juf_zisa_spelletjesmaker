@@ -2122,7 +2122,7 @@ ctx.fillText(`Datum: ${datum ? datum : '_____________'}`, W - marginX - 80, head
   ctx.fillStyle='#1a1a2e';
   ctx.font='bold 24px Nunito,sans-serif';
   ctx.textAlign='center';
-  ctx.fillText(getWorksheetTitle(), W/2, 95);
+  if(pageNumber===1||window.ZisaTitels?.all!==false)ctx.fillText(getWorksheetTitle(), W/2, 95);
   ctx.strokeStyle='#e8622a';
   ctx.lineWidth=2;
   ctx.beginPath();

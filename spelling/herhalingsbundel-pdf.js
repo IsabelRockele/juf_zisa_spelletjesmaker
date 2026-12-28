@@ -89,6 +89,7 @@ window.SpellingHerhalingsbundelPDF = (function() {
     state.pdf.addPage();
     state.huidigePagina++;
     state.cursorY = CONTENT_Y_START;
+    if(window.ZisaTitels?.all&&state.bundeltitel)state.cursorY+=ZisaTitels.repeatPdf(state.pdf,state.bundeltitel,state.contentX,state.cursorY,state.contentBreedte);
   }
   
   /* ==========================================================
@@ -5797,6 +5798,7 @@ window.SpellingHerhalingsbundelPDF = (function() {
     // State initialiseren
     const state = maakState(pdf);
     
+    state.bundeltitel=opties.titel||"Mijn werkboekje";
     // Doc-header op pagina 1
     tekenDocHeader(state, opties.titel || "Mijn werkboekje", {
       titelGecentreerd: opties.titelGecentreerd !== false  // default true
