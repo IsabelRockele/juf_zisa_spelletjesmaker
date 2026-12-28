@@ -126,7 +126,7 @@
     dock.type = 'button';
     const footer = sidebar.querySelector(':scope>.sidebar-footer');
     sidebar.insertBefore(dock,footer);
-    const candidates = () => [...sidebar.querySelectorAll('.sidebar-content :is(.btn-toevoegen,.voeg-toe-knop,#vs-btn-genereer,#tijdToevoegen,#duurToevoegen)')]
+    const candidates = () => [...sidebar.querySelectorAll('.sidebar-content :is(.btn-toevoegen,.voeg-toe-knop,#tijdToevoegen,#duurToevoegen)')]
       .filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden');
     function refresh() {
       const buttons = candidates();
