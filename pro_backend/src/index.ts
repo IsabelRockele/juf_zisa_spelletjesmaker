@@ -1753,67 +1753,13 @@ export const joinPlayClass = onCall({ region: REGION, cors: true }, async (req) 
 });
 
 // ──────────────────────────────────────────────────────────────────────────
-// HELPER: HTML-template voor herinneringsmail in warme Zisa-stijl
-// ──────────────────────────────────────────────────────────────────────────
-function reminderEmailHtml(opts: {
-  dagenResterend: number;
-  vervalDatumStr: string;
-  verlengUrl: string;
-}) {
-  const { dagenResterend, vervalDatumStr, verlengUrl } = opts;
+import {personalReminder, schoolReminder, schoolLicense} from "./pro-reminders";
+import {reminderLink,optOutRequest,withPreferences} from "./pro-optout";
+export const proStopHerinneringen = onRequest(
+  {region:REGION,cors:"https://tools.jufzisa.be",invoker:"public",maxInstances:2},
+  async (req,res)=>optOutRequest(db,req,res)
+);
 
-  // Tekst aangepast op urgentie
-  const titel = dagenResterend === 1
-    ? "Even een seintje — je abonnement loopt morgen af!"
-    : `Even een seintje — je abonnement loopt over ${dagenResterend} dagen af`;
-
-  const intro = dagenResterend === 1
-    ? `Je PRO-abonnement op Zisa Tools loopt <strong>morgen (${vervalDatumStr})</strong> af. Wil je zonder onderbreking verder kunnen werken? Verleng dan vandaag nog je abonnement.`
-    : `Je PRO-abonnement op Zisa Tools loopt af op <strong>${vervalDatumStr}</strong>. Dat is over ${dagenResterend} dagen. Verleng nu zodat je zonder onderbreking verder kan werken.`;
-
-  return `
-  <div style="font-family:'Comic Sans MS','Trebuchet MS',Arial,sans-serif;font-size:16px;line-height:1.6;color:#2f2a22;max-width:560px;margin:0 auto;padding:24px;background:#fffaf2;border-radius:14px;border:1px solid #ead8b8">
-
-    <div style="text-align:center;margin-bottom:20px">
-      <span style="font-size:48px">🦓</span>
-    </div>
-
-    <h2 style="color:#442700;margin:0 0 16px;font-size:1.3rem;text-align:center">${titel}</h2>
-
-    <p>Hallo!</p>
-
-    <p>${intro}</p>
-
-    <p>Je gegevens en instellingen blijven gewoon bewaard wanneer je verlengt — je kan meteen verder waar je gebleven was.</p>
-
-    <p style="text-align:center;margin:28px 0">
-      <a href="${verlengUrl}"
-         style="display:inline-block;padding:12px 24px;background:#ffcf56;color:#442700;text-decoration:none;border-radius:12px;font-weight:700;font-size:1rem;border:2px solid #442700">
-        Verleng mijn abonnement
-      </a>
-    </p>
-
-    <p style="font-size:0.9rem;color:#746a5b;margin-top:24px">
-      Je kan kiezen tussen een maandabonnement (€6/maand) of een jaarabonnement (€40/jaar — voordeligst).
-    </p>
-
-    <hr style="border:none;border-top:1px dashed #ead8b8;margin:24px 0">
-
-    <p style="font-size:0.85rem;color:#746a5b">
-      Vragen? Antwoord gerust op deze mail of stuur een berichtje naar
-      <a href="mailto:zebrapost@jufzisa.be" style="color:#6f4300">zebrapost@jufzisa.be</a>.
-    </p>
-
-    <p style="font-size:0.85rem;color:#746a5b;margin-top:16px">
-      Lieve groetjes,<br>
-      Juf Zisa 🦓
-    </p>
-
-  </div>`;
-}
-
-
-// ──────────────────────────────────────────────────────────────────────────
 // SCHEDULED FUNCTION: dagelijkse check op aflopende abonnementen
 // ──────────────────────────────────────────────────────────────────────────
 //
@@ -1865,12 +1811,16 @@ export const checkExpiringLicenses = onSchedule(
       return d.toISOString();
     };
 
-    async function queueLicenseReminder(id: string, email: string, cycle: string, days: 7 | 1, subject: string, html: string) {
+    async function queueLicenseReminder(id: string, email: string, cycle: string, days: 7 | 1, end:Date) {
       const cycleField = days === 7 ? "reminder7Days_forExpiresAt" : "reminder1Day_forExpiresAt";
       const sentField = days === 7 ? "reminder7Days_sentAt" : "reminder1Day_sentAt";
       const refs = LICENSE_COLLECTIONS.map(col => db.collection(col).doc(id));
       return db.runTransaction(async tx => {
         const copies = await tx.getAll(...refs);
+        // Na een afmelding per mail markeert beheer de persoonlijke licentie.
+        // Eén markering volstaat, ook als de tweede kopie nog niet is bijgewerkt.
+        if (copies.some(copy => copy.exists && (copy.get("geenProHerinneringen") === true ||
+            schoolLicense(copy.data() || {},id)))) return false;
         const current = copies.filter(copy => {
           const data = copy.data();
           return data?.expiresAt && expiresKey(data) === cycle &&
@@ -1878,10 +1828,13 @@ export const checkExpiringLicenses = onSchedule(
             ["active", "actief"].includes(String(data.status || "").toLowerCase());
         });
         if (!current.length || current.some(copy => copy.get(cycleField) === cycle)) return false;
+        const url=await reminderLink(db,tx,email);
+        if(!url)return false;
+        const message=personalReminder(end,url);
         for (const col of pickMailCollections(email)) {
           tx.create(db.collection(col).doc(), {
             to: [email],
-            message: { subject, html, text: "Klik op de knop in deze mail om verder te gaan.", attachments: [] },
+            message,
           });
         }
         for (const copy of current) {
@@ -1903,6 +1856,7 @@ export const checkExpiringLicenses = onSchedule(
 
         for (const doc of qs7.docs) {
           const lic = doc.data() as any;
+          if (schoolLicense(lic,doc.id)) continue;
           const huidigeKey = expiresKey(lic);
 
           // Skip als al verstuurd VOOR DEZE expiresAt-cyclus
@@ -1919,20 +1873,7 @@ export const checkExpiringLicenses = onSchedule(
 
           try {
             const eindDatum = lic.expiresAt?.toDate?.() ?? new Date(lic.expiresAt);
-            const datumStr = eindDatum.toLocaleDateString("nl-BE", {
-              year: "numeric", month: "long", day: "numeric"
-            });
-            const verlengUrl = `${FRONTEND_REPO}/pro/verlopen.html?reason=expiring_soon&until=${encodeURIComponent(eindDatum.toISOString())}`;
-
-            const queued = await queueLicenseReminder(
-              doc.id, email, huidigeKey, 7,
-              "Even een seintje — je Zisa Tools PRO loopt over een week af",
-              reminderEmailHtml({
-                dagenResterend: 7,
-                vervalDatumStr: datumStr,
-                verlengUrl,
-              })
-            );
+            const queued = await queueLicenseReminder(doc.id, email, huidigeKey, 7, eindDatum);
             if (!queued) continue;
 
             totaal7++;
@@ -1956,6 +1897,7 @@ export const checkExpiringLicenses = onSchedule(
 
         for (const doc of qs1.docs) {
           const lic = doc.data() as any;
+          if (schoolLicense(lic,doc.id)) continue;
           const huidigeKey = expiresKey(lic);
 
           // Skip als al verstuurd VOOR DEZE expiresAt-cyclus
@@ -1970,20 +1912,7 @@ export const checkExpiringLicenses = onSchedule(
 
           try {
             const eindDatum = lic.expiresAt?.toDate?.() ?? new Date(lic.expiresAt);
-            const datumStr = eindDatum.toLocaleDateString("nl-BE", {
-              year: "numeric", month: "long", day: "numeric"
-            });
-            const verlengUrl = `${FRONTEND_REPO}/pro/verlopen.html?reason=expiring_soon&until=${encodeURIComponent(eindDatum.toISOString())}`;
-
-            const queued = await queueLicenseReminder(
-              doc.id, email, huidigeKey, 1,
-              "⚠️ Je Zisa Tools PRO loopt morgen af",
-              reminderEmailHtml({
-                dagenResterend: 1,
-                vervalDatumStr: datumStr,
-                verlengUrl,
-              })
-            );
+            const queued = await queueLicenseReminder(doc.id, email, huidigeKey, 1, eindDatum);
             if (!queued) continue;
 
             totaal1++;
@@ -2033,6 +1962,23 @@ export const checkExpiringLicenses = onSchedule(
       return schools;
     };
 
+    // De contactpersoon, de link en de verzendmarkering horen bij dezelfde school.
+    async function queueSchoolNotice(ref: FirebaseFirestore.DocumentReference, schoolName:string, days:7|30, cycle:string) {
+      return db.runTransaction(async tx => {
+        const data=(await tx.get(ref)).data();
+        if (!data || data.schoolName !== schoolName || !String(data.token || "").trim()) return false;
+        const contact=String(data.schoolContact || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) return false;
+        const key="reminder"+days+"_lastCycle", stamp="reminder"+days+"_lastSentAt";
+        if (data[key]===cycle || now-(data[stamp]?.toMillis?.()??0)<(days===30?21:5)*ONE_DAY_MS) return false;
+        const url=RENEWAL_PAGE_BASE_URL+"?token="+encodeURIComponent(data.token);
+        const message=schoolReminder(days,schoolName,url);
+        for(const col of pickMailCollections(contact))tx.create(db.collection(col).doc(),{to:[contact],message});
+        tx.update(ref,{[key]:cycle,[stamp]:FieldValue.serverTimestamp()});
+        return true;
+      });
+    }
+
     // 30-dagen schoolherinnering
     try {
       const schools30 = await findSchoolsExpiring(window30Start, window30End);
@@ -2047,48 +1993,8 @@ export const checkExpiringLicenses = onSchedule(
             logger.warn("[school-reminder-30] Geen token voor school", { schoolName });
             continue;
           }
-          const tokenData = tokenSnap.docs[0].data() as any;
-
-          // Check of al verstuurd voor deze cyclus (jaar-maand)
           const cycleKey = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
-          if (tokenData.reminder30_lastCycle === cycleKey) continue;
-          // ★ Extra anti-dubbele check: niet sturen als laatste mail < 21 dagen geleden
-          const lastSentMs = tokenData.reminder30_lastSentAt?.toMillis?.() ?? 0;
-          if (lastSentMs > 0 && (Date.now() - lastSentMs) < 21 * ONE_DAY_MS) continue;
-
-          const contact = String(tokenData.schoolContact || "").toLowerCase();
-          if (!contact) {
-            logger.warn("[school-reminder-30] Geen contactpersoon", { schoolName });
-            continue;
-          }
-
-          // Haal teachers op voor mail-info
-          const teachers = await getActiveTeachersOfSchool(schoolName);
-          const verlengUrl = `${RENEWAL_PAGE_BASE_URL}?token=${encodeURIComponent(tokenData.token)}`;
-
-          await queueEmail(
-            contact,
-            `🦓 Verleng uw Zisa Tools PRO — ${schoolName}`,
-            `<p>Beste,</p>
-             <p>Het Zisa Tools PRO-abonnement voor <strong>${schoolName}</strong> loopt af over <strong>±30 dagen</strong>.</p>
-             <p>U heeft momenteel <strong>${teachers.length}</strong> actieve licentie${teachers.length === 1 ? '' : 's'}.</p>
-             <p style="margin-top:18px"><a href="${verlengUrl}" style="display:inline-block;padding:12px 22px;background:#6B4E9B;color:#fff;text-decoration:none;border-radius:10px;font-weight:700">Verleng nu</a></p>
-             <p style="font-size:14px;color:#5E5E5E;margin-top:18px">
-               Op de verleng-pagina kunt u:<br>
-               • Bestaande licenties verlengen<br>
-               • Nieuwe leerkrachten toevoegen (pro rata berekend)<br>
-               • De contactpersoon wijzigen
-             </p>
-             <p style="font-size:13px;color:#888;margin-top:18px">
-               Tijdig verlengen voorkomt onderbrekingen. We sturen ook nog een herinnering 7 dagen vooraf.
-             </p>
-             <p>Met vriendelijke groet,<br>juf Zisa 🦓<br>${SELLER_EMAIL}</p>`
-          );
-
-          await tokenSnap.docs[0].ref.update({
-            reminder30_lastCycle: cycleKey,
-            reminder30_lastSentAt: FieldValue.serverTimestamp(),
-          });
+          if (!await queueSchoolNotice(tokenSnap.docs[0].ref,schoolName,30,cycleKey)) continue;
           school30Sent++;
         } catch (e) {
           logger.error("[school-reminder-30] mail mislukt", { schoolName, error: String(e) });
@@ -2109,38 +2015,8 @@ export const checkExpiringLicenses = onSchedule(
             .limit(1)
             .get();
           if (tokenSnap.empty) continue;
-          const tokenData = tokenSnap.docs[0].data() as any;
-
           const cycleKey = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
-          if (tokenData.reminder7_lastCycle === cycleKey) continue;
-          // ★ Extra anti-dubbele check: niet sturen als laatste mail < 5 dagen geleden
-          const lastSentMs7 = tokenData.reminder7_lastSentAt?.toMillis?.() ?? 0;
-          if (lastSentMs7 > 0 && (Date.now() - lastSentMs7) < 5 * ONE_DAY_MS) continue;
-
-          const contact = String(tokenData.schoolContact || "").toLowerCase();
-          if (!contact) continue;
-
-          const teachers = await getActiveTeachersOfSchool(schoolName);
-          const verlengUrl = `${RENEWAL_PAGE_BASE_URL}?token=${encodeURIComponent(tokenData.token)}`;
-
-          await queueEmail(
-            contact,
-            `⏰ Laatste week — verleng Zisa Tools PRO voor ${schoolName}`,
-            `<p>Beste,</p>
-             <p>Het Zisa Tools PRO-abonnement voor <strong>${schoolName}</strong> loopt af over <strong>±7 dagen</strong>.</p>
-             <p>Indien u nog niet hebt verlengd, doe dat dan deze week.</p>
-             <p>U heeft momenteel <strong>${teachers.length}</strong> actieve licentie${teachers.length === 1 ? '' : 's'}.</p>
-             <p style="margin-top:18px"><a href="${verlengUrl}" style="display:inline-block;padding:12px 22px;background:#6B4E9B;color:#fff;text-decoration:none;border-radius:10px;font-weight:700">Verleng nu</a></p>
-             <p style="font-size:14px;color:#5E5E5E;margin-top:18px">
-               Zonder verlenging worden de accounts inactief op de vervaldatum. Er volgen geen verdere herinneringen.
-             </p>
-             <p>Met vriendelijke groet,<br>juf Zisa 🦓<br>${SELLER_EMAIL}</p>`
-          );
-
-          await tokenSnap.docs[0].ref.update({
-            reminder7_lastCycle: cycleKey,
-            reminder7_lastSentAt: FieldValue.serverTimestamp(),
-          });
+          if (!await queueSchoolNotice(tokenSnap.docs[0].ref,schoolName,7,cycleKey)) continue;
           school7Sent++;
         } catch (e) {
           logger.error("[school-reminder-7] mail mislukt", { schoolName, error: String(e) });
@@ -2829,7 +2705,7 @@ export const adminListBuyers = onCall(
       if (purchase.product === "Maand") buyer.monthEnd = Math.max(buyer.monthEnd, end);
       if (purchase.product === "Jaar") buyer.yearEnd = Math.max(buyer.yearEnd, end);
     }
-    return { buyers: [...buyers.values()] };
+    return { buyers: await withPreferences(db,[...buyers.values()]) };
   }
 );
 

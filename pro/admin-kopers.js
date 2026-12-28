@@ -52,6 +52,12 @@ export function setupBuyers(loadBuyers, loadInvoice) {
       link.textContent = buyer.email;
       if (buyer.name) contact.append(buyer.name, document.createElement("br"));
       contact.append(link);
+      if (buyer.proReminderOff) {
+        const badge=document.createElement("div");
+        badge.style.cssText="margin-top:5px;color:#764209;background:#fff0d6;padding:4px 9px;border-radius:10px;font-size:14px;font-weight:bold";
+        badge.textContent="Afgemeld voor PRO-herinneringen";
+        contact.append(badge);
+      }
       row.insertCell().textContent = buyer.summary;
       row.insertCell().textContent = formatDate(buyer.proEnd);
       row.insertCell().textContent = formatDate(buyer.readingEnd);
@@ -68,11 +74,13 @@ export function setupBuyers(loadBuyers, loadInvoice) {
       history.append(summary, list);
       row.insertCell().append(history);
     }
-    copy.disabled = !visible.length;
+    const skipped=visible.filter(b=>b.proReminderOff).length;
+    copy.disabled = !visible.length || skipped===visible.length;
     copy.textContent = active.value === "combined" && !query && !filter.value
-      ? "Kopieer alle geldige PRO-adressen voor BCC"
+      ? "Kopieer geldige PRO-adressen voor BCC"
       : "Kopieer e-mailadressen voor BCC";
     status.textContent = `${visible.length} van ${buyers.length} kopers`;
+    if(skipped) status.textContent += " · "+skipped+" afgemeld, overgeslagen bij BCC";
   }
 
   async function refreshBuyers() {
@@ -81,9 +89,11 @@ export function setupBuyers(loadBuyers, loadInvoice) {
     status.textContent = "Kopers ophalen…";
     try {
       const { data } = await loadBuyers();
+      if(data.buyers.some(b=>typeof b.proReminderOff!=="boolean")) throw Error("Onbekende voorkeur");
       buyers = data.buyers.map(describeBuyer).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email, "nl-BE"));
       render();
       combined.disabled = year.disabled = month.disabled = false;
+      return true;
     } catch {
       buyers = [];
       render();
@@ -129,12 +139,13 @@ export function setupBuyers(loadBuyers, loadInvoice) {
     });
   }
   copy.addEventListener("click", async () => {
-    render();
-    if (!visible.length) return;
+    if(!await refreshBuyers())return;
     try {
-      const addresses = new Set(visible.map(buyer => buyer.email.trim().toLowerCase()).filter(Boolean));
+      const addresses = new Set(visible.filter(b=>!b.proReminderOff).map(buyer => buyer.email.trim().toLowerCase()).filter(Boolean));
+      if(!addresses.size){status.textContent="Geen adressen gekopieerd. Gebruik geen eerdere BCC-lijst.";return}
       await navigator.clipboard.writeText([...addresses].join(", "));
       status.textContent = addresses.size === 1 ? "1 adres gekopieerd voor BCC." : addresses.size + " unieke adressen gekopieerd voor BCC.";
+      if(visible.some(b=>b.proReminderOff))status.textContent+=" Afmeldingen overgeslagen.";
     } catch {
       status.textContent = "Kopiëren is niet gelukt. Probeer opnieuw.";
     }
@@ -155,6 +166,7 @@ function describeBuyer(buyer) {
   const pro = buyer.purchases.filter(purchase => purchase.product !== "Zisa Lezen");
   const months = pro.filter(purchase => purchase.product === "Maand").length;
   const labels = new Set();
+  if(buyer.proReminderOff)labels.add("no-reminder");
   const summary = [];
   if (buyer.purchases.length === 1) {
     labels.add("new");

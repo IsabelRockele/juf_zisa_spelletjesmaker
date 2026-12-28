@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Mijn abonnement · Zisa Tools PRO</title>
+<style>
+@font-face{font-family:Nunito;src:url("../assets/fonts/Nunito-Variable.ttf")}
+*{box-sizing:border-box}
+body{margin:0;background:#edf5f1;color:#153f41;font:17px/1.5 Nunito,Arial,sans-serif}
+main{max-width:680px;margin:4vh auto;padding:clamp(18px,4vw,36px);background:#fffcf6;border:1px solid #dfdfd1;border-radius:26px;box-shadow:0 12px 35px #173a3110}
+header{display:flex;align-items:center;gap:18px}
+img{width:clamp(62px,15vw,100px);height:auto}
+h1,h2,p{margin:0 0 10px}
+h1{font-size:clamp(24px,5vw,33px);line-height:1.16;font-weight:850;margin:5px 0}
+h2{font-size:22px;margin-top:24px}
+header strong{color:#24665b;font-size:15px;letter-spacing:1px}
+section{padding:18px;background:#def1e9;border-radius:16px;margin:20px 0}
+section strong{font-size:21px;display:block;margin:2px 0 8px}
+section p:last-child{margin:0}
+.opties{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:18px 0}
+.opties a{border:1px solid #ceded6;border-radius:18px;background:white;text-align:center;padding:17px;text-decoration:none}
+.opties b{display:block;font-size:23px}
+.opties span{display:block;background:#155955;color:white;font-weight:750;border-radius:24px;padding:10px;margin-top:15px}
+.opties a:hover span{background:#103e3d}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid #dfdfd1;padding-top:18px;font-size:15px}
+a{color:#155955;text-underline-offset:3px}
+a:focus-visible{outline:3px solid #bc611c;outline-offset:3px}
+@media(max-width:540px){main{margin:0;border-radius:0}.opties{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+ <header><img src="start_afbeeldingen/zisa.png" alt=""><div><strong>Zisa Tools PRO</strong><h1>Mijn abonnement</h1></div></header>
+ <section>
+  <div id="einde" hidden>Einddatum uit je herinneringsmail<strong id="datum"></strong></div>
+  <p>Je abonnement stopt vanzelf. Wil je stoppen, dan hoef je niets te doen.</p>
+  <p>Intussen al verlengd? Dan kun je deze herinnering negeren.</p>
+ </section>
+ <h2>Wil je verder met PRO?</h2>
+ <p>Gebruik bij het verlengen <b>hetzelfde e-mailadres</b> als voor je huidige abonnement. Na je keuze ga je naar de bestelpagina. Je betaalt nog niets door hier te klikken.</p>
+ <div class="opties">
+  <a href="./maand.html"><b>1 maand</b>Eenmalig €6<span>Kies 1 maand</span></a>
+  <a href="./koop.html"><b>1 jaar</b>Eenmalig €40<span>Kies 1 jaar</span></a>
+ </div>
+ <footer><a href="./app.html">Naar Zisa Tools PRO</a><a href="mailto:zebrapost@jufzisa.be">Een vraag?</a><a href="./privacy.html">Privacyverklaring</a></footer>
+</main>
+<script>
+// Alleen de kalenderdag uit de mail. Nooit gebruiken voor toegang, betaling of licentieduur.
+const dag=new URLSearchParams(location.hash.slice(1)).get("einde");
+if(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dag)){
+ const einde=new Date(dag+"T12:00:00Z");
+ if(Number.isFinite(einde.getTime())&&einde.toISOString().slice(0,10)===dag){
+  document.getElementById("datum").textContent=einde.toLocaleDateString("nl-BE",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Brussels"});
+  document.getElementById("einde").hidden=false;
+ }
+}
+</script>
+</body>
+</html>

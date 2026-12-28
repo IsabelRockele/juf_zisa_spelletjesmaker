@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="nl-BE"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Herinneringen over je einddatum · Zisa Tools PRO</title>
+<style>
+@font-face{font-family:Nunito;src:url("../assets/fonts/Nunito-Variable.ttf")}
+body{background:#edf5f1;color:#153f41;font:17px/1.55 Nunito,Arial,sans-serif;margin:0;padding:16px}
+main{max-width:530px;margin:6vh auto;background:#fffcf6;border:1px solid #dfdfd1;border-radius:26px;padding:clamp(20px,5vw,36px);box-shadow:0 12px 35px #173a3110}
+header{display:flex;align-items:center;gap:14px;font-weight:800}img{width:75px}
+h1{font-size:clamp(23px,5vw,29px);line-height:1.2}
+button{background:#155955;color:white;font:inherit;font-weight:bold;border:0;border-radius:26px;padding:12px 22px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}a{color:#155955;overflow-wrap:anywhere}
+#info{padding:14px 18px;background:#def1e9;border-radius:14px}
+footer{font-size:15px;margin-top:24px;border-top:1px solid #dfdfd1;padding-top:16px}
+</style></head>
+<body><main>
+<header><img src="start_afbeeldingen/zisa.png" alt=""> Zisa Tools PRO</header>
+<h1 id="title">Geen herinneringen meer?</h1>
+<p id="info" role="status">Wil je geen mails meer over de einddatum van je persoonlijke PRO-abonnement?</p>
+<p>Je abonnement en je toegang blijven hetzelfde. Je krijgt nog steeds je bestelbevestigingen en facturen.</p>
+<button id="confirm" type="button" disabled>Ja, meld me af voor herinneringen</button>
+<p id="cancel">Wil je de herinneringen behouden? Dan kun je dit tabblad gewoon sluiten.</p>
+<footer>Een vraag? <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a></footer>
+</main>
+<script>
+const token=location.hash.slice(1);
+const button=document.getElementById('confirm'),info=document.getElementById('info');
+const invalid=()=>{
+  info.textContent='Deze link is niet geldig. Open de link uit je herinneringsmail of mail me om je af te melden.';
+  button.hidden=document.getElementById('cancel').hidden=true;
+};
+if(!/^[A-Za-z0-9_-]{43}$/.test(token))invalid();
+else button.disabled=false;
+async function save(){
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
+  try{
+    const r=await fetch('https://europe-west1-zisa-spelletjesmaker-pro.cloudfunctions.net/proStopHerinneringen',{
+      method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',
+      redirect:'error',body:JSON.stringify({token,confirm:true}),signal:c.signal});
+    if(r.status===400)return false;
+    if(!r.ok||(await r.json()).ok!==true)throw Error();
+    return true;
+  }finally{clearTimeout(timer)}
+}
+button.onclick=async()=>{
+  button.disabled=true;
+  info.textContent='Even je keuze bewaren…';
+  try{
+    if(!await save())return invalid();
+    document.getElementById('title').textContent='Je bent afgemeld voor herinneringen';
+    info.textContent='We sturen geen nieuwe herinneringen over je einddatum naar dit e-mailadres. Je kunt dit tabblad sluiten.';
+    button.hidden=document.getElementById('cancel').hidden=true;
+  }catch{
+    info.textContent='Ik kon je afmelding niet bevestigen. Probeer het opnieuw of mail me gerust.';
+    button.disabled=false;
+  }
+};
+</script></body></html>

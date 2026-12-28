@@ -566,7 +566,8 @@
         </label>
         <label>Aankoopverloop
           <select id="kopers-filter">
-            <option value="">Alle kopers</option>
+            <option value="no-reminder">Afgemeld voor PRO-herinneringen</option>
+            <option value="" selected>Alle kopers</option>
             <option value="new">Nieuwe koper</option>
             <option value="renewal">Jaar verlengd</option>
             <option value="repeat">Maand opnieuw gekocht</option>
@@ -672,7 +673,7 @@
     import { getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
-    import { setupBuyers } from "./admin-kopers.js?v=9";
+    import { setupBuyers } from "./admin-kopers.js?v=10";
 
     let alleSchoolData = []; // bewaar volledige dataset voor zoeken
 
