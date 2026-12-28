@@ -76,6 +76,18 @@
 #hwPanel button{padding:7px 12px;border:0;border-radius:8px;background:#154676;color:white;margin:4px;cursor:pointer}
 #hwDraft{display:block;width:94%;height:28vh;margin:8px auto}
 @media print{#hwPanel{display:none}}
+#privacyModal{z-index:2147483647}
+#privacyModal .help-dialog{width:min(640px,calc(100vw - 24px));margin:4vh auto 0;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column}
+#privacyModal .help-header,#privacyModal .help-footer{flex:none;padding:14px 20px}
+#privacyModal .help-header h3{margin:0}
+#privacyModal .help-body{overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere;line-height:1.5}
+#privacyModal .help-body h4{margin:1em 0 .25em;font-size:1.05em}
+#privacyModal .help-body h4:first-child{margin-top:0}
+#privacyModal .help-body p{margin:0 0 .65em}
+#privacyModal .help-body p:last-child{margin-bottom:0}
+#privacyModal .help-body a{color:#164d91}
+#privacyModal .help-footer{justify-content:flex-end}
+#privacyModal .primary-btn{background:#345fae}
 </style>
 <div id="hwPanel"><span role="status" id="hwMessage">We controleren je PRO-toegang…</span>
 <button id="hwRetry" hidden>Opnieuw opslaan</button>
@@ -596,28 +608,26 @@
   <div class="help-backdrop" data-close-privacy></div>
   <div class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
     <div class="help-header">
-      <h3 id="privacyModalTitle">Privacy</h3>
+      <h3 id="privacyModalTitle">Privacy bij Huistaken opvolgen</h3>
       <button class="icon-btn" data-close-privacy aria-label="Sluiten">✕</button>
     </div>
 
-    <div class="help-body">
-      <p>
-        Deze tool slaat enkel gegevens op die nodig zijn om de opvolging van huistaken mogelijk te maken,
-        zoals namen van leerlingen en registraties per dag.
-      </p>
+    <div class="help-body" tabindex="0">
+      <h4>Wat vul je in?</h4>
+      <p>Gebruik liefst alleen de voornaam. Hebben twee kinderen dezelfde voornaam? Voeg dan de eerste letter van de achternaam toe, zoals <strong>Sam B.</strong> en <strong>Sam D.</strong></p>
+      <p>Noteer alleen wat je nodig hebt om de huistaak op te volgen, bijvoorbeeld ‘Het tweede blad ontbreekt’. Laat informatie over de gezondheid of de thuissituatie van een kind weg.</p>
 
-      <p>
-        Alle gegevens worden per gebruiker opgeslagen en zijn enkel toegankelijk voor de ingelogde leerkracht.
-        Er worden geen gegevens gedeeld met derden.
-      </p>
+      <h4>Waar staan de gegevens?</h4>
+      <p>Zisa Tools PRO bewaart je klaslijst, start- en einddatums, dagelijkse registraties en opmerkingen online via Google Firebase. Die gegevens zijn gekoppeld aan je PRO-account. Andere leerkrachten hebben er via hun eigen account geen toegang toe.</p>
 
-      <p>
-        De gegevens worden veilig bewaard via Google Firebase.
-      </p>
+      <h4>Wanneer verdwijnen de gegevens?</h4>
+      <p>Je kunt twee schooljaren bewaren. De gegevens verdwijnen niet vanzelf bij de start van een nieuw schooljaar of zodra je abonnement afloopt.</p>
+      <p><strong>Uitschrijven</strong> geeft een leerling een einddatum. De naam, registraties en opmerkingen blijven bewaard.</p>
+      <p>Met <strong>Wissen</strong> verwijder je de leerling en alle bijbehorende registraties en opmerkingen uit het gekozen schooljaar. Je kunt ook de hele klas voor dat jaar wissen. Controleer elk schooljaar apart. Wissen is definitief.</p>
+      <p>Vermeldingen in opmerkingen bij andere leerlingen blijven staan. Ook gedownloade pdf’s blijven op je toestel. Bewaar en verwijder ze volgens de afspraken van je school.</p>
 
-      <p>
-        Als gebruiker blijf je zelf verantwoordelijk voor het correct gebruik van persoonsgegevens binnen de schoolcontext.
-      </p>
+      <h4>Vragen of geen toegang meer?</h4>
+      <p>Mail naar <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a>. Stuur geen leerlingnamen of klaslijsten mee.</p>
     </div>
 
     <div class="help-footer">
