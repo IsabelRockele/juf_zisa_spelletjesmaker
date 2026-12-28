@@ -1,0 +1,158 @@
+/* Keuzeschermen. De bestaande zichtbaarheid, navigatie en afdrukstijlen blijven intact. */
+:root {
+  --keuze-inkt: #233e51;
+  --keuze-tekst: #49616d;
+  --keuze-lijn: #e7dfe7;
+  --keuze-schaduw: 0 5px 18px #4733460a;
+}
+:is(#choices, .wrap > .grid, .start-actions, #modus-startscherm, #boosterLauncher,
+    #choice-screen, #setup-scherm, #keuzescherm)
+:is(.choice,.card,.start-card,.modus-kaart,.launcher-card,.choice-button,.choice-card,.puzzel-keuze) {
+  --vlak: #fff0c9;
+  --inkt: #754511;
+  background: white;
+  color: var(--keuze-inkt);
+  font-family: ZisaMenu, sans-serif;
+  border: 1px solid var(--keuze-lijn) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--keuze-schaduw) !important;
+  min-width: 0;
+}
+:is(#choices, .wrap > .grid, .start-actions, #modus-startscherm, #boosterLauncher,
+    #choice-screen, #setup-scherm, #keuzescherm)
+:is(.game,.upper,.game-card,.modus-kaart:nth-child(2),.launcher-card:last-child,
+    .choice-button:nth-child(2),.choice-card:nth-child(2),.puzzel-keuze:nth-child(2)) {
+  --vlak: #def3ec;
+  --inkt: #18594d;
+}
+#boosterLauncher .launcher-card:first-child, #keuzescherm .puzzel-keuze:nth-child(3) {
+  --vlak: #efe7fc;
+  --inkt: #583b80;
+}
+html body :is(.choices .choice,.wrap > .grid .card,.start-actions .start-card,
+    .modus-kaarten .modus-kaart,.launcher-choices .launcher-card,
+    #choice-screen .choice-button,#setup-scherm .choice-card,#keuzescherm .puzzel-keuze):is(:hover,:focus-visible,:focus-within) {
+  background: #fffcff !important;
+  border-color: #ac92c4 !important;
+  box-shadow: 0 5px 18px #56376614 !important;
+  transform: none;
+}
+:is(#choices .action,.wrap > .grid .actions .btn,.start-actions .start-card strong,
+    #modus-startscherm .modus-kaart-cta,#boosterLauncher .launcher-card em) {
+  background: var(--vlak);
+  color: var(--inkt);
+  font: 850 16px/1.35 ZisaMenu,sans-serif;
+  border: 0;
+  box-shadow: none;
+  border-radius: 12px;
+  padding: 12px 16px;
+  text-shadow: none;
+}
+:is(#choices h2,.wrap > .grid h2,.start-actions .start-card b,#modus-startscherm .modus-kaart-titel,
+    #boosterLauncher .launcher-card b,#choice-screen .choice-button span,
+    #setup-scherm .choice-card b,#keuzescherm .puzzel-keuze p) {
+  font: 700 clamp(18px,2vw,24px)/1.32 ZisaRond,sans-serif;
+  color: var(--keuze-inkt);
+  overflow-wrap: anywhere;
+}
+:is(.heading h1,.wrap > .intro h1,#boosterLauncher h1,#modus-startscherm .modus-titel,
+    #choice-container h1,#keuzescherm h2,#start-screen-container h1,.stap h1,.start-hero h1) {
+  font: 700 clamp(24px,3vw,34px)/1.25 ZisaRond,sans-serif;
+  color: var(--keuze-inkt);
+  letter-spacing: normal;
+  text-shadow: none;
+}
+/* Geld oefenen */
+.geld-nav ~ main {
+  max-width: 1130px;
+  margin: auto;
+  padding: clamp(18px,3vw,36px) clamp(16px,3vw,32px);
+  font: 550 17px/1.5 ZisaMenu,sans-serif;
+}
+.geld-nav {font-family: ZisaMenu,sans-serif}
+.geld-nav a[aria-current] {background:#efe6fa;color:#573879}
+.geld-nav ~ main .heading {margin:0 0 22px}
+.heading .eyebrow {color:#824769;letter-spacing:.08em;font-size:12px}
+.heading h1 {margin:6px 0}
+.heading .intro, #choices .card-content p {color:var(--keuze-tekst);font-size:17px}
+#choices {gap:22px}
+#choices .art {height:172px;gap:12px;background:var(--vlak)}
+#choices .art img {height:148px;width:auto;max-width:62%}
+#choices .art .overzichtsprent {border-radius:50%}
+#choices .art .product {height:82px;width:74px;padding:4px}
+#choices .badge {top:14px;left:14px;font-size:11px;color:var(--inkt);padding:4px 10px}
+#choices .card-content {padding:clamp(17px,2vw,25px)}
+#choices h2 {margin-bottom:8px}
+#choices .card-content p {margin-bottom:14px}
+#choices .chips {gap:6px;margin-bottom:18px}
+#choices .chips span {font-size:13px;background:#f6f4f9;color:#504960;padding:4px 9px}
+.geld-nav ~ main .tip {border:0;background:#f2ecfa;border-radius:14px;padding:13px 18px;margin-top:20px;color:#514666}
+/* Instap per leerjaar en werkvorm */
+.wrap > .grid .card::before {background:var(--vlak);height:7px}
+.wrap > .grid .tag,.wrap > .grid .pill {background:var(--vlak);color:var(--inkt)}
+.wrap > .grid .level {background:#faf9fc;border-color:#ede7ef}
+.wrap > .grid .actions .btn {text-align:center}
+.wrap > .intro h1 span {color:#77518c}
+#modus-startscherm .modus-kaart {border-top:7px solid var(--vlak)!important}
+#modus-startscherm .modus-kaart-cta {margin-top:auto;align-self:stretch}
+#boosterLauncher .launcher-choices {gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));max-width:1120px;margin-inline:auto}
+#boosterLauncher .launcher-card {flex-direction:column;align-items:stretch;gap:14px;padding:20px}
+#boosterLauncher .launcher-card > span:first-child {align-self:center}
+#boosterLauncher .launcher-card > span:last-child {display:flex;flex-direction:column;flex:1}
+#boosterLauncher .launcher-card small {margin-bottom:18px;color:var(--keuze-tekst)}
+#boosterLauncher .launcher-card em {margin-top:auto}
+#setup-scherm .choice-card, #choice-screen .choice-button, #keuzescherm .puzzel-keuze {
+  border-top: 7px solid var(--vlak) !important;
+}
+:is(.stap .choice-btn,#start-screen .knop-keuze,.keuzemenu .type-knop,
+    #setup-screen .start-button,#klassiek-keuzescherm .sub-keuze-knop) {
+  background:#e9e2fa;color:#533c76;border:1px solid transparent;
+  border-radius:16px;box-shadow:none;font-family:ZisaMenu,sans-serif;text-shadow:none;
+}
+:is(.stap .choice-btn:first-child,#start-screen .knop-keuze.plus,.keuzemenu .type-knop:first-child,
+    #setup-screen #start-btn,#klassiek-keuzescherm #kies-simpel-modus) {background:#def3ec;color:#18594d}
+:is(.stap .choice-btn:last-child,#start-screen .knop-keuze.min,.keuzemenu .type-knop:last-child,
+    #setup-screen #werkblad-btn) {background:#ffe5cf;color:#83451c}
+html body :is(.stap .choice-btn,#start-screen .knop-keuze,.keuzemenu .type-knop,
+    #setup-screen .start-button,#klassiek-keuzescherm .sub-keuze-knop):is(:hover,:focus-visible) {
+  border-color:currentColor;box-shadow:0 3px 0 currentColor;transform:none;
+}
+@media (max-width:1020px) {
+  #choices .art {height:184px;padding-top:30px}
+  #choices .art img {height:136px}
+  #choices .badge {top:9px;left:10px}
+  #choices .action {font-size:15px}
+}
+@media (max-width:760px) {
+  #choices {grid-template-columns:minmax(0,1fr)}
+  .wrap > .intro,.wrap > .grid {grid-template-columns:minmax(0,1fr)}
+  #choices .art {height:152px}
+  #choices .art img {height:112px}
+  #choices .art .product {height:66px;width:62px}
+}
+/* De speltypeknoppen blijven na een keuze geselecteerd. */
+.keuzemenu .type-knop.active {border-color:currentColor;box-shadow:0 3px 0 currentColor;font-weight:850}
+[data-zisa-tool="vieropeenrij"] body {padding-left:0;margin-top:0;font-family:ZisaMenu,sans-serif}
+[data-zisa-tool="vieropeenrij"] :is(.hoofd-menu,.pro-header,.ontdek-kop) {
+  position:static;box-sizing:border-box;width:100%;height:auto;
+  padding:12px 20px;box-shadow:none;background:white;color:var(--keuze-inkt);
+  border-bottom:1px solid var(--keuze-lijn);
+}
+[data-zisa-tool="vieropeenrij"] .hoofd-menu {
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;text-align:left;
+}
+[data-zisa-tool="vieropeenrij"] .hoofd-menu :is(p,h3) {color:var(--keuze-inkt);margin:0}
+[data-zisa-tool="vieropeenrij"] .hoofd-menu hr {display:none}
+[data-zisa-tool="vieropeenrij"] .hoofd-menu .menu-knop {width:auto;margin:0}
+[data-zisa-tool="vieropeenrij"] .ontdek-kop :is(a,button) {color:#553779;background:#efe7fc}
+[data-zisa-tool="vieropeenrij"] .main-content {margin:0;padding:16px}
+[data-zisa-tool="vieropeenrij"] .main-content .container {padding:18px;border-radius:20px;box-shadow:var(--keuze-schaduw)}
+#boosterLauncher .launcher-card .launcher-icon {background:var(--vlak)}
+#boosterLauncher .launcher-card > span:first-child {height:126px;display:grid;place-items:center}
+#boosterLauncher .launcher-zebra img {height:120px;object-fit:contain}
+@media (max-width:680px) {
+  [data-zisa-tool="bundel_getallen"] header:has(.header-logo) {flex-wrap:wrap;padding:12px;gap:8px}
+  #start-screen-container {padding:18px;max-width:100%;box-sizing:border-box}
+  #start-screen-container .keuzescherm {gap:16px}
+  #start-screen-container .knop-keuze {width:34vw;height:34vw;font-size:4em}
+}
