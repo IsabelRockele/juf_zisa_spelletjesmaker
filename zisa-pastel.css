@@ -823,11 +823,11 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
 [data-zisa-tool="rekenmix"] #pages .page h2[data-zt-editable] {margin:14px auto 6px!important}
 :is([data-zisa-tool="geldrekenen"],[data-zisa-tool="blokkenbouwsels"]) #werkblad .student-header {justify-content:space-between;margin-bottom:18px}
 :is([data-zisa-tool="geldrekenen"],[data-zisa-tool="blokkenbouwsels"]) #werkblad .header-box {padding:0!important;border:0!important;background:none!important}
-[data-zisa-tool="taalsystematiek"] #preview .page header,
+[data-zisa-tool="taalsystematiek"] :is(#preview,.export-host) .page header,
 [data-zisa-tool="meetkundebundelmaker"] #pages .page-header {
   display:flex;flex-direction:column;align-items:stretch;border-bottom:2px solid #264563;
 }
-[data-zisa-tool="taalsystematiek"] #preview .page header h2,
+[data-zisa-tool="taalsystematiek"] :is(#preview,.export-host) .page header h2,
 [data-zisa-tool="meetkundebundelmaker"] #pages .page-header h1 {order:2;text-align:center;width:100%;margin:8px 0}
 :is([data-zisa-tool="taalsystematiek"],[data-zisa-tool="meetkundebundelmaker"]) .page .identity {display:flex;justify-content:space-between;width:100%}
 @media print {
