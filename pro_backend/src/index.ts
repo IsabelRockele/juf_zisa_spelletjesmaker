@@ -4450,3 +4450,6 @@ async function deleteCollectionRecursive(docPath: string): Promise<void> {
 // ============================================================================
 // EINDE LICENSE CLEANUP
 // ============================================================================
+
+// PRO: huistaken, na controle van App Check, account, licentie en toestel.
+export const proHuistaken = require("../huistaken.cjs").create(db, OWNER_EMAILS);

@@ -49,6 +49,20 @@
 </style>
 </head>
 <body>
+<script>window.hwReady = new Promise(resolve => { window.onProReady = resolve; });</script>
+<style>
+#hwWork[hidden],#hwPanel [hidden]{display:none!important}
+#hwPanel{position:sticky;top:0;z-index:2147483646;background:#eef8ff;color:#133861;text-align:center;padding:8px 16px;font:600 15px/1.45 system-ui}
+#hwPanel.warning{background:#fff2d6;color:#633500}
+#hwPanel button{padding:7px 12px;border:0;border-radius:8px;background:#154676;color:white;margin:4px;cursor:pointer}
+#hwDraft{display:block;width:94%;height:28vh;margin:8px auto}
+@media print{#hwPanel{display:none}}
+</style>
+<div id="hwPanel"><span role="status" id="hwMessage">We controleren je PRO-toegang…</span>
+<button id="hwRetry" hidden>Opnieuw opslaan</button>
+<textarea id="hwDraft" readonly hidden aria-label="Eigen invoer om te kopiëren"></textarea>
+<button id="hwReload" hidden>Opnieuw openen</button></div>
+<div id="hwWork" hidden inert>
 
 <div class="pro-header">
   <span>⭐ PRO</span>
@@ -70,7 +84,7 @@
       </button>
 
       <div class="schooljaar-info">
-        Bewaring van maximum 2 schooljaren: het huidige en het vorige. Vanaf toevoegen van een 3de schooljaar verdwijnt het oudste.
+        Je kan twee schooljaren bewaren. Beide blijven behouden.
       </div>
     </div>
   </div>
@@ -271,7 +285,7 @@
    <div class="toolbar-row toolbar-row-wrap">
   <button class="primary-btn" id="openAddLeerlingBtn">+ Leerling toevoegen</button>
   <button class="ghost-btn" id="plakLijstBtn">📋 Lijst plakken</button>
-  <button class="ghost-btn" id="clearKlaslijstBtn">🗑️ Klaslijst leegmaken</button>
+  <small>De volledige klaslijst leegmaken is voorlopig uitgeschakeld.</small>
 </div>
 
   <div class="classlist-box">
@@ -502,8 +516,7 @@
 
     <div class="help-body">
       <p>
-        Je maakt een nieuw schooljaar aan. Als er al 2 schooljaren bestaan,
-        verdwijnt het oudste schooljaar.
+        Je kan maximaal twee schooljaren bewaren. Er wordt niets gewist.
       </p>
 
       <div class="form-grid two" style="margin-top: 16px;">
@@ -594,8 +607,9 @@
   </div>
 </div>
 
+</div>
 <script src="../device-id.js"></script>
 <script type="module" src="../guard.js"></script>
-<script type="module" src="js/opvolging_huistaken-app.js"></script>
+<script type="module" src="js/opvolging_huistaken-app.js?v=pro-20261228-2"></script>
 </body>
 </html>

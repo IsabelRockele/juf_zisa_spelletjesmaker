@@ -1,17 +1,9 @@
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  getDoc,
-  setDoc,
-  deleteDoc,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+import {getFunctions, httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 const helpTexts = {
   algemeen: `
-    <p>Welkom in de testversie van de module voor huistaken.</p>
+    <p>Welkom bij Huistaken opvolgen.</p>
     <p>We bouwen nu eerst de klaslijst correct op met startdatum en einddatum per leerling.</p>
   `,
   instellingen: `
@@ -171,137 +163,176 @@ function cloneSchoolYearData(data) {
 }
 
 const auth = getAuth();
-const db = getFirestore();
+const request = httpsCallable(getFunctions(getApp(), "europe-west1"), "proHuistaken");
+const panel = document.getElementById("hwPanel");
+const message = document.getElementById("hwMessage");
+const retry = document.getElementById("hwRetry");
+const reload = document.getElementById("hwReload");
+const work = document.getElementById("hwWork");
+const draft = document.getElementById("hwDraft");
+let versions, saving = false, deadline = 0, closed = false;
+const pending = new Map();
 
-function getUserDocRef() {
-  return doc(db, "pro_huistaken", state.currentUserUid);
+const baseline = {};
+function describeChanges() {
+  const lines = [];
+  for (const [year, value] of pending) {
+    const old = baseline[year] || {};
+    lines.push("Schooljaar " + year);
+    for (const [key,label] of Object.entries({schoolName:"School",className:"Klas",pdfTitle:"Titel",extraOpvolgingDrempel:"Drempel"})) {
+      if (value[key] !== old[key]) lines.push(label+" — "+value[key]);
+    }
+    if (value.schoolLogoDataUrl !== old.schoolLogoDataUrl) lines.push("Schoollogo opnieuw kiezen");
+    for (const pupil of value.leerlingen) {
+      const was = old.leerlingen?.find(p => p.id === pupil.id);
+      if (JSON.stringify(was) !== JSON.stringify(pupil)) lines.push([pupil.name,pupil.startDate,pupil.endDate].filter(Boolean).join(" · "));
+    }
+    if (JSON.stringify(value.reportPeriods) !== JSON.stringify(old.reportPeriods)) {
+      lines.push("Rapportperiodes na je wijziging");
+      for (const p of value.reportPeriods) lines.push([p.name,p.start,p.end,...(p.columns||[])].filter(Boolean).join(" · "));
+    }
+    for (const [key,cell] of Object.entries(value.entries)) {
+      if (JSON.stringify(old.entries?.[key]) === JSON.stringify(cell)) continue;
+      const [period,id,date] = key.split("__");
+      const pupil = value.leerlingen.find(p=>p.id===id);
+      lines.push([pupil?.name || id, value.reportPeriods.find(p=>p.id===period)?.name, date, cell.status, cell.comment].filter(Boolean).join(" · "));
+    }
+  }
+  return lines.join("\n");
 }
 
-function getSchoolYearDocRef(schoolYearId) {
-  return doc(db, "pro_huistaken", state.currentUserUid, "schoolYears", schoolYearId);
+function notice(text, warning = false) {
+  message.textContent = text;
+  panel.classList.toggle("warning", warning);
+  retry.hidden = reload.hidden = true;
 }
 
-function buildCurrentSchoolYearPayload() {
-  return {
-    schoolName: state.schoolName,
-    className: state.className,
-    pdfTitle: state.pdfTitle,
-    schoolLogoDataUrl: state.schoolLogoDataUrl,
-    extraOpvolgingDrempel: state.extraOpvolgingDrempel,
-    reportPeriods: JSON.parse(JSON.stringify(state.reportPeriods)),
-    activePeriodId: state.activePeriodId || null,
-    leerlingen: JSON.parse(JSON.stringify(state.leerlingen)),
-    columns: [],
-    entries: JSON.parse(JSON.stringify(state.entries))
-  };
-}
-
-async function saveMetaToFirestore() {
-  if (!state.currentUserUid) return;
-
-  await setDoc(
-    getUserDocRef(),
-    {
-      currentSchoolYear: state.currentSchoolYear,
-      schoolYears: state.schoolYears,
-      updatedAt: serverTimestamp()
-    },
-    { merge: true }
-  );
-}
-
-async function saveCurrentSchoolYearToFirestore() {
-  if (!state.firebaseReady || state.firebaseHydrating || !state.currentUserUid) return;
-
-  const payload = buildCurrentSchoolYearPayload();
-  state.schoolYearData[state.currentSchoolYear] = JSON.parse(JSON.stringify(payload));
-
-  await setDoc(
-    getSchoolYearDocRef(state.currentSchoolYear),
-    {
-      ...payload,
-      updatedAt: serverTimestamp()
-    },
-    { merge: true }
-  );
-
-  await saveMetaToFirestore();
-}
-
-function scheduleFirestoreSave() {
-  if (!state.firebaseReady || state.firebaseHydrating || !state.currentUserUid) return;
-
+function lock(text) {
+  closed = true;
   clearTimeout(state.saveTimer);
-  state.saveTimer = setTimeout(() => {
-    saveCurrentSchoolYearToFirestore().catch((error) => {
-      console.error("Fout bij opslaan in Firestore:", error);
-    });
-  }, 500);
+  state.firebaseReady = false;
+  work.hidden = work.inert = true;
+  draft.hidden = true;
+  draft.value = "";
+  notice(text, true);
+  reload.hidden = false;
+}
+
+function active() {
+  return !closed && auth.currentUser?.uid === state.currentUserUid && Date.now() < deadline;
+}
+
+async function call(action, input = {}) {
+  if (!active()) throw new Error();
+  const result = await request({uid: state.currentUserUid, deviceId: window.ZisaDevice.getOrCreateDeviceId(), action, ...input});
+  if (!active()) throw new Error();
+  return result.data;
 }
 
 function markChanged() {
-  if (state.firebaseHydrating) return;
+  if (!state.firebaseReady || state.firebaseHydrating || !active()) return;
   saveCurrentSchoolYearData();
-  scheduleFirestoreSave();
+  pending.set(state.currentSchoolYear, structuredClone(state.schoolYearData[state.currentSchoolYear]));
+  notice("Wijzigingen worden opgeslagen…");
+  clearTimeout(state.saveTimer);
+  state.saveTimer = setTimeout(flush, 500);
 }
 
-async function deleteSchoolYearFromFirestore(schoolYearId) {
-  if (!state.currentUserUid) return;
-  await deleteDoc(getSchoolYearDocRef(schoolYearId));
-}
-
-async function loadFirestoreIntoState() {
-  if (!state.currentUserUid) return;
-
-  state.firebaseHydrating = true;
-
-  const metaSnap = await getDoc(getUserDocRef());
-
-  if (metaSnap.exists()) {
-    const meta = metaSnap.data();
-    state.schoolYears = Array.isArray(meta.schoolYears) && meta.schoolYears.length
-      ? meta.schoolYears
-      : [bepaalSchooljaarTekst()];
-
-    state.currentSchoolYear = meta.currentSchoolYear || state.schoolYears[state.schoolYears.length - 1];
-  } else {
-    state.schoolYears = [bepaalSchooljaarTekst()];
-    state.currentSchoolYear = bepaalSchooljaarTekst();
+async function flush() {
+  if (!pending.size || saving || !state.firebaseReady || !active()) return;
+  saving = true;
+  for (const year of state.schoolYears) {
+    if (!versions[year] && !pending.has(year)) pending.set(year, structuredClone(state.schoolYearData[year]));
   }
-
-  state.schoolYearData = {};
-
-  for (const schoolYearId of state.schoolYears) {
-    const yearSnap = await getDoc(getSchoolYearDocRef(schoolYearId));
-
-    if (yearSnap.exists()) {
-      const data = yearSnap.data();
-      state.schoolYearData[schoolYearId] = {
-        schoolName: data.schoolName || "",
-        className: data.className || "",
-        pdfTitle: data.pdfTitle || "Opvolging huistaken",
-        schoolLogoDataUrl: data.schoolLogoDataUrl || "",
-        extraOpvolgingDrempel: data.extraOpvolgingDrempel || 4,
-        reportPeriods: Array.isArray(data.reportPeriods) ? data.reportPeriods : [],
-        activePeriodId: data.activePeriodId || null,
-        leerlingen: Array.isArray(data.leerlingen) ? data.leerlingen : [],
-        columns: Array.isArray(data.columns) ? data.columns : [],
-        entries: data.entries || {}
-      };
+  const changes = Object.fromEntries(pending);
+  notice("Bezig met opslaan…");
+  try {
+    const saved = await call("save", {versions, changes, years: [...state.schoolYears], current: state.currentSchoolYear});
+    versions = saved.versions;
+    for (const [year, value] of Object.entries(changes)) {
+      baseline[year] = value;
+      if (pending.get(year) === value) pending.delete(year);
+    }
+    saving = false;
+    if (pending.size) return flush();
+    notice("Opgeslagen");
+  } catch (error) {
+    saving = false;
+    if (!active() || ["functions/permission-denied", "functions/unauthenticated"].includes(error.code)) {
+      lock("Je toegang is verlopen. De laatste wijzigingen zijn mogelijk niet opgeslagen.");
+      return;
+    }
+    if (["functions/aborted", "functions/failed-precondition"].includes(error.code)) {
+      state.firebaseReady = false;
+      work.inert = true;
+      notice("Er is een andere versie of de gegevens zijn onvolledig. Opslaan is gestopt. Kopieer je eigen wijzigingen hieronder vóór je de nieuwste versie opent. Bewaar de kopie veilig.", true);
+      draft.value = describeChanges();
+      draft.hidden = reload.hidden = false;
+      panel.scrollIntoView();
     } else {
-      state.schoolYearData[schoolYearId] = createEmptySchoolYearData();
+      notice("Opslaan niet bevestigd. Laat dit scherm open en probeer opnieuw.", true);
+      retry.hidden = false;
     }
   }
-
-  if (!state.schoolYearData[state.currentSchoolYear]) {
-    state.schoolYearData[state.currentSchoolYear] = createEmptySchoolYearData();
-  }
-
-  loadSchoolYearData(state.currentSchoolYear);
-
-  state.firebaseHydrating = false;
-  state.firebaseReady = true;
 }
+
+retry.onclick = flush;
+reload.onclick = () => location.reload();
+window.addEventListener("beforeunload", e => {
+  if (pending.size && !closed) { e.preventDefault(); e.returnValue = ""; }
+});
+document.addEventListener("visibilitychange", () => {
+  if (!state.currentUserUid || closed) return;
+  if (!active()) lock("Controleer je PRO-toegang opnieuw.");
+  else if (document.hidden && retry.hidden) flush();
+});
+window.addEventListener("pageshow", e => {
+  if (e.persisted) lock("Open je huistaken opnieuw om je toegang te controleren.");
+});
+
+async function start({user, expiresAt}) {
+  if (closed || state.currentUserUid) return;
+  state.currentUserUid = user.uid;
+  deadline = expiresAt === null ? Infinity : Date.parse(expiresAt);
+  onAuthStateChanged(auth, next => {
+    if (next?.uid !== user.uid) lock("Je account is gewijzigd. Open Huistaken opnieuw.");
+  });
+  const timer = setInterval(() => {
+    if (!active()) { clearInterval(timer); if (!closed) lock("Je PRO-sessie is verlopen."); }
+  }, 1000);
+  try {
+    state.firebaseHydrating = true;
+    notice("Je huistaken worden geladen…");
+    const result = await call("load");
+    versions = result.versions;
+    if (result.missing?.length) {
+      document.querySelector(".schooljaar-info").textContent = "Het andere schooljaar is niet beschikbaar. Neem hiervoor contact op met Juf Zisa. Je huidige jaar kan je blijven gebruiken.";
+      document.getElementById("nieuwSchooljaarBtn").disabled = true;
+    }
+    if (result.years.length) {
+      state.schoolYears = result.years;
+      state.currentSchoolYear = result.current;
+      state.schoolYearData = {};
+      for (const year of result.years) {
+        const data = result.data[year];
+        if (!data || !Array.isArray(data.leerlingen) || !Array.isArray(data.reportPeriods) || !data.entries) throw new Error();
+        state.schoolYearData[year] = {...createEmptySchoolYearData(), ...data};
+      }
+    }
+    Object.assign(baseline, structuredClone(state.schoolYearData));
+    loadSchoolYearData(state.currentSchoolYear);
+    setupPage();
+    state.firebaseHydrating = false;
+    state.firebaseReady = true;
+    work.hidden = work.inert = false;
+    notice("Huistaken geladen");
+  } catch {
+    lock("Je toegang of klasgegevens konden niet volledig geladen worden. Opslaan is geblokkeerd om je gegevens te beschermen.");
+  }
+}
+window.hwReady.then(start);
+
+
 
 function saveCurrentSchoolYearData() {
   state.schoolYearData[state.currentSchoolYear] = {
@@ -313,7 +344,7 @@ function saveCurrentSchoolYearData() {
     reportPeriods: JSON.parse(JSON.stringify(state.reportPeriods)),
     activePeriodId: state.activePeriodId,
     leerlingen: JSON.parse(JSON.stringify(state.leerlingen)),
-    columns: [],
+    columns: [...state.columns],
     entries: JSON.parse(JSON.stringify(state.entries))
   };
 }
@@ -330,7 +361,7 @@ function loadSchoolYearData(schoolYear) {
   state.reportPeriods = JSON.parse(JSON.stringify(data.reportPeriods));
   state.activePeriodId = data.activePeriodId || state.reportPeriods[0]?.id || null;
   state.leerlingen = JSON.parse(JSON.stringify(data.leerlingen));
-  state.columns = [];
+  state.columns = [...(data.columns || [])];
   state.entries = JSON.parse(JSON.stringify(data.entries));
 
   renderSchooljaar();
@@ -594,15 +625,11 @@ nieuweData.activePeriodId = null;
   nieuweData.activePeriodId = nieuweData.reportPeriods[0]?.id || null;
 }
 
+    if (state.schoolYears.length >= 2) { alert("Er zijn al twee schooljaren. Beide blijven behouden. Neem contact op met Juf Zisa voor een nieuw schooljaar."); return; }
     state.schoolYears.push(nieuwJaar);
     state.schoolYears.sort();
 
-     if (state.schoolYears.length > 2) {
-      const oudste = state.schoolYears[0];
-      await deleteSchoolYearFromFirestore(oudste);
-      delete state.schoolYearData[oudste];
-      state.schoolYears = state.schoolYears.slice(-2);
-    }
+
 
     state.schoolYearData[nieuwJaar] = nieuweData;
     loadSchoolYearData(nieuwJaar);
@@ -877,17 +904,7 @@ De Smet Noor`
     markChanged();
   });
 
-  document.getElementById("clearKlaslijstBtn")?.addEventListener("click", () => {
-  const bevestiging = confirm("Ben je zeker dat je de volledige klaslijst wil leegmaken?");
-  if (!bevestiging) return;
 
-  state.leerlingen = [];
-
-  renderKlaslijst();
-  renderRegistratie();
-  renderDashboard();
-  markChanged();
-});
 
   renderKlaslijst();
 }
@@ -1105,6 +1122,7 @@ function renderRapportperiodes() {
 
         renderRapportperiodes();
         renderRegistratie();
+        markChanged();
       }
     });
   });
@@ -2289,7 +2307,7 @@ function setupPdfKnoppen() {
 // Init
 // ----------------------
 
-document.addEventListener("DOMContentLoaded", () => {
+function setupPage() {
   setupMenu();
   setupSchooljaar();
   setupHelpModal();
@@ -2303,19 +2321,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setupKolomKnoppen();
   setupPdfKnoppen();
 
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) return;
-
-    state.currentUserUid = user.uid;
-
-    try {
-      await loadFirestoreIntoState();
-    } catch (error) {
-      console.error("Fout bij laden uit Firestore:", error);
-      state.firebaseHydrating = false;
-      state.firebaseReady = true;
-    }
-
    const dagInput = document.getElementById("dagKolomDatumInput");
 if (dagInput) dagInput.value = "";
 
@@ -2326,5 +2331,4 @@ renderKlaslijst();
 renderRapportperiodes();
 renderRegistratie();
 switchView(state.currentView || "dashboard");
-  });
-});
+}
