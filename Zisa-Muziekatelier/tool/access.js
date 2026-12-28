@@ -67,6 +67,10 @@ export const ready = (async () => {
   gate.id = 'musicAccessGate';
   gate.innerHTML = '<div><h1>Even wachten…</h1><p>We controleren je toegang tot het muziekatelier.</p></div>';
   try {
+    // Deze tak draait uitsluitend voor de PRO-editie.
+    import('../../pro/wachtkaart.js').then(({wachtkaart}) => {
+      wachtkaart(() => !!gate?.isConnected && document.documentElement.dataset.musicAccess !== 'blocked', document.body);
+    }).catch(() => {});
     const service = await import('./pro-service.js');
     const check = () => student ? service.student(code) : service.teacher();
     const result = await check();

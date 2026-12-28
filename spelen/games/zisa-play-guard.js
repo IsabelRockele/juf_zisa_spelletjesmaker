@@ -19,6 +19,11 @@ const discoverParams=new URLSearchParams(location.search);
 if(discoverParams.get('ontdek')==='1')sessionStorage.setItem('zisa_discover_preview','1');
 const isDiscoverPreview=sessionStorage.getItem('zisa_discover_preview')==='1';
 const isColleaguePlay=sessionStorage.getItem('zisa_colleague_play')==='1';
+if (!isLocalPreview && !isDiscoverPreview && !isColleaguePlay && (isTeacherPreview || code)) {
+  import('../../pro/wachtkaart.js').then(({wachtkaart}) => {
+    wachtkaart(() => gate.isConnected && !gate.classList.contains('error'), document.documentElement);
+  }).catch(() => {});
+}
 const gamesRootUrl=new URL('./',import.meta.url);
 const playHomeUrl=new URL('../index.html',import.meta.url).href;
 const proHomeUrl=new URL('../../pro/zisa-spelen.html',import.meta.url).href;

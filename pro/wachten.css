@@ -1,0 +1,43 @@
+/* Alleen voor de bestaande wachtmelding. De tool bepaalt zelf wanneer die verdwijnt. */
+@media screen {
+:host{all:initial;position:fixed;inset:0;z-index:2147483647}
+:host([hidden]){display:none!important}
+:host #pro-controle{padding:24px}
+#pro-controle:not([hidden]):not(:has(>button:not([hidden]))){
+  --inkt:#154e4b;
+  background:radial-gradient(ellipse at 50% 46%,#fffdf9 12%,#fff9ee 90%);
+  box-sizing:border-box;position:fixed;inset:0;z-index:2147483645;
+  margin:0!important;max-width:none!important;width:100%;height:100%;overflow:auto;
+  display:flex;flex-direction:column;justify-content:center;justify-content:safe center;align-items:center;
+  text-align:center;color:var(--inkt);
+}
+#pro-controle:not([hidden]):not(:has(>button:not([hidden]))) p{
+  position:relative;box-sizing:border-box;margin:0 auto 22px;
+  background:white;border:1px solid #e8dfcb;border-radius:32px;
+  box-shadow:0 10px 0 #f3ead9,0 20px 50px #724d2312;
+  width:min(440px,100%);padding:30px 16px 38px;
+  color:#184e4b;font:700 clamp(16px,3vw,19px)/1.5 "ProWacht",sans-serif;
+}
+#pro-controle:not(:has(>button:not([hidden]))) p::before{
+  content:"";display:block;width:min(192px,44vw);aspect-ratio:1;margin:0 auto 18px;
+  background:url("../start_afbeeldingen/zisa.png") center/contain no-repeat;
+}
+#pro-controle:not(:has(>button:not([hidden]))) p::after{
+  content:"";display:block;width:13px;height:13px;border-radius:50%;
+  margin:26px auto 0;background:#f6bc5a;box-shadow:-27px 0 #71c7b0,27px 0 #a89adb;
+  animation:wacht-stipjes 1.65s ease-in-out infinite;
+}
+#pro-controle:not(:has(>button:not([hidden]))) a{
+  color:#275e5a;font:600 15px/1.5 system-ui;text-decoration:underline;
+  text-underline-offset:4px;padding:8px;
+}
+@font-face{font-family:ProWacht;src:url("../comfortaa-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@keyframes wacht-stipjes{
+  0%,75%,100%{transform:none;box-shadow:-27px 0 #71c7b0,27px 0 #a89adb}
+  18%{box-shadow:-27px -9px #71c7b0,27px 0 #a89adb}
+  36%{transform:translateY(-9px);box-shadow:-27px 9px #71c7b0,27px 9px #a89adb}
+  54%{transform:none;box-shadow:-27px 0 #71c7b0,27px -9px #a89adb}
+}
+@media (prefers-reduced-motion:reduce){#pro-controle:not(:has(>button:not([hidden]))) p::after{animation:none}}
+@media(max-height:460px){#pro-controle:not(:has(>button:not([hidden]))) p::before{width:82px}}
+}

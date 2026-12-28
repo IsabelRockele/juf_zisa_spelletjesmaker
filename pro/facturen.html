@@ -13,7 +13,13 @@
         <span class="pro-badge merk-pro">PRO</span>
       </div><a class="terug-knop" href="app.html">‹ Terug naar Zisa Tools</a></header>
 <main><h1>Mijn facturen</h1><p>Bekijk en download de facturen van je eigen Pro-aankopen. Ook na afloop van je abonnement blijven ze hier beschikbaar.</p>
-<p id="status" role="status">Je account wordt gecontroleerd…</p>
+<p id="status" role="status"><span id="factuur-wacht">Je account wordt gecontroleerd…</span></p>
+<script type="module">
+  import('./wachtkaart.js').then(({wachtkaart}) => {
+    const status = document.getElementById('status');
+    wachtkaart(() => !!document.getElementById('factuur-wacht') && !status.hidden, status);
+  }).catch(() => {});
+</script>
 <section id="login" hidden><h2>Aanmelden</h2><p>Gebruik hetzelfde account als voor je Pro-aankoop.</p><button id="google" type="button">Aanmelden met Google</button><p>Of met e-mailadres en wachtwoord:</p><form id="loginForm"><label for="email">E-mailadres</label><input id="email" type="email" autocomplete="email" required><label for="password">Wachtwoord</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button type="submit">Aanmelden</button><button id="reset" type="button">Wachtwoord vergeten</button></div></form></section>
 <section id="verification" hidden><h2>Bevestig je e-mailadres</h2><p>Voor je facturen controleren we eerst of dit jouw e-mailadres is. Open de bevestigingsmail en keer hier terug. Kijk ook in je spammap.</p><div class="actions"><button id="verify">Stuur bevestigingsmail</button><button id="verified">Ik heb bevestigd</button></div></section>
 <section id="account" hidden><p id="identity"></p><div class="actions"><button id="reload">Facturen vernieuwen</button><button id="logout">Afmelden</button></div></section>

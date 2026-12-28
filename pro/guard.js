@@ -154,6 +154,18 @@ if (!GUARD_OFF) {
       return;
     }
 
+    // De opmaak mag nooit de controle ophouden.
+    let bezig = true, sluitKaart;
+    if (!document.getElementById('pro-controle')) {
+      import('./wachtkaart.js').then(({wachtkaart}) => {
+        const root = document.documentElement;
+        if (root.hasAttribute('data-tb-wacht')) {
+          wachtkaart(() => root.hasAttribute('data-tb-wacht'), root);
+        } else if (bezig) {
+          sluitKaart = wachtkaart(() => bezig);
+        }
+      }).catch(() => {});
+    }
     const IS_DEVICES_PAGE = PRO_PATH_INFO.relatief === "apparaten.html";
 
     try {
@@ -202,6 +214,9 @@ if (!GUARD_OFF) {
     } catch (err) {
       console.error("Guard error:", err);
       showVerificationError();
+    } finally {
+      bezig = false;
+      sluitKaart?.();
     }
   });
 
