@@ -303,9 +303,8 @@ window.closeNotesModal = function(){
 // ── Opslaan naar Firestore ────────────────────────────────────────────────
 function saveSlot(slot){
   if(!slot.storageKey || !slot.state) return;
-  try { localStorage.setItem(slot.storageKey, JSON.stringify(slot.state)); } catch(e){}
+  try { sessionStorage.setItem('tb:'+firebase.auth().currentUser.uid+':'+slot.storageKey,JSON.stringify(slot.state)); } catch(e){}
   if(window.fbSave)       window.fbSave(slot.storageKey, slot.state).catch(function(){});
-  if(window.fbSaveShared) window.fbSaveShared(slot.storageKey, slot.state).catch(function(){});
 
   // Timestamp bijwerken in borden-index zodat de leerkracht ziet dat er iets gebeurd is
   try{
@@ -315,101 +314,24 @@ function saveSlot(slot){
     if(bord){
       bord.bijgewerkt = Date.now();
       localStorage.setItem('borden_v1', JSON.stringify(all));
-      if(window.fbSaveMeta) window.fbSaveMeta(all).catch(function(){});
+      
     }
   }catch(e){}
 }
 
 // ── Laden + live listener ─────────────────────────────────────────────────
-function loadSlot(slot){
-  return new Promise(function(resolve){
-    if(!slot.storageKey){ resolve(); return; }
-
-    // 1. localStorage voor snelle eerste render
-    try {
-      const r = localStorage.getItem(slot.storageKey);
-      if(r) applyData(slot, JSON.parse(r));
-    } catch(e){}
-
-    // 2. Firestore privé + gedeeld parallel laden
-    const prive   = window.fbLoad        ? window.fbLoad(slot.storageKey).catch(function(){return null;}) : Promise.resolve(null);
-    const gedeeld = window.fbLoadShared  ? window.fbLoadShared(slot.storageKey).catch(function(){return null;}) : Promise.resolve(null);
-
-    Promise.all([prive, gedeeld]).then(function(results){
-      const priveData  = results[0];
-      const sharedData = results[1];
-
-      if(priveData) applyData(slot, priveData);
-
-      // Kind-wijzigingen in shared progress winnen van privé progress
-      if(sharedData && sharedData.progress && slot.state){
-        const merged = Object.assign({}, slot.state.progress);
-        Object.keys(sharedData.progress).forEach(function(pid){
-          merged[pid] = Object.assign({}, merged[pid]||{}, sharedData.progress[pid]);
-        });
-        slot.state.progress = merged;
-      }
-
-      if(!slot.state) slot.state = emptyState();
-
-      try{ localStorage.setItem(slot.storageKey, JSON.stringify(slot.state)); }catch(e){}
-      if(window.fbSaveShared) window.fbSaveShared(slot.storageKey, slot.state).catch(function(){});
-
-      // 3. Realtime listener voor live kind-updates
-      if(window.fbListenShared){
-        slot.unsubscribe = window.fbListenShared(slot.storageKey, function(liveData){
-          if(!liveData || !slot.state) return;
-          // State volledig vernieuwen als structuur veranderd is (leerkracht paste
-          // taken of namen aan in ander tabblad → dan moet dat hier ook zichtbaar zijn)
-          if(liveData.pupils && liveData.activeTasks){
-            applyData(slot, liveData);
-          } else if(liveData.progress){
-            // Enkel progress-update (kind tikte op een taak)
-            const merged = Object.assign({}, slot.state.progress);
-            Object.keys(liveData.progress).forEach(function(pid){
-              merged[pid] = Object.assign({}, merged[pid]||{}, liveData.progress[pid]);
-            });
-            slot.state.progress = merged;
-          }
-          try{ localStorage.setItem(slot.storageKey, JSON.stringify(slot.state)); }catch(e){}
-          renderSlot(slot);
-        });
-      }
-
-      renderSlot(slot);
-      resolve();
-    });
-  });
-}
-
-// ── Graadsklas-set laden (Firestore: klasbord_shared/graadsklas_{id}) ─────
-function loadGraadsklasSet(){
-  return new Promise(function(resolve, reject){
-    if(!graadId){ reject('Geen graadid in URL.'); return; }
-
-    // localStorage fallback (leerkracht heeft hem net aangemaakt)
-    let localData = null;
-    try {
-      const raw = localStorage.getItem('graadsklas_'+graadId);
-      if(raw) localData = JSON.parse(raw);
-    } catch(e){}
-
-    const remoteLoad = window.fbLoadShared
-      ? window.fbLoadShared('graadsklas_'+graadId).catch(function(){ return null; })
-      : Promise.resolve(null);
-
-    remoteLoad.then(function(remoteData){
-      const data = remoteData || localData;
-      if(!data || !data.bord1 || !data.bord2){
-        reject('Graadsklas-set niet gevonden. Maak hem eerst aan via het welkomstbord.');
-        return;
-      }
-      try { localStorage.setItem('graadsklas_'+graadId, JSON.stringify(data)); } catch(e){}
-      resolve(data);
-    });
-  });
-}
-
+async function loadSlot(slot){
+ if(!slot.storageKey)return;
+ const data=await window.fbLoad(slot.storageKey);
+ if(!data)throw Error('Geen bevestigd privébord');
+ applyData(slot,data);renderSlot(slot);
+ }
+ async function loadGraadsklasSet(){
+ const meta=await fbLoadMeta();
+ const item=meta?.graadsklassen?.find(g=>g.id===graadId);
+ if(!item)throw Error('Graadsklas niet gevonden');
+ return item;
+ }
 // ── Scroll-pijltjes per bord ──────────────────────────────────────────────
 function getTaskColWidth(){
   const v = getComputedStyle(document.documentElement).getPropertyValue('--col-task');
@@ -479,41 +401,7 @@ window.openPDF = function(slotIdx){
 };
 
 // ── QR-code voor kindbord-keuzescherm ────────────────────────────────────
-function qrKindUrl(){
-  const base = window.location.href.replace(/klasbord_graad\.html.*$/,'');
-  return base + 'klasbord_kind_graad.html?graadid=' + encodeURIComponent(graadId);
-}
-window.openQR = function(){
-  const modal = document.getElementById('qr-modal');
-  const url = qrKindUrl();
-  document.getElementById('qr-url-tekst').textContent = url;
-  const cv = document.getElementById('qr-canvas');
-  cv.innerHTML = '';
-  if(typeof QRCode !== 'undefined'){
-    new QRCode(cv, { text:url, width:150, height:150, colorDark:'#1e1b4b', colorLight:'#fff', correctLevel:QRCode.CorrectLevel.M });
-  } else {
-    cv.innerHTML = '<div style="padding:12px;font-size:12px;color:#dc2626;">QR-bibliotheek niet geladen.</div>';
-  }
-  modal.classList.remove('hidden');
-};
-window.sluitQR = function(){ document.getElementById('qr-modal').classList.add('hidden'); };
-window.kopieerQR = function(){
-  const url = qrKindUrl();
-  if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ alert('Link gekopieerd!'); });
-  else prompt('Kopieer:', url);
-};
-window.printQR = function(){
-  const url = qrKindUrl();
-  document.getElementById('qr-print-titel').textContent = 'Scan om je klas te kiezen';
-  document.getElementById('qr-print-url').textContent = url;
-  const pc = document.getElementById('qr-print-canvas');
-  pc.innerHTML = '';
-  if(typeof QRCode !== 'undefined'){
-    new QRCode(pc, { text:url, width:220, height:220, colorDark:'#000', colorLight:'#fff', correctLevel:QRCode.CorrectLevel.M });
-  }
-  setTimeout(function(){ window.print(); }, 300);
-};
-
+window.openQR=()=>startBoardShare(slots.map(slot=>({key:slot.storageKey,read:()=>slot.state,tasks:p=>pupilTasks(slot.state,p.id),refresh:()=>renderSlot(slot)})));
 // ── TIMER (eenvoudige digitale versie) ───────────────────────────────────
 let timerMin = 15, timerRemaining = 0, timerInterval = null, timerPaused = false;
 
@@ -671,7 +559,8 @@ function init(){
       document.getElementById('wrap').style.display = '';
 
       // Laad beide borden parallel
-      Promise.all([loadSlot(slots[0]), loadSlot(slots[1])]).then(function(){
+      return Promise.all([loadSlot(slots[0]), loadSlot(slots[1])]).then(function(){
+ if(params.has('samen'))window.openQR();
         requestAnimationFrame(function(){
           updateArrows(1);
           updateArrows(2);

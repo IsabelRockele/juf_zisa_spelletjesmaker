@@ -13,7 +13,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-klasbord.js"></script>
+  <link rel="stylesheet" href="samen.css"><script src="samen.js?v=tb7"></script><script src="firebase-klasbord.js?v=tb7"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
 </head>
@@ -115,11 +115,11 @@
           <span id="pupil-count-title" class="namen-count">Leerlingen (0)</span>
           <button class="btn btn-secondary btn-sm" onclick="sortAlpha()">🔤 A–Z</button>
         </div>
-        <div class="namen-lijst-hint">⠳ sleep · ✎ naam · 📋 taken · 🔒 bevindingen · 📷 foto
+        <div class="namen-lijst-hint">⠳ sleep · ✎ naam · 📋 taken · 🔒 bevindingen · 🌼 klassymbool
           <button class="help-inline-btn" onclick="document.getElementById('help-beheer-overlay').classList.remove('hidden')">❓ uitleg</button>
         </div>
         <div id="hint-photos" style="display:none;background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#92400e;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span>💡 Foto toevoegen? Klik het 📷-knopje naast een naam.</span>
+          <span>💡 Heeft elk kind al een eigen klassymbool bij de naam? Gebruik dat gerust, bijvoorbeeld de eigen zebra van elk kind. Kies liefst geen foto van het kind. Klik op 🌼 naast de naam.</span>
           <button onclick="localStorage.setItem('hint_photos_dismissed','1');this.parentElement.style.display='none'" style="border:none;background:none;color:#a16207;font-size:12px;font-weight:800;cursor:pointer;padding:0;margin-left:auto;">✕</button>
         </div>
         <div id="autosave-notice" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#166534;align-items:center;gap:8px;">
@@ -276,7 +276,7 @@
   <div style="margin:12px 0;">
     <div style="font-size:12px;font-weight:800;color:#6b7280;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">Wat overnemen?</div>
     <div style="display:flex;flex-direction:column;gap:8px;">
-      <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer;"><input type="checkbox" id="bib-load-namen" checked style="width:16px;height:16px;"> Klaslijst (namen + foto's)</label>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer;"><input type="checkbox" id="bib-load-namen" checked style="width:16px;height:16px;"> Klaslijst (namen + klassymbolen)</label>
       <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer;"><input type="checkbox" id="bib-load-taken" checked style="width:16px;height:16px;"> Eigen taken + taaknamen</label>
       <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;cursor:pointer;"><input type="checkbox" id="bib-load-iconen" checked style="width:16px;height:16px;"> Eigen pictogrammen bij taken</label>
     </div>
@@ -445,7 +445,7 @@
 <li><strong>✎</strong> — naam aanpassen van een leerling.</li>
 <li><strong>📋</strong> — taken individueel aan/uitzetten voor die leerling (differentiatie).</li>
 <li><strong>🔒</strong> — jouw privé-bevindingen per leerling. Nooit zichtbaar op het bord, wel in het PDF-rapport.</li>
-<li><strong>📷</strong> — foto of afbeelding toevoegen bij een leerling. Die verschijnt op het bord.</li>
+<li><strong>🌼</strong> — klassymbool toevoegen bij een leerling. Die verschijnt op het bord.</li>
 </ul>
 </div>
 
@@ -550,7 +550,7 @@ Als de tijd om is klinkt een geluidssignaal en knippert de timer rood tot je op 
 </div>
 </div>
 </div>
-<script src="klasbord.js"></script>
+<script src="klasbord.js?v=tb7"></script>
 
 <!-- TIMER POPUP -->
 <div id="timer-popup" style="display:none;position:fixed;z-index:8000;background:#fff;border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.22);border:3px solid #e0e7ff;padding:14px 16px;user-select:none;top:80px;right:30px;min-width:180px;">

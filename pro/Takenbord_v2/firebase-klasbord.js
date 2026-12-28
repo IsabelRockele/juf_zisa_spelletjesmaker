@@ -1,3 +1,4 @@
+if(location.protocol==='file:')throw Error('Open Start.html voor de proef');
 // ── FIREBASE KLASBORD INTEGRATIE ─────────────────────────────────────────────
 
 const FIREBASE_CONFIG = {
@@ -9,94 +10,57 @@ const FIREBASE_CONFIG = {
   appId: "1:828063957776:web:8d8686b478846fe980db95"
 };
 
-(function() {
-  // Init Firebase — hergebruik bestaande app als die al bestaat
-  var app;
-  if (!firebase.apps || !firebase.apps.length) {
-    app = firebase.initializeApp(FIREBASE_CONFIG);
-  } else {
-    app = firebase.apps[0];
-  }
-
-  var _auth = firebase.auth(app);
-  var _db = firebase.firestore(app);
-  var _uid = null;
-  var _ready = false;
-  var _queue = [];
-
-  _auth.onAuthStateChanged(function(user) {
-    if (user) {
-      // Ingelogd (e-mail of anoniem)
-      _uid = user.uid;
-      _ready = true;
-      _queue.forEach(function(cb) { cb(_uid); });
-      _queue = [];
-    } else {
-      // Niet ingelogd → anoniem aanmelden zodat Firestore-regels werken
-      _auth.signInAnonymously().catch(function(e) {
-        console.warn('Anoniem aanmelden mislukt:', e.message);
-        // Toch ready melden zodat de app niet hangt
-        _uid = null;
-        _ready = true;
-        _queue.forEach(function(cb) { cb(null); });
-        _queue = [];
-      });
-    }
-  });
-
-  window.fbOnReady = function(cb) {
-    if (_ready) { cb(_uid); } else { _queue.push(cb); }
-  };
-
-  // ── PRIVÉ (leerkracht, per uid) ───────────────────────────────────────────
-
-  window.fbSave = async function(key, data) {
-    if (!_uid) return;
-    try {
-      await _db.collection('klasbord').doc(_uid).collection('data').doc(key).set(data);
-    } catch(e) { console.warn('fbSave:', e.message); }
-  };
-
-  window.fbLoad = async function(key) {
-    if (!_uid) return null;
-    try {
-      var snap = await _db.collection('klasbord').doc(_uid).collection('data').doc(key).get();
-      return snap.exists ? snap.data() : null;
-    } catch(e) { console.warn('fbLoad:', e.message); return null; }
-  };
-
-  window.fbDelete = async function(key) {
-    if (!_uid) return;
-    try {
-      await _db.collection('klasbord').doc(_uid).collection('data').doc(key).delete();
-    } catch(e) { console.warn('fbDelete:', e.message); }
-  };
-
-  window.fbLoadMeta = function() { return window.fbLoad('_meta'); };
-  window.fbSaveMeta = function(meta) { return window.fbSave('_meta', meta); };
-
-  // ── GEDEELD (leerkracht → iPad, iedereen kan lezen én schrijven) ──────────
-
-  window.fbSaveShared = async function(key, data) {
-    try {
-      await _db.collection('klasbord_shared').doc(key).set(data);
-    } catch(e) { console.warn('fbSaveShared:', e.message); }
-  };
-
-  window.fbLoadShared = async function(key) {
-    try {
-      var snap = await _db.collection('klasbord_shared').doc(key).get();
-      return snap.exists ? snap.data() : null;
-    } catch(e) { console.warn('fbLoadShared:', e.message); return null; }
-  };
-
-  // ── REALTIME LISTENER op gedeeld bord (voor leerkrachtversie) ────────────
-  // Geeft een unsubscribe-functie terug. Gebruik: var stop = fbListenShared(key, fn);
-
-  window.fbListenShared = function(key, callback) {
-    return _db.collection('klasbord_shared').doc(key).onSnapshot(function(snap) {
-      if (snap.exists) { callback(snap.data()); }
-    }, function(e) { console.warn('fbListenShared:', e.message); });
-  };
-
+(function(){
+ const app=firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE_CONFIG);
+ const auth=app.auth(),db=app.firestore();
+ let uid,ready=false,queue=[],chain=Promise.resolve(),blocked=false;
+ const baseline=new Map();let pending=0;
+ window.addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue=''}});
+ 
+ function failure(){
+ if(!blocked)alert('Niet opgeslagen. Dit bord kon niet veilig worden bijgewerkt. Bewaar eerst je eigen reservekopie. Controleer je verbinding en andere geopende tabbladen.');
+ blocked=true;
+ }
+ auth.onAuthStateChanged(user=>{
+ const u=user&&!user.isAnonymous?user.uid:null;
+ if(ready&&uid!==u){blocked=true;location.replace('../app.html');return}
+ uid=u;ready=true;queue.splice(0).forEach(fn=>fn(uid));
+ });
+ window.fbOnReady=fn=>ready?fn(uid):queue.push(fn);
+ function doc(k){
+ if(!uid||auth.currentUser?.uid!==uid||auth.currentUser.isAnonymous||blocked)throw Error('Niet beschikbaar');
+ return db.collection('klasbord').doc(uid).collection('bordenV2').doc(k);
+ }
+ const serialize=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+ function adapter(){return {db,user:auth.currentUser,matches:(k,v)=>baseline.get(k)===serialize(v),accept:(k,v)=>baseline.set(k,serialize(v))}}
+ window.fbLoad=async k=>{
+ try{if(k!=="_meta"&&window.BordQR)await BordQR.resume(adapter(),k);const snap=await doc(k).get({source:'server'});const v=snap.data()||null;baseline.set(k,serialize(v));return v}
+ catch(e){failure();throw e}
+ };
+ function save(k,value){
+ const data=JSON.parse(JSON.stringify(value));
+ pending++;const op=chain.then(async()=>{
+ const ref=doc(k);
+ await db.runTransaction(async tx=>{
+ const s=await tx.get(ref);
+ if((baseline.get(k)??'null')!==serialize(s.data()||null))throw Error('Elders gewijzigd');
+ if(k!=="_meta"&&(await tx.get(db.doc('klasbord/'+uid+'/qr/'+k))).exists)throw Error('Sluit eerst de actieve iPad-weergave.');
+ tx.set(ref,data);
+ });
+ baseline.set(k,serialize(data));
+ 
+ });
+ chain=op.catch(failure).finally(()=>{pending--});return op;
+ }
+ window.fbSave=(k,v)=>save(k,v);
+ window.fbDelete=async k=>doc(k).delete();
+ window.fbLoadMeta=()=>window.fbLoad('_meta');
+ window.fbSaveMeta=m=>save('_meta',m);
+ window.startBoardShare=async boards=>{
+ try{
+ await chain;
+ if(blocked||!uid||boards.some(b=>!baseline.has(b.key)))throw Error();
+ await BordQR.start(boards,adapter());
+ }catch{alert('Delen is niet gestart. Controleer je aanmelding en verbinding. Wacht tot het bord geladen is.')}
+ };
 })();

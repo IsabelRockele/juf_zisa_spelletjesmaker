@@ -656,7 +656,7 @@ details[open] .graad-voorbeeld-summary::after { transform:rotate(180deg); }
     <strong>Terugkeren:</strong> klik het kleine 🔒 rechtsonder.</p>
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
       <button type="button" class="modal-btn-ok" onclick="gaNaarSmartboard()">📺 Openen op dit scherm</button>
-      <button type="button" style="border:2px solid #86efac;background:#f0fdf4;color:#15803d;border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;" onclick="toggleQR()">📱 QR-code voor iPad tonen</button>
+      <button type="button" style="border:2px solid #86efac;background:#f0fdf4;color:#15803d;border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;" onclick="toggleQR()">📱 Tijdelijke QR-code voor iPad tonen</button>
       <button type="button" class="modal-btn-cancel" onclick="sluitSB()">Annuleren</button>
     </div>
     <div class="qr-section" id="qr-sectie">
@@ -672,7 +672,7 @@ details[open] .graad-voorbeeld-summary::after { transform:rotate(180deg); }
           </div>
         </div>
       </div>
-      <div class="qr-note">⚠️ iPad en dit toestel moeten op hetzelfde WiFi-netwerk staan. Wijzigingen op iPad zijn voorlopig niet zichtbaar op het smartboard.</div>
+      <div class="qr-note">Laat per toestel de code bevestigen door de leerkracht.</div>
     </div>
   </div>
 </div>
@@ -688,7 +688,7 @@ details[open] .graad-voorbeeld-summary::after { transform:rotate(180deg); }
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-klasbord.js"></script>
+  <link rel="stylesheet" href="samen.css"><script src="samen.js?v=tb7"></script><script src="firebase-klasbord.js?v=tb7"></script>
 
 <script>
 // ── STORAGE (FIREBASE) ────────────────────────────────────────────────────
@@ -714,7 +714,7 @@ function saveBorden(type, lijst){
     localStorage.setItem(BORDEN_KEY, JSON.stringify(all));
   } catch {}
   // Sla op in Firestore
-  if(_metaCache) window.fbSaveMeta(_metaCache).catch(console.warn);
+  if(_metaCache) return window.fbSaveMeta(_metaCache);
 }
 function uid(){ return '_'+Math.random().toString(36).slice(2)+Date.now(); }
 function fmtDatum(ts){
@@ -786,7 +786,7 @@ function saveGraadsklassen(lijst){
     all.graadsklassen = lijst;
     localStorage.setItem(BORDEN_KEY, JSON.stringify(all));
   } catch {}
-  if(window.fbSaveMeta) window.fbSaveMeta(_metaCache).catch(console.warn);
+  if(window.fbSaveMeta) return window.fbSaveMeta(_metaCache);
 }
 
 function renderGraadLijst(){
@@ -982,7 +982,7 @@ function sluitGraadNieuw(){
   document.getElementById('modal-graad-nieuw').style.display = 'none';
 }
 
-function bewaarGraadsklas(){
+async function bewaarGraadsklas(){
   const naam = document.getElementById('graad-naam-input').value.trim();
   const label1 = document.getElementById('graad-label-1').value.trim();
   const label2 = document.getElementById('graad-label-2').value.trim();
@@ -1024,18 +1024,8 @@ function bewaarGraadsklas(){
     graden.push(nieuweGraad);
   }
 
-  saveGraadsklassen(graden);
+  await saveGraadsklassen(graden);
 
-  if(window.fbSaveShared){
-    const sharedDoc = {
-      naam: naam,
-      bord1: nieuweGraad.bord1,
-      bord2: nieuweGraad.bord2,
-      bijgewerkt: Date.now()
-    };
-    window.fbSaveShared('graadsklas_'+id, sharedDoc).catch(console.warn);
-    try{ localStorage.setItem('graadsklas_'+id, JSON.stringify(sharedDoc)); }catch(e){}
-  }
 
   sluitGraadNieuw();
   window.location.href = 'klasbord_graad.html?graadid=' + encodeURIComponent(id);
@@ -1253,12 +1243,12 @@ function renderBordenLijst_OLD(){
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 
 // ── BORD OPENEN ───────────────────────────────────────────────────────────
-function openBord(id){
+async function openBord(id){
   const borden = getBorden(huidigType);
   const bord = borden.find(function(b){ return b.id === id; });
   if(!bord) return;
   bord.bijgewerkt = Date.now();
-  saveBorden(huidigType, borden);
+  await saveBorden(huidigType, borden);
   if(huidigType === 'klasbord'){
     window.location.href = 'klasbord.html?bordid=' + id + '&type=klasbord';
   } else {
@@ -1337,12 +1327,11 @@ function maakNieuwBord(){
 
 var pendingNaam = '';
 
-function doeAanmaken(naam){
+async function doeAanmaken(naam){
   var id = uid();
   var storageKey = (huidigType === 'klasbord' ? 'klas_' : 'kind_') + id;
-  var borden = getBorden(huidigType);
+  var borden = getBorden(huidigType).slice();
   borden.push({ id:id, naam:naam, storageKey:storageKey, aangemaakt:Date.now(), bijgewerkt:Date.now() });
-  saveBorden(huidigType, borden);
 
   // Haal basis-bord op als geselecteerd
   var basisId = '';
@@ -1357,12 +1346,13 @@ function doeAanmaken(naam){
     var basisBord = getBorden(huidigType).find(function(b){ return b.id === basisId; });
     if(basisBord){
       try {
-        var bron = JSON.parse(localStorage.getItem(basisBord.storageKey)||'{}');
+        var bron=await fbLoad(basisBord.storageKey);if(!bron)throw Error();
         // Leerlingen — nieuwe IDs, geen voortgang
         nieuweState.pupils = (bron.pupils||[]).map(function(p){
           return {id:'_'+Math.random().toString(36).slice(2)+Date.now(), voornaam:p.voornaam, achternaam:p.achternaam||''};
         });
-        nieuweState.pupilPhotos = bron.pupilPhotos || {};
+        nieuweState.pupilPhotos = {};
+        nieuweState.pupils.forEach((p,i)=>{const a=bron.pupilPhotos?.[bron.pupils[i].id];if(a)nieuweState.pupilPhotos[p.id]=a});
         nieuweState.showLastname = bron.showLastname || false;
         if('showNumbers' in nieuweState) nieuweState.showNumbers = bron.showNumbers || false;
         if('nameOrder' in nieuweState) nieuweState.nameOrder = bron.nameOrder || 'voornaam';
@@ -1373,11 +1363,11 @@ function doeAanmaken(naam){
         nieuweState.customIcons = bron.customIcons || {};
         if('showSmileys' in nieuweState) nieuweState.showSmileys = bron.showSmileys || false;
         nieuweState.boardSize = bron.boardSize || 'normal';
-      } catch(e){}
+      } catch(e){alert('Bronbord niet opgehaald. Er wordt geen kopie gemaakt.');return}
     }
   }
 
-  localStorage.setItem(storageKey, JSON.stringify(nieuweState));
+  await fbSave(storageKey,nieuweState);await saveBorden(huidigType,borden);
   if(huidigType === 'klasbord'){
     window.location.href = 'klasbord.html?bordid=' + id + '&type=klasbord';
   } else {
@@ -1481,35 +1471,8 @@ return base + pagina + '?bordid=' + sbBordId + '&type=' + huidigType + '&modus='
 }
 function gaNaarSmartboard(){ window.location.href = getBordUrl('smartboard'); }
 function toggleQR(){
-  var s = document.getElementById('qr-sectie');
-  if(s.classList.contains('visible')){ s.classList.remove('visible'); return; }
-  s.classList.add('visible');
-  if(!qrKlaar) maakQR();
-}
-function maakQR(){
-  var url = getBordUrl('ipad');
-  document.getElementById('qr-url-tekst').textContent = url;
-  document.getElementById('qr-canvas').innerHTML = '';
-  if(typeof QRCode === 'undefined'){ document.getElementById('qr-canvas').innerHTML='<div style="padding:12px;font-size:12px;color:#dc2626;">QR-bibliotheek niet geladen.</div>'; return; }
-  new QRCode(document.getElementById('qr-canvas'),{text:url,width:150,height:150,colorDark:'#1e1b4b',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M});
-  qrKlaar = true;
-}
-function kopieerQR(){
-  var url = getBordUrl('ipad');
-  if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ alert('Link gekopieerd!'); });
-  else prompt('Kopieer:', url);
-}
-function printQR(){
-  var url = getBordUrl('ipad');
-  var borden = getBorden(huidigType);
-  var bord = borden.find(function(b){ return b.id===sbBordId; });
-  document.getElementById('qr-print-titel').textContent = 'Scan om ' + (bord?bord.naam:'het bord') + ' te openen';
-  document.getElementById('qr-print-url').textContent = url;
-  var pc = document.getElementById('qr-print-canvas'); pc.innerHTML='';
-  if(typeof QRCode!=='undefined') new QRCode(pc,{text:url,width:220,height:220,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M});
-  setTimeout(function(){ window.print(); }, 300);
-}
-
+ const url=new URL(getBordUrl('smartboard'));url.searchParams.delete('modus');url.searchParams.set('samen','1');location.href=url.href;
+ }
 // ── INIT ──────────────────────────────────────────────────────────────────
 // Verberg schermen tot auth klaar is
 document.getElementById('scherm-type').style.display = 'none';
@@ -1545,15 +1508,14 @@ document.getElementById('app').appendChild(laadEl);
   // Laad meta uit Firestore
   try {
     var meta = await window.fbLoadMeta();
-    if(meta && (meta.klasbord || meta.kindbord)) {
+    if(meta) {
       _metaCache = meta;
       localStorage.setItem(BORDEN_KEY, JSON.stringify(meta));
     } else {
-      await migreer();
+      _metaCache={klasbord:[],kindbord:[],graadsklassen:[]};localStorage.setItem(BORDEN_KEY,JSON.stringify(_metaCache));
     }
   } catch(e) {
-    console.warn('Meta laden mislukt:', e);
-    migreer();
+    document.getElementById('app').textContent='Je borden konden niet geladen worden. Vernieuw de pagina. Je bestaande borden blijven bewaard.';return;
   }
 
   // Toon het dashboard

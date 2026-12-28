@@ -36,7 +36,7 @@ const EMOJIS = [
 // progress: { pupilId: { taskId: { status:0-2, smiley:0-4 } } }
 // notes: { pupilId: string }
 // customIcons: { taskId: dataURL } – eigen afbeelding per taak
-// pupilPhotos: { pupilId: dataURL } – foto/afbeelding per leerling
+// pupilPhotos: { pupilId: dataURL } – klassymbool/afbeelding per leerling
 let state = { pupils:[], activeTasks:[], progress:{}, customTasks:[], pupilTaskOverrides:{}, notes:{}, showNumbers:false, showLastname:false, showSmileys:false, customIcons:{}, pupilPhotos:{}, taskLabelOverrides:{}, boardSize:"normal" };
 let currentMode='board', currentTab='leerlingen';
 let selectedEmoji='⭐', ptSelectedEmoji='⭐';
@@ -64,72 +64,16 @@ function applyStateData(s){
   if(!state.boardSize) state.boardSize='normal';
 }
 
-var _sharedUnsubscribe = null;
-
-function loadState(){
-  if(_sharedUnsubscribe){ try{ _sharedUnsubscribe(); }catch(e){} _sharedUnsubscribe=null; }
-
-  // 1. localStorage eerst (snel, synchron)
-  try{
-    const r=localStorage.getItem(STORAGE_KEY);
-    if(r) applyStateData(JSON.parse(r));
-  }catch(e){}
-
-  // 2. Laad privé data (structuur: namen, taken, instellingen) EN gedeelde data (progress)
-  //    en merge ze zodat kind-wijzigingen nooit verloren gaan
-  const privéLaad = window.fbLoad
-    ? window.fbLoad(STORAGE_KEY).catch(function(){ return null; })
-    : Promise.resolve(null);
-
-  const gedeeldLaad = window.fbLoadShared
-    ? window.fbLoadShared(STORAGE_KEY).catch(function(){ return null; })
-    : Promise.resolve(null);
-
-  Promise.all([privéLaad, gedeeldLaad]).then(function(results){
-    const privéData   = results[0];
-    const gedeeldData = results[1];
-
-    if(privéData){
-      applyStateData(privéData);
-    }
-
-    // Gedeelde progress (kind-wijzigingen) wint altijd van privé progress
-    if(gedeeldData && gedeeldData.progress){
-      const merged = Object.assign({}, state.progress);
-      Object.keys(gedeeldData.progress).forEach(function(pid){
-        merged[pid] = Object.assign({}, merged[pid]||{}, gedeeldData.progress[pid]);
-      });
-      state.progress = merged;
-    }
-
-    try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
-
-    // Zorg dat gedeeld bord ook up-to-date is met de volledige state
-    if(window.fbSaveShared) window.fbSaveShared(STORAGE_KEY, state).catch(console.warn);
-
-    renderShell();
-  });
-
-  // 3. Realtime listener: vangt live kind-wijzigingen op
-  if(window.fbListenShared){
-    _sharedUnsubscribe = window.fbListenShared(STORAGE_KEY, function(sharedData){
-      if(!sharedData || !sharedData.progress) return;
-      const merged = Object.assign({}, state.progress);
-      Object.keys(sharedData.progress).forEach(function(pid){
-        merged[pid] = Object.assign({}, merged[pid]||{}, sharedData.progress[pid]);
-      });
-      state.progress = merged;
-      try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
-      renderBoard();
-    });
-  }
-}
+async function loadState(){
+ const data=await window.fbLoad(STORAGE_KEY);
+ if(!data){alert('Bord ontbreekt in privéopslag. Controleer eerst de oude kopie.');document.body.inert=true;throw Error('Herstel nodig')}applyStateData(data);
+ renderShell();
+ }
 function saveState(){
   // Lokaal opslaan als fallback
-  try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
+  try{ sessionStorage.setItem('tb:'+firebase.auth().currentUser.uid+':'+STORAGE_KEY,JSON.stringify(state)); }catch(e){}
   // Firestore opslaan
   if(window.fbSave) window.fbSave(STORAGE_KEY, state).catch(console.warn);
-  if(window.fbSaveShared) window.fbSaveShared(STORAGE_KEY, state).catch(console.warn);
   // Timestamp bijwerken in borden-index
   try{
     const params = new URLSearchParams(window.location.search);
@@ -143,7 +87,7 @@ function saveState(){
         bord.bijgewerkt=Date.now();
         localStorage.setItem('borden_v1',JSON.stringify(all));
         // Update ook in Firestore meta
-        if(window.fbSaveMeta) window.fbSaveMeta(all).catch(console.warn);
+        
       }
     }
   }catch(e){}
@@ -482,7 +426,7 @@ function laadUitBibliotheek(){
 
   // Probeer eerst localStorage, dan Firebase
   let bronData = null;
-  try { bronData = JSON.parse(localStorage.getItem(bronKey)||'null'); } catch(e){}
+  try { bronData = JSON.parse(sessionStorage.getItem('tb:'+firebase.auth().currentUser.uid+':'+bronKey)||'null'); } catch(e){}
 
   if(bronData){
     _verwerkBibliotheekData(bronData);
@@ -516,36 +460,7 @@ function _verwerkBibliotheekData(bronData){
   showToast('✅ Gegevens overgenomen! Stel nu je bord samen via Beheer aanpassen.');
 }
 
-function openQrModal(){
-  const modal = document.getElementById('qr-modal');
-  if(!modal) return;
-  // Bouw de QR URL: huidige URL maar met rol=kind
-  const params = new URLSearchParams(window.location.search);
-  params.set('rol', 'kind');
-  params.delete('modus');
-  const url = window.location.origin + window.location.pathname.replace('klasbord.html','klasbord_kind.html') + '?' + params.toString();
-  
-  // Toon URL
-  const urlEl = document.getElementById('qr-url-text');
-  if(urlEl) urlEl.textContent = url;
-  
-  // Genereer QR via qrcodejs
-  const container = document.getElementById('qr-code-container');
-  if(container){
-    container.innerHTML = '';
-    new QRCode(container, {
-      text: url,
-      width: 240,
-      height: 240,
-      colorDark: '#1e3a8a',
-      colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  }
-  
-  modal.classList.remove('hidden');
-}
-
+function openQrModal(){return startBoardShare([{key:STORAGE_KEY,read:()=>state,tasks:p=>pupilTasks(p.id),refresh:()=>{renderBoard()}}])}
 function toggleMeerOpties(){
   var menu = document.getElementById('meer-opties-menu');
   if(!menu) return;
@@ -938,7 +853,7 @@ function renderPupilList(){
   const an = document.getElementById('autosave-notice');
   if(an) an.style.display = state.pupils.length > 0 ? 'flex' : 'none';
 
-  // Eerste-keer-hint foto's (punt 3) — toon als er leerlingen zijn maar nog geen foto
+  // Eerste-keer-hint klassymbolen (punt 3) — toon als er leerlingen zijn maar nog geen klassymbool
   const hasAnyPhoto = state.pupils.some(p => state.pupilPhotos[p.id]);
   const hintDismissed = localStorage.getItem('hint_photos_dismissed');
   const hintEl = document.getElementById('hint-photos');
@@ -946,7 +861,7 @@ function renderPupilList(){
     hintEl.style.display = (!hasAnyPhoto && !hintDismissed && state.pupils.length > 0) ? 'flex' : 'none';
   }
 
-  // Leerlingenlijst — foto-knop direct zichtbaar naast elke naam
+  // Leerlingenlijst — klassymbool-knop direct zichtbaar naast elke naam
   const el=document.getElementById('pupil-list');
   if(!state.pupils.length){el.innerHTML='<div style="opacity:.3;text-align:center;padding:28px 0;font-size:13px">Nog geen leerlingen</div>';return;}
   let html='';
@@ -958,10 +873,10 @@ function renderPupilList(){
     const noteCls   = hasNotes ? 'has-notes' : '';
     const fullN     = esc(p.voornaam+(p.achternaam?' '+p.achternaam:''));
     const photo     = state.pupilPhotos&&state.pupilPhotos[p.id];
-    // Foto-knop: groot en duidelijk zichtbaar in de rij
+    // Klassymbool-knop: groot en duidelijk zichtbaar in de rij
     const photoCell = photo
-      ? `<button class="pupil-photo-btn has-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klik om foto te wijzigen"><img src="${photo}" class="pupil-row-photo" alt="" /></button>`
-      : `<button class="pupil-photo-btn no-photo" onclick="uploadPupilPhoto('${p.id}')" title="Foto toevoegen">📷 foto</button>`;
+      ? `<button class="pupil-photo-btn has-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klik om klassymbool te wijzigen"><img src="${photo}" class="pupil-row-photo" alt="" /></button>`
+      : `<button class="pupil-photo-btn no-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klassymbool toevoegen">🌼 klassymbool</button>`;
     html += '<div class="insert-zone" onclick="insertAfter('+(i-1)+')"></div>';
     html += '<div class="pupil-row" draggable="true"'
       +' ondragstart="onDragStart(event,'+i+')" ondragover="onDragOver(event,'+i+')"'
@@ -974,7 +889,7 @@ function renderPupilList(){
         + achHtml + extraHtml
       +'</div>'
       +'<div class="row-btns">'
-        +(photo?`<button class="row-btn del" onclick="removePupilPhoto('${p.id}')" title="Foto verwijderen" style="font-size:10px;">🗑</button>`:'')
+        +(photo?`<button class="row-btn del" onclick="removePupilPhoto('${p.id}')" title="Klassymbool verwijderen" style="font-size:10px;">🗑</button>`:'')
         +'<button class="row-btn" onclick="openPupilTasksModal(\''+p.id+'\')" title="Taken aanpassen">\uD83D\uDCCB</button>'
         +'<button class="row-btn notes-btn '+noteCls+'" onclick="openNotesModal(\''+p.id+'\')" title="Bevindingen">\uD83D\uDD12</button>'
         +'<button class="row-btn" onclick="startEdit(\''+p.id+'\')" title="Naam aanpassen">\u270E</button>'
@@ -1016,7 +931,7 @@ function renderTaskSettings(){
     tegel.appendChild(gear);wrap.appendChild(tegel);
     const r1=document.createElement('button');r1.className='taak-menu-item';r1.innerHTML='✎ &nbsp;Naam wijzigen';
     r1.onclick=function(e){e.stopPropagation();dropdown.classList.remove('open');openTaskRenameModal(t.id,t.label);};dropdown.appendChild(r1);
-    const r2=document.createElement('button');r2.className='taak-menu-item';r2.innerHTML=hasImg?'📷 &nbsp;Afbeelding wijzigen':'📷 &nbsp;Eigen afbeelding';
+    const r2=document.createElement('button');r2.className='taak-menu-item';r2.innerHTML=hasImg?'🌼 &nbsp;Afbeelding wijzigen':'🌼 &nbsp;Eigen afbeelding';
     r2.onclick=function(e){e.stopPropagation();dropdown.classList.remove('open');uploadTaskIcon(t.id);};dropdown.appendChild(r2);
     if(hasImg){const r3=document.createElement('button');r3.className='taak-menu-item';r3.innerHTML='🗑 &nbsp;Afbeelding verwijderen';r3.onclick=function(e){e.stopPropagation();dropdown.classList.remove('open');removeTaskIcon(t.id);};dropdown.appendChild(r3);}
     if(c){const sep=document.createElement('div');sep.className='taak-menu-sep';dropdown.appendChild(sep);const r4=document.createElement('button');r4.className='taak-menu-item taak-menu-danger';r4.innerHTML='🗑 &nbsp;Taak verwijderen';r4.onclick=function(e){e.stopPropagation();dropdown.classList.remove('open');removeCustomTask(t.id);};dropdown.appendChild(r4);}
@@ -1037,7 +952,7 @@ function renderPupilList(){
   const an = document.getElementById('autosave-notice');
   if(an) an.style.display = state.pupils.length > 0 ? 'flex' : 'none';
 
-  // Eerste-keer-hint foto's (punt 3) — toon als er leerlingen zijn maar nog geen foto
+  // Eerste-keer-hint klassymbolen (punt 3) — toon als er leerlingen zijn maar nog geen klassymbool
   const hasAnyPhoto = state.pupils.some(p => state.pupilPhotos[p.id]);
   const hintDismissed = localStorage.getItem('hint_photos_dismissed');
   const hintEl = document.getElementById('hint-photos');
@@ -1045,7 +960,7 @@ function renderPupilList(){
     hintEl.style.display = (!hasAnyPhoto && !hintDismissed && state.pupils.length > 0) ? 'flex' : 'none';
   }
 
-  // Leerlingenlijst — foto-knop direct zichtbaar naast elke naam
+  // Leerlingenlijst — klassymbool-knop direct zichtbaar naast elke naam
   const el=document.getElementById('pupil-list');
   if(!state.pupils.length){el.innerHTML='<div style="opacity:.3;text-align:center;padding:28px 0;font-size:13px">Nog geen leerlingen</div>';return;}
   let html='';
@@ -1057,10 +972,10 @@ function renderPupilList(){
     const noteCls   = hasNotes ? 'has-notes' : '';
     const fullN     = esc(p.voornaam+(p.achternaam?' '+p.achternaam:''));
     const photo     = state.pupilPhotos&&state.pupilPhotos[p.id];
-    // Foto-knop: groot en duidelijk zichtbaar in de rij
+    // Klassymbool-knop: groot en duidelijk zichtbaar in de rij
     const photoCell = photo
-      ? `<button class="pupil-photo-btn has-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klik om foto te wijzigen"><img src="${photo}" class="pupil-row-photo" alt="" /></button>`
-      : `<button class="pupil-photo-btn no-photo" onclick="uploadPupilPhoto('${p.id}')" title="Foto toevoegen">📷 foto</button>`;
+      ? `<button class="pupil-photo-btn has-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klik om klassymbool te wijzigen"><img src="${photo}" class="pupil-row-photo" alt="" /></button>`
+      : `<button class="pupil-photo-btn no-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klassymbool toevoegen">🌼 klassymbool</button>`;
     html += '<div class="insert-zone" onclick="insertAfter('+(i-1)+')"></div>';
     html += '<div class="pupil-row" draggable="true"'
       +' ondragstart="onDragStart(event,'+i+')" ondragover="onDragOver(event,'+i+')"'
@@ -1073,7 +988,7 @@ function renderPupilList(){
         + achHtml + extraHtml
       +'</div>'
       +'<div class="row-btns">'
-        +(photo?`<button class="row-btn del" onclick="removePupilPhoto('${p.id}')" title="Foto verwijderen" style="font-size:10px;">🗑</button>`:'')
+        +(photo?`<button class="row-btn del" onclick="removePupilPhoto('${p.id}')" title="Klassymbool verwijderen" style="font-size:10px;">🗑</button>`:'')
         +'<button class="row-btn" onclick="openPupilTasksModal(\''+p.id+'\')" title="Taken aanpassen">\uD83D\uDCCB</button>'
         +'<button class="row-btn notes-btn '+noteCls+'" onclick="openNotesModal(\''+p.id+'\')" title="Bevindingen">\uD83D\uDD12</button>'
         +'<button class="row-btn" onclick="startEdit(\''+p.id+'\')" title="Naam aanpassen">\u270E</button>'
@@ -1167,7 +1082,7 @@ function renderTaskSettings(){
 
     const uploadItem = document.createElement('button');
     uploadItem.className = 'taak-menu-item';
-    uploadItem.innerHTML = hasImg ? '📷 &nbsp;Afbeelding wijzigen' : '📷 &nbsp;Eigen afbeelding';
+    uploadItem.innerHTML = hasImg ? '🌼 &nbsp;Afbeelding wijzigen' : '🌼 &nbsp;Eigen afbeelding';
     uploadItem.onclick = function(e){ e.stopPropagation(); dropdown.classList.remove('open'); uploadTaskIcon(t.id); };
     dropdown.appendChild(uploadItem);
 
@@ -1283,8 +1198,9 @@ function removeTaskIcon(taskId){
   saveState(); renderTaskSettings(); renderBoard();
 }
 
-// Upload foto bij leerling
+// Upload klassymbool bij leerling
 function uploadPupilPhoto(pupilId){
+  if(!confirm('Heeft elk kind al een eigen klassymbool bij de naam? Gebruik dat gerust, bijvoorbeeld de eigen zebra van elk kind. Kies liefst geen foto van het kind.'))return;
   const inp = document.createElement('input');
   inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/gif,image/webp';
   inp.onchange = e => {
@@ -1298,7 +1214,7 @@ function uploadPupilPhoto(pupilId){
   inp.click();
 }
 
-// Verwijder foto bij leerling
+// Verwijder klassymbool bij leerling
 function removePupilPhoto(pupilId){
   if(state.pupilPhotos) delete state.pupilPhotos[pupilId];
   saveState(); renderPupilList(); renderBoard();
@@ -1656,16 +1572,11 @@ function initKlasbordAfterLoad(){
   setTimeout(updateScrollArrow, 2000);
 }
 
-if (window.fbOnReady) {
-  window.fbOnReady(function(){
-    loadState();
-    setTimeout(initKlasbordAfterLoad, 300);
-  });
-} else {
-  loadState();
-  setTimeout(initKlasbordAfterLoad, 300);
-}
-
+window.fbOnReady(async uid=>{
+ if(!uid)return;
+ await loadState();initKlasbordAfterLoad();
+ if(new URLSearchParams(location.search).has('samen'))openQrModal();
+ });
 // ── TIMER ────────────────────────────────────────────────────────────────────
 var timerTotalSeconds = 15 * 60;
 var timerRemaining    = 15 * 60;
