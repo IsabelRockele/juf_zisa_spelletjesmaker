@@ -203,3 +203,32 @@ body #pages .page.day-packed > h2 {margin-bottom:7px;padding-block:3px}
 .daily-duration>div>div:nth-child(3) {display:flex;gap:35px;margin-top:auto}
 .daily-duration span {display:flex;align-items:center;gap:8px}
 .daily-duration b {border:1px solid #333;display:grid;place-items:center;width:22px;height:22px;color:#087daf;line-height:1}
+
+/* De extra knop voor opdrachtzinnen deelt de zijbalk met het keuzepaneel. */
+@media screen {
+  aside:has(> :is(#getallen,#bundle,#meetPaneel,#klokPaneel,#kalPaneel,#vsPaneel,#geldPaneel,.daily-language-dialog):not([hidden])) {
+    display:flex;
+    flex-direction:column;
+    overflow:auto;
+  }
+  aside > :is(#getallen,#bundle,#meetPaneel,#klokPaneel,#kalPaneel,#vsPaneel,#geldPaneel,.daily-language-dialog):not([hidden]) {
+    flex:1 1 0;
+    min-height:0;
+    height:auto;
+    overflow:auto;
+  }
+  aside > :is(#getallen,#bundle,#meetPaneel,#klokPaneel,#kalPaneel,#vsPaneel,#geldPaneel) > iframe {
+    min-height:100px;
+  }
+}
+@media screen and (max-width:790px) {
+  body.editing aside:has(> .zo-control) {max-height:53dvh}
+}
+@media screen {
+  aside > :is(#meetPaneel,#klokPaneel,#kalPaneel,#vsPaneel,#geldPaneel,.daily-language-dialog) > button.primary {
+    position:sticky;
+    bottom:0;
+    z-index:2;
+    flex-shrink:0;
+  }
+}
