@@ -1,0 +1,123 @@
+/* Eén schermstijl voor de uitleg, onafhankelijk van de afdruk. */
+@media screen {
+  html[data-zisa-tool] body:is(.zt-editor,body) :is(#helpBtn,#infoBtn,button,summary).zu-open {
+    box-sizing:border-box!important; width:auto!important; min-width:0!important;
+    max-width:100%; height:auto!important; min-height:38px!important;
+    flex:0 0 auto!important; margin:0!important; padding:9px 14px!important;
+    border-radius:12px!important; border:1px solid #e1d4f4!important;
+    background:#f2ebfc!important; color:#5f407b!important;
+    font:800 14px/1.3 ZisaMenu,sans-serif!important;
+    letter-spacing:normal!important; text-transform:none!important;transition:none!important;
+    text-align:center!important; text-shadow:none!important;
+    box-shadow:none!important; cursor:pointer; white-space:nowrap; transform:none!important;
+  }
+  html[data-zisa-tool] body:is(.zt-editor,body) :is(#helpBtn,#infoBtn,button,summary).zu-open:hover {background:#e8dcf9!important}
+  .zu-open:focus-visible,.zu-card :focus-visible,.zu-shop :focus-visible {outline:3px solid #8261ac;outline-offset:2px}
+  html body details.zu-inline {border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important;width:fit-content!important;flex:none;order:8}
+  .zu-inline > summary.zu-open {list-style:none}
+  .zu-inline > summary.zu-open::-webkit-details-marker {display:none}
+  .zu-inline > summary.zu-open::after,.zu-inline > summary.zu-open::before {display:none!important}
+  html body .zu-layer:not(dialog) {
+    position:fixed!important; inset:0!important; z-index:20000!important;
+    width:auto!important; height:auto!important; padding:16px!important; box-sizing:border-box!important;
+    background:rgba(34,40,63,.38)!important; overflow:auto!important;
+    align-items:center!important; justify-content:center!important
+  }
+  dialog.zu-layer::backdrop,dialog.zu-shop::backdrop {background:rgba(34,40,63,.38)}
+  html body .zu-card,html body dialog.zu-shop {
+    box-sizing:border-box!important; width:min(690px,calc(100vw - 32px))!important;
+    min-width:0!important; max-width:100%!important; min-height:0!important;
+    max-height:min(86dvh,900px)!important; height:auto!important;
+    margin:auto!important; padding:0!important; border:1px solid #e9e1eb!important;
+    border-radius:20px!important; background:white!important; color:#30485b!important;
+    box-shadow:0 16px 60px #29314c29!important; text-align:left!important;
+    font:600 16px/1.6 ZisaMenu,sans-serif!important
+  }
+  html body dialog.zu-card[open],html body dialog.zu-shop[open] {height:fit-content!important}
+  html[data-zisa-tool="coderen"] .zt-editor .zt-head .brand {min-width:0;flex:0 1 auto}
+  @media(max-width:1450px){
+    html[data-zisa-tool="coderen"] .zt-editor .zt-head .brand span {display:none!important}
+  }
+  html[data-zisa-tool="rekenbundel"] body #tab-vraagstukken .zu-open {padding:6px 9px!important;min-height:31px!important;font-size:13px!important}
+  html[data-zisa-tool="rekenbundel"] body #tab-vraagstukken > div:has(.zu-open),html[data-zisa-tool="rekenbundel"] body #tab-vraagstukken > div > div:has(.zu-open) {flex-wrap:wrap;gap:6px}
+  html body .zu-card:not(dialog),html body dialog.zu-card[open] {
+    display:flex!important; flex-direction:column!important; gap:0!important; overflow:hidden!important
+  }
+  html body .zu-card > .zu-head,html body .zu-shop h2 {
+    position:relative!important; inset:auto!important; display:flex!important;
+    align-items:center!important; justify-content:space-between!important;
+    gap:16px!important; padding:18px 24px!important; margin:0!important;
+    flex:none!important; height:auto!important; min-height:0!important; width:100%!important;
+    box-sizing:border-box!important; border-radius:0!important;
+    background:#f5effc!important; border:0!important; border-bottom:1px solid #e6daef!important;
+    color:#3e355c!important; box-shadow:none!important
+  }
+  html body .zu-card > .zu-head > :not(button),html body .zu-shop h2 {
+    font:700 clamp(17px,2vw,21px)/1.4 ZisaRond,sans-serif!important; text-align:left!important;
+    letter-spacing:normal!important; text-transform:none!important; color:#3e355c!important;
+    text-shadow:none!important; margin:0!important; background-image:none!important
+  }
+  html body .zu-card > .zu-head > :not(button) {padding:0!important;border:none!important}
+  html body .zu-card .zu-head button.zu-close,html body dialog.zu-shop > button.close {
+    display:grid!important;place-items:center!important; flex:none!important;
+    position:static!important; width:38px!important; min-width:38px!important;
+    height:38px!important; min-height:38px!important; box-sizing:border-box!important;
+    padding:0!important;margin:0 0 0 auto!important;transform:none!important;
+    border:1px solid #e0d4ef!important;border-radius:12px!important;background:white!important;
+    box-shadow:none!important;color:#5f407b!important;font:700 25px/1 ZisaMenu,sans-serif!important;cursor:pointer
+  }
+  html body .zu-card .zu-head button.zu-close:hover {background:#ede2fb!important}
+  html body .zu-card .zu-text {
+    min-height:0; flex:1 1 auto; overflow:auto; overscroll-behavior:contain;
+    scrollbar-width:thin; scrollbar-color:#cebadc #f8f6fa; padding:22px 26px 26px;
+    box-sizing:border-box; width:100%; color:#30485b; font:600 16px/1.6 ZisaMenu,sans-serif
+  }
+  html body .zu-card .zu-text > :is(.modal-body,.help-content,.help-modal-body,.uitleg-inhoud),
+  html body #uitleg-modal.zu-card .zu-text > div {
+    padding:0!important; margin:0!important; max-height:none!important;
+    overflow:visible!important; border:0!important; box-shadow:none!important
+  }
+  html body .zu-card .zu-text :is(p,li,ol,ul,td,th,.help-rij,.uitleg-tekst,.help-choice span),
+  html body dialog.zu-shop :is(p,li) {
+    font:600 16px/1.6 ZisaMenu,sans-serif!important; color:#30485b!important; text-align:left!important
+  }
+  .zu-text :is(p,ol,ul) {margin:0 0 14px}
+  .zu-text :is(ol,ul) {padding-inline-start:24px}
+  .zu-text li+li,.zu-shop li+li {margin-top:7px}
+  .zu-text :is(b,strong) {font-weight:850}
+  html body .zu-card .zu-text .zu-section {font:600 16px/1.6 ZisaMenu,sans-serif!important;color:#30485b!important}
+  .zu-card .zu-text .zu-section > :is(b,strong):first-child {font:850 17px/1.5 ZisaMenu,sans-serif;color:#274861}
+  .zu-card .zu-text div:has(> .zu-section) {gap:0!important}
+  .zu-card .zu-text ol.zu-section {list-style-position:inside}
+  .zu-card .zu-text table {width:100%!important;max-width:100%;overflow-wrap:anywhere}
+  html body .zu-card .zu-text table td {white-space:normal!important}
+  .zu-card .zu-text table td:first-child {font-weight:800!important;min-width:30%}
+  html body .zu-card .zu-text .zu-section > div > div:first-child {font:850 16px/1.5 ZisaMenu,sans-serif!important;color:#274861!important}
+  .zu-text :is(img,svg) {max-width:100%}
+  html body .zu-card .zu-text :is(h2,h3,h4,.help-sectie-titel,.help-choice strong,.help-steps strong) {
+    font:850 17px/1.4 ZisaMenu,sans-serif!important;color:#274861!important;text-align:left!important;
+    letter-spacing:normal!important;text-transform:none!important;margin:0 0 7px!important
+  }
+  html body .zu-card .zu-text :is(.zu-section,.info-section,.help-sectie,.sidebar-helper-note,.help-choice,.help-step) {
+    background:#f4f8fc!important;border:1px solid #e2eaf4!important;box-shadow:none!important;
+    border-radius:14px!important;padding:14px 16px!important;margin:0 0 14px!important
+  }
+  html body .zu-card .zu-text :is(.zu-section,.info-section,.help-sectie,.sidebar-helper-note,.help-choice,.help-step):nth-child(even){
+    background:#fff7f2!important;border-color:#f6e5d9!important
+  }
+  .zu-card .zu-text :is(.help-step,.help-choice,.info-section,.help-sectie) p:last-child {margin-bottom:0}
+  html body .zu-card .zu-text .zu-repeated,html body .zu-card .modal-footer:has(>.zu-repeated:only-child){display:none!important}
+  .zu-card .uitleg-voet {background:#fcf9fe;flex:none;border-top:1px solid #e9e1eb}
+  .zu-card .uitleg-voet button {font:800 14px ZisaMenu,sans-serif!important;border-radius:12px!important;background:#f2ebfc!important;color:#583b77!important;border:1px solid #e1d4f4!important}
+  .zu-card .uitleg-voet #uitleg-volgende {background:#e4f4ed!important;color:#17564a!important;border-color:#cce7dc!important}
+  .zu-card .uitleg-stap-teller {color:#644584;background:#f2ebfc;border-radius:10px;padding:4px 10px;width:fit-content;margin-bottom:12px}
+  html body dialog.zu-shop {padding:0 24px 22px!important;overflow:auto!important}
+  html body dialog.zu-shop h2 {margin:0 -24px 18px!important;width:calc(100% + 48px)!important;padding-right:75px!important}
+  html body dialog.zu-shop > button.close {position:absolute!important;right:16px!important;top:12px!important;z-index:2}
+  @media(max-width:600px){
+    html body .zu-card .zu-text td {padding:8px 6px!important;font-size:14px!important}
+    html body .zu-card .zu-head {padding:12px 14px!important}
+    html body .zu-card .zu-text {padding:16px}
+    html[data-zisa-tool] body:is(.zt-editor,body) :is(#helpBtn,#infoBtn,button,summary).zu-open {font-size:13px!important;padding:8px 10px!important}
+  }
+}
