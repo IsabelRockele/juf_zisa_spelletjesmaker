@@ -1,547 +1,79 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Privacyverklaring – Zisa Tools</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<!doctype html><html lang="nl-BE"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacyverklaring PRO · 3.0</title><style>@font-face{font-family:N;src:url(../assets/fonts/Nunito-Variable.ttf)}
+@font-face{font-family:N;font-weight:700;src:url(../assets/fonts/Nunito-Variable.ttf)}
+@font-face{font-family:C;font-weight:700;src:url(../comfortaa-bold.woff2)}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;print-color-adjust:exact}
+body{margin:0;color:#153f41;font:17px/1.45 N}
+section{width:210mm;height:296.8mm;position:relative;padding:11mm 16mm;background:#fffcf6;break-after:page}
+section:last-of-type{break-after:auto}
+header,footer,.row,.hout,.links,nav{display:flex;align-items:center;gap:14px}
+header{font:700 22px C;padding-bottom:13px;border-bottom:1px solid #dfdac9;margin-bottom:24px}
+header img{width:46px;height:46px}
+header span,small{font:700 14px N;letter-spacing:1.2px;text-transform:uppercase}
+header span,.row small{margin-left:auto}
+footer{position:absolute;bottom:10mm;left:16mm;right:16mm;border-top:1px solid #dfdac9;padding-top:12px;font:700 15px N;gap:28px}
+footer strong{margin-left:auto;padding:5px 14px;border-radius:20px;background:var(--kleur)}
+a{color:#145c58;text-decoration:none}
+.hout{background:linear-gradient(100deg,#ffffff33,#ffffff73),var(--kleur);position:relative;isolation:isolate;border-radius:18px;border:1px solid #9e6d363d;box-shadow:0 2px #e6be8f,0 4px #ab7847;justify-content:space-between;font:700 17px C;padding:15px}
+.hout:before{content:"";position:absolute;inset:3px;background:url(https://zisa-startprenten.pages.dev/eik.webp) center/100% 100%;opacity:.22;z-index:-1;border:1px solid white;border-radius:14px}
+h1,h2,h3{font:700 34px/1.27 C;margin:0 0 10px}
+h2,h3{font-size:20px;margin:0 0 5px}
+.plank,.bar{width:100%;display:block;margin:10px auto 28px}
+.lead{font-size:19px;margin:12px 0 25px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:30px}
+.grid a{font-size:16px}
+.grid b{font:700 16px N}
+.links a,nav a{flex:1;justify-content:center;text-align:center}
+.links{margin-bottom:28px}
+nav{gap:7px;margin-bottom:18px}
+nav a{background:#e8f2ed;border-radius:14px;padding:10px 0;font:700 16px N}
+nav .on,.num{background:#155955;color:white}
+h2.hout{margin:15px 0 8px;padding:9px 16px}
+.row{height:38px;border-bottom:1px solid #e8dfd3;font-weight:700}
+.row small{font-size:11px;color:#42706b}
+.row img,.row canvas{width:35px;height:35px;object-fit:contain}
+.hero{font:18px/1.4 N;min-height:174px;padding:18px 24px;margin-bottom:28px}
+.hero h1{font-size:31px;margin:7px 0}
+.hero img,.hero canvas{width:140px;height:140px;object-fit:contain;flex:none}
+article{display:flex;gap:17px;margin:19px 0}
+.num{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:13px;box-shadow:0 3px #98bdb5;font:700 20px C}
+.box,.tip{padding:16px 21px;margin-top:18px;border-radius:18px;border:1px solid #7d613633;background:linear-gradient(#fff8,#fff8),var(--kleur)}
+.tip{background:white;border-left:7px solid var(--kleur)}
+.tight article{margin:13px 0}
+.tight .tip,.tight .box{padding:12px 18px;margin-top:13px}
+.tight .hero{margin-bottom:22px}
+.tight{font-size:16px}
+.tighter article{margin:10px 0}
+.tighter{font-size:15.5px;line-height:1.4}
+#lijst1 .row{height:36px}
+header img{border-radius:50%}.hero img{border-radius:22px}.plank{border-radius:22px;box-shadow:0 4px #b17a49}
 
-    body {
-      font-family: 'Comic Sans MS', cursive, sans-serif;
-      background: #e8e0d0;
-      min-height: 100vh;
-      color: #2a2a2a;
-    }
+header{gap:8px;margin-bottom:18px;padding-bottom:9px}
+header .zebra{width:63px;height:60px;object-fit:contain;border-radius:0}
+.woord{display:flex;gap:2px;align-items:center;width:180px;height:26px}
+.woord img{width:auto;height:100%;min-width:0;border-radius:0}
+.woord img:nth-child(odd){transform:rotate(-4deg)}
+.woord img:nth-child(even){transform:rotate(3deg)}
+.woord img:nth-child(5){margin-left:7px}
 
-    /* ── Header ── */
-    .pv-header {
-      background: #2a2a2a;
-      padding: 24px 32px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
+section.tight{font-size:16px;line-height:1.36}.tight .hero h1{font-size:27px}.tight .hero img{width:120px;height:120px}.tight .hero{min-height:145px;padding:13px 20px}.tight .hero small{font-size:13px}@media screen{section{height:auto;min-height:296.8mm}footer{position:static;margin-top:25px}}@media screen and (max-width:810px){section.tight{min-height:0}}@media screen and (max-width:520px){.tight .hero img{width:56px;height:56px}.tight .hero h1{font-size:22px}}#p1 .plank{max-height:200px;object-fit:contain;box-shadow:none}body{background:#e8efeb}section{margin:18px auto;box-shadow:0 6px 24px #223a3620;border-radius:12px}
+article a,.tip a,.box a{text-decoration:underline;text-underline-offset:3px}
+button{color:#145c58;cursor:pointer;background:none;border:none;font:inherit;padding:0}
+@media print{section{margin:0;box-shadow:none;border-radius:0}button{display:none}}
+@media screen and (max-width:810px){section{width:100%;height:auto;padding:20px;margin:0 auto 15px}footer{position:static;margin-top:24px;gap:14px}.hero h1,h1{font-size:26px}.hero{padding:16px}.hero img{width:90px;height:90px}header span{font-size:11px;text-align:right}.woord{width:130px;height:19px}header .zebra{width:42px;height:42px}.grid{grid-template-columns:1fr}article{gap:12px}a{overflow-wrap:anywhere}}
+@media screen and (max-width:520px){.hero img{width:60px;height:60px;float:right}.hero{display:block}.hero h1{font-size:22px}.grid{gap:12px}.num{width:30px;height:30px;font-size:16px}footer{font-size:14px}h3{font-size:18px}article{font-size:16px}}
 
-    .pv-header img {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: #ffcf56;
-      padding: 4px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-
-    .pv-header-tekst { flex: 1; }
-
-    .pv-header-sub {
-      font-size: 0.72rem;
-      color: #ffcf56;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      font-weight: bold;
-    }
-
-    .pv-header-titel {
-      font-size: 1.3rem;
-      color: #ffffff;
-      font-weight: bold;
-      line-height: 1.2;
-    }
-
-    .pv-badge {
-      background: #ffcf56;
-      color: #7a4500;
-      font-size: 0.72rem;
-      font-weight: bold;
-      padding: 4px 12px;
-      border-radius: 20px;
-      white-space: nowrap;
-    }
-
-    /* ── Navigatieknop terug ── */
-    .pv-terug {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #2a2a2a;
-      color: #ffcf56;
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: bold;
-      padding: 8px 16px;
-      border-radius: 0 0 10px 0;
-      transition: background 0.2s;
-    }
-    .pv-terug:hover { background: #383838; }
-
-    /* ── Inhoud ── */
-    .pv-content {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 32px 24px 60px;
-    }
-
-    /* Versie-badge */
-    .pv-versie-balk {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #fff9ec;
-      border: 2px solid #ffcf56;
-      border-radius: 12px;
-      padding: 12px 18px;
-      margin-bottom: 28px;
-      font-size: 0.82rem;
-      color: #7a4500;
-    }
-    .pv-versie-balk strong { font-size: 0.88rem; }
-
-    /* Sectie-titels */
-    .pv-sectie-titel {
-      background: #2a2a2a;
-      color: #ffcf56;
-      font-size: 1rem;
-      font-weight: bold;
-      padding: 10px 18px;
-      border-radius: 10px;
-      margin: 28px 0 12px;
-    }
-
-    .pv-sub-titel {
-      background: #5b7cfa;
-      color: #ffffff;
-      font-size: 0.88rem;
-      font-weight: bold;
-      padding: 8px 16px;
-      border-radius: 8px;
-      margin: 18px 0 10px;
-    }
-
-    /* Paragrafen */
-    .pv-content p {
-      font-size: 0.88rem;
-      line-height: 1.7;
-      color: #333333;
-      margin-bottom: 10px;
-    }
-
-    /* Lijsten */
-    .pv-content ul {
-      margin: 8px 0 12px 20px;
-    }
-    .pv-content ul li {
-      font-size: 0.86rem;
-      line-height: 1.6;
-      color: #333333;
-      margin-bottom: 4px;
-    }
-
-    /* Info-tabel */
-    .pv-tabel {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 14px;
-      font-size: 0.84rem;
-    }
-    .pv-tabel th {
-      background: #5b7cfa;
-      color: #ffffff;
-      padding: 9px 14px;
-      text-align: left;
-      font-weight: bold;
-    }
-    .pv-tabel td {
-      padding: 8px 14px;
-      border-bottom: 1px solid #e8e0d0;
-      vertical-align: top;
-      color: #333333;
-    }
-    .pv-tabel tr:nth-child(even) td { background: #f5f0e8; }
-    .pv-tabel tr:nth-child(odd) td  { background: #ffffff; }
-    .pv-tabel td:first-child { font-weight: bold; color: #555555; width: 32%; }
-
-    /* Rol-tabel (3 kolommen) */
-    .pv-rol-tabel th:nth-child(2) { width: 22%; }
-
-    .pv-rol-badge-verwerker {
-      background: #e8f0ff;
-      color: #2851a3;
-      font-weight: bold;
-      font-size: 0.78rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-    .pv-rol-badge-vv {
-      background: #e8f7ee;
-      color: #1a6b3c;
-      font-weight: bold;
-      font-size: 0.78rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    /* Notitieboxen */
-    .pv-nota {
-      border-left: 4px solid #ffcf56;
-      background: #fff9ec;
-      padding: 12px 16px;
-      border-radius: 0 8px 8px 0;
-      margin: 12px 0;
-      font-size: 0.83rem;
-      line-height: 1.6;
-      color: #5a3a00;
-    }
-    .pv-nota.blauw {
-      border-left-color: #5b7cfa;
-      background: #eff4fb;
-      color: #1e3a7a;
-    }
-    .pv-nota.rood {
-      border-left-color: #c0392b;
-      background: #fff0f0;
-      color: #7a1a1a;
-    }
-    .pv-nota.oranje {
-      border-left-color: #e8852a;
-      background: #fff7f0;
-      color: #7a3a00;
-    }
-
-    /* DPA artikelen */
-    .pv-dpa-item {
-      display: flex;
-      gap: 14px;
-      margin-bottom: 12px;
-      align-items: flex-start;
-    }
-    .pv-dpa-nr {
-      background: #ffcf56;
-      color: #7a4500;
-      font-weight: bold;
-      font-size: 0.88rem;
-      padding: 6px 12px;
-      border-radius: 8px;
-      flex-shrink: 0;
-      min-width: 32px;
-      text-align: center;
-    }
-    .pv-dpa-tekst {
-      background: #fff9ec;
-      border: 1px solid #ffe082;
-      border-radius: 8px;
-      padding: 10px 14px;
-      flex: 1;
-      font-size: 0.84rem;
-      line-height: 1.6;
-      color: #333333;
-    }
-    .pv-dpa-tekst strong {
-      display: block;
-      color: #2a2a2a;
-      margin-bottom: 4px;
-      font-size: 0.86rem;
-    }
-
-    /* Footer */
-    .pv-footer {
-      background: #2a2a2a;
-      color: #888888;
-      text-align: center;
-      padding: 20px 24px;
-      font-size: 0.76rem;
-      line-height: 1.8;
-    }
-    .pv-footer a { color: #ffcf56; text-decoration: none; }
-    .pv-footer a:hover { text-decoration: underline; }
-
-    /* App-footer balk */
-    .pv-app-footer-balk {
-      background: #2a2a2a;
-      color: #ffffff;
-      font-size: 0.82rem;
-      font-weight: bold;
-      text-align: center;
-      padding: 14px 24px;
-      border-radius: 12px;
-      margin-top: 32px;
-    }
-
-    @media (max-width: 600px) {
-      .pv-header { padding: 16px; gap: 10px; }
-      .pv-header img { width: 44px; height: 44px; }
-      .pv-content { padding: 20px 14px 40px; }
-      .pv-tabel td:first-child { width: 38%; }
-    }
-  </style>
-<link rel="stylesheet" href="../startstijl.css?v=pennen1">
-  <script defer src="../startmenu.js?v=weergave1"></script>
-  <link rel="stylesheet" href="../startinfo.css?v=1">
-</head>
-<body class="privacyblad">
-
-<!-- ── Header ── -->
-<header class="pv-header logo-wrap">
-  <img src="../start_afbeeldingen/zisa.png" alt="Zisa logo"/>
-  <div class="pv-header-tekst">
-    <div class="pv-header-sub">Juf Zisa</div>
-    <div class="pv-header-titel brand-main">Zisa Tools</div><span class="pro-badge">PRO</span>
-  </div>
-  <span class="pv-badge">🔒 Privacyverklaring</span>
-</header>
-
-<button onclick="window.close()" class="pv-terug" style="cursor:pointer;border:none;">
-  ← Terug naar de app
-</button>
-<style>
-  /* Verberg de terugknop als de pagina niet als popup geopend is
-     (bv. als iemand de URL rechtstreeks bezoekt via de sidebar-knop) */
-  .pv-terug-wrapper { display: flex; align-items: center; }
-</style>
-<script>
-  // Als de pagina niet als popup geopend is (opener = null),
-  // verander de knop naar een normale link naar app.html
-  if (!window.opener) {
-    var btn = document.querySelector('.pv-terug');
-    if (btn) {
-      btn.onclick = function() { location.href = './app.html'; };
-      btn.textContent = '← Terug naar de app';
-    }
-  }
-</script>
-
-<!-- ── Inhoud ── -->
-<div class="pv-content">
-
-  <!-- Versie-balk -->
-  <div class="pv-versie-balk">
-    <span>🔒</span>
-    <div>
-      <strong>AVG/GDPR Privacyverklaring &amp; Verwerkersovereenkomst — Versie 2.0</strong><br>
-      Van kracht bij aanvaarding van het abonnement · Zisa Tools PRO · zebrapost@jufzisa.be
-    </div>
-  </div>
-
-  <!-- 1. Inleiding -->
-  <div class="pv-sectie-titel">1. Inleiding en toepassingsgebied</div>
-  <p>Deze privacyverklaring en verwerkersovereenkomst beschrijft hoe Zisa Tools omgaat met persoonsgegevens, conform de Algemene Verordening Gegevensbescherming (AVG, Verordening (EU) 2016/679) en de Belgische uitvoeringswet van 30 juli 2018.</p>
-  <p>Zisa Tools is een webtool aangeboden via individueel abonnement aan leerkrachten, waarmee zij werkbladen en spelletjes kunnen aanmaken rond taal en rekenen, en leerlinggerelateerde gegevens kunnen bijhouden via de Klasmanagement-functionaliteiten.</p>
-  <p>Door het aangaan van een abonnement aanvaardt de leerkracht dit document integraal, inclusief de verwerkersovereenkomst opgenomen in sectie 6.</p>
-
-  <!-- 2. Identiteit -->
-  <div class="pv-sectie-titel">2. Identiteit van de aanbieder</div>
-  <table class="pv-tabel">
-    <tr><td>Naam</td><td>Isabel Rockelé, handelend onder de naam Juf Zisa</td></tr>
-    <tr><td>Website</td><td>www.jufzisa.be</td></tr>
-    <tr><td>E-mail</td><td>zebrapost@jufzisa.be</td></tr>
-    <tr><td>Rechtsvorm</td><td>Eenmanszaak / zelfstandige activiteit</td></tr>
-  </table>
-
-  <!-- 3. Rollen -->
-  <div class="pv-sectie-titel">3. Rollen per verwerkingsactiviteit (art. 4(7) en 4(8) AVG)</div>
-  <p>De AVG-rollen van Isabel Rockelé (Juf Zisa) verschillen per verwerkingsactiviteit:</p>
-  <table class="pv-tabel pv-rol-tabel">
-    <thead>
-      <tr>
-        <th>Verwerkingsactiviteit</th>
-        <th>Rol Juf Zisa</th>
-        <th>Verwerkingsverantwoordelijke</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Accountbeheer (registratie, login, abonnement)</td>
-        <td><span class="pv-rol-badge-vv">Verwerkings­verantwoordelijke</span></td>
-        <td>Isabel Rockelé (Juf Zisa) — art. 4(7) AVG</td>
-      </tr>
-      <tr>
-        <td>Technische dienstverlening Firebase (auth, opslag)</td>
-        <td><span class="pv-rol-badge-verwerker">Verwerker</span></td>
-        <td>Leerkracht is verwerkingsverantwoordelijke; Isabel Rockelé is verwerker</td>
-      </tr>
-      <tr>
-        <td>Klasbeheerdata ingevoerd door leerkracht</td>
-        <td><span class="pv-rol-badge-verwerker">Verwerker</span></td>
-        <td>Leerkracht is verwerkingsverantwoordelijke; Isabel Rockelé is verwerker</td>
-      </tr>
-      <tr>
-        <td>Leerlinggerelateerde gegevens (namen, voortgang, opmerkingen)</td>
-        <td><span class="pv-rol-badge-verwerker">Verwerker</span></td>
-        <td>Leerkracht is verwerkingsverantwoordelijke; Isabel Rockelé is verwerker</td>
-      </tr>
-      <tr>
-        <td>Technische logs (IP, tijdstempel via Firebase)</td>
-        <td><span class="pv-rol-badge-verwerker">Verwerker</span></td>
-        <td>Google LLC is subverwerker; Isabel Rockelé is verwerker; leerkracht is verwerkingsverantwoordelijke</td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="pv-nota blauw">📋 Als leerkracht ben jij verwerkingsverantwoordelijke voor alle gegevens die jij invoert. Juf Zisa levert uitsluitend de technische infrastructuur en handelt als verwerker (art. 4(8) AVG). De volledige verwerkersovereenkomst staat in sectie 6.</div>
-
-  <!-- 4. Rechtsgronden -->
-  <div class="pv-sectie-titel">4. Rechtsgronden voor de verwerking (art. 6 AVG)</div>
-  <table class="pv-tabel">
-    <tr><td>Accountgegevens (registratie)</td><td>Art. 6(1)(b) AVG — uitvoering van de abonnementsovereenkomst</td></tr>
-    <tr><td>Klasbeheer- en leerlingdata</td><td>Art. 6(1)(b) AVG — uitvoering overeenkomst (leerkracht als verwerkingsverantwoordelijke bepaalt de rechtsgrond voor zijn/haar verwerking)</td></tr>
-    <tr><td>Technische logs</td><td>Art. 6(1)(c) AVG — wettelijke verplichting (beveiligingslogging); verwerking door Google LLC conform Firebase-voorwaarden</td></tr>
-  </table>
-  <div class="pv-nota blauw">ℹ️ De rechtsgrond "gerechtvaardigd belang" (art. 6(1)(f) AVG) wordt in dit document bewust niet toegepast. Een dergelijke grondslag vereist een gedocumenteerde belangenafweging (Legitimate Interest Assessment — LIA), die in de huidige fase niet is opgesteld.</div>
-
-  <!-- 5. Technische infrastructuur -->
-  <div class="pv-sectie-titel">5. Technische infrastructuur en gegevensbeveiliging</div>
-
-  <div class="pv-sub-titel">5.1 GitHub Pages — Statische webhosting</div>
-  <table class="pv-tabel">
-    <tr><td>Platform</td><td>GitHub Pages (Microsoft/GitHub Inc.)</td></tr>
-    <tr><td>Functie</td><td>Hosting van de statische frontend (HTML, CSS, JavaScript)</td></tr>
-    <tr><td>Persoonsgegevens</td><td>Geen — uitsluitend publieke code-artefacten</td></tr>
-    <tr><td>Encryptie</td><td>HTTPS/TLS verplicht voor alle verbindingen</td></tr>
-    <tr><td>Privacy Policy</td><td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement" target="_blank">GitHub Privacy Statement</a></td></tr>
-  </table>
-
-  <div class="pv-sub-titel">5.2 Firebase (Google Cloud) — Backend en dataopslag</div>
-  <table class="pv-tabel">
-    <tr><td>Platform</td><td>Google Firebase (Google LLC, onderdeel van Alphabet Inc.)</td></tr>
-    <tr><td>Functie</td><td>Authenticatie (login), realtime dataopslag, beveiligingsregels</td></tr>
-    <tr><td>Diensten</td><td>Firebase Authentication + Cloud Firestore (NoSQL-database)</td></tr>
-    <tr><td>Datalocatie</td><td>EU-regio Belgium (europe-west1)</td></tr>
-    <tr><td>Encryptie transit</td><td>TLS 1.2/1.3 voor alle client-server communicatie</td></tr>
-    <tr><td>Encryptie opslag</td><td>AES-256 via Google Cloud encryptie-at-rest</td></tr>
-    <tr><td>Certificeringen</td><td>ISO 27001, ISO 27017, ISO 27018, SOC 1/2/3</td></tr>
-    <tr><td>Gegevensisolatie</td><td>Per gebruiker via Firebase UID en Security Rules — andere gebruikers hebben geen toegang tot jouw data</td></tr>
-    <tr><td>DPA met Google</td><td>Google Cloud Data Processing Addendum (art. 28 AVG)</td></tr>
-    <tr><td>Privacy Policy</td><td><a href="https://firebase.google.com/support/privacy" target="_blank">Firebase Privacy</a></td></tr>
-  </table>
-
-  <div class="pv-sub-titel">5.3 Internationale doorgifte (art. 44–49 AVG — Schrems II)</div>
-  <p>Google LLC is een Amerikaanse onderneming. De verwerking via Firebase kan een doorgifte naar de VS inhouden. De rechtmatigheid is gebaseerd op:</p>
-  <ul>
-    <li>Het EU-US Data Privacy Framework (DPF), vastgesteld bij Adequaatheidsbesluit van de Europese Commissie van 10 juli 2023 (C(2023) 4745). Google LLC is gecertificeerd onder het DPF.</li>
-    <li>Standard Contractual Clauses (SCC) conform Uitvoeringsbesluit (EU) 2021/914, opgenomen in het Google Cloud Data Processing Addendum.</li>
-    <li>Aanvullende technische maatregelen: encryptie-at-rest (AES-256), encryptie in transit (TLS 1.3), toegangsbeperking via IAM en Security Rules.</li>
-  </ul>
-  <div class="pv-nota oranje">⚠️ Schrems II-context: het Hof van Justitie van de EU heeft in arrest C-311/18 (16 juli 2020) het Privacy Shield ongeldig verklaard. Het huidige DPF is het opvolgingsinstrument. Isabel Rockelé monitort de ontwikkelingen en past dit document aan indien de rechtsbasis wijzigt.</div>
-
-  <div class="pv-sub-titel">5.4 Technische en organisatorische beveiligingsmaatregelen (art. 32 AVG)</div>
-  <ul>
-    <li>Alle communicatie verloopt via HTTPS met TLS 1.2 of hoger.</li>
-    <li>Opgeslagen data in Cloud Firestore is versleuteld met AES-256 (encryptie-at-rest).</li>
-    <li>Authenticatietokens worden niet opgeslagen in frontend-code.</li>
-    <li>Firebase Security Rules garanderen dat elke gebruiker uitsluitend toegang heeft tot eigen data via de unieke Firebase User ID (UID). Geen enkele andere gebruiker kan jouw data raadplegen, wijzigen of verwijderen.</li>
-    <li>Isabel Rockelé heeft geen routinematige toegang tot individuele gebruikersdata; toegang is enkel mogelijk voor technisch onderhoud.</li>
-    <li>Dataminimalisatie (art. 25 AVG): enkel functioneel noodzakelijke gegevens worden opgeslagen.</li>
-    <li><strong>Hoe vaak wordt PRO gebruikt?</strong> Ik tel per dag hoe vaak het PRO-startscherm wordt geladen en hoe vaak er op een tool wordt geklikt. Zo zie ik welke tools veel gebruikt worden. Ook als je het startscherm vernieuwt, telt dat mee.</li>
-<li>Voor deze telling gebruikt PRO geen cookies, bezoekerscodes of toestelcodes. Het telbericht bevat alleen de aanduiding PRO en wat er geteld wordt. In Google Firebase bewaart de teller dagtotalen, zonder namen, e-mailadressen, klasgegevens of een overzicht per persoon. Zoals bij andere internetverbindingen verwerkt de server bij ontvangst ook technische gegevens zoals een IP-adres.</li>
-<li><strong>Waarom gebruikt PRO toch een cookie?</strong> Om je toestel te herkennen en de toestellimiet van je abonnement te controleren. De toestelcode staat in een cookie en in de lokale opslag van je browser. Bij gebruik kan de cookie tot twee jaar worden vernieuwd. De lokale kopie heeft geen vaste einddatum. Deze code wordt niet gebruikt voor de telling.</li>
-  </ul>
-
-  <!-- 6. Verwerkersovereenkomst -->
-  <div class="pv-sectie-titel">6. Verwerkersovereenkomst (art. 28 AVG)</div>
-  <p>Deze sectie vormt de verwerkersovereenkomst (Data Processing Agreement — DPA) tussen Isabel Rockelé (hierna "Verwerker") en de abonnerende leerkracht (hierna "Verwerkingsverantwoordelijke"), aanvaard bij het aangaan van het abonnement.</p>
-
-  <div class="pv-dpa-item">
-    <span class="pv-dpa-nr">1</span>
-    <div class="pv-dpa-tekst"><strong>Onderwerp en duur</strong>De Verwerker verleent technische diensten via Zisa Tools. De overeenkomst loopt voor de duur van het abonnement en eindigt automatisch bij beëindiging ervan.</div>
-  </div>
-  <div class="pv-dpa-item">
-    <span class="pv-dpa-nr">2</span>
-    <div class="pv-dpa-tekst"><strong>Aard en doel van de verwerking</strong>De Verwerker verwerkt persoonsgegevens uitsluitend voor het verlenen van de overeengekomen diensten. Verwerking voor andere doeleinden is niet toegestaan zonder uitdrukkelijke schriftelijke toestemming van de Verwerkingsverantwoordelijke.</div>
-  </div>
-  <div class="pv-dpa-item">
-    <span class="pv-dpa-nr">3</span>
-    <div class="pv-dpa-tekst"><strong>Categorieën van betrokkenen en gegevens</strong>Betrokkenen: leerlingen van de Verwerkingsverantwoordelijke. Gegevens: door de leerkracht ingevoerde namen, klas- en taakinformatie, taakstatussen en leerkrachtopmerkingen. Uitdrukkelijk uitgesloten: bijzondere categorieën van persoonsgegevens (art. 9 AVG) zoals gezondheidsgegevens, leerproblemen of gedragsdata. De Verwerkingsverantwoordelijke garandeert geen bijzondere categorieën in te voeren en is hiervoor volledig verantwoordelijk. De Verwerkingsverantwoordelijke is tevens verantwoordelijk voor de veilige bewaring van afgedrukte documenten (bv. PDF-rapporten).</div>
-  </div>
-  <div class="pv-dpa-item">
-    <span class="pv-dpa-nr">4</span>
-    <div class="pv-dpa-tekst"><strong>Instructies van de Verwerkingsverantwoordelijke</strong>De Verwerker handelt uitsluitend op gedocumenteerde instructie van de Verwerkingsverantwoordelijke. Het gebruik van Zisa Tools-functionaliteiten geldt als instructie.</div>
-  </div>
-  <div class="pv-dpa-item">
-    <span class="pv-dpa-nr">5</span>
-    <div class="pv-dpa-tekst"><strong>Vertrouwelijkheid</strong>De Verwerker garandeert dat personen die gemachtigd zijn de persoonsgegevens te verwerken, zich ertoe verbonden hebben de vertrouwelijkheid in acht te nemen.</div>
-  </div>
-  <div class="pv-dpa-item">
-    <span class="pv-dpa-nr">6</span>
-    <div class="pv-dpa-tekst"><strong>Beveiliging (art. 32 AVG)</strong>De Verwerker treft passende technische en organisatorische maatregelen zoals beschreven in sectie 5.4 van dit document.</div>
-  </div>
-  <div class="pv-dpa-item">
-    <span class="pv-dpa-nr">7</span>
-    <div class="pv-dpa-tekst"><strong>Subverwerkers</strong>Algemene schriftelijke toestemming voor de volgende subverwerkers: (1) Google LLC / Firebase — authenticatie en dataopslag, conform Google Cloud DPA; (2) GitHub Inc. — statische hosting zonder persoonsgegevens. De Verwerker stelt de Verwerkingsverantwoordelijke in kennis van wijzigingen betreffende subverwerkers via zebrapost@jufzisa.be, met een kennisgevingstermijn van 30 dagen.</div>
-  </div>
-  <div class="pv-dpa-item">
-    <span class="pv-dpa-nr">8</span>
-    <div class="pv-dpa-tekst"><strong>Bijstand aan de Verwerkingsverantwoordelijke</strong>De Verwerker biedt bijstand bij het nakomen van verplichtingen inzake rechten van betrokkenen (art. 15–22 AVG), beveiliging (art. 32), datalekken (art. 33–34) en DPIA's (art. 35–36). Verzoeken worden behandeld binnen 30 dagen via zebrapost@jufzisa.be.</div>
-  </div>
-  <div class="pv-dpa-item">
-    <span class="pv-dpa-nr">9</span>
-    <div class="pv-dpa-tekst"><strong>Verwijdering of teruggave bij beëindiging</strong>Na beëindiging van het abonnement worden persoonsgegevens verwijderd uit Firestore, tenzij de Verwerkingsverantwoordelijke uitdrukkelijk om teruggave verzoekt (binnen 30 dagen na beëindiging). Gegevens van inactieve accounts (geen login gedurende 24 maanden) worden verwijderd na voorafgaande kennisgeving per e-mail met een termijn van 60 dagen.</div>
-  </div>
-  <div class="pv-dpa-item">
-    <span class="pv-dpa-nr">10</span>
-    <div class="pv-dpa-tekst"><strong>Audit en aantoonbaarheid</strong>De Verwerker stelt alle informatie ter beschikking die nodig is om de naleving van art. 28 AVG aan te tonen. Auditopdrachten worden minimaal 30 dagen op voorhand schriftelijk aangekondigd.</div>
-  </div>
-
-  <!-- 7. Categorieën en bewaartermijnen -->
-  <div class="pv-sectie-titel">7. Categorieën van gegevens en bewaartermijnen</div>
-  <table class="pv-tabel">
-    <thead><tr><th>Categorie</th><th>Inhoud &amp; bewaartermijn</th></tr></thead>
-    <tbody>
-      <tr><td>Accountgegevens</td><td>E-mailadres, versleuteld wachtwoord (Firebase Auth) — bewaring: zolang account actief; bij opzegging onmiddellijk</td></tr>
-      <tr><td>Klasbeheerdata</td><td>Klas- en taakinformatie ingevoerd door leerkracht — bewaring: tot verwijdering door gebruiker; max. 24 maanden inactiviteit</td></tr>
-      <tr><td>Leerlinggerelateerde gegevens</td><td>Namen, taakstatussen, leerkrachtopmerkingen (enkel gewone persoonsgegevens) — leerkracht is verwerkingsverantwoordelijke</td></tr>
-      <tr><td>Technische logs</td><td>IP-adres, tijdstempel (Firebase/Google) — bewaring: max. 90 dagen (Google-beleid)</td></tr>
-      <tr><td>Consent-registratie</td><td>UID, e-mail, tijdstempel akkoord, versienummer — bewaring: zolang account actief (AVG-bewijs art. 7)</td></tr>
-    </tbody>
-  </table>
-  <div class="pv-nota rood">🚫 Bijzondere categorieën (art. 9 AVG): Zisa Tools is niet ontworpen voor de verwerking van gezondheidsgegevens, gegevens over leerproblemen, gedragsdata of andere bijzondere categorieën. De leerkracht als verwerkingsverantwoordelijke is verantwoordelijk voor het niet invoeren van dergelijke gegevens.</div>
-
-  <!-- 8. Rechten van betrokkenen -->
-  <div class="pv-sectie-titel">8. Rechten van betrokkenen (art. 15–22 AVG)</div>
-  <p>Leerkrachten kunnen de volgende rechten uitoefenen via <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a>. Verzoeken worden behandeld binnen 30 dagen (art. 12(3) AVG).</p>
-  <ul>
-    <li><strong>Recht op inzage (art. 15):</strong> opvragen welke gegevens worden verwerkt.</li>
-    <li><strong>Recht op rectificatie (art. 16):</strong> onjuiste gegevens laten corrigeren.</li>
-    <li><strong>Recht op vergetelheid (art. 17):</strong> verwijdering van persoonsgegevens.</li>
-    <li><strong>Recht op beperking van de verwerking (art. 18).</strong></li>
-    <li><strong>Recht op gegevensoverdraagbaarheid (art. 20):</strong> export van ingevoerde data in machineleesbaar formaat.</li>
-    <li><strong>Recht van bezwaar (art. 21).</strong></li>
-  </ul>
-  <p>Klachten kunnen worden ingediend bij de <strong>Gegevensbeschermingsautoriteit (GBA)</strong>, Drukpersstraat 35, 1000 Brussel — <a href="https://www.gegevensbeschermingsautoriteit.be" target="_blank">www.gegevensbeschermingsautoriteit.be</a> — contact@apd-gba.be.</p>
-
-  <!-- 9. Datalekprocedure -->
-  <div class="pv-sectie-titel">9. Procedure bij datalekken (art. 33–34 AVG)</div>
-  <ul>
-    <li><strong>Als Verwerker:</strong> de abonnerende leerkracht wordt zonder onredelijke vertraging en uiterlijk binnen 48 uur na kennisneming geïnformeerd, zodat de leerkracht de wettelijke meldtermijn van 72 uur aan de GBA kan naleven.</li>
-    <li><strong>Als Verwerkingsverantwoordelijke (accountgegevens):</strong> de GBA wordt binnen 72 uur ingelicht conform art. 33 AVG.</li>
-    <li>Alle datalekken worden intern geregistreerd conform art. 33(5) AVG.</li>
-  </ul>
-
-  <!-- 10. Wijzigingen -->
-  <div class="pv-sectie-titel">10. Wijzigingen aan dit document</div>
-  <p>Dit document kan worden aangepast in functie van wettelijke vereisten of technische wijzigingen. Bij versiewijziging ontvangen alle abonnees een kennisgeving per e-mail en dienen zij het nieuwe document te aanvaarden via de pop-up in de applicatie.</p>
-  <table class="pv-tabel">
-    <thead><tr><th>Versie</th><th>Wijzigingen</th></tr></thead>
-    <tbody>
-      <tr><td>v1.0</td><td>Eerste versie — basisverklaring</td></tr>
-      <tr><td>v2.0</td><td>Verwerkersovereenkomst toegevoegd (art. 28); roltabel per verwerking; Schrems II-paragraaf; bewaartermijnen geconcretiseerd; rechtsgrond 6(1)(f) geschrapt; bijzondere categorieën-disclaimer toegevoegd; PDF-export en leerkrachtopmerkingen opgenomen</td></tr>
-    </tbody>
-  </table>
-
-  <!-- App-footer balk -->
-  <div class="pv-app-footer-balk">
-    🔒 Jouw gegevens worden veilig en privé opgeslagen via Firebase. Enkel jij hebt toegang tot jouw klasdata. Juf Zisa handelt als verwerker conform de AVG (v2.0) — zebrapost@jufzisa.be
-  </div>
-
-</div>
-
-<!-- ── Footer ── -->
-<footer class="pv-footer">
-  <strong style="color:#ffcf56;">Zisa Tools PRO</strong><br>
-  jufzisa.be · <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a><br>
-  Privacyverklaring v2.0 · AVG/GDPR conform
-</footer>
-
-</body>
-</html>
+ .terug{position:sticky;top:0;z-index:5;max-width:210mm;margin:auto;padding:9px 12px;background:#e8efeb;font:700 16px N}
+ .terug button{background:#155955;color:white;border-radius:22px;padding:10px 20px;min-height:44px}
+ .terug button:hover{background:#103f40}
+ .terug button:focus-visible{outline:3px solid #155955;outline-offset:3px}
+ section{scroll-margin-top:70px}
+ @media print{.terug{display:none}}
+ @media screen and (min-width:811px){section{height:auto;min-height:296.8mm;padding-bottom:33mm}} @media print{section#p7,section#p10,section#p2,section#p8,section#p9{font-size:14.5px;line-height:1.32}} </style><body><div class="terug"><button type="button" id="naar-pro">← Terug naar PRO</button>
+ <div role="status"></div></div>
+ <script>
+ document.getElementById('naar-pro').onclick=function(){
+   window.close();
+   setTimeout(()=>{this.nextElementSibling.textContent='Sluit dit tabblad om terug te gaan naar PRO.'},350);
+ };
+ </script><section class="tight" id="p1" style="--kleur:#bfe4d6"><header><img class="zebra" src="../start_afbeeldingen/zisa.png" alt=""><div class="woord" aria-label="Zisa Tools"><img src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/2-i-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/3-s-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/4-a-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/5-T-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/6-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/7-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/8-l-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/9-s-voor.webp" alt=""></div><span style="text-align:right">PRO · Privacy 3.0<br><time datetime="2026-12-28" style="text-transform:none;letter-spacing:normal">Bijgewerkt op 28 december 2026</time></span></header><h1>Privacyverklaring van PRO</h1><p class="lead">Kies een onderwerp om te lezen wat er met je gegevens gebeurt.</p><div class="grid"><a class="hout" style="--kleur:#ffe39c" href="#p2">Mijn abonnement<b>02</b></a><a class="hout" style="--kleur:#bfe4d6" href="#p3">Huistaken en klas<b>03</b></a><a class="hout" style="--kleur:#ffd3bf" href="#p4">Takenbord en QR<b>04</b></a><a class="hout" style="--kleur:#d6e7c2" href="#p5">Spellen en klaslinks<b>05</b></a><a class="hout" style="--kleur:#c6dfef" href="#p6">Website en AI<b>06</b></a><a class="hout" style="--kleur:#f9deac" href="#p7">Toestellen en veiligheid<b>07</b></a><a class="hout" style="--kleur:#e0d4ef" href="#p8">Bezoek en contact<b>08</b></a><a class="hout" style="--kleur:#bfe4d6" href="#p9">Waarom en hoe?<b>09</b></a><a href="#p10" class="hout" style="grid-column:1/-1;--kleur:#d6e7c2">Afspraken over leerlinggegevens<b>10</b></a></div><div class="box"><h2>Wie beheert PRO?</h2>Ik ben Isabel Rockelé van Juf Zisa, verantwoordelijk voor je account, bestelling, hulp en beveiliging. In het kopersbeheer zie ik je naam, e-mailadres, aankopen en facturen.<br>Maasfortbaan 108, 2500 Lier, België · KBO 1026.769.348<br><a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a></div><div class="tip"><h3>Voor je begint</h3>Je kunt PRO gebruiken zonder klaslijst. Werk je met leerlinggegevens? Volg de afspraken van je school, ook als je zelf betaalt.</div><footer><a href="#contact">Je rechten</a><a href="#p2">Verder ›</a><button onclick="print()">Afdrukken</button><strong>01</strong></footer></section><section class="tight" id="p2" style="--kleur:#ffe39c"><header><img class="zebra" src="../start_afbeeldingen/zisa.png" alt=""><div class="woord" aria-label="Zisa Tools"><img src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/2-i-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/3-s-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/4-a-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/5-T-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/6-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/7-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/8-l-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/9-s-voor.webp" alt=""></div><span>PRO · Privacy 3.0</span></header><div class="hero hout"><div><small>Privacy · PRO</small><h1>Je abonnement en toestel</h1>Wat gebeurt er met je account en je factuur als je abonnement afloopt?</div><img src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/05-Geld-oefenen.webp" alt=""></div><article><span class="num">1</span><div><h3>Wat heb ik nodig voor je aankoop?</h3>Ik gebruik je e-mailadres, accountcode, bestelling, betaalstatus en abonnementsdatums om je aankoop en toegang te regelen. Zonder e-mailadres kun je niet bestellen. <a href="https://www.mollie.com/be/legal/privacy">Mollie</a> verwerkt je betaalgegevens onder eigen verantwoordelijkheid.</div></article><article><span class="num">2</span><div><h3>Als je school betaalt</h3>Je school geeft je e-mailadres door. De schoolbeheerder ziet je e-mailadres en einddatum. De herinnering gaat naar de contactpersoon van de school.</div></article><article><span class="num">3</span><div><h3>Aanmelden en favorieten</h3>Je meldt je aan via Google Firebase. PRO gebruikt cookies en opslag in je browser om je aangemeld te houden en je toestel te herkennen. Je favoriete tools staan in je browser en bij je account.</div></article><article><span class="num">4</span><div><h3>Wanneer stopt je toegang?</h3>Je toegang stopt op de einddatum. Je verlengt zelf via hetzelfde account. Je klasgegevens blijven staan. De controle rekent met 60 dagen voor verlenging en de 30 dagen daarna. De controle wist niets. Wil je gegevens terug of laten wissen? Mail me.</div></article><div class="box"><h3>Hoelang blijft je factuur bewaard?</h3>Bij verwijdering van je PRO-account blijven je bestelling en factuur in Firebase bewaard. Ik bewaar ook een factuurkopie in OneDrive. Ik bewaar ze minstens 7 jaar vanaf 1 januari na het factuurjaar en langer als de wet dat vereist, ook na afloop van je abonnement. Er is geen automatische verwijdering.</div><div class="tip"><h3>Wie verstuurt je bestelbevestiging?</h3>Brevo verwerkt je adres en de mailinhoud. Ik kan de aflevering nakijken. Brevo kan voor mailstatistieken ook openen en klikken aan je adres koppelen. Voor verzendgegevens en nieuwe mailvoorbeelden is één maand ingesteld. PRO controleert verzendkopieën in Firebase na 30 dagen en wist ze niet automatisch.</div><footer><a href="#p1">‹ Inhoud</a><a href="#p3">Verder ›</a><button onclick="print()">Afdrukken</button><strong>02</strong></footer></section><section class="tight" id="p3" style="--kleur:#bfe4d6"><header><img class="zebra" src="../start_afbeeldingen/zisa.png" alt=""><div class="woord" aria-label="Zisa Tools"><img src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/2-i-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/3-s-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/4-a-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/5-T-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/6-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/7-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/8-l-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/9-s-voor.webp" alt=""></div><span>PRO · Privacy 3.0</span></header><div class="hero hout"><div><small>Privacy · PRO</small><h1>Huistaken en je klas</h1>Wat blijft bewaard als een leerling vertrekt of als een nieuw schooljaar begint?</div><img src="https://zisa-startprenten.pages.dev/tools/8-Klasmanagement/04-Opvolging-huistaken.webp" alt=""></div><article><span class="num">1</span><div><h3>Je eigen klaslijst</h3>Bij Huistaken bewaart PRO de school, de klas, het schooljaar, de namen en de start- en einddatums van leerlingen. De gegevens staan online bij je PRO-account. Een andere leerkracht krijgt er via haar eigen account geen toegang toe.</div></article><article><span class="num">2</span><div><h3>Wat je per dag noteert</h3>PRO bewaart de taken, wie wat heeft afgegeven, je opmerkingen en je rapportinstellingen. Zo kun je later terugvinden wie maandag de huistaak nog moest afgeven.</div></article><article><span class="num">3</span><div><h3>Een kind verlaat de klas</h3>Met <b>Uitschrijven</b> geef je een einddatum. De naam en de vroegere registraties blijven staan. Met <b>Wissen</b> verwijder je de leerling en de bijbehorende registraties en opmerkingen uit het gekozen schooljaar. Controleer ook vermeldingen bij andere kinderen.</div></article><article><span class="num">4</span><div><h3>Een nieuw schooljaar</h3>Je kunt <b>twee schooljaren</b> naast elkaar bewaren. Op 1 september verdwijnt er niets vanzelf. Voor een derde jaar moet je eerst plaats maken. Kijk per schooljaar na wat je nog nodig hebt. Je kunt één klas per schooljaar wissen.</div></article><div class="box"><h3>Wat laat je beter weg?</h3>Gebruik bij dezelfde voornaam bijvoorbeeld Noor B. en Noor S. Ook zo blijven kinderen herkenbaar. Noteer bij huistaken en op takenborden geen medische gegevens, leerproblemen, gedragsproblemen of details over thuis.</div><div class="tip"><h3>Je eigen bestanden</h3>Ook als je iets wist in PRO, blijven gedownloade pdf’s en reservekopieën op je toestel. Bewaar en verwijder ze volgens de afspraken van je school, ook als je zelf betaalt.</div><footer><a href="#p1">‹ Inhoud</a><a href="#p4">Verder ›</a><button onclick="print()">Afdrukken</button><strong>03</strong></footer></section><section class="tight" id="p4" style="--kleur:#ffd3bf"><header><img class="zebra" src="../start_afbeeldingen/zisa.png" alt=""><div class="woord" aria-label="Zisa Tools"><img src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/2-i-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/3-s-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/4-a-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/5-T-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/6-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/7-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/8-l-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/9-s-voor.webp" alt=""></div><span>PRO · Privacy 3.0</span></header><div class="hero hout"><div><small>Privacy · PRO</small><h1>Takenbord en QR-code</h1>Op het smartboard en op de iPad kunnen kinderen zelf aanduiden hoe ver ze zijn.</div><img src="https://zisa-startprenten.pages.dev/tools/8-Klasmanagement/03-Takenbord.webp" alt=""></div><article><span class="num">1</span><div><h3>Wat staat er op je eigen bord?</h3>Het klasbord en het kindbord bewaren online de ingevulde namen, eventuele afbeeldingen, taken en hoeken, voortgang, smileys en je bevindingen. Die bevindingen kunnen ook in je pdf staan. Kies liever een vertrouwd klasicoontje dan een foto.</div></article><article><span class="num">2</span><div><h3>Wat ziet de klas?</h3>Iedereen met de link kan het tijdelijke scherm achter de QR-code openen. Daar staan voornamen, groepen, taken, prenten, voortgang en smileys. Een afbeelding bij een kind gaat alleen mee na je bevestiging. Het aparte vak voor de achternaam en je bevindingen gaan niet mee.</div></article><article><span class="num">3</span><div><h3>Wat kan een kind veranderen?</h3>Een kind kiest zelf zijn naam. Het kan dus ook bij een ander kind iets aanduiden. Alles wat je in het vak voor de voornaam typt, is zichtbaar. Deel de link alleen in de klas.</div></article><article><span class="num">4</span><div><h3>Hoelang werkt de QR-code?</h3>Tot <b>zeven uur</b> na het aanmaken, ook als je het tabblad sluit. Daarna werkt de link niet meer. De controle telt schermen die 24 uur later nog bestaan. Ze worden daardoor niet gewist. Stop je zelf het delen, dan wist PRO die kopie zodra de resultaten op je bord staan. Oude, afgeschermde kopieën kunnen bevindingen bevatten.</div></article><div class="box"><h3>Een nieuwe klas, dezelfde hoekprenten</h3>Op 1 september blijven je borden staan. Met <b>Klas wissen</b> haal je de leerlinggegevens van één bord. Je eigen hoekprenten en instellingen blijven. Controleer ook gekopieerde borden.</div><div class="tip"><h3>Het weer op je planbord</h3>Je gemeente blijft bij je bord bewaard. Via <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> krijgt <a href="https://www.weatherapi.com/privacy">WeatherAPI</a> je zoekterm of de coördinaten van de gekozen plaats. Je aanmeldgegevens en de rest van je bord gaan niet mee.</div><footer><a href="#p1">‹ Inhoud</a><a href="#p5">Verder ›</a><button onclick="print()">Afdrukken</button><strong>04</strong></footer></section><section class="tight" id="p5" style="--kleur:#d6e7c2"><header><img class="zebra" src="../start_afbeeldingen/zisa.png" alt=""><div class="woord" aria-label="Zisa Tools"><img src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/2-i-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/3-s-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/4-a-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/5-T-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/6-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/7-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/8-l-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/9-s-voor.webp" alt=""></div><span>PRO · Privacy 3.0</span></header><div class="hero hout"><div><small>Privacy · PRO</small><h1>Spellen en klaslinks</h1>De QR-code van het takenbord en de klaslinks voor andere tools werken verschillend.</div><img src="https://zisa-startprenten.pages.dev/tools/5-Spelvormen/05-Zisa-Spelen.webp" alt=""></div><article><span class="num">1</span><div><h3>Zisa Spelen en Zisa Lezen via PRO</h3>Voor deze klaslinks hoeft een kind geen eigen naam in te vullen. De browser maakt een toestelcode aan. Bij Zisa Lezen bevat de link ook de gekozen leesmethode. PRO controleert bij het openen de klascode en de toegang.</div></article><article><span class="num">2</span><div><h3>Hoeveel toestellen doen mee?</h3>Bij de klas bewaart PRO een afgeleide toestelcode en het eerste en laatste gebruik. Zo kan PRO het aantal toestellen en gelijktijdige spelers controleren. Bij een volgende geslaagde aanmelding vallen registraties van meer dan 60 dagen geleden weg als het toestel intussen niet meer gebruikt is.</div></article><article><span class="num">3</span><div><h3>Een hulpschema delen</h3>Voor de leerlinglink naar een hulpschema bewaart PRO een code, je account, de koppeling met je abonnement, de oefening, het getalbereik en de begin- en einddatum van de link. Het vervallen van een link wist de registratie niet vanzelf.</div></article><article><span class="num">4</span><div><h3>Een bingospel bewaren</h3>Bewaar je een spel in je online bibliotheek? De naam, het soort spel en de inhoud blijven bij je account zonder vaste einddatum. Je kunt het spel daar zelf hernoemen of verwijderen.</div></article><div class="box"><h3>In je browser</h3>Voorkeuren, toestelcodes en spelgegevens kunnen blijven staan tot je de browsergegevens wist. Wie hetzelfde browserprofiel gebruikt, kan ze soms terugzien. Meld je af op een gedeeld toestel.</div><div class="tip"><h3>Welke code mag je delen?</h3>Geef alleen de leerlinglink aan de bedoelde klas. Hou je eigen aanmeldgegevens voor jezelf. De grens van zeven uur geldt voor het gedeelde takenbord.</div><footer><a href="#p1">‹ Inhoud</a><a href="#p6">Verder ›</a><button onclick="print()">Afdrukken</button><strong>05</strong></footer></section><section class="tight" id="p6" style="--kleur:#c6dfef"><header><img class="zebra" src="../start_afbeeldingen/zisa.png" alt=""><div class="woord" aria-label="Zisa Tools"><img src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/2-i-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/3-s-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/4-a-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/5-T-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/6-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/7-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/8-l-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/9-s-voor.webp" alt=""></div><span>PRO · Privacy 3.0</span></header><div class="hero hout"><div><small>Privacy · PRO</small><h1>Welke diensten helpen mee?</h1>Voor de website, de aanmelding en sommige tools gebruik ik andere diensten.</div><img src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/01-Bundel-bewerkingen.webp" alt=""></div><article><span class="num">1</span><div><h3>Waar staan je gegevens?</h3>De klasgegevens staan bij Google Firestore in België (europe-west1). <a href="https://firebase.google.com/support/privacy">Firebase</a> verwerkt aanmeldgegevens in de VS. Dat geldt ook voor de technische aanmelding via de QR-code van het takenbord, zonder e-mailadres van het kind.</div></article><article><span class="num">2</span><div><h3>De website en de beveiliging</h3><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a> registreert IP-adressen voor beveiliging. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, jsDelivr en Google Fonts leveren beelden, scripts of lettertypes. Bij Bouwplaten kan Placehold.co een ontbrekende prent vervangen. Deze diensten kunnen je IP-adres en browsergegevens ontvangen. Google App Check en reCAPTCHA helpen misbruik voorkomen.</div></article><article><span class="num">3</span><div><h3>Een vraagstuk maken met AI</h3>Claude van Anthropic krijgt je rekeninstellingen, voorbeeldnamen, een situatie en je eventuele vrije tekst. De generator gebruikt geen klaslijst. <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">Anthropic</a> verwijdert opdrachten en antwoorden standaard binnen 30 dagen. Bij misbruik, wettelijke verplichtingen of andere afspraken kan dat afwijken.</div></article><article><span class="num">4</span><div><h3>Hoeveel vraagstukken heb je nog?</h3>De dagteller bewaart bij je account je verbruik, limiet, soort account en tijdstip van wijziging. Je opdracht en het antwoord staan niet in de teller. PRO controleert tellers na 30 dagen. Ze worden niet automatisch gewist.</div></article><div class="box"><h3>Een vraagstuk over je klas?</h3>Gebruik verzonnen namen en situaties. De tekst die je zelf toevoegt, gaat ook naar Claude. Vermeld geen herkenbare informatie over een kind.</div><div class="tip"><h3>Buiten de Europese Economische Ruimte (EER)</h3>Je gegevens worden deels in de VS verwerkt. Lees de afspraken van <a href="https://policies.google.com/privacy/frameworks?hl=nl">Google</a>, <a href="https://firebase.google.com/terms/data-processing-terms">Firebase</a>, <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://www.cloudflare.com/trust-hub/gdpr/">Cloudflare</a>, <a href="https://www.anthropic.com/legal/data-processing-addendum">Anthropic</a> en <a href="https://www.weatherapi.com/privacy">WeatherAPI</a>. <a href="#p9">Welke bescherming geldt?</a></div><footer><a href="#p1">‹ Inhoud</a><a href="#p7">Verder ›</a><button onclick="print()">Afdrukken</button><strong>06</strong></footer></section><section class="tight" id="p7" style="--kleur:#f9deac"><header><img class="zebra" src="../start_afbeeldingen/zisa.png" alt=""><div class="woord" aria-label="Zisa Tools"><img src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/2-i-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/3-s-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/4-a-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/5-T-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/6-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/7-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/8-l-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/9-s-voor.webp" alt=""></div><span>PRO · Privacy 3.0</span></header><div class="hero hout"><div><small>Privacy · PRO</small><h1>Toestellen en veiligheid</h1>Wat gebeurt er op de achtergrond als je je aanmeldt of een tool opent?</div><img src="../start_afbeeldingen/zisa.png" alt=""></div><article><span class="num">1</span><div><h3>Je toestel herkennen</h3>PRO herkent je toestel om de toestellimiet te controleren. PRO bewaart de code, je e-mailadres, browsergegevens en tijdstip. Bij verlopen licenties zijn de richtpunten twee jaar na de laatste aanmelding en 60 dagen vooraf waarschuwen. De controle zelf mailt en wist niets.</div></article><article><span class="num">2</span><div><h3>Hoelang blijft de code staan?</h3>De cookie krijgt een looptijd van één of twee jaar, afhankelijk van de pagina. Bij gebruik kan die termijn opnieuw beginnen. De code staat ook in de lokale opslag. Als je alleen de cookie wist, kan de browser die herstellen met de lokale kopie.</div></article><article><span class="num">3</span><div><h3>Als aanmelden niet lukt</h3>Bij een verbinding ontvangt de server je IP-adres. In technische meldingen kunnen tijdstippen, foutmeldingen en soms je accountcode of e-mailadres staan. Dat helpt om problemen op te lossen en misbruik op te sporen.</div></article><article id="contact"><span class="num">4</span><div><h3>Technische logboeken</h3>Firebase bewaart IP-adressen bij aanmeldingen enkele weken. Voor de gewone technische logboeken van PRO bij Google Cloud geldt 30 dagen, voor bepaalde verplichte controlelogboeken 400 dagen.</div></article><div class="box"><h3>Wie kan je gegevens zien?</h3>PRO gebruikt een beveiligde verbinding (HTTPS). Bij takenborden en huistaken controleert de server je aanmelding, toegang en toestel. Wie een geldige klaslink heeft, ziet wat je deelt. Bij technisch beheer kan ik ook opgeslagen klasgegevens zien.</div><div class="tip"><h3>Wat als de verklaring verandert?</h3>Bij een nieuwe versie zie je een melding op het PRO-startscherm. ‘Gezien en verder’ bevestigt alleen dat je die zag. PRO bewaart de versie en het tijdstip bij je account, zonder vaste wisdatum. Oudere registraties kunnen ook je e-mailadres, accountcode en antwoord bevatten.</div><footer><a href="#p1">‹ Inhoud</a><a href="#p8">Verder ›</a><button onclick="print()">Afdrukken</button><strong>07</strong></footer></section><section class="tight" id="p8" style="--kleur:#e0d4ef"><header><img class="zebra" src="../start_afbeeldingen/zisa.png" alt=""><div class="woord" aria-label="Zisa Tools"><img src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/2-i-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/3-s-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/4-a-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/5-T-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/6-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/7-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/8-l-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/9-s-voor.webp" alt=""></div><span>PRO · Privacy 3.0</span></header><div class="hero hout"><div><small>Privacy · PRO</small><h1>Je bezoek en je rechten</h1>Hoe meld je een probleem en wat kun je vragen over je gegevens?</div><img src="../start_afbeeldingen/zisa.png" alt=""></div><article><span class="num">1</span><div><h3>Wat telt het startscherm?</h3>PRO telt per dag hoe vaak het startscherm opent en je een tool kiest. De teller gebruikt geen cookie en stuurt geen naam, accountcode of bezoekerscode mee. Ik bewaar de dagtotalen om PRO te verbeteren. Dat is mijn gerechtvaardigd belang.</div></article><article><span class="num">2</span><div><h3>Contact, ook na je abonnement</h3>Mail via Hulp of naar <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a>. Laat leerlinggegevens weg, ook op schermafbeeldingen. Ik bewaar mails en bijlagen in JouwWeb om afspraken terug te vinden. Twee jaar na het laatste contact is de richttermijn voor nazicht. Mails verdwijnen niet automatisch.</div></article><article><span class="num">3</span><div><h3>Vermoed je een datalek?</h3>Stop zo nodig het delen van je bord. Verwittig je school en mail me wat er gebeurde en wanneer. Stuur geen wachtwoord, QR-code of klaslijst mee. Ik ga na welke gegevens betrokken zijn en hoe ik de schade kan beperken.</div></article><article><span class="num">4</span><div><h3>Wat kun je vragen?</h3>Je kunt je gegevens inkijken, een kopie vragen en fouten laten verbeteren. Afhankelijk van de situatie kun je gegevens laten wissen of overdragen, het gebruik beperken of bezwaar maken. ‘Gezien en verder’ is geen toestemming.</div></article><div class="box"><h3>Wie krijgt bericht bij een datalek?</h3>Verwerk ik gegevens voor je school, dan moet ik haar zonder onnodig uitstel informeren. Ben ik zelf verantwoordelijk, dan moet ik het lek bij risico melden aan de Gegevensbeschermingsautoriteit en bij hoog risico ook de betrokkenen waarschuwen.</div><div class="tip"><h3>Antwoord en klachten</h3>Ik antwoord binnen één maand. Als je vraag ingewikkeld is of ik veel verzoeken krijg, kan ik de termijn met maximaal twee maanden verlengen. Ik leg je binnen de eerste maand uit waarom. Je kunt een <a href="https://www.gegevensbeschermingsautoriteit.be/burger/acties/klacht-indienen">klacht indienen bij de Belgische Gegevensbeschermingsautoriteit</a>.</div><footer><a href="#p1">‹ Inhoud</a><a href="#p9">Verder ›</a><button onclick="print()">Afdrukken</button><strong>08</strong></footer></section><section class="tight" id="p9" style="--kleur:#bfe4d6"><header><img class="zebra" src="../start_afbeeldingen/zisa.png" alt=""><div class="woord" aria-label="Zisa Tools"><img src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/2-i-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/3-s-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/4-a-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/5-T-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/6-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/7-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/8-l-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/9-s-voor.webp" alt=""></div><span>PRO · Privacy 3.0</span></header><div class="hero hout"><div><small>Privacy · PRO</small><h1>Waarom gebruik ik je gegevens?</h1>De reden hangt af van wat je met PRO doet.</div><img src="../start_afbeeldingen/zisa.png" alt=""></div><article><span class="num">1</span><div><h3>Wie betaalt je abonnement?</h3>Koop je zelf PRO, dan gebruik ik je gegevens voor je aankoop en onze overeenkomst. Betaalt je school, dan heb ik een gerechtvaardigd belang om je toegang te regelen en je te helpen bij problemen.</div></article><article><span class="num">2</span><div><h3>Facturen en privacyverzoeken</h3>De wet verplicht me om factuurgegevens te bewaren. De AVG verplicht me ook om je privacyverzoeken te behandelen.</div></article><article><span class="num">3</span><div><h3>Veiligheid en contact</h3>Ik heb een gerechtvaardigd belang om vragen te beantwoorden, storingen op te lossen en misbruik te voorkomen. Daarvoor gebruik ik je berichten en technische meldingen. Cloudflare beperkt weeraanvragen per IP-adres.</div></article><article><span class="num">4</span><div><h3>Als je met je klas werkt</h3>Je schoolbestuur bepaalt het doel van het gebruik van leerlinggegevens. Ik verwerk ze voor de school. <a href="#p10">Afspraken over leerlinggegevens</a>.</div></article><div class="box"><h3>Een bericht over je einddatum</h3>PRO verlengt niet vanzelf. Ik heb een gerechtvaardigd belang om jou of je school tijdig te verwittigen. Via de link in je persoonlijke herinnering kun je je afmelden. PRO bewaart een code voor je adres en je afmeldkeuze zolang die nodig is om je voorkeur te respecteren. Je blijft bestelbevestigingen ontvangen.<br><b>Bezwaar maken?</b> Mail naar <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a> als je om persoonlijke redenen bezwaar hebt tegen het gebruik op grond van gerechtvaardigd belang. Tegen reclame kun je altijd zonder uitleg bezwaar maken.</div><div class="tip"><h3>Welke bescherming geldt buiten de EER?</h3>Google verwerkt je aanmelding in de VS. Ook GitHub, Cloudflare en Anthropic kunnen er gegevens verwerken. Google, GitHub en Cloudflare zijn aangesloten bij het <a href="https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en">EU-VS-privacykader</a>. Anthropic en GitHub gebruiken <a href="https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/standard-contractual-clauses-scc_en">standaardcontractbepalingen</a> van de Europese Commissie. Voor het Verenigd Koninkrijk, waar WeatherAPI werkt, erkent de Commissie de bescherming als voldoende. <a href="#p6">Lees de afspraken op pagina 6</a> of <a href="mailto:zebrapost@jufzisa.be">vraag een kopie via zebrapost@jufzisa.be</a>.</div><footer><a href="#p1">‹ Inhoud</a><a href="#p10">Verder ›</a><button onclick="print()">Afdrukken</button><strong>09</strong></footer></section><section class="tight" id="p10" style="--kleur:#d6e7c2"><header><img class="zebra" src="../start_afbeeldingen/zisa.png" alt=""><div class="woord" aria-label="Zisa Tools"><img src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/2-i-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/3-s-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/4-a-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/5-T-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/6-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/7-o-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/8-l-voor.webp" alt=""><img src="https://zisa-startprenten.pages.dev/9-s-voor.webp" alt=""></div><span>PRO · Privacy 3.0</span></header><div class="hero hout"><div><small>Privacy · PRO</small><h1>Afspraken over leerlinggegevens</h1>Alleen als je met gegevens van leerlingen werkt.</div><img src="../start_afbeeldingen/zisa.png" alt=""></div><article><span class="num">1</span><div><h3>Wie beslist wat er gebeurt?</h3>Je schoolbestuur bepaalt waarom en hoe je leerlinggegevens gebruikt. Ik verwerk ze in opdracht van de school volgens de vastgelegde instructies. Dat geldt ook als je zelf betaalt. Ik gebruik ze alleen voor de afgesproken tools.</div></article><article><span class="num">2</span><div><h3>Wat wordt er bewaard?</h3>Tijdens het gebruik van PRO kun je namen, klasgegevens, taken, afbeeldingen, voortgang en opmerkingen invoeren. Lees wat je deelt bij <a href="#p3">Huistaken</a> en <a href="#p4">Takenbord</a>. Hou afdrukken en kopieën veilig.</div></article><article><span class="num">3</span><div><h3>Wie helpt mee?</h3>Google Firebase verzorgt de opslag en aanmelding. GitHub levert de website. Wie voor het beheer toegang nodig heeft, moet de gegevens vertrouwelijk behandelen. Lees meer over <a href="#p6">leveranciers</a> en <a href="#p7">beveiliging</a>.</div></article><article><span class="num">4</span><div><h3>Hulp en controle</h3>Ik help de school bij privacyvragen, beveiliging, datalekken en het inschatten van risico’s. Voor de kennisgeving bij een andere verwerker en de schriftelijke aankondiging van een audit geldt volgens de bestaande afspraken een termijn van 30 dagen.</div></article><div class="box"><h3>Gegevens terugvragen of laten wissen</h3>Mail <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a> zonder namen van kinderen. Vraag teruggave volgens de bestaande afspraken binnen 30 dagen na afloop. De school kan ook eerder om verwijdering vragen. Die termijn staat los van de 60 dagen voor verlenging. De <a href="#p2">controle</a> wist zelf niets.</div><div class="tip"><h3>Wat betekent ‘Gezien en verder’?</h3>Je bevestigt alleen dat je de melding zag. Je sluit geen overeenkomst namens je school. Bestaande afspraken over verwerking, teruggave en verwijdering blijven gelden.</div><footer><a href="#p1">‹ Inhoud</a><a href="#p9">Terug</a><button onclick="print()">Afdrukken</button><strong>10</strong></footer></section></body></html>

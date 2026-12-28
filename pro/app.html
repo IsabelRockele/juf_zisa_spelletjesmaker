@@ -138,8 +138,6 @@
 .nav-btn.active.cat-tijd            { background: #16a085; }
 .nav-btn.active.cat-klasmanagement  { background: #5b7cfa; }
     #panel-klasmanagement { position: relative; }
-    #klas-blokkeer { display: none; }
-    #klas-blokkeer.actief { display: flex !important; }
 
     .nav-btn .nav-icon { font-size: 1rem; flex-shrink: 0; }
 
@@ -546,7 +544,7 @@
     .status.good{align-self:flex-end;width:max-content;margin:0 0 10px;padding:5px 10px;border-radius:999px;font-size:.68rem}.status.warn,.status.err{align-self:stretch;width:auto}.overview-toolbar .updates-knop{flex:0 0 auto;margin:0;padding:9px 12px;white-space:nowrap}.favorites-panel{background:#fff;border-color:#e7dfd2}.pro-start-welcome{display:grid;grid-template-columns:minmax(190px,300px) minmax(230px,1fr);align-items:center;gap:26px;min-height:330px;margin-top:26px;padding:26px 48px;border-top:1px solid #e7dfd2;color:#756b5e}.pro-start-welcome.hidden{display:none}.pro-start-welcome img{display:block;width:100%;max-height:300px;object-fit:contain}.pro-start-copy h2{margin:0 0 8px;color:#2a2a2a;font-size:1.45rem}.pro-start-copy p{margin:0;max-width:470px;font-family:inherit;font-size:.9rem;line-height:1.55}.pro-start-copy strong{color:#5f4306}.category-back{display:none;align-items:center;gap:6px;width:max-content;margin:0 0 14px;padding:8px 12px;border:1px solid #ddd2c2;border-radius:10px;background:#fff;color:#554a3c;font-family:inherit;font-weight:bold;cursor:pointer}.category-back.visible{display:inline-flex}.main.category-open .summer-notice,.main.category-open .overview-toolbar,.main.category-open .favorites-panel,.main.category-open .status.good{display:none!important}.main.search-open .summer-notice,.main.search-open .favorites-panel,.main.search-open .status.good{display:none!important}.main.category-open .category-back{margin-top:0}.main.category-open .section-panel.active{margin-top:0}@media(max-width:700px){.status.good{align-self:flex-start}.pro-start-welcome{grid-template-columns:1fr;text-align:center;padding:24px 12px}.pro-start-welcome img{max-height:220px}.pro-start-copy p{margin-inline:auto}}
     .zisa-spelen-card{grid-column:span 2;display:grid!important;grid-template-columns:132px 1fr;grid-template-areas:"image label" "image description";align-items:center!important;min-height:160px;padding:16px!important;background:linear-gradient(135deg,#173f73,#1768ac 58%,#159668)!important;border:0!important;color:#fff!important}.zisa-spelen-card .tool-image-stage{grid-area:image;min-height:126px!important;margin:0 16px 0 0!important;border:0!important;background:#fff4d3!important}.zisa-spelen-card .img-label{grid-area:label;display:block!important;min-height:0!important;text-align:left;font-size:1.35rem!important;color:#fff}.zisa-spelen-card .img-label:after{content:' · Speelomgeving voor leerlingen';display:block;margin-top:5px;color:#ffd45c;font-size:.75rem}.zisa-spelen-card .tool-description{grid-area:description;text-align:left!important;color:#e5f2fb!important;font-size:.8rem!important;min-height:0!important;padding:0!important}.zisa-spelen-card .favorite-toggle{color:#173f73}@media(max-width:700px){.zisa-spelen-card{grid-column:1/-1;grid-template-columns:92px 1fr}.zisa-spelen-card .tool-image-stage{min-height:92px!important}}
   </style>
-  <link rel="stylesheet" href="./consent.css">
+  <link rel="stylesheet" href="./consent.css?v=3.0">
 <style>a.img-link.live-board-tool:before{content:'↗ Opent apart';position:absolute;z-index:3;left:8px;top:8px;padding:4px 7px;border-radius:999px;background:#173f73;color:#fff;font-size:.58rem;font-weight:900;box-shadow:0 3px 9px rgba(23,63,115,.2)}</style>
 <style>.zisa-lezen-card{background:linear-gradient(145deg,#dff6ff,#fff5cb)!important;border:2px solid #47b7e8!important}.zisa-lezen-card .tool-image-stage{background:#fff!important}.zisa-lezen-card .img-label{color:#e91662;font-size:1rem!important}.zisa-lezen-card:after{content:'📚 LEES • DENK • SPEEL';color:#1768ac;font-size:.62rem;font-weight:900;text-align:center;margin-top:5px}</style>
 <style>.nav-btn.active.cat-wereld{background:#168a78}.tool-image-stage.stage-wereld{background:#edf8f6;border-color:#168a78}</style>
@@ -972,32 +970,7 @@
 <!-- KLASMANAGEMENT -->
 <div class="section-panel" id="panel-klasmanagement">
 
-  <!-- Blokkeer-overlay: zichtbaar zolang consent niet gegeven -->
-  <div id="klas-blokkeer" style="
-    display:none;
-    position:absolute;
-    inset:0;
-    background:rgba(240,237,232,0.92);
-    z-index:10;
-    border-radius:12px;
-    align-items:center;
-    justify-content:center;
-    flex-direction:column;
-    gap:12px;
-    text-align:center;
-    padding:40px;
-  ">
-    <span style="font-size:2rem;">🔒</span>
-    <p style="font-family:inherit;font-weight:bold;color:#2a2a2a;font-size:1rem;">
-      Geef eerst akkoord met de privacyverklaring om Klasmanagement te gebruiken.
-    </p>
-    <button onclick="document.getElementById('zisa-consent-overlay') && document.getElementById('zisa-consent-overlay').scrollIntoView()"
-      style="background:#ffcf56;color:#7a4500;border:none;border-radius:10px;padding:9px 20px;font-family:inherit;font-weight:bold;cursor:pointer;">
-      Bekijk de privacyverklaring →
-    </button>
-  </div>
-
-  <div class="section-header">
+<div class="section-header">
     <span class="section-icon">📋</span>
     <h2>Klasmanagement</h2>
     <div class="section-bar" style="background:#5b7cfa"></div>
@@ -1005,15 +978,15 @@
 
   <div class="button-grid">
 <a data-pro-tel="t_stiltemeter" class="img-link live-board-tool" href="./stiltemeter.html" target="_blank" rel="noopener noreferrer" title="Stiltemeter openen in een apart venster" onclick="window.open(this.href, '_blank', 'popup=yes,width=1280,height=900,resizable=yes,scrollbars=yes,noopener,noreferrer'); return false;"><img alt="Stiltemeter" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/8-Klasmanagement/01-Stiltemeter.webp" loading="lazy"/><span class="img-label">Stiltemeter</span></a>
-    <a data-pro-tel="t_opvolging_huistaken" class="img-link" href="#" onclick="navigeerMetConsent(event, './opvolging_huistaken/opvolging_huistaken.html')">
+    <a data-pro-tel="t_opvolging_huistaken" class="img-link" href="./opvolging_huistaken/opvolging_huistaken.html">
       <img alt="Opvolging huistaken" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/8-Klasmanagement/04-Opvolging-huistaken.webp" loading="lazy"/>
       <span class="img-label">Opvolging huistaken</span>
     </a>
-     <a data-pro-tel="t_takenbord" class="img-link" href="#" onclick="navigeerMetConsent(event, './Takenbord_v2/welkomstbord.html', true)">
+     <a data-pro-tel="t_takenbord" class="img-link" href="./Takenbord_v2/welkomstbord.html" target="_blank" rel="noopener noreferrer">
       <img alt="Takenbord" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/8-Klasmanagement/03-Takenbord.webp" loading="lazy"/>
       <span class="img-label">Takenbord</span>
     </a>
-     <a data-pro-tel="t_planbord" class="img-link" href="#" onclick="navigeerMetConsent(event, './planbord/index.html', true)">
+     <a data-pro-tel="t_planbord" class="img-link" href="./planbord/index.html" target="_blank" rel="noopener noreferrer">
       <img alt="Planbord" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/8-Klasmanagement/02-Planbord.webp" loading="lazy"/>
       <span class="img-label">Planbord</span>
     </a>
@@ -1097,7 +1070,7 @@
 </script>
 
 <script type="module">
-  import { checkAndShowConsent } from "./consent.js";
+
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1117,41 +1090,12 @@
       document.getElementById('proToolSearch').value = '';
       window.showProCategory(target);
 
-      // AVG-check: alleen bij Klasmanagement, alleen als user bekend is
-      if (target === 'klasmanagement' && window._zisaUser) {
-        checkAndShowConsent(window._zisaUser);
-      }
+
     });
   });
 </script>
 
-<script type="module">
-  import { checkAndShowConsent } from "./consent.js";
 
-  // Navigeer naar een Klasmanagement-tool maar check eerst consent
-  window.navigeerMetConsent = async function(event, url, nieuwVenster = false) {
-    event.preventDefault();
-    const apartVenster = nieuwVenster ? window.open('about:blank', '_blank') : null;
-    if (apartVenster) apartVenster.document.write('<title>Even openen…</title><p style="font:18px Arial;padding:30px;color:#17324d">Het klasscherm wordt geopend…</p>');
-    if (!window._zisaUser) {
-      // Gebruiker nog niet geladen — gewoon navigeren
-      if (apartVenster) apartVenster.location.href = url; else location.href = url;
-      return;
-    }
-    // Check consent — als al gegeven: meteen navigeren
-    // Als niet gegeven: popup tonen en na akkoord navigeren
-    window._navigeerNaConsent = url;
-    window._navigeerVensterNaConsent = apartVenster;
-    await checkAndShowConsent(window._zisaUser);
-    // Als consent al gegeven was, navigeer dan meteen
-    if (!document.getElementById("zisa-consent-overlay")) {
-      if (apartVenster) apartVenster.location.href = url; else location.href = url;
-    } else {
-      // Wacht op akkoord — consent.js navigeert daarna
-      window._navigeerNaConsent = url;
-    }
-  };
-</script>
 
 <script>
 // PRO. Eén optelling per startscherm of klik, geen bezoeker- of sessiecodes.
@@ -1191,7 +1135,7 @@ window.startProTeller = function(){
 
   window.onProReady = ({ user, expiresAt, limit }) => {
     if(new URLSearchParams(location.search).get('zisa_traffic_test')!=='1')window.startProTeller?.();
-    window._zisaUser = user; // consent.js heeft dit nodig
+    window._zisaUser = user;
     try { userPill.textContent = user.email ?? user.uid; } catch {}
     // Geef gebruiker door aan vraagstukken module voor per-gebruiker limiet
     if (window.VraagstukkenModule && user.email) {
@@ -1258,9 +1202,16 @@ window.startProTeller = function(){
     }
 
     contentEl.style.display = 'flex';
+    import('./consent.js?v=3.0')
+      .then(module => module.toonPrivacyBijStart(user))
+      .catch(() => console.warn('Privacybericht tijdelijk niet beschikbaar.'));
   };
 
   onAuthStateChanged(auth, (u) => {
+    if (window._zisaUser && window._zisaUser.uid !== u?.uid) {
+      window._zisaUser = null;
+      import('./consent.js?v=3.0').then(m => m.sluitBijAccountwissel(u?.uid)).catch(() => {});
+    }
     if (!u && isLocalPreview) {
       userPill.textContent = 'Lokale voorbeeldweergave';
       statusEl.className = 'status good';
