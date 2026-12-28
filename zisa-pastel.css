@@ -669,6 +669,36 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
   [data-zisa-tool="coderen"] #output-container,
   [data-zisa-tool="QR"] #qr-box { --zt-boven: 65px; }
 
+  [data-zisa-tool="rekenmix"] { --zt-titel: "Mijn rekenblad"; }
+  [data-zisa-tool="rekenbundel"] { --zt-titel: "Rekenbundel"; }
+  [data-zisa-tool="bundel_getallen"] { --zt-titel: "Extra oefenen op getalinzicht"; }
+  [data-zisa-tool="blokkenbouwsels"] { --zt-titel: "Blokkenbouwsels"; }
+  [data-zisa-tool="geldrekenen"] { --zt-titel: "Rekenen met geld"; }
+  [data-zisa-tool="taalsystematiek"] { --zt-titel: "Mijn taalbundel"; }
+  [data-zisa-tool="meetkundebundelmaker"] { --zt-titel: "Mijn meetkundebundel"; }
+  [data-zisa-tool="kloklezen"] { --zt-titel: "Oefenen op kloklezen"; }
+  [data-zisa-tool="kalender"] { --zt-titel: "Oefenen op de kalender"; }
+  [data-zisa-tool="leesbooster"] { --zt-titel: "Leesbooster"; }
+  [data-zisa-tool="spelling"] #preview { --zt-eigen-titel: "Spelling"; }
+  [data-zisa-tool="spelling"] #wd-paneel-preview { --zt-eigen-titel: "Weekdictee"; }
+  [data-zisa-tool="spelling"] #hb-pages { --zt-titel: "Mijn werkboekje"; }
+  [data-zisa-tool="schrijfgenerator"] { --zt-titel: "Ik oefen op handschrift"; }
+  [data-zisa-tool="reken-doolhof-generator"] { --zt-titel: "Doolhof"; }
+  [data-zisa-tool="reken-doolhof-generator"]:has(.tabs .tab:nth-child(2).active) { --zt-titel: "IN-UIT Machine"; }
+  [data-zisa-tool="reken-doolhof-generator"]:has(.tabs .tab:nth-child(3).active) { --zt-titel: "Rekenpad"; }
+  [data-zisa-tool="reken-doolhof-generator"]:has(.tabs .tab:nth-child(4).active) { --zt-titel: "Rekenrooster"; }
+  [data-zisa-tool="reken-doolhof-generator"]:has(.tabs .tab:nth-child(5).active) { --zt-titel: "Springpad"; }
+  [data-zisa-tool="lettercode"] { --zt-titel: "Lettercode"; }
+  [data-zisa-tool="kruiswoordpuzzel"] #center-panel { --zt-titel: "Kruiswoordpuzzel"; }
+  [data-zisa-tool="kruiswoordpuzzel"] #vwWerkbladContainer { --zt-titel: "Het verborgen woord"; }
+  [data-zisa-tool="woordzoeker"] { --zt-titel: "Woordzoeker"; }
+  [data-zisa-tool="schaduw"] { --zt-titel: "Schaduwen"; }
+  [data-zisa-tool="zoekverschillen"] { --zt-titel: "Zoek de verschillen"; }
+  [data-zisa-tool="punttekening"] { --zt-titel: "Punttekening"; }
+  [data-zisa-tool="coderen"] { --zt-titel: "Code-tekenen"; }
+
+  [data-zisa-tool="rekenmix"]:has(#titelPlaats option[value="none"]:checked) { --zt-kop: none; }
+
   /* De bestaande lege toestand verdwijnt vanzelf zodra de maker inhoud toont. */
   :is(
     [data-zisa-tool="rekenmix"] #pages .page:has(> .blank),
@@ -684,7 +714,7 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
     [data-zisa-tool="spelling"] #hb-pages > .hb-leeg,
     [data-zisa-tool="schrijfgenerator"]:has(#worksheetItemList > .worksheet-placeholder) #worksheetPreviewPages,
     [data-zisa-tool="reken-doolhof-generator"] .zt-play-pages:not(:has(#preview-area > *,#print-output > *)) #preview-area,
-    [data-zisa-tool="lettercode"] #puzzelOutput:not(:has(> *)),
+    [data-zisa-tool="lettercode"] #center-panel:has(> #puzzelOutput):not(:has(#puzzelOutput > *)),
     [data-zisa-tool="kruiswoordpuzzel"] #center-panel:has(#clues-container):not(:has(#clues-container li)),
     [data-zisa-tool="kruiswoordpuzzel"] #vwWerkbladContainer:has(> .vw-placeholder),
     [data-zisa-tool="woordzoeker"] #worksheet-preview.preview-empty,
@@ -709,14 +739,52 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
     background: white !important;
     box-shadow: 0 2px 14px #21395714 !important;
     & > :not(.actions) { display: none !important; }
-    &::before {
+    aspect-ratio: 210 / 297;
+    container-type: inline-size;
+    &:not(#qr-box) {
+      display: block;
+      --zt-ruimte: clamp(24px, 7vh, 78px);
+    }
+    &:not(#qr-box)::before {
+      content: "Naam: ________________________       Datum: ______________\A" var(--zt-eigen-titel, var(--zt-titel));
+      display: var(--zt-kop, block);
+      padding: 4.5% 5% 0;
+      text-align: center;
+      color: #23394e;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 800 clamp(16px, 3.6cqi, 28px)/1.35 ZisaMenu, sans-serif;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    &::first-line {
+      font: 500 min(2.6cqi, 18px)/2.8 ZisaMenu, sans-serif;
+      color: #33475b;
+    }
+    /* Laat ::after vrij voor het bestaande Ontdek-watermerk. Gebruik
+       binnen die bladen de al aanwezige lege inhoud voor de startzin. */
+    &:is(#sheet,#werkblad,.page,#output-container,#vwWerkbladContainer,#werkbladWeergave,#worksheetPreviewPages,#center-panel:has(> #puzzelOutput)) > :is(.sheetHeader,#secties-container,.blank,#instructions-output,.vw-placeholder,.placeholder-text,.worksheet-page-card,#puzzelOutput) {
+      display: block !important;
+      font-size: 0 !important;
+      line-height: 0 !important;
+      box-sizing: border-box !important;
+      padding: 0 !important;
+      border: 0 !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      width: 100% !important;
+      min-height: 0 !important;
+      height: auto !important;
+      & > * { display: none !important; }
+    }
+    &:not(:is(#sheet,#werkblad,.page,#output-container,#vwWerkbladContainer,#werkbladWeergave,#worksheetPreviewPages,#center-panel:has(> #puzzelOutput)))::after,
+    &:is(#sheet,#werkblad,.page,#output-container,#vwWerkbladContainer,#werkbladWeergave,#worksheetPreviewPages,#center-panel:has(> #puzzelOutput)) > :is(.sheetHeader,#secties-container,.blank,#instructions-output,.vw-placeholder,.placeholder-text,.worksheet-page-card,#puzzelOutput)::before {
       flex: 0 0 auto;
       content: var(--zt-startzin);
       display: block;
       box-sizing: border-box;
       width: 100%;
-      aspect-ratio: 210 / 297;
-      min-height: 340px;
+      min-height: 250px;
       padding: calc(var(--zt-ruimte) + var(--zt-hoogte) + 18px) 7% 32px;
       background: white url("/pro/zisa-welkom-modern.png") center var(--zt-ruimte) / auto var(--zt-hoogte) no-repeat;
       color: #23394e;

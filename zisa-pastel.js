@@ -12,6 +12,44 @@
   const edition = ['ontdek','pro'].includes(requested) ? requested : 'gratis';
   const $ = sel => document.querySelector(sel);
   root.dataset.zisaTool = tool;
+  // Houd de voorbeeldkop gelijk aan de bestaande titel zonder het werkblad te wijzigen.
+  const titleFields = {
+    rekenmix:'#title', rekenbundel:'#bundel-titel', meetkundebundelmaker:'#title',
+    taalsystematiek:'#title', woordzoeker:'#werkbladTitel', zoekverschillen:'#worksheetTitle',
+    schrijfgenerator:'#worksheetTitleDisplay', punttekening:'#titleInput',
+    lettercode:'#worksheetTitleInput', spelling:'#hb-boekje-titel',
+    bundel_getallen:'#sheet .sheetHeader h2', blokkenbouwsels:'.werkblad-titel',
+    geldrekenen:'.werkblad-titel'
+  };
+  if (Object.hasOwn(titleFields, tool)) {
+    const field = titleFields[tool];
+    function refreshHeading() {
+      const input = $(field);
+      let text = (input?.value ?? input?.textContent ?? '').trim().replace(/\s+/g,' ');
+      if (tool === 'bundel_getallen') text = text.replace(/✏️?$/, '').trim();
+      if (tool === 'lettercode' && text) text = 'Lettercode — ' + text;
+      if (text) root.style.setProperty('--zt-eigen-titel', '"' + CSS.escape(text) + '"');
+      else root.style.removeProperty('--zt-eigen-titel');
+    }
+    function syncHeading() {
+      refreshHeading();
+      // Sommige tools maken de titel opnieuw bij leegmaken of ongedaan maken.
+      const source = tool === 'bundel_getallen' ? $('#sheet') :
+        tool === 'rekenmix' ? $('#pages') : $(field);
+      if (source && !source.matches('input')) {
+        new MutationObserver(refreshHeading).observe(source, {
+          childList:true, subtree:tool !== 'rekenmix', characterData:tool !== 'rekenmix'
+        });
+      }
+    }
+    document.addEventListener('input', event => {
+      if (event.target.matches(field)) refreshHeading();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncHeading, {once:true});
+    else syncHeading();
+    window.addEventListener('load', refreshHeading, {once:true});
+  }
+
   const visual = ['wereldbol','zon-en-planeten','weerbord','kompas','drakeneiland','galgje','loopspel',
     'tekenwereld','Zisa-Muziekatelier','timer','bordklok','digitale-missies','zisa-lezen-m3-compleet',
     'pentomino_studio_volledige_tool','lees','bingo','vieropeenrij','rad','wiskanjers-2','zisa-spelen','zisa-lezen',

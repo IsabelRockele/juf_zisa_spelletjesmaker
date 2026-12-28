@@ -257,6 +257,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const x = (pageW - pdfImgW) / 2;
             const y = (pageH - pdfImgH) / 2;
             pdf.addImage(imgData, 'PNG', x, y, pdfImgW, pdfImgH);
+            // Bibliotheekbladen hebben de voettekst al in de afbeelding.
+            if (!worksheetElement.classList.contains('library-sheet')) {
+                pdf.setFontSize(8);
+                pdf.setTextColor(90);
+                pdf.text('Gemaakt met Zisa Tools · www.jufzisa.be', pageW / 2, pageH - 5, { align: 'center' });
+            }
             pdf.save(pdfFilename);
         } catch (error) {
             console.error("Fout bij het maken van de PDF:", error);
