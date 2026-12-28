@@ -111,7 +111,9 @@
       try{if(/dagelijkse[-_]?kost|klasmanagement/i.test(parent.location.pathname))return}catch{}
     }
     const [box,field=box]=targets[tool];
-    const names={A:'Zachtblauw kader',B:'Lijntje links',C:'Zachtlila kader',D:'Enkel een onderlijn'};
+    const names={A:'Zachtblauw kader',B:'Lijntje links',C:'Zachtlila kader',D:'Enkel een onderlijn',E:'Wit kader met fijne rand'};
+    const styleColors={A:'blauw',B:'wit',C:'lila',D:'wit',E:'wit'};
+    const outlineColor='#526b80';
     const key='zisa.opdrachtstijl.v1', edits=new Map(), drawn=new Set(), sources=new WeakMap();
     let choice='A';
     function read(){try{const v=localStorage.getItem(key);return Object.hasOwn(names,v)?v:'A'}catch{return 'A'}}
@@ -137,7 +139,7 @@
     }
     function palette(){
       const value=helpChoice();
-      const [,fill,stroke]=colors[value==='auto'?({A:'blauw',B:'wit',C:'lila',D:'wit'})[choice]:value];
+      const [,fill,stroke]=colors[value==='auto'?styleColors[choice]:value];
       return {fill,stroke};
     }
     function tint(){
@@ -157,7 +159,7 @@
       label.textContent=separateHelp?'Kleur Onthoud en tips':'Kleur hulpkaders';label.htmlFor=select.id;
       label.append(select);
       const sample=()=>{
-        const [,fill,stroke]=colors[select.value==='auto'?({A:'blauw',B:'wit',C:'lila',D:'wit'})[modal.querySelector('input:checked').value]:select.value];
+        const [,fill,stroke]=colors[select.value==='auto'?styleColors[modal.querySelector('input:checked').value]:select.value];
         select.style.setProperty('background-color',fill,'important');
         select.style.setProperty('border-color',stroke,'important');
       };
@@ -169,7 +171,8 @@
       A:'background:#eff6fc!important;border:1px solid #afcde5!important;border-radius:10px!important',
       B:'border-left:4px solid #7e9fbd!important',
       C:'background:#f5f0fb!important;border:1px solid #cfc0e2!important;border-radius:10px!important',
-      D:'border-bottom:1px solid #95aaba!important'
+      D:'border-bottom:1px solid #95aaba!important',
+      E:'background:#fff!important;border:1px solid '+outlineColor+'!important;border-radius:10px!important'
     };
     const selector=box?'html[data-zisa-tool="'+tool+'"] body :is('+box+'):not(:empty)':'.zo-unused';
     style.textContent=`
@@ -270,7 +273,8 @@
         if(choice==='B'){doc.setDrawColor('#7e9fbd');doc.line(x,y,x,y+h)}
         else{doc.setDrawColor('#95aaba');doc.line(x,y+h,x+w,y+h)}
       }else{
-        doc.setFillColor(choice==='C'?'#f5f0fb':'#eff6fc');doc.setDrawColor(choice==='C'?'#cfc0e2':'#afcde5');
+        const [,fill,stroke]=colors[styleColors[choice]];
+        doc.setFillColor(fill);doc.setDrawColor(choice==='E'?outlineColor:stroke);
         doc.roundedRect(x,y,w,h,2,2,'FD');
       }
       doc.setTextColor('#1c3c58');
@@ -291,7 +295,8 @@
         ctx.strokeStyle=choice==='B'?'#7e9fbd':'#95aaba';ctx.lineWidth=choice==='B'?4:1;
         ctx.moveTo(x,y+h);ctx.lineTo(choice==='B'?x:x+w,choice==='B'?y:y+h);
       }else{
-        ctx.fillStyle=choice==='C'?'#f5f0fb':'#eff6fc';ctx.strokeStyle=choice==='C'?'#cfc0e2':'#afcde5';ctx.lineWidth=1;
+        const [,fill,stroke]=colors[styleColors[choice]];
+        ctx.fillStyle=fill;ctx.strokeStyle=choice==='E'?outlineColor:stroke;ctx.lineWidth=1;
         ctx.roundRect(x,y,w,h,8);ctx.fill();
       }
       ctx.stroke();ctx.fillStyle='#1c3c58';const two=tool==='pijlenpuzzel';ctx.font='700 '+Math.round(h*(two ? .29 : .51))+'px Nunito,Arial';ctx.textAlign='left';ctx.textBaseline='middle';
