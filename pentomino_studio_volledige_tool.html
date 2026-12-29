@@ -272,6 +272,9 @@ function toggleMakerLevel(el){
 document.querySelectorAll('.level').forEach(el=>{el.onclick=()=>toggleMakerLevel(el);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleMakerLevel(el)}}});
 ['mFig','mW','mH','mMargin'].forEach(id=>$(id).addEventListener('input',renderMaker));
 
+const ontdekAfdruk = new URLSearchParams(location.search).get('ontdek') === '1'
+  ? import('./ontdek/pentomino-teller.js').catch(() => null) : null;
+let afdrukBezig = false;
 function makePrint(type){
  const data=FIG[$('mFig').value], cell=makerCell(data);
  const cardW=Math.max(6,Math.min(18,+$('mW').value||14)),cardH=Math.max(5,Math.min(11.5,+$('mH').value||10)),innerMargin=Math.max(2,+$('mMargin').value||5);
@@ -285,6 +288,18 @@ function makePrint(type){
  });
  if(type==='all'||type==='pieces') pages.push(`<div class="printPage"><h2>Puzzelstukken</h2><div style="display:flex;flex-wrap:wrap;gap:5mm">${NAMES.map((n,i)=>`<div><b>${n}</b><br>${makerPieceSvg(n,i,cell)}</div>`).join('')}</div><p class="small">De vakjes zijn exact even groot als op de bouwkaart.</p></div>`);
  if(type==='solution') pages.push(`<section class="printPair"><div class="printPairTitle">Oplossing · ${data.label}</div><article class="printCardFrame solution" style="width:${cardW}cm;height:${cardH}cm;padding:${innerMargin}mm"><div class="printCardLabel">Oplossing · ${data.label}</div><div class="printCardDrawing">${makerSvg(data,'solution',true)}</div></article></section>`);
+ if (ontdekAfdruk) {
+   if (afdrukBezig || !pages.length) return;
+   afdrukBezig = true;
+   ontdekAfdruk.then(async teller => {
+     if (!teller) return alert('De accountcontrole kon niet laden. Vernieuw de pagina.');
+     if (await teller.toestaan(pages.length)) toonAfdrukvenster(pages);
+   }).finally(() => { afdrukBezig = false; });
+   return;
+ }
+ toonAfdrukvenster(pages);
+}
+function toonAfdrukvenster(pages){
  $('printArea').innerHTML=pages.join('');$('printArea').classList.add('printing');window.print();setTimeout(()=>$('printArea').classList.remove('printing'),500);
 }
 $('printAll').onclick=()=>makePrint('all');$('printCard').onclick=()=>makePrint('card');$('printPieces').onclick=()=>makePrint('pieces');$('printSolution').onclick=()=>makePrint('solution');

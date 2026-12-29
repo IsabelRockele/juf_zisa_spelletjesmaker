@@ -168,6 +168,7 @@ const toolDescriptions = {
 };
 
 const DOWNLOAD_TOOL_IDS = new Map([
+  ['Bingo', 'bingo'], ['Pentomino Studio', 'pentomino'],
   ['Zisa’s Rekenmix', 'rekenmix'],
   ['Bundel bewerkingen', 'rekenbundel'], ['Tempotoetsen', 'tempotoetsen'],
   ['Bundel getalinzicht', 'getalinzicht'], ['Werkblad cijferen', 'cijferen'],

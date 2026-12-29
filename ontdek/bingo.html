@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
+    <script>
+      // Blijf gesloten als de accountmodule niet kan laden.
+      window.BingoDownloadPolicy = { authorize: async () => {
+        alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.');
+        return false;
+      } };
+    </script>
+    <script src="./bingo-voorbeeld.js"></script>
     <meta charset="UTF-8">
     <title>Woorden & Getallen Bingo - Keuzemenu</title>
     <link rel="stylesheet" href="../bingo.css?v=20260809g">
@@ -124,8 +132,8 @@
         <section class="ontdek-bingo-info" aria-label="Grenzen van Bingo Ontdek">
             <div class="ontdek-bingo-limiet">
                 <h2>Je kunt 3 volledige bingospellen bewaren</h2>
-                <p>Een spel telt pas mee zodra je de <strong>bingokaarten als PDF downloadt</strong> of het <strong>spelbestand (.json) exporteert</strong>.</p>
-                <p>PDF en JSON van <strong>hetzelfde spel</strong> tellen samen maar één keer. Je kunt het spel echt spelen en ook na je 3 beurten nieuwe spellen blijven verkennen; alleen bewaren en downloaden stopt dan.</p>
+                <p>Een nieuw spel telt mee voor je 15 downloads zodra je de PDF of het spelbestand bewaart of het afdrukvenster opent. Ook als je daarna annuleert.</p>
+                <p>Afdrukken, PDF en JSON van <strong>hetzelfde spel</strong> tellen samen maar één keer. Je kunt het spel echt spelen en ook na je 3 beurten nieuwe spellen blijven verkennen; alleen bewaren en downloaden stopt dan.</p>
             </div>
             <div class="ontdek-bingo-pro">
                 <h2><span aria-hidden="true">⭐</span> Persoonlijke bibliotheek is PRO</h2>
