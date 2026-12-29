@@ -346,7 +346,7 @@ const Bundel = (() => {
           resolve({win,list,original});
         }catch(error){reject(error)}
       };
-      frame.srcdoc=bundelSjabloon.replace('</body>','<script>window.mixApp=App</script></body>');
+      frame.srcdoc=bundelSjabloon.replace('</body>','<script>window.mixApp=App;window.mixKomma=Kommagetallen;window.mixTafels=TafelsAanvulling;window.wijzigGemengdeSom = function(blok,index,vernieuw){\n  const {config,oefeningen}=blok;\n  if(index!=null&&!vernieuw){\n    oefeningen.splice(index,1);\n  }else{\n    const aantal=oefeningen.length+1;\n    const meerderheid=Math.ceil(aantal*.67);\n    const doelPlus=config.verhouding===\'meer-opt\'?meerderheid:\n      config.verhouding===\'meer-aft\'?aantal-meerderheid:Math.ceil(aantal/2);\n    const aantalPlus=oefeningen.filter(o=>o.hulpConfig.bewerking===\'optellen\').length;\n    const gewenst=vernieuw?oefeningen[index].hulpConfig.bewerking:\n      aantalPlus<doelPlus?\'optellen\':\'aftrekken\';\n    const gebruikt=new Set(oefeningen.map(o=>o.vraag));\n    let nieuw,reserve;\n    for(let i=0;i<4&&!nieuw;i++){\n      const groep=Generator.maakGemengdBlok({...config,aantalOefeningen:24});\n      const vrij=groep?.oefeningen.filter(o=>!gebruikt.has(o.vraag))||[];\n      nieuw=vrij.find(o=>o.hulpConfig.bewerking===gewenst);\n      if(!vernieuw)reserve??=vrij[0];\n    }\n    nieuw??=reserve;\n    if(!nieuw)return false;\n    if(vernieuw)oefeningen[index]=nieuw;\n    else oefeningen.push(nieuw);\n  }\n  const gezien=new Set();\n  for(const {hulpConfig:hulp} of oefeningen){\n    const op=hulp.bewerking;\n    hulp.metVoorbeeld=!gezien.has(op)&&!!config.hulpPerBewerking[op].metVoorbeeld;\n    hulp.tot100Voorbeeld=hulp.metVoorbeeld&&!!hulp.tot100Hulp;\n    gezien.add(op);\n  }\n  config.aantalOefeningen=oefeningen.length;\n  return true;\n};\n</script></body>');
       document.body.append(frame);
     });
   }
@@ -356,6 +356,9 @@ const Bundel = (() => {
     const key=o=>o.sleutel||o.vraag||JSON.stringify(o);
     const used=new Set(oefeningen.map(key));
     function candidates(){
+      if(bewerking==='kommagetallen')return win.mixKomma.genereer({...config,toonVoorbeeld:false,aantalOefeningen:12});
+      if(bewerking==='tafels-aanvulling')return win.mixTafels.genereer({...config,aantalOefeningen:0});
+      if(bewerking==='tafels')return Tafels.genereer({...config,aantalOefeningen:2000});
       if(bewerking==='rekenrelaties'){
         const options={soort:config.soort,niveau,brug,bewerking:config.roosterBewerking};
         for(const [name,value] of Object.entries(options)){
@@ -392,21 +395,24 @@ const Bundel = (() => {
       }
     }
   }
-  async function adjust(b,index,remove){
-    if(remove!=null&&b.count===1)return change(()=>state.blocks.splice(index,1));
+  async function adjust(b,index,remove,renew=false){
+    if(!renew&&remove!=null&&b.count===1)return change(()=>state.blocks.splice(index,1));
     try{
       const {win,list,original}=await (engine??=loadEngine());
       if(state.blocks[index]!==b)return;
       const data=structuredClone(b.source.data);
       list.splice(0,list.length,data);
-      if(remove!=null)data.oefeningen.splice(remove,1);
+      if(data.bewerking==='gemengd'&&data.config?.hulpPerBewerking){
+        if(!win.wijzigGemengdeSom(data,remove,renew))return notice('Geen andere oefening gevonden met deze keuzes.');
+      }else if(!renew&&remove!=null)data.oefeningen.splice(remove,1);
       else{
         appendExercise(win,list,data);
         if(data.oefeningen.length>b.count&&data.oefeningen.at(-1)?.hulpConfig){
           const hulp=data.oefeningen.at(-1).hulpConfig;
           hulp.metVoorbeeld=false;hulp.tot100Voorbeeld=false;
         }
-        if(data.oefeningen.length===b.count)return notice('Geen nieuwe unieke oefening gevonden met deze keuzes.');
+        if(data.oefeningen.length!==b.count+1)return notice('Geen nieuwe unieke oefening gevonden met deze keuzes.');
+        if(renew)data.oefeningen[remove]=data.oefeningen.pop();
       }
       const session={adjust:true,block:b,index,chapter:b.source.chapter,steps:b.source.steps};
       consume(session,win,list,original);
@@ -494,6 +500,7 @@ const Bundel = (() => {
         btn.onclick=e=>{e.stopPropagation();adjust(b,index,id)};
         if(getComputedStyle(card).position==='static')card.style.position='relative';
         card.append(btn);
+        mixVernieuw(btn,()=>adjust(b,index,id,true));
       });
       if(tooTall())MixTekst.illustratie(wrap,el);
       if(kept===children.length||!kept)return page;

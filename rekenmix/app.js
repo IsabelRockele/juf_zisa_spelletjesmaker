@@ -1,3 +1,17 @@
+// Losse acties blijven bij de oefening, ook in een afgeschermde preview.
+function mixVernieuw(wis,actie,afstand=27){
+  if(answers)return;
+  const knop=wis.cloneNode(false);
+  knop.type='button';
+  knop.textContent='↻';
+  knop.title=wis.title.replace(/^Verwijder/,'Vernieuw');
+  knop.setAttribute('aria-label',knop.title);
+  knop.style.right=afstand+'px';
+  knop.style.color='#075e58';
+  knop.style.background='#e6f5f2';
+  knop.onclick=e=>{e.stopPropagation();actie()};
+  wis.after(knop);
+}
 const $=id=>document.getElementById(id);
 function toolsOverzicht(){
   const url=new URL(location.href),args=url.searchParams;
@@ -200,7 +214,7 @@ function makeBlock(b,i){
   el.dataset.block=i;
   el.className='block'+(i===selected?' selected':'');el.tabIndex=0;
   el.style.setProperty('--accent',accents[i%4]);
-  const actions={edit:'Aanpassen',refresh:'Vernieuwen',up:'Omhoog',down:'Omlaag',copy:'Kopiëren',trash:'Verwijderen'};
+  const actions={edit:'Aanpassen',refresh:'Hele blok vernieuwen',up:'Omhoog',down:'Omlaag',copy:'Kopiëren',trash:'Verwijderen'};
   el.innerHTML=`<h3><span class="num">${i+1}</span><span></span></h3>
     ${b.source?'<div class="native"></div>':'<div class="exercises" style="--cols:'+Math.min(b.count,mathColumns(b))+'">'+range(b.count,j=>'<div>'+exercise(b,j,answers)+'</div>')+'</div>'}
     <div class="tools">${Object.entries(actions).map(([k,label])=>`<button data-action="${k}" title="${label}" aria-label="${label}" ${(k==='up'&&!i)||(k==='down'&&i===state.blocks.length-1)?'disabled':''}>${icon(k)}</button>`).join('')}</div>`;
@@ -235,6 +249,19 @@ function makeBlock(b,i){
         },i);
       };
       card.append(btn);
+      mixVernieuw(btn,()=>{
+        const key=o=>o.sleutel||o.vraag||JSON.stringify(o);
+        const used=new Set(b.items.map(key));
+        const candidate={...b,count:Math.min(18,b.count+1)};
+        try{
+          generateMath(candidate);
+          const item=candidate.items.find(o=>!used.has(key(o)));
+          if(!item)throw Error('Geen nieuwe oefening gevonden met deze keuzes.');
+          const items=b.items.slice();
+          items[j]=item;
+          change(()=>state.blocks[i]={...b,items},i);
+        }catch(error){Bundel.notice(error.message)}
+      },13);
     });
   }
   el.onkeydown=e=>{if(e.target===el&&e.key==='Enter')configure(b,i)};

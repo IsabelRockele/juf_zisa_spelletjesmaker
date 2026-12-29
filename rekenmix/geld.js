@@ -402,16 +402,23 @@ const Geld=(()=>{
       if(refresh)await save(s);
     }catch(err){message(err.message,true)}
   }
-  async function adjust(b,index,remove){
+  async function adjust(b,index,remove,renew=false){
     if(current?.index>=0)library();
-    if(remove!=null&&b.count===1)return change(()=>state.blocks.splice(index,1));
+    if(!renew&&remove!=null&&b.count===1)return change(()=>state.blocks.splice(index,1));
     try{
       await init();
       if(current?.index>=0||current?.busy||state.blocks[index]!==b)return;
       const session=current,draft=session&&settings();
       let section;
       try{section=restore(b)}finally{if(draft)apply(draft)}
-      if(remove==null)appendCard(section,b.source.cfg);
+        if(renew){
+          const before=cards(section);
+          appendCard(section,b.source.cfg);
+          const after=cards(section);
+          if(after.length!==before.length+1)throw Error('Geen nieuwe geldoefening gevonden.');
+          before[remove].replaceWith(after.at(-1));
+        }
+        else if(remove==null)appendCard(section,b.source.cfg);
       else cards(section)[remove].remove();
       const next=await snapshot(section,b.source.cfg);
       if(state.blocks[index]!==b||session!==current)return;
@@ -472,6 +479,7 @@ const Geld=(()=>{
         del.setAttribute('aria-label',del.title);
         del.onclick=e=>{e.stopPropagation();adjust(b,index,id)};
         card.append(del);
+        mixVernieuw(del,()=>adjust(b,index,id,true));
       });
       offset+=list.length;
     }

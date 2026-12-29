@@ -115,6 +115,53 @@ const Werkvormen=(()=>{
       MixTekst.pasAan(block);
     if(b.type===11){
       block.classList.add('hartBlok');
+      if(b.source.cfg.mode==='invullen'&&!answers){
+        const cards=[...host.querySelectorAll('.invul-opgave')];
+        const update=(j,remove=false)=>{
+          const source={...b.source};
+          if(remove&&cards.length===1)return change(()=>state.blocks.splice(i,1));
+          const fresh=create(11,source.cfg);
+          const parse=html=>{const el=document.createElement('div');el.innerHTML=html;return el};
+          const pair=card=>card.querySelector('.invul-som').textContent;
+          const list=el=>[...el.querySelectorAll('.invul-opgave')];
+          const current=list(parse(source.solution)).map(pair);
+          const pool=list(parse(fresh.solution));
+          const k=pool.findIndex(c=>!current.includes(pair(c)));
+          if(j==null&&k<0)return Bundel.notice('Alle zes paren staan op het blad.');
+          for(const mode of ['sheet','solution']){
+            const el=parse(source[mode]),card=list(el)[j];
+            if(remove)card.remove();
+            else if(k>=0){
+              const next=list(parse(fresh[mode]))[k];
+              if(card)card.replaceWith(next);else el.querySelector('.werkblad-inhoud').append(next);
+            }else{
+              // Alle paren komen al voor. Wissel welke helft ingevuld moet worden.
+              const spans=card.querySelectorAll('span');
+              const left=cards[j].querySelector('span').textContent==='';
+              const values=current[j].split(' = ')[0].split(' + ');
+              spans.forEach((v,pos)=>{
+                const hide=pos===Number(left);
+                v.textContent=hide&&mode==='sheet'?'':values[pos];
+                v.dataset.digits=v.textContent.length;
+                v.style.color=hide&&mode==='solution'?'#087553':'';
+              });
+              if(mode==='sheet'){values[Number(left)]='____';card.querySelector('.invul-som').textContent=values.join(' + ')+' = '+source.cfg.total}
+            }
+            source[mode]=el.innerHTML;
+          }
+          change(()=>state.blocks[i]={...b,source},i);
+        };
+        plus.disabled=cards.length>=6;
+        plus.onclick=e=>{e.stopPropagation();update()};
+        cards.forEach((card,j)=>{
+          card.style.position='relative';
+          const del=document.createElement('button');
+          del.className='quickDel';del.textContent='×';del.title='Verwijder oefening '+(j+1);
+          Object.assign(del.style,{right:'3px',top:'3px',pointerEvents:'auto',zIndex:'2'});
+          del.onclick=e=>{e.stopPropagation();update(j,true)};
+          card.append(del);mixVernieuw(del,()=>update(j));
+        });
+      }
       const fit=()=>{
         const body=host.querySelector('.werkblad-inhoud');
         body.style.height='0px';

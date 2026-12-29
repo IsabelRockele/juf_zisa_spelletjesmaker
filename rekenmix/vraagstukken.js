@@ -176,10 +176,17 @@ const Vraagstukken=(()=>{
   }
   function place(b,index,page){
     const {items,s}=b.source;
-    function wijzig(j){
+    function wijzig(j,vernieuw=false){
       try{
         const next=items.slice();
-        if(j!=null)next.splice(j,1);
+
+        if(vernieuw){
+          const candidate=serie(s,next.length+1,next).at(-1);
+          if(!candidate||next.some(item=>item.vraagstuk===candidate.vraagstuk))
+            throw Error('Geen ander vraagstuk gevonden met deze keuzes.');
+          next[j]=candidate;
+        }
+        else if(j!=null)next.splice(j,1);
         else if(b.source.html.includes('data-eigen="ja"')){
           configure(b,index);
           frame.addEventListener('load',()=>{
@@ -219,6 +226,7 @@ const Vraagstukken=(()=>{
       }
       const del=document.createElement('button');del.className='wis';del.textContent='×';del.title='Verwijder vraagstuk '+(j+1);
       del.onclick=e=>{e.stopPropagation();wijzig(j)};kaart.append(del);
+      if(!b.source.html.includes('data-eigen="ja"'))mixVernieuw(del,()=>wijzig(j,true),33);
       part.root.append(kaart);
       MixTekst.pasAan(kaart);
       if(volgensBlad(part.block.offsetTop+part.block.offsetHeight>1058&&(j>part.off||page.querySelector('.block')!==part.block))){

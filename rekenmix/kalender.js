@@ -124,7 +124,7 @@ const Kalender=(()=>{
     async function edit(){
       if(current?.index!==i||menu.value!==key)await configure(b,i);
     }
-    function update(j){
+    function update(j,renew=false){
       if(j==null&&(kal||tel)){
         edit().then(()=>{
           d.getElementById(kal?'kalAddOpdracht':'tellenAddEventBtn').click();
@@ -133,7 +133,7 @@ const Kalender=(()=>{
         return;
       }
       const source=structuredClone(b.source),{form,data:next}=source,rows=list(next);
-      if(j!=null){
+      if(j!=null&&!renew){
         rows.splice(j,1);
         if(kal){next.antwoorden.splice(j,1);form.kalOpdrachten=rows;form.mixAntwoorden=next.antwoorden}
         if(tel)form.tellenEvents.splice(j,1);
@@ -146,7 +146,9 @@ const Kalender=(()=>{
           extra=tijd?m.Tijdsbesef.maak(data.variant,1,items).vragen[0]:m.modules.dagen.genereerOefeningen({...data,aantal:1})[0];
           if(!items.some(x=>JSON.stringify(x)===JSON.stringify(extra)))break;
         }
-        rows.push(extra);
+        if(!extra||items.some(x=>JSON.stringify(x)===JSON.stringify(extra)))return Bundel.notice('Geen andere oefening gevonden met deze keuzes.');
+        if(renew)rows[j]=extra;
+        else rows.push(extra);
       }
       if(!kal&&!tel){
         if(!tijd)next.aantal=rows.length;
@@ -160,6 +162,7 @@ const Kalender=(()=>{
     function remove(row,j){
       const btn=document.createElement('button');btn.className='wis';btn.title='Verwijder oefening '+(j+1);btn.textContent='×';
       btn.onclick=e=>{e.stopPropagation();update(j)};row.append(btn);
+      if(!kal&&!tel)mixVernieuw(btn,()=>update(j,true));
     }
     const rows=[];
     let strip;

@@ -56,6 +56,20 @@ const Getalinzicht=(()=>{
   function tip(s){
     $('getalTip').textContent=s.index<0?'':'Je past een blok aan. Kies je oefeningen om dit blok te vervangen.';
   }
+  function dayMove(sheet,step){
+          const at=path=>path.reduce((node,i)=>node?.children[i],sheet);
+          const target=at(step.path),origin=step.origin?at(step.origin):target;
+          const card=origin?.children[step.from],before=target?.children[step.to];
+          if(!card||!before)throw Error('De plaats van de oefening is gewijzigd.');
+          before.before(card);
+          // De bovenbouw maakt voor één extra kaart soms een apart rooster.
+          if(origin!==target&&!origin.children.length){
+            const block=origin.closest('.gi4-block');
+            origin.remove();
+            if(block&&!block.querySelector('.row-delete-wrap,.exercise')&&
+              [...block.children].every(n=>n.matches('.gi4-block-controls,.gi4-block-title')))block.remove();
+          }
+        }
   async function save(s){
     if(s!==current||s.busy)return;
     const win=s.frame.contentWindow,doc=win.document,sheet=doc.getElementById('sheet');
@@ -113,7 +127,8 @@ const Getalinzicht=(()=>{
       try{
         for(const step of s.steps){
           if(s!==current)return;
-          Bundel.replay(doc,step);
+          if(step.dailyMove)dayMove(doc.getElementById('sheet'),step);
+          else Bundel.replay(doc,step);
           // De onderbouwtool blokkeert dubbelklikken 350 ms na toevoegen.
           if(part==='onder'&&step.id.startsWith('btnAdd'))await new Promise(resolve=>setTimeout(resolve,360));
           else if(step.event==='click')await tick();
@@ -143,6 +158,59 @@ const Getalinzicht=(()=>{
       },true);
       frame.inert=false;
       if(action&&s.restored){
+        if(action.renew){
+          const sheet=doc.getElementById('sheet');
+          const controls=()=>[...sheet.querySelectorAll(':is('+actions+')')];
+          const original=controls()[action.id];
+          if(!original||original.matches('.title-add-btn'))return;
+          const cardOf=button=>button.closest('.row-delete-wrap,.exercise')||button.parentElement;
+          const group=cardOf(original).parentElement;
+          const addButton=controls()[action.plus];
+          if(!addButton?.matches('.title-add-btn')){
+            $('getalTip').textContent='Vernieuwen per oefening is beschikbaar bij één oefengroep met een toevoegknop.';
+            return;
+          }
+          const recordClick=button=>{
+            const path=[];
+            for(let node=button;node!==sheet;node=node.parentElement)
+              path.unshift(Array.prototype.indexOf.call(node.parentElement.children,node));
+            s.steps.push({id:'sheet',path,event:'click'});
+            button.click();
+          };
+          const matches=()=>controls().filter(button=>button.matches(original.matches('.row-delete-btn')?'.row-delete-btn':'.delete-btn')&&
+            (cardOf(button).parentElement===group||(
+              group.closest('.gi4-block')&&cardOf(button).parentElement.className===group.className&&
+              cardOf(button).closest('.gi4-block')?.dataset.titleKey===group.closest('.gi4-block').dataset.titleKey)));
+          const previous=matches();
+          recordClick(addButton);
+          await tick();
+          const next=matches();
+          if(!original.isConnected||next.length!==previous.length+1||!previous.every(button=>next.includes(button))){
+
+            const message=doc.querySelector('.basis-notice')?'Alle verschillende oefeningen met deze keuzes staan al op je blad.':
+              'Deze bron kon geen losse oefening toevoegen. Het werkblad is ongewijzigd.';
+            $('getalTip').textContent=message;
+            Bundel.notice(message);
+            return;
+          }
+          const replacement=next.find(button=>!previous.includes(button));
+          const oldCard=cardOf(original),newCard=cardOf(replacement);
+          const pathTo=node=>{
+            const path=[];
+            for(;node!==sheet;node=node.parentElement)path.unshift(Array.prototype.indexOf.call(node.parentElement.children,node));
+            return path;
+          };
+          const origin=newCard.parentElement;
+          const move={id:'sheet',path:pathTo(group),origin:pathTo(origin),dailyMove:true,
+            from:Array.prototype.indexOf.call(origin.children,newCard),
+            to:Array.prototype.indexOf.call(group.children,oldCard)};
+          s.steps.push(move);
+          dayMove(sheet,move);
+          recordClick(original);
+          await tick();
+          await save(s);
+          return;
+        }
         if(action.id===-1){
           const step={id:'btnAddToSheet',path:[],event:'click'};
           s.steps.push(step);Bundel.replay(doc,step);await tick();await save(s);return;
@@ -273,6 +341,9 @@ const Getalinzicht=(()=>{
           btn.className='mixControl'+(add?'':' del');
           if(getComputedStyle(node).position==='static')node.style.position='relative';
           node.append(btn);
+          const plus=[...root.querySelectorAll('[data-plus]')].map(n=>Number(n.dataset.plus)).filter(k=>k>=0&&k<id).at(-1);
+          if(!add&&id>=0&&plus!=null)
+            mixVernieuw(btn,()=>open(b,index,false,{id,renew:true,plus}));
         }
       }
       // Bepaal de overgangen tussen volledige rijen, ook in geneste rasters.
