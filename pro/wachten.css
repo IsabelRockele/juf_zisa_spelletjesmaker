@@ -41,3 +41,36 @@
 @media (prefers-reduced-motion:reduce){#pro-controle:not(:has(>button:not([hidden]))) p::after{animation:none}}
 @media(max-height:460px){#pro-controle:not(:has(>button:not([hidden]))) p::before{width:82px}}
 }
+
+/* Alleen de melding uitstellen. De bestaande laag blijft klikken opvangen. */
+@media screen {
+  @keyframes pro-even-stil {
+    from, to { visibility: hidden; }
+  }
+  @keyframes pro-korte-wachttijd {
+    from, to { opacity: 1; }
+  }
+
+  /* De gedeelde kaart wordt na 300 ms aangemaakt. */
+  :host #pro-controle {
+    animation: pro-even-stil 2.2s;
+  }
+  :host::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, #71c7b0 0 45%, #f6bc5a 45% 72%, #a89adb 72%);
+    opacity: 0;
+    animation: pro-korte-wachttijd 2.2s;
+  }
+
+  /* Startscherm en spelling houden de inhoud afgeschermd tot de controle klaar is.
+     Bij een fout worden de uitleg en de herstartknop meteen zichtbaar. */
+  body > #pro-controle:has(> :is(button, a)[hidden]) > p {
+    animation: pro-even-stil 2.5s;
+  }
+  body > #pro-controle:not(:has(> button:not([hidden]))) > p::after {
+    visibility: visible;
+  }
+}
