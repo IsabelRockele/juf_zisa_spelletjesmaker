@@ -19,7 +19,8 @@
 <script defer src="../rekenmix/keuzeblad.js?v=1"></script>
 <script defer src="bundel.js?v=graden-1"></script>
 <script defer src="getallen-sjabloon.js"></script>
-<script defer src="getalinzicht.js?v=dag14pt-1"></script>
+<script defer src="../rekenmix/getalmenu.js?v=gi1"></script>
+<script defer src="getalinzicht.js?v=gi1"></script>
 <script defer src="../rekenmix/geld-sjabloon.js"></script>
 <script defer src="geld.js"></script>
 <script defer src="../rekenmix/klok-sjabloon.js"></script>
@@ -71,16 +72,19 @@
 #mixGraad option[value="2"],#mixGraad:has(option[value="2"]:checked){background-color:#dfefff!important;color:#275d85!important}
 #mixGraad option[value="3"],#mixGraad:has(option[value="3"]:checked){background-color:#eee4fb!important;color:#5b3685!important}
 #mixGraad option[value="0"],#mixGraad:has(option[value="0"]:checked){background-color:#f0f3f6!important;color:#304e61!important}
+#getalOnderdeel,#getalDeel{flex:1;min-width:0;font-weight:800}
+#getalDeel:has([value="onder"]:checked),#getalDeel option[value="onder"]{background:#dff4e9;color:#155443}
+#getalDeel:has([value="boven"]:checked),#getalDeel option[value="boven"]{background:#dfefff;color:#275d85}
 #mixGraad{font-weight:800}#mixGraad option:disabled{opacity:.55}
 @supports (appearance:base-select){
- :is(#chapter,#mixGraad),:is(#chapter,#mixGraad)::picker(select){appearance:base-select}
- :is(#chapter,#mixGraad){align-items:center;text-align:left;line-height:1.35;white-space:normal}
- :is(#chapter,#mixGraad)::picker(select){padding:5px;border:1px solid #cbdce5;border-radius:13px;background:white;box-shadow:0 6px 20px #16385822;max-height:min(65vh,520px);overflow-y:auto}
- :is(#chapter,#mixGraad) option{border-radius:8px;padding:8px 10px;font-weight:700;line-height:1.35;white-space:normal}
- :is(#chapter,#mixGraad) option+option{margin-top:3px}
- :is(#chapter,#mixGraad) option:checked{box-shadow:inset 0 0 0 2px currentColor}
- :is(#chapter,#mixGraad) option:is(:hover,:focus-visible){outline:2px solid currentColor;outline-offset:-2px;filter:brightness(.96)}
- :is(#chapter,#mixGraad) option::checkmark{order:1;margin-left:auto}
+ :is(#chapter,#mixGraad,#getalOnderdeel),:is(#chapter,#mixGraad,#getalOnderdeel)::picker(select){appearance:base-select}
+ :is(#chapter,#mixGraad,#getalOnderdeel){align-items:center;text-align:left;line-height:1.35;white-space:normal}
+ :is(#chapter,#mixGraad,#getalOnderdeel)::picker(select){padding:5px;border:1px solid #cbdce5;border-radius:13px;background:white;box-shadow:0 6px 20px #16385822;max-height:min(65vh,520px);overflow-y:auto}
+ :is(#chapter,#mixGraad,#getalOnderdeel) option{border-radius:8px;padding:8px 10px;font-weight:700;line-height:1.35;white-space:normal}
+ :is(#chapter,#mixGraad,#getalOnderdeel) option+option{margin-top:3px}
+ :is(#chapter,#mixGraad,#getalOnderdeel) option:checked{box-shadow:inset 0 0 0 2px currentColor}
+ :is(#chapter,#mixGraad,#getalOnderdeel) option:is(:hover,:focus-visible){outline:2px solid currentColor;outline-offset:-2px;filter:brightness(.96)}
+ :is(#chapter,#mixGraad,#getalOnderdeel) option::checkmark{order:1;margin-left:auto}
 }
 </style></head>
 <body>
@@ -112,6 +116,7 @@
     <label class="bundle-label">Leerjaren
       <select id="getalDeel"><option value="onder">1e t.e.m. 3e leerjaar</option><option value="boven">4e t.e.m. 6e leerjaar</option></select>
     </label>
+    <label class="bundle-label">Onderdeel<select id="getalOnderdeel" disabled></select></label>
     <label class="page-choice"><input id="getalPagina" type="checkbox"> Begin op een nieuwe pagina</label>
     <div id="getalTip" role="status"></div>
     <div id="getalEditor"></div>

@@ -3,6 +3,7 @@ const Getalinzicht=(()=>{
   let current;
   const tick=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const editorStyle=`
+    #modusSwitcher,.modus-schakelaar,#btnModusToets,#sidebarTabs{display:none!important}
     header,#btnDownloadPdf,#btnDownloadSolutions{display:none!important}
     #sheet{width:684px!important;max-width:none!important;margin:auto!important;padding:0!important}
     .main,.sidebar{width:100%!important;height:100%!important;min-height:0}
@@ -108,6 +109,7 @@ const Getalinzicht=(()=>{
   }
   function start(b,index,part,refresh,action){
     const previous=b.source?.part===part?b.source:null;
+    $('getalOnderdeel').disabled=true;
     const frame=document.createElement('iframe');
     const seed=(!refresh&&previous?.seed)||Math.floor(Math.random()*2147483646)+1;
     const s=current={frame,index,part,original:state.blocks[index],getal:true,seed,steps:structuredClone(previous?.steps||[]),replaying:true};
@@ -136,7 +138,7 @@ const Getalinzicht=(()=>{
         s.restored=true;
       }catch(err){$('getalTip').textContent=err.message;refresh=false}
       if(s!==current)return;
-      s.replaying=false;frame.dataset.ready='true';
+      s.replaying=false;toonGetalmenu(doc,s);frame.dataset.ready='true';
       if(index>=0&&!refresh&&!action){
         for(const btn of doc.querySelectorAll('.btn-toevoegen')){
           btn.dataset.mixLabel=btn.textContent;
@@ -238,6 +240,8 @@ const Getalinzicht=(()=>{
     current=null;
     $('getallen').hidden=true;
     $('getalDeel').onchange=null;
+    $('getalOnderdeel').onchange=null;
+    $('getalOnderdeel').replaceChildren();
     $('getalEditor').replaceChildren();
   }
   function open(b,index,refresh,action){
