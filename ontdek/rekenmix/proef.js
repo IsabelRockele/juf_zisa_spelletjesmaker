@@ -115,7 +115,7 @@ async function uitvoeren(afdrukken){
     await authorizeDownload(aantal,vorige.key);
     if(versie!==JSON.stringify(state)||aantal!==pages.childElementCount||vorige.uid!==currentUser?.uid)return;
     await RekenmixPDF.download('sheet',null,afdrukken ? printPdf : null);
-    vorige=null;
+    // Dezelfde bundel behoudt zijn nummer voor de andere uitvoerkeuze.
   }catch(e){if(e.code!=='ONTDEK_LOGIN')alert(e.message)}
   finally{bezig=false;main.inert=false;document.querySelector('header').inert=false}
 };

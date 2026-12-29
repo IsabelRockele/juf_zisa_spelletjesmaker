@@ -1,3 +1,4 @@
+import { bladNummer } from '../bladnummer.js';
 import { getApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 import { startOntdekAuth } from '../ontdek-auth.js';
@@ -71,7 +72,7 @@ async function authorizeDownload(pages) {
   if (!app) throw new Error('De accountverbinding is nog niet klaar.');
   const reserve = httpsCallable(getFunctions(app, 'europe-west1'), 'reserveDiscoverDownload');
   try {
-    const result = (await reserve({ toolId: discoverToolId, pages })).data;
+    const result = (await reserve({ toolId: discoverToolId, pages, reservationKey: await bladNummer(["#preview-inhoud"], pages) })).data;
     currentTrial = result;
     updateQuota(Boolean(result.pro), result);
     const info = document.querySelector('.ontdek-download-uitleg');

@@ -1,3 +1,4 @@
+import { bladNummer } from '../bladnummer.js';
 import { getApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 import { startOntdekAuth } from '../ontdek-auth.js';
@@ -29,7 +30,7 @@ async function authorizeDownload(pages) {
   try {
     const reserve = httpsCallable(getFunctions(getApp(), 'europe-west1'), 'reserveDiscoverDownload');
     // One transaction per completed PDF, shared by worksheets and solutions.
-    const result = (await reserve({ toolId: 'taalsystematiek', pages, reservationKey: crypto.randomUUID() })).data;
+    const result = (await reserve({ toolId: 'taalsystematiek', pages, reservationKey: await bladNummer(["#preview"], pages) })).data;
     currentTrial = result; pro = Boolean(result.pro); updateStatus();
     return result;
   } catch (error) {

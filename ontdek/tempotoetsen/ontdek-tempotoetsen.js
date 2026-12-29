@@ -1,3 +1,4 @@
+import { bladNummer } from '../bladnummer.js';
 import { getApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 import { startOntdekAuth } from '../ontdek-auth.js';
@@ -37,7 +38,7 @@ async function authorizeDownload(pages) {
   if (!app) throw new Error('De accountverbinding is nog niet klaar.');
   try {
     const reserve = httpsCallable(getFunctions(app, 'europe-west1'), 'reserveDiscoverDownload');
-    const result = (await reserve({ toolId:'tempotoetsen', pages })).data;
+    const result = (await reserve({ toolId:'tempotoetsen', pages, reservationKey: await bladNummer(["#preview"], pages) })).data;
     currentTrial = result;
     document.querySelectorAll('.ontdek-download-status').forEach(el => { el.textContent = statusTekst(Boolean(result.pro)); });
     return result;
