@@ -3,41 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekenbundel Generator — Zisa Tools PRO</title>
-  <link rel="stylesheet" href="style.css?v=132">
-  <link rel="stylesheet" href="vraagstukken.css?v=vraagsoorten-1">
-  <link rel="stylesheet" href="rekentaal.css?v=4">
+  <title>Rekenbundel · PRO · Juf Zisa</title>
   <style>
-    /* ── PRO BANNER ─────────────────────────────────────────── */
-    .pro-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 20px;
-      background: linear-gradient(90deg, #0b3060 0%, #1a5fa8 100%);
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 200;
+    @media screen {
+      html.rb-start body {visibility:hidden!important}
+      html.rb-start::before {content:"Rekenbundel wordt geladen…";position:fixed;inset:0;display:grid;place-items:center;background:#f4faf8;color:#175e57;font:600 17px 'Segoe UI',sans-serif;z-index:2147483647}
     }
-    .pro-banner .pro-badge {
-      background: #f5c200;
-      color: #0b3060;
-      border-radius: 6px;
-      padding: 2px 9px;
-      font-size: 0.78rem;
-    }
-    .pro-banner a {
-      color: rgba(255,255,255,0.85);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.82rem;
-    }
-    .pro-banner a:hover { color: #fff; }
+  </style>
+  <script>
+    document.documentElement.classList.add('rb-start');
+    document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
+      document.documentElement.classList.remove('rb-start');
+    }),{once:true});
+  </script>
+  <script src="verdeelschema.js?v=graden-1229a"></script>
+  <script defer src="zesde.js?v=graden-1229a"></script>
+  <link rel="stylesheet" href="style.css?v=graden-1229a">
+  <link rel="stylesheet" href="vraagstukken.css?v=graden-1229a">
+  <link rel="stylesheet" href="rekentaal.css?v=graden-1229a">
+  <style>
     /* Redeneren & Koppel: 2-koloms grid voor brede sommen */
     .tafels-grid-2kol { grid-template-columns: 1fr 1fr !important; }
     /* ", want" en ", dus" label in tafelsommen */
@@ -157,21 +141,15 @@
       white-space: nowrap;
     }
   </style>
-<link rel="stylesheet" href="tafels-aanvulling.css?v=1">
-<link rel="stylesheet" href="../../zisa-pastel.css?v=4"><script defer src="../../zisa-pastel.js?v=4" data-tool="rekenbundel"></script><link rel="stylesheet" href="../../zisa-uitleg.css?v=1"><script defer src="../../zisa-uitleg.js?v=1"></script></head>
+<link rel="stylesheet" href="tafels-aanvulling.css?v=graden-1229a">
+<link rel="stylesheet" href="derde-graad.css?v=graden-1229a">
+<link rel="stylesheet" href="/zisa-pastel.css?v=4"><script defer src="/zisa-pastel.js?v=4" data-tool="rekenbundel"></script><link rel="stylesheet" href="/zisa-uitleg.css?v=1"><script defer src="/zisa-uitleg.js?v=1"></script><link rel="stylesheet" href="graden.css?v=graden-1229a"><link rel="stylesheet" href="eerste.css?v=graden-1229a"><link rel="stylesheet" href="kaarten.css?v=graden-1229a"><script defer src="brugkeuze.js?v=graden-1229a"></script><script defer src="kaarten.js?v=graden-1229a"></script><script defer src="eerste.js?v=graden-1229a"></script><script src="cijferkeuze.js?v=graden-1229a"></script><script defer src="graden.js?v=graden-1229a"></script><link rel="stylesheet" href="keuzes.css?v=graden-1229a"><script defer src="tweede.js?v=graden-1229a"></script><script defer src="voorbeelden.js?v=graden-1229a"></script><link rel="stylesheet" href="blokkeuzes.css?v=graden-1229a"><script defer src="blokkeuzes.js?v=graden-1229a"></script><script defer src="bovenbouw.js?v=graden-1229a"></script></head>
 <body>
-
-<!-- PRO BANNER -->
-<div class="pro-banner">
-  <span class="pro-badge">⭐ PRO</span>
-  <span>Rekenbundel Generator — Zisa Tools PRO</span>
-  <a href="../app.html">← Terug naar menu</a>
-</div>
 
 <!-- ── HEADER ──────────────────────────────────────────────── -->
 <header>
 
-  <a href="../app.html" class="menu-knop">⬅ Keuzemenu</a>
+  <a href="../app.html#reken" class="menu-knop">← Terug naar overzicht</a>
 
   <div class="logo">🧮 Reken<span>bundel</span></div>
   <div class="subtitle">— jufzisa.be</div>
@@ -180,7 +158,7 @@
 
   <div class="spacer"></div>
 
-
+  <div class="badge">BETA</div>
 
 
 </header>
@@ -218,6 +196,20 @@
 
 </div>
 
+    <template id="l5-model"><div class="dg-keuze">
+      <div class="config-kaart">
+        <label>Oefenvorm<select data-veld="les"></select></label>
+        <label>Opdrachtzin<textarea rows="2" data-veld="zin"></textarea></label>
+        <label>Aantal oefeningen</label>
+        <select aria-label="Aantal oefeningen" data-veld="aantal"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>8</option><option>10</option></select>
+      </div>
+      <button class="btn-toevoegen" data-veld="toe">＋ Voeg toe aan de bundel</button>
+      <div class="config-kaart">
+        <div class="kaart-titel">Voorbeeld met oplossing</div>
+        <p>Wat blauw is, vullen de kinderen zelf in.</p>
+        <div data-veld="voorbeeld"></div>
+      </div>
+    </div></template>
     <div class="sidebar-content" id="tab-hoofdrekenen">
 
       <!-- Bundel titel -->
@@ -267,11 +259,11 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span style="font-size:10px;font-weight:700;color:#1A3A5C;background:#dce8f7;border-radius:4px;padding:2px 7px;white-space:nowrap;">Graad 3</span>
-              <label class="radio-chip radio-chip-binnenkort">
-                <input type="radio" name="niveau" value="100000" disabled>Tot 100 000
+              <label class="radio-chip" onclick="App.selecteerRadio('niveau','100000',this)">
+                <input type="radio" name="niveau" value="100000">Tot 100 000
               </label>
-              <label class="radio-chip radio-chip-binnenkort">
-                <input type="radio" name="niveau" value="1000000" disabled>Tot 1 000 000
+              <label class="radio-chip" onclick="App.selecteerRadio('niveau','1000000',this)">
+                <input type="radio" name="niveau" value="1000000">Tot 1 000 000
               </label>
             </div>
           </div>
@@ -283,7 +275,7 @@
       <div class="config-kaart" id="kaart-brug">
         <div class="kaart-titel">
           <div class="icon">🌉</div>
-          Bruglogica
+          Brug
         </div>
         <div class="form-rij">
           <label>Met of zonder brug?</label>
@@ -537,11 +529,14 @@
       <!-- Bewerking voor puntoefeningen -->
       <div class="config-kaart" id="kaart-punt-bewerking" style="display:none">
         <div class="kaart-titel"><div class="icon">➕➖</div>Bewerking</div>
-        <div class="form-rij"><label>Welke puntoefeningen?</label><div class="radio-groep">
-          <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('punt-bewerking','optellen',this)"><input type="radio" name="punt-bewerking" value="optellen" checked>Optellen</label>
-          <label class="radio-chip" onclick="App.selecteerRadio('punt-bewerking','aftrekken',this)"><input type="radio" name="punt-bewerking" value="aftrekken">Aftrekken</label>
-          <label class="radio-chip" onclick="App.selecteerRadio('punt-bewerking','gemengd',this)"><input type="radio" name="punt-bewerking" value="gemengd">Gemengd +/−</label>
-        </div></div>
+        <div class="form-rij">
+          <label>Welke puntoefeningen?</label>
+          <div class="radio-groep">
+            <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('punt-bewerking','optellen',this)"><input type="radio" name="punt-bewerking" value="optellen" checked>Optellen</label>
+            <label class="radio-chip" onclick="App.selecteerRadio('punt-bewerking','aftrekken',this)"><input type="radio" name="punt-bewerking" value="aftrekken">Aftrekken</label>
+            <label class="radio-chip" onclick="App.selecteerRadio('punt-bewerking','gemengd',this)"><input type="radio" name="punt-bewerking" value="gemengd">Gemengd +/−</label>
+          </div>
+        </div>
       </div>
 
       <!-- Splits-niveau: voor Klein splitshuis / Splitsbeen -->
@@ -573,7 +568,7 @@
         </div>
         <div class="form-rij">
           <label>Specifiek getal (meerdere mogelijk)</label>
-          <div class="checkbox-groep" id="cg-splits-getallen">
+          <div class="checkbox-groep" id="cg-splits-getallen"><label class="vink-chip" onclick="App.toggleSplitsGetal(this,3)"><span class="vink-box"></span><input type="checkbox" value="3" style="display:none"><span>3</span></label><label class="vink-chip" onclick="App.toggleSplitsGetal(this,4)"><span class="vink-box"></span><input type="checkbox" value="4" style="display:none"><span>4</span></label><label class="vink-chip" onclick="App.toggleSplitsGetal(this,5)"><span class="vink-box"></span><input type="checkbox" value="5" style="display:none"><span>5</span></label>
             <label class="vink-chip" onclick="App.toggleSplitsGetal(this,6)">
               <span class="vink-box"></span><input type="checkbox" value="6" style="display:none"><span>6</span>
             </label>
@@ -723,11 +718,11 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span style="font-size:10px;font-weight:700;color:#1A3A5C;background:#dce8f7;border-radius:4px;padding:2px 7px;white-space:nowrap;">Graad 3</span>
-              <label class="radio-chip radio-chip-binnenkort">
-                <input type="radio" name="gem-niveau" value="100000" disabled>Tot 100 000
+              <label class="radio-chip" onclick="App.selecteerGemengdNiveau(100000,this)">
+                <input type="radio" name="gem-niveau" value="100000">Tot 100 000
               </label>
-              <label class="radio-chip radio-chip-binnenkort">
-                <input type="radio" name="gem-niveau" value="1000000" disabled>Tot 1 000 000
+              <label class="radio-chip" onclick="App.selecteerGemengdNiveau(1000000,this)">
+                <input type="radio" name="gem-niveau" value="1000000">Tot 1 000 000
               </label>
             </div>
           </div>
@@ -737,7 +732,7 @@
       <!-- Brug -->
       <div class="config-kaart tientallen" id="gem-tiental-kaart" hidden></div>
       <div class="config-kaart" id="kaart-gem-brug">
-        <div class="kaart-titel"><div class="icon">🌉</div>Bruglogica</div>
+        <div class="kaart-titel"><div class="icon">🌉</div>Brug</div>
         <div class="form-rij">
           <label>Met of zonder brug?</label>
           <div class="radio-groep">
@@ -885,27 +880,6 @@
           <label class="radio-chip" onclick="App.selecteerKommaRadio('komma-niveau','honderdste',this)"><input type="radio" name="komma-niveau" value="honderdste">Tot op een honderdste</label>
         </div>
       </div>
-      <div style="display:none" aria-hidden="true">
-      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:16px;">
-        <div style="font-size:48px;">🚧</div>
-        <div style="font-size:16px;font-weight:700;color:#1A3A5C;">Binnenkort beschikbaar!</div>
-        <div style="font-size:13px;color:#555;line-height:1.6;max-width:260px;">
-          Dit tabblad wordt deze zomer uitgebouwd met oefeningen voor kommagetallen
-          (optellen, aftrekken, vermenigvuldigen en delen) voor graad 2 en graad 3.
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:260px;margin-top:8px;">
-          <div style="background:#f0f6ff;border:1px solid #c0d8f0;border-radius:8px;padding:10px 14px;font-size:12px;color:#1A3A5C;text-align:left;">
-            ✅ Graad 2 — 1 decimaal (bv. 3,4 + 2,1)
-          </div>
-          <div style="background:#f0f6ff;border:1px solid #c0d8f0;border-radius:8px;padding:10px 14px;font-size:12px;color:#1A3A5C;text-align:left;">
-            ✅ Graad 3 — 2 decimalen (bv. 4,23 − 1,58)
-          </div>
-          <div style="background:#f0f6ff;border:1px solid #c0d8f0;border-radius:8px;padding:10px 14px;font-size:12px;color:#1A3A5C;text-align:left;">
-            ✅ Vermenigvuldigen &amp; delen met komma
-          </div>
-        </div>
-      </div>
-      </div>
       <div class="config-kaart"><div class="kaart-titel"><div class="icon">🧮</div>Bewerking tot op een tiende</div>
         <div class="radio-groep">
           <label class="radio-chip geselecteerd" onclick="App.selecteerKommaRadio('komma-bewerking','optellen',this)"><input type="radio" name="komma-bewerking" value="optellen" checked>Optellen</label>
@@ -1006,7 +980,9 @@
         <label class="radio-chip" onclick="App.selecteerKommaRadio('komma-variant','compenseren',this)"><input type="radio" name="komma-variant" value="compenseren">Compenseren</label>
         <label class="radio-chip" onclick="App.selecteerKommaRadio('komma-variant','transformeren',this)"><input type="radio" name="komma-variant" value="transformeren">Transformeren</label>
       </div></div>
-      <div class="config-kaart"><div class="form-rij"><label>Aantal oefeningen</label><input type="number" id="inp-aantal-komma" min="1" max="24" value="8"></div><div class="form-rij"><label>Opdrachtzin</label><input type="text" id="inp-opdrachtzin-komma" value="Los de optellingen op."></div></div>
+      <div class="config-kaart"><div class="form-rij"><label>Aantal oefeningen</label><input type="number" id="inp-aantal-komma" min="1" max="24" value="8"></div>
+        <div class="form-rij"><label>Opdrachtzin</label><input type="text" id="inp-opdrachtzin-komma" value="Los de optellingen op."></div>
+      </div>
       <button class="btn-toevoegen" onclick="App.voegKommaBlokToe()">＋ Voeg kommablok toe</button>
     </div><!-- /tab-komma -->
 
@@ -1636,7 +1612,7 @@
         </div>
         <div class="form-rij">
           <label>Opdrachtzin</label>
-          <input type="text" id="inp-opdrachtzin-cijferen" value="Reken met cijferen." />
+          <input type="text" id="inp-opdrachtzin-cijferen" value="Tel cijferend op." />
         </div>
         <div class="form-rij">
           <label>Aantal oefeningen</label>
@@ -2231,7 +2207,7 @@
               Cijferschema past automatisch aan niveau aan.
             </div>
             <div id="vs-cijfer-delen-melding" style="display:none;margin-bottom:8px;font-size:11px;color:#b45309;padding:6px 8px;background:#fef9c3;border-radius:6px;border:1px solid #fde68a">
-              💡 Wil je een ander type cijferschema voor deling? Stuur een mailtje naar <a href="/cdn-cgi/l/email-protection#cfb5aaadbdaebfa0bcbb8fa5baa9b5a6bcaee1adaa" style="color:#1565c0;font-weight:600"><span class="__cf_email__" data-cfemail="2b514e49594a5b44585f6b415e4d5142584a05494e">[email&#160;protected]</span></a>
+              💡 Wil je een ander type cijferschema voor deling? Stuur een mailtje naar <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a>
             </div>
             <div style="margin-top:8px;font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:4px">&#x270D;&#xFE0F; Antwoordzin</div>
             <div class="radio-groep" style="margin-bottom:8px">
@@ -2428,7 +2404,7 @@
   <section class="preview-zone">
 
     <div class="preview-toolbar">
-      <div class="toolbar-titel">📄 Bundel preview</div>
+      <button type="button" class="bk-groot" aria-pressed="false">⛶ Vergroot preview</button>
       <div class="bundel-teller" id="blok-teller">0 blokken</div>
       <button class="btn-genereer" id="btn-genereer"
         onclick="App.genereerPreview()" disabled>▶ Genereer preview</button>
@@ -2460,67 +2436,68 @@
 </div>
 
 <!-- ── SCRIPTS (volgorde is belangrijk!) ────────────────────── -->
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="modules/splitsingen.js?v=rekenverhalen-20261112"></script>
-<script src="modules/cijferen.js?v=99"></script>
-<script src="modules/tafels.js?v=1"></script>
-<script src="modules/tafels-inzicht.js?v=1"></script>
-<script src="modules/tafels-getallenlijn.js?v=1"></script>
-<script src="modules/optellen-tot20.js?v=rekenverhalen-20261112"></script>
-<script src="modules/optellen-tot100.js?v=3"></script>
-<script src="modules/aftrekken-tot20.js?v=rekenverhalen-20261112"></script>
-<script src="modules/aftrekken-tot100.js?v=3"></script>
-<script src="modules/herken-brug-tot100.js?v=3"></script>
-<script src="modules/aanvullen-tot1000.js?v=1"></script>
-<script src="modules/aanvullen-tot10000.js?v=1"></script>
-<script src="modules/aanvullen-tot100.js?v=4"></script>
-<script src="modules/compenseren-optellen.js?v=3"></script>
-<script src="modules/compenseren-optellen-tot1000.js?v=brug1000-1"></script>
-  <script src="modules/compenseren-optellen-tot10000.js?v=1"></script>
-  <script src="modules/compenseren-optellen-tot10000-dh-ht.js?v=1"></script>
-<script src="modules/compenseren-aftrekken-tot1000.js?v=brug1000-1"></script>
-  <script src="modules/compenseren-aftrekken-tot10000.js?v=1"></script>
-<script src="modules/compenseren-aftrekken.js?v=2"></script>
-  <script src="modules/transformeren-optellen.js?v=1"></script>
-  <script src="modules/transformeren-optellen-tot10000.js?v=1"></script>
-  <script src="modules/transformeren-optellen-tot10000-dh-ht.js?v=1"></script>
-  <script src="modules/transformeren-aftrekken.js?v=1"></script>
-  <script src="modules/transformeren-aftrekken-tot10000.js?v=1"></script>
-<script src="modules/optellen-tot1000.js?v=brug-beide-2"></script>
-  <script src="modules/optellen-tot10000.js?v=1"></script>
-  <script src="modules/optellen-tot10000-brug.js?v=1"></script>
-<script src="modules/aftrekken-tot1000.js?v=brug-beide-2"></script>
-  <script src="modules/aftrekken-tot10000.js?v=1"></script>
-  <script src="modules/aftrekken-tot10000-brug-aftrekker.js?v=1"></script>
-  <script src="modules/aftrekken-tot10000-brug-aftrektal.js?v=1"></script>
-  <script src="modules/aftrekken-tot10000-brug-rekenfeiten.js?v=1"></script>
-  <script src="modules/aftrekken-tot10000-brug-ht.js?v=1"></script>
-  <script src="modules/compenseren-aftrekken-tot10000-dh-ht.js?v=1"></script>
-  <script src="modules/transformeren-aftrekken-tot10000-dh-ht.js?v=1"></script>
 
-<script src="hulpmiddelen.js?v=3"></script>
-<script src="modules/schatten.js?v=1"></script>
-<script src="modules/breuken.js?v=5"></script>
-<script src="modules/percentages.js?v=1"></script>
-<script src="modules/kommagetallen.js?v=3"></script>
-<script src="tot100-hulp.js?v=kleurmozaiek-1"></script>
-<script src="tot20-hulp.js?v=vijfstructuur-20260924"></script>
-<script src="modules/tafels-aanvulling.js?v=1"></script>
-<script src="generator.js?v=rekenverhalen-20261112"></script>
-<script src="gemengd-hulp.js?v=rekenverhalen-20261112"></script>
-<script src="getalbeelden.js?v=rekenverhalen-20261112"></script>
-<script src="rekenverhalen-data.js?v=rekenverhalen-20261112"></script>
-<script src="rekenverhalen.js?v=rekenverhalen-20261112"></script>
-<script src="preview.js?v=vraagstuk-brug100-1"></script>
-<script src="pdf-engine.js?v=vraagsoorten-1"></script>
-<script src="vraagstukken.js?v=vraagsoorten-2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="modules/splitsingen.js?v=graden-1229a"></script>
+<script src="modules/cijferen.js?v=graden-1229a"></script>
+<script src="modules/tafels.js?v=graden-1229a"></script>
+<script src="modules/tafels-inzicht.js?v=graden-1229a"></script>
+<script src="modules/tafels-getallenlijn.js?v=graden-1229a"></script>
+<script src="modules/optellen-tot20.js?v=graden-1229a"></script>
+<script src="modules/optellen-tot100.js?v=graden-1229a"></script>
+<script src="modules/aftrekken-tot20.js?v=graden-1229a"></script>
+<script src="modules/aftrekken-tot100.js?v=graden-1229a"></script>
+<script src="modules/herken-brug-tot100.js?v=graden-1229a"></script>
+<script src="modules/aanvullen-tot1000.js?v=graden-1229a"></script>
+<script src="modules/aanvullen-tot10000.js?v=graden-1229a"></script>
+<script src="modules/aanvullen-tot100.js?v=graden-1229a"></script>
+<script src="modules/compenseren-optellen.js?v=graden-1229a"></script>
+<script src="modules/compenseren-optellen-tot1000.js?v=graden-1229a"></script>
+  <script src="modules/compenseren-optellen-tot10000.js?v=graden-1229a"></script>
+  <script src="modules/compenseren-optellen-tot10000-dh-ht.js?v=graden-1229a"></script>
+<script src="modules/compenseren-aftrekken-tot1000.js?v=graden-1229a"></script>
+  <script src="modules/compenseren-aftrekken-tot10000.js?v=graden-1229a"></script>
+<script src="modules/compenseren-aftrekken.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-optellen.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-optellen-tot10000.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-optellen-tot10000-dh-ht.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-aftrekken.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-aftrekken-tot10000.js?v=graden-1229a"></script>
+<script src="modules/optellen-tot1000.js?v=graden-1229a"></script>
+  <script src="modules/optellen-tot10000.js?v=graden-1229a"></script>
+  <script src="modules/optellen-tot10000-brug.js?v=graden-1229a"></script>
+<script src="modules/aftrekken-tot1000.js?v=graden-1229a"></script>
+  <script src="modules/aftrekken-tot10000.js?v=graden-1229a"></script>
+  <script src="modules/aftrekken-tot10000-brug-aftrekker.js?v=graden-1229a"></script>
+  <script src="modules/aftrekken-tot10000-brug-aftrektal.js?v=graden-1229a"></script>
+  <script src="modules/aftrekken-tot10000-brug-rekenfeiten.js?v=graden-1229a"></script>
+  <script src="modules/aftrekken-tot10000-brug-ht.js?v=graden-1229a"></script>
+  <script src="modules/compenseren-aftrekken-tot10000-dh-ht.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-aftrekken-tot10000-dh-ht.js?v=graden-1229a"></script>
 
-<script src="modules/rekentaal.js?v=19"></script>
+<script src="hulpmiddelen.js?v=graden-1229a"></script>
+<script src="modules/schatten.js?v=graden-1229a"></script>
+<script src="modules/breuken.js?v=graden-1229a"></script>
+<script src="modules/percentages.js?v=graden-1229a"></script>
+<script src="modules/kommagetallen.js?v=graden-1229a"></script>
+<script src="tot100-hulp.js?v=graden-1229a"></script>
+<script src="tot20-hulp.js?v=graden-1229a"></script>
+<script src="modules/tafels-aanvulling.js?v=graden-1229a"></script>
+<script src="generator.js?v=graden-1229a"></script>
+<script src="gemengd-hulp.js?v=graden-1229a"></script>
+<script src="getalbeelden.js?v=graden-1229a"></script>
+<script src="rekenverhalen-data.js?v=graden-1229a"></script>
+<script src="rekenverhalen.js?v=graden-1229a"></script>
+<script src="modules/derde-graad.js?v=graden-1229a"></script>
+<script src="preview.js?v=graden-1229a"></script>
+<script src="pdf-engine.js?v=graden-1229a"></script>
+<script src="vraagstukken.js?v=graden-1229a"></script>
 
-<link rel="stylesheet" href="halveren-verdubbelen.css?v=2">
-<script src="modules/halveren-verdubbelen.js?v=3"></script>
+<script src="modules/rekentaal.js?v=graden-1229a"></script>
+
+<link rel="stylesheet" href="halveren-verdubbelen.css?v=graden-1229a">
+<script src="modules/halveren-verdubbelen.js?v=graden-1229a"></script>
 <style>
   .tientallen[hidden], .tientallen:not(.gekozen) .keuzes,
   .tientallen.gekozen ~ .config-kaart:not(:has(#inp-aantal, #inp-aantal-gemengd)),
@@ -2531,7 +2508,7 @@
   .tientallen select { appearance:auto; font-size:14px; padding:8px; }
   .tientallen svg { display:block; width:100%; height:auto; margin:10px 0; }
 </style>
-<script src="app.js?v=tientallen-1"></script>
+<script src="app.js?v=graden-1229a"></script>
 <script>
 // Initialiseer vraagstukken module wanneer Firebase klaar is
 document.addEventListener('DOMContentLoaded', () => {
@@ -2649,7 +2626,7 @@ function scrollNaarActieveTab(tabEl) {
         <div>• Thema en soort berekening zijn optioneel</div>
         <div>• Bij Helft/dubbel kies je geheel getal of komma mag</div>
         <div>• Bij Geld kies je euro+cent, enkel € of wisselgeld</div>
-        <div>• Je hebt 10 genereringen per dag</div>
+        <div>• Je hebt 20 genereringen per dag</div>
         <div>• Elk klikje maakt 1 vraagstuk. Voor meerdere vraagstukken voeg je telkens toe aan je bundel en genereer je daarna opnieuw.</div>
         <div>• <b>Schema ververst niet automatisch</b> bij wijzigingen aan bereik of rest — klik het schema-vinkje even uit en terug aan om de preview bij te werken</div>
       </div>
@@ -2851,9 +2828,7 @@ function vsKiesProcentSub(w,l,el){
   document.getElementById('vs-berekening').value=w;vsSetWaarde('vs-val-berekening','Procent: '+l);
 }
 </script>
-<script src="../device-id.js"></script>
-<script type="module" src="../guard.js"></script>
 <dialog id="tafel-voorbeeld-dialog"><button type="button" onclick="this.closest('dialog').close()">Sluiten</button><div id="tafel-voorbeeld-groot"></div></dialog>
-<script src="tafels-voorbeelden.js?v=1"></script>
-</body>
+<script src="tafels-voorbeelden.js?v=graden-1229a"></script>
+<script src="../device-id.js"></script><script type="module" src="../guard.js"></script></body>
 </html>

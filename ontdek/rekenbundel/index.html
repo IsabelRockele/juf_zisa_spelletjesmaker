@@ -3,43 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bundel bewerkingen proberen — Zisa Tools</title>
-  <link rel="stylesheet" href="style.css?v=132">
-  <link rel="stylesheet" href="vraagstukken.css?v=4">
-  <link rel="stylesheet" href="rekentaal.css?v=4">
-  <link rel="stylesheet" href="ontdek-pilot.css?v=9">
-  <link rel="stylesheet" href="../ontdek-menu.css?v=1">
+  <title>Rekenbundel · ONTDEK · Juf Zisa</title>
   <style>
-    /* ── PRO BANNER ─────────────────────────────────────────── */
-    .pro-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 20px;
-      background: linear-gradient(90deg, #0b3060 0%, #1a5fa8 100%);
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 200;
+    @media screen {
+      html.rb-start body {visibility:hidden!important}
+      html.rb-start::before {content:"Rekenbundel wordt geladen…";position:fixed;inset:0;display:grid;place-items:center;background:#f4faf8;color:#175e57;font:600 17px 'Segoe UI',sans-serif;z-index:2147483647}
     }
-    .pro-banner .pro-badge {
-      background: #f5c200;
-      color: #0b3060;
-      border-radius: 6px;
-      padding: 2px 9px;
-      font-size: 0.78rem;
-    }
-    .pro-banner a {
-      color: rgba(255,255,255,0.85);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.82rem;
-    }
-    .pro-banner a:hover { color: #fff; }
+  </style>
+  <script>
+    document.documentElement.classList.add('rb-start');
+    document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
+      document.documentElement.classList.remove('rb-start');
+    }),{once:true});
+  </script>
+  <script src="verdeelschema.js?v=graden-1229a"></script>
+  <script defer src="zesde.js?v=graden-1229a"></script>
+  <link rel="stylesheet" href="style.css?v=graden-1229a">
+  <link rel="stylesheet" href="vraagstukken.css?v=graden-1229a">
+  <link rel="stylesheet" href="rekentaal.css?v=graden-1229a">
+  <style>
     /* Redeneren & Koppel: 2-koloms grid voor brede sommen */
     .tafels-grid-2kol { grid-template-columns: 1fr 1fr !important; }
     /* ", want" en ", dus" label in tafelsommen */
@@ -159,31 +141,15 @@
       white-space: nowrap;
     }
   </style>
-<link rel="stylesheet" href="tafels-aanvulling.css?v=1">
-<link rel="stylesheet" href="../../zisa-pastel.css?v=4"><script defer src="../../zisa-pastel.js?v=4" data-tool="rekenbundel"></script><link rel="stylesheet" href="../../zisa-uitleg.css?v=1"><script defer src="../../zisa-uitleg.js?v=1"></script><style media="print">
-  html:root > body { display: none !important; }
-  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
-</style>
-</head>
+<link rel="stylesheet" href="tafels-aanvulling.css?v=graden-1229a">
+<link rel="stylesheet" href="derde-graad.css?v=graden-1229a">
+<link rel="stylesheet" href="/zisa-pastel.css?v=4"><script defer src="/zisa-pastel.js?v=4" data-tool="rekenbundel"></script><link rel="stylesheet" href="/zisa-uitleg.css?v=1"><script defer src="/zisa-uitleg.js?v=1"></script><link rel="stylesheet" href="graden.css?v=graden-1229a"><link rel="stylesheet" href="eerste.css?v=graden-1229a"><link rel="stylesheet" href="kaarten.css?v=graden-1229a"><script defer src="brugkeuze.js?v=graden-1229a"></script><script defer src="kaarten.js?v=graden-1229a"></script><script defer src="eerste.js?v=graden-1229a"></script><script src="cijferkeuze.js?v=graden-1229a"></script><script defer src="graden.js?v=graden-1229a"></script><link rel="stylesheet" href="keuzes.css?v=graden-1229a"><script defer src="tweede.js?v=graden-1229a"></script><script defer src="voorbeelden.js?v=graden-1229a"></script><link rel="stylesheet" href="blokkeuzes.css?v=graden-1229a"><script defer src="blokkeuzes.js?v=graden-1229a"></script><script defer src="bovenbouw.js?v=graden-1229a"></script><link rel="stylesheet" href="ontdek-pilot.css?v=graden-1229a"><link rel="stylesheet" href="proefregels.css?v=graden-1229a"><link rel="stylesheet" href="../ontdek-menu.css?v=1"></head>
 <body>
-
-<!-- ONTDEK BANNER -->
-<div class="pro-banner">
-  <span class="pro-badge">ONTDEK</span>
-  <span>Bundel bewerkingen gratis uitproberen</span>
-  <a href="../app.html">← Keuzemenu alle tools</a>
-</div>
-<div class="ontdek-pilot-notice">
-  <strong>Waarom staat er een watermerk?</strong>
-  In de Ontdek-versie beschermt het watermerk materiaal dat nog niet werd gedownload.
-  Je toegestane gratis PDF-downloads zijn volledig zonder watermerk. In PRO zijn zowel de preview als alle PDF's altijd zonder watermerk.
-  <a href="https://demo.jufzisa.be/#zg-prijzen" target="_blank" rel="noopener">Bekijk en koop PRO</a>
-</div>
 
 <!-- ── HEADER ──────────────────────────────────────────────── -->
 <header>
 
-  <a href="../app.html" class="menu-knop">⬅ Keuzemenu alle tools</a>
+  <a href="../app.html#reken" class="menu-knop">← Terug naar overzicht</a>
 
   <div class="logo">🧮 Reken<span>bundel</span></div>
   <div class="subtitle">— jufzisa.be</div>
@@ -192,10 +158,19 @@
 
   <div class="spacer"></div>
 
-
+  <div class="badge">BETA</div>
 
 
 </header>
+<section class="proefinfo" aria-label="Ontdek">
+ <span id="ontdek-pagina-status" role="status">Maximaal 3 pagina’s per bundel</span>
+ <details><summary>Downloadtegoed</summary>
+ <div class="ontdek-quota-panel">
+ <span id="ontdek-quota-tool">Maximaal 3 downloads voor deze tool</span>
+ <span id="ontdek-quota-total">15 downloads in totaal</span>
+ <span class="ontdek-download-uitleg">Een goedgekeurde PDF heeft geen watermerk.</span>
+ </div></details>
+</section>
 
 <div class="main">
 
@@ -217,7 +192,7 @@
   <div class="sidebar-tab tab-schatten" onclick="App.toonBewerking('schatten',this)">🔮 Schatten</div>
   <div class="sidebar-tab tab-breuken" onclick="App.toonBewerking('breuken',this)">🍰 Breuken</div>
   <div class="sidebar-tab tab-percentages" onclick="App.toonBewerking('percentages',this)">📊 Percentages</div>
-  <div class="sidebar-tab tab-vraagstukken" onclick="App.toonBewerking('vraagstukken',this)">📖 Vraagstukken</div>
+  <div class="sidebar-tab tab-vraagstukken" title="Beschikbaar in Pro" onclick="App.toonToast('Vraagstukken zijn beschikbaar in Pro.')">📖 Vraagstukken · Pro</div>
 </div>
 
 <div class="tabs-scroll-hint">
@@ -230,6 +205,20 @@
 
 </div>
 
+    <template id="l5-model"><div class="dg-keuze">
+      <div class="config-kaart">
+        <label>Oefenvorm<select data-veld="les"></select></label>
+        <label>Opdrachtzin<textarea rows="2" data-veld="zin"></textarea></label>
+        <label>Aantal oefeningen</label>
+        <select aria-label="Aantal oefeningen" data-veld="aantal"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>8</option><option>10</option></select>
+      </div>
+      <button class="btn-toevoegen" data-veld="toe">＋ Voeg toe aan de bundel</button>
+      <div class="config-kaart">
+        <div class="kaart-titel">Voorbeeld met oplossing</div>
+        <p>Wat blauw is, vullen de kinderen zelf in.</p>
+        <div data-veld="voorbeeld"></div>
+      </div>
+    </div></template>
     <div class="sidebar-content" id="tab-hoofdrekenen">
 
       <!-- Bundel titel -->
@@ -279,11 +268,11 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span style="font-size:10px;font-weight:700;color:#1A3A5C;background:#dce8f7;border-radius:4px;padding:2px 7px;white-space:nowrap;">Graad 3</span>
-              <label class="radio-chip radio-chip-binnenkort">
-                <input type="radio" name="niveau" value="100000" disabled>Tot 100 000
+              <label class="radio-chip" onclick="App.selecteerRadio('niveau','100000',this)">
+                <input type="radio" name="niveau" value="100000">Tot 100 000
               </label>
-              <label class="radio-chip radio-chip-binnenkort">
-                <input type="radio" name="niveau" value="1000000" disabled>Tot 1 000 000
+              <label class="radio-chip" onclick="App.selecteerRadio('niveau','1000000',this)">
+                <input type="radio" name="niveau" value="1000000">Tot 1 000 000
               </label>
             </div>
           </div>
@@ -295,7 +284,7 @@
       <div class="config-kaart" id="kaart-brug">
         <div class="kaart-titel">
           <div class="icon">🌉</div>
-          Bruglogica
+          Brug
         </div>
         <div class="form-rij">
           <label>Met of zonder brug?</label>
@@ -549,11 +538,14 @@
       <!-- Bewerking voor puntoefeningen -->
       <div class="config-kaart" id="kaart-punt-bewerking" style="display:none">
         <div class="kaart-titel"><div class="icon">➕➖</div>Bewerking</div>
-        <div class="form-rij"><label>Welke puntoefeningen?</label><div class="radio-groep">
-          <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('punt-bewerking','optellen',this)"><input type="radio" name="punt-bewerking" value="optellen" checked>Optellen</label>
-          <label class="radio-chip" onclick="App.selecteerRadio('punt-bewerking','aftrekken',this)"><input type="radio" name="punt-bewerking" value="aftrekken">Aftrekken</label>
-          <label class="radio-chip" onclick="App.selecteerRadio('punt-bewerking','gemengd',this)"><input type="radio" name="punt-bewerking" value="gemengd">Gemengd +/−</label>
-        </div></div>
+        <div class="form-rij">
+          <label>Welke puntoefeningen?</label>
+          <div class="radio-groep">
+            <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('punt-bewerking','optellen',this)"><input type="radio" name="punt-bewerking" value="optellen" checked>Optellen</label>
+            <label class="radio-chip" onclick="App.selecteerRadio('punt-bewerking','aftrekken',this)"><input type="radio" name="punt-bewerking" value="aftrekken">Aftrekken</label>
+            <label class="radio-chip" onclick="App.selecteerRadio('punt-bewerking','gemengd',this)"><input type="radio" name="punt-bewerking" value="gemengd">Gemengd +/−</label>
+          </div>
+        </div>
       </div>
 
       <!-- Splits-niveau: voor Klein splitshuis / Splitsbeen -->
@@ -585,7 +577,7 @@
         </div>
         <div class="form-rij">
           <label>Specifiek getal (meerdere mogelijk)</label>
-          <div class="checkbox-groep" id="cg-splits-getallen">
+          <div class="checkbox-groep" id="cg-splits-getallen"><label class="vink-chip" onclick="App.toggleSplitsGetal(this,3)"><span class="vink-box"></span><input type="checkbox" value="3" style="display:none"><span>3</span></label><label class="vink-chip" onclick="App.toggleSplitsGetal(this,4)"><span class="vink-box"></span><input type="checkbox" value="4" style="display:none"><span>4</span></label><label class="vink-chip" onclick="App.toggleSplitsGetal(this,5)"><span class="vink-box"></span><input type="checkbox" value="5" style="display:none"><span>5</span></label>
             <label class="vink-chip" onclick="App.toggleSplitsGetal(this,6)">
               <span class="vink-box"></span><input type="checkbox" value="6" style="display:none"><span>6</span>
             </label>
@@ -735,11 +727,11 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span style="font-size:10px;font-weight:700;color:#1A3A5C;background:#dce8f7;border-radius:4px;padding:2px 7px;white-space:nowrap;">Graad 3</span>
-              <label class="radio-chip radio-chip-binnenkort">
-                <input type="radio" name="gem-niveau" value="100000" disabled>Tot 100 000
+              <label class="radio-chip" onclick="App.selecteerGemengdNiveau(100000,this)">
+                <input type="radio" name="gem-niveau" value="100000">Tot 100 000
               </label>
-              <label class="radio-chip radio-chip-binnenkort">
-                <input type="radio" name="gem-niveau" value="1000000" disabled>Tot 1 000 000
+              <label class="radio-chip" onclick="App.selecteerGemengdNiveau(1000000,this)">
+                <input type="radio" name="gem-niveau" value="1000000">Tot 1 000 000
               </label>
             </div>
           </div>
@@ -749,7 +741,7 @@
       <!-- Brug -->
       <div class="config-kaart tientallen" id="gem-tiental-kaart" hidden></div>
       <div class="config-kaart" id="kaart-gem-brug">
-        <div class="kaart-titel"><div class="icon">🌉</div>Bruglogica</div>
+        <div class="kaart-titel"><div class="icon">🌉</div>Brug</div>
         <div class="form-rij">
           <label>Met of zonder brug?</label>
           <div class="radio-groep">
@@ -897,27 +889,6 @@
           <label class="radio-chip" onclick="App.selecteerKommaRadio('komma-niveau','honderdste',this)"><input type="radio" name="komma-niveau" value="honderdste">Tot op een honderdste</label>
         </div>
       </div>
-      <div style="display:none" aria-hidden="true">
-      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:16px;">
-        <div style="font-size:48px;">🚧</div>
-        <div style="font-size:16px;font-weight:700;color:#1A3A5C;">Binnenkort beschikbaar!</div>
-        <div style="font-size:13px;color:#555;line-height:1.6;max-width:260px;">
-          Dit tabblad wordt deze zomer uitgebouwd met oefeningen voor kommagetallen
-          (optellen, aftrekken, vermenigvuldigen en delen) voor graad 2 en graad 3.
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:260px;margin-top:8px;">
-          <div style="background:#f0f6ff;border:1px solid #c0d8f0;border-radius:8px;padding:10px 14px;font-size:12px;color:#1A3A5C;text-align:left;">
-            ✅ Graad 2 — 1 decimaal (bv. 3,4 + 2,1)
-          </div>
-          <div style="background:#f0f6ff;border:1px solid #c0d8f0;border-radius:8px;padding:10px 14px;font-size:12px;color:#1A3A5C;text-align:left;">
-            ✅ Graad 3 — 2 decimalen (bv. 4,23 − 1,58)
-          </div>
-          <div style="background:#f0f6ff;border:1px solid #c0d8f0;border-radius:8px;padding:10px 14px;font-size:12px;color:#1A3A5C;text-align:left;">
-            ✅ Vermenigvuldigen &amp; delen met komma
-          </div>
-        </div>
-      </div>
-      </div>
       <div class="config-kaart"><div class="kaart-titel"><div class="icon">🧮</div>Bewerking tot op een tiende</div>
         <div class="radio-groep">
           <label class="radio-chip geselecteerd" onclick="App.selecteerKommaRadio('komma-bewerking','optellen',this)"><input type="radio" name="komma-bewerking" value="optellen" checked>Optellen</label>
@@ -1018,7 +989,9 @@
         <label class="radio-chip" onclick="App.selecteerKommaRadio('komma-variant','compenseren',this)"><input type="radio" name="komma-variant" value="compenseren">Compenseren</label>
         <label class="radio-chip" onclick="App.selecteerKommaRadio('komma-variant','transformeren',this)"><input type="radio" name="komma-variant" value="transformeren">Transformeren</label>
       </div></div>
-      <div class="config-kaart"><div class="form-rij"><label>Aantal oefeningen</label><input type="number" id="inp-aantal-komma" min="1" max="24" value="8"></div><div class="form-rij"><label>Opdrachtzin</label><input type="text" id="inp-opdrachtzin-komma" value="Los de optellingen op."></div></div>
+      <div class="config-kaart"><div class="form-rij"><label>Aantal oefeningen</label><input type="number" id="inp-aantal-komma" min="1" max="24" value="8"></div>
+        <div class="form-rij"><label>Opdrachtzin</label><input type="text" id="inp-opdrachtzin-komma" value="Los de optellingen op."></div>
+      </div>
       <button class="btn-toevoegen" onclick="App.voegKommaBlokToe()">＋ Voeg kommablok toe</button>
     </div><!-- /tab-komma -->
 
@@ -1648,7 +1621,7 @@
         </div>
         <div class="form-rij">
           <label>Opdrachtzin</label>
-          <input type="text" id="inp-opdrachtzin-cijferen" value="Reken met cijferen." />
+          <input type="text" id="inp-opdrachtzin-cijferen" value="Tel cijferend op." />
         </div>
         <div class="form-rij">
           <label>Aantal oefeningen</label>
@@ -1940,15 +1913,15 @@
             <div id="vs-sub-verm" style="display:none;border-top:1px solid #e0e8f5;padding-top:10px">
               <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Welke tafels zijn al gekend?</div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px" id="vs-tafels-verm">
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="2" style="display:none">×2</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="3" style="display:none">×3</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="4" style="display:none">×4</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="5" style="display:none">×5</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="6" style="display:none">×6</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="7" style="display:none">×7</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="8" style="display:none">×8</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="9" style="display:none">×9</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="10" style="display:none">×10</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="2" style="display:none">×2</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="3" style="display:none">×3</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="4" style="display:none">×4</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="5" style="display:none">×5</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="6" style="display:none">×6</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="7" style="display:none">×7</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="8" style="display:none">×8</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="9" style="display:none">×9</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="10" style="display:none">×10</label>
               </div>
               <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Notatie</div>
               <div class="radio-groep" style="margin-bottom:10px">
@@ -1974,36 +1947,28 @@
             <div id="vs-sub-deel" style="display:none;border-top:1px solid #e0e8f5;padding-top:10px">
               <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Getalbereik</div>
               <div class="radio-groep" style="margin-bottom:10px">
-                <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-deel-bereik','tee',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="tee" checked>TE÷E (84÷4)</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','htee',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="htee">HTE÷E (846÷4)</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','dhtee',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="dhtee">DHTE÷E (8046÷4)</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','tete',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="tete">TE÷TE (84÷12)</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','htete',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="htete">HTE÷TE (846÷25)</label>
+                <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-deel-bereik','tee',this);vsUpdateNiveauZichtbaarheid();if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="tee" checked>TE÷E (84÷4)</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','htee',this);vsUpdateNiveauZichtbaarheid();if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="htee">HTE÷E (846÷4)</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','dhtee',this);vsUpdateNiveauZichtbaarheid();if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="dhtee">DHTE÷E (8046÷4)</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','tete',this);vsUpdateNiveauZichtbaarheid();if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="tete">TE÷TE (84÷12)</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-bereik','htete',this);vsUpdateNiveauZichtbaarheid();if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-bereik" value="htete">HTE÷TE (846÷25)</label>
               </div>
               <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Welke deeltafels zijn al gekend?</div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px" id="vs-tafels-deel">
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="2" style="display:none">÷2</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="3" style="display:none">÷3</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="4" style="display:none">÷4</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="5" style="display:none">÷5</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="6" style="display:none">÷6</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="7" style="display:none">÷7</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="8" style="display:none">÷8</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="9" style="display:none">÷9</label>
-                <label class="vink-chip" onclick="vsToggleTafel(this)"><span class="vink-box"></span><input type="checkbox" value="10" style="display:none">÷10</label>
-              </div>
-              <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Deelvisie</div>
-              <div class="radio-groep" style="margin-bottom:6px">
-                <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-deel-visie','verdelen',this)"><input type="radio" name="vs-deel-visie" value="verdelen" checked>Eerlijk verdelen</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-visie','aftrekking',this)"><input type="radio" name="vs-deel-visie" value="aftrekking">Herhaalde aftrekking</label>
-              </div>
-              <div id="vs-deel-uitleg" style="font-size:11px;color:#666;padding:5px 8px;background:#f5f5f5;border-radius:5px;margin-bottom:8px">
-                <span id="vs-deel-uitleg-tekst">Bv: verdeel 10 snoepjes eerlijk over 2 zakjes — hoeveel per zakje?</span>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="2" style="display:none">÷2</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="3" style="display:none">÷3</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="4" style="display:none">÷4</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="5" style="display:none">÷5</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="6" style="display:none">÷6</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="7" style="display:none">÷7</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="8" style="display:none">÷8</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="9" style="display:none">÷9</label>
+                <label class="vink-chip" onclick="vsToggleTafel(this);return false"><span class="vink-box"></span><input type="checkbox" value="10" style="display:none">÷10</label>
               </div>
               <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:6px">Rest</div>
               <div class="radio-groep" style="margin-bottom:8px">
-                <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-deel-rest','nee',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-rest" value="nee" checked>Geen rest</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-rest','ja',this);if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-rest" value="ja">Rest toegestaan (R = ___)</label>
+                <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-deel-rest','nee',this);this.querySelector('input').checked=true;vsToonVraagsoorten('delen');if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-rest" value="nee" checked>Geen rest</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-deel-rest','ja',this);this.querySelector('input').checked=true;vsToonVraagsoorten('delen');if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true)"><input type="radio" name="vs-deel-rest" value="ja">Met rest</label>
               </div>
               <div>
                 <button type="button" onclick="vsAccSluit(this)" style="padding:5px 14px;background:#1565c0;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer">✓ Klaar</button>
@@ -2034,8 +1999,18 @@
               <div style="font-size:11px;font-weight:700;color:#555;margin-bottom:6px">Met of zonder brug?</div>
               <div class="radio-groep">
                 <label class="radio-chip geselecteerd" onclick="App.selecteerRadio('vs-brug','zonder',this);vsAccSluit(this)"><input type="radio" name="vs-brug" value="zonder" checked>Zonder brug</label>
-                <label class="radio-chip" onclick="App.selecteerRadio('vs-brug','met',this);vsAccSluit(this)"><input type="radio" name="vs-brug" value="met">Met brug</label>
+                <label class="radio-chip" onclick="App.selecteerRadio('vs-brug','met',this);if(!document.querySelector('[name=vs-niveau][value=tot100]:checked'))vsAccSluit(this)"><input type="radio" name="vs-brug" value="met">Met brug</label>
                 <label class="radio-chip" onclick="App.selecteerRadio('vs-brug','beide',this);vsAccSluit(this)"><input type="radio" name="vs-brug" value="beide">Beide</label>
+              </div>
+              <div id="vs-brugtype" hidden style="margin-top:10px">
+                <label for="vs-type100" style="font-size:13px;font-weight:700">Soort brugoefening</label>
+                <select id="vs-type100" name="vs-type100" style="width:100%;margin:5px 0;padding:8px;border:1px solid #879fc9;border-radius:6px;background:white;color:#193e63;font-size:14px">
+                  <option value="">Geen voorkeur</option>
+                  <option value="E">TE + E (36 + 7)</option>
+                  <option value="TE">TE + TE (36 + 27)</option>
+                </select>
+                <div style="font-size:12px;color:#425675">Een vast type gebruikt 2 getallen.</div>
+                <button type="button" onclick="vsAccSluit(this)" style="margin-top:7px;padding:5px 14px;background:#1565c0;color:white;border:0;border-radius:8px;cursor:pointer">Klaar</button>
               </div>
             </div>
             <div id="vs-komma-melding" style="display:none;margin-top:6px;padding:6px 8px;background:#fff8e1;border-radius:6px;font-size:11px;color:#f57f17">
@@ -2113,15 +2088,81 @@
         <!-- 6. Soort berekening -->
         <div class="vs-acc-blok">
           <div class="vs-acc-header" onclick="vsAccToggle(this)">
-            <span class="vs-acc-label">🧮 Soort berekening</span>
+            <span class="vs-acc-label">🧮 Soort vraagstuk</span>
             <span class="vs-acc-waarde" id="vs-val-berekening" style="color:#aaa;font-style:italic">geen</span>
             <span class="vs-acc-pijl">▼</span>
           </div>
           <div class="vs-acc-body" style="display:none">
-            <div class="vs-thema-chips" style="margin-bottom:6px">
-              <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('totaal berekenen (hoeveel samen)',this);vsSetWaarde('vs-val-berekening','Totaal')">➕ Totaal</button>
-              <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('verschil berekenen: vergelijkende vraag (hoeveel meer of hoeveel minder heeft de ene dan de andere)',this);vsSetWaarde('vs-val-berekening','Verschil')">➖ Verschil</button>
-              <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('rest berekenen: iemand heeft een hoeveelheid, geeft of verliest een deel, de vraag is hoeveel er nog overblijft. De vraagtekst eindigt altijd op een vraag als: Hoeveel blijft er nog over? of Hoeveel heeft hij/zij nog? De antwoordzin vermeldt het resterende aantal.',this);vsSetWaarde('vs-val-berekening','Hoeveel over?')">🔢 Hoeveel over?</button>
+            <style>
+              #vs-soorten{font:13px/1.35 "Segoe UI",sans-serif;color:#193e50;margin-bottom:9px}
+              #vs-soorten details{padding:0;margin:6px 0}
+              #vs-soorten summary{cursor:pointer;font-weight:700;color:#65411e;padding:7px 10px;border-radius:9px;background:repeating-linear-gradient(2deg,#ffffff24 0 1px,transparent 1px 5px),linear-gradient(100deg,#ffe4b2,#f8cc85)}
+              #vs-soorten summary::marker{color:#08796b}
+              #vs-soorten .verdieping summary::marker{color:#ad520a}
+              #vs-soorten details:has(input:checked) summary::after{content:"✓";float:right;color:#02644f}
+              #vs-soorten label{display:flex;align-items:flex-start;gap:8px;cursor:pointer;padding:6px 7px;border-radius:8px;font-weight:600;margin:2px 0}
+              #vs-soorten label:has(:checked){background:#e2f5eb;box-shadow:inset 0 0 0 1px #8acdb6}
+              #vs-soorten input{width:15px;height:15px;flex:none;margin:2px 0 0;accent-color:#057b70}
+              #vs-soorten small{display:block;color:#50697c;font-size:12px;font-weight:400;margin-top:1px}
+            </style>
+            <div id="vs-soorten">
+              Kies één of meer soorten.
+              <div data-vraag-bew="optellen" data-rest="nee" style="display:block">
+                <details open><summary>Basisvraagstukken</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="totaal" data-label="Samenvoegen · totaal" data-uitleg="Voeg afzonderlijke hoeveelheden samen. Niemand krijgt er iets bij." onchange="vsKiesVraagsoort()"><span>Samenvoegen · totaal<small>Hoeveel hebben ze samen?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="erbij" data-label="Erbij krijgen" data-uitleg="Er komt iets bij de beginhoeveelheid. Vraag naar het nieuwe totaal." onchange="vsKiesVraagsoort()"><span>Erbij krijgen<small>Hoeveel heeft Aya nu?</small></span></label>
+                </details>
+                <details class="verdieping"><summary>Verdieping</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="meer" data-label="Vergelijken · meer dan" data-uitleg="Geef één hoeveelheid en hoeveel meer de volgende persoon heeft. Vraag naar het grotere aantal." onchange="vsKiesVraagsoort()"><span>Vergelijken · meer dan<small>Sam heeft er 3 meer dan Aya. Hoeveel heeft Sam?</small></span></label>
+                </details>
+              </div>
+              <div data-vraag-bew="aftrekken" data-rest="nee" style="display:none">
+                <details open><summary>Basisvraagstukken</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="rest" data-label="Verminderen · hoeveel over?" data-uitleg="Er gaat iets weg. Vraag wat overblijft. Geen vergelijking." onchange="vsKiesVraagsoort()"><span>Verminderen · hoeveel over?<small>Aya geeft er 3 weg. Hoeveel heeft ze nog over?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="aanvullen" data-label="Aanvullen" data-uitleg="Geef eerst het doel en daarna wat er al is. Vraag hoeveel nog ontbreekt om het doel te bereiken." onchange="vsKiesVraagsoort()"><span>Aanvullen<small>Hoeveel heeft Aya nog nodig?</small></span></label>
+                </details>
+                <details class="verdieping"><summary>Verdieping</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="verschil" data-label="Vergelijken · verschil bepalen" data-uitleg="Geef beide hoeveelheden. Vraag hoeveel meer of minder de ene heeft dan de andere." onchange="vsKiesVraagsoort()"><span>Vergelijken · verschil bepalen<small>Hoeveel heeft Aya meer dan Sam?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="minder" data-label="Vergelijken · minder dan" data-uitleg="Geef één hoeveelheid en hoeveel minder de volgende persoon heeft. Vraag naar het kleinere aantal." onchange="vsKiesVraagsoort()"><span>Vergelijken · minder dan<small>Sam heeft er 3 minder dan Aya. Hoeveel heeft Sam?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="deel" data-label="Ontbrekend deel" data-uitleg="Geef het totaal en de bekende delen. Vraag naar het ontbrekende deel. Niemand geeft iets weg." onchange="vsKiesVraagsoort()"><span>Ontbrekend deel<small>Hoeveel zitten er in de andere doos?</small></span></label>
+                </details>
+              </div>
+              <div data-vraag-bew="vermenigvuldigen" data-rest="nee" style="display:none">
+                <details open><summary>Basisvraagstukken</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="groep" data-label="Gelijke groepjes" data-uitleg="Geef het aantal groepen en de hoeveelheid per groep. Vraag het totaal." onchange="vsKiesVraagsoort()"><span>Gelijke groepjes<small>4 dozen met elk 6 boeken. Hoeveel boeken samen?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="rij" data-label="Rijen en kolommen" data-uitleg="Vraag het totale aantal voorwerpen in gelijke rijen." onchange="vsKiesVraagsoort()"><span>Rijen en kolommen<small>5 rijen van 4 stoelen. Hoeveel stoelen zijn er?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="herhaal" data-label="Herhaalde hoeveelheden" data-uitleg="Geef het aantal periodes en een vaste hoeveelheid per periode. Vraag het totaal." onchange="vsKiesVraagsoort()"><span>Herhaalde hoeveelheden<small>Elke dag 5 bladzijden. Hoeveel in 4 dagen?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="prijs" data-label="Prijs berekenen" data-uitleg="Geef aantal stuks en prijs per stuk. Vraag de totale prijs in euro." onchange="vsKiesVraagsoort()"><span>Prijs berekenen<small>4 schriften van 3 euro. Hoeveel kosten ze samen?</small></span></label>
+                </details>
+                <details class="verdieping"><summary>Verdieping</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="keer" data-label="Vergelijken · zoveel keer zoveel" data-uitleg="Geef het kleinere aantal en de factor. Vraag naar het grotere aantal." onchange="vsKiesVraagsoort()"><span>Vergelijken · zoveel keer zoveel<small>Noor heeft 5 knikkers. Sam heeft er 3 keer zoveel. Hoeveel heeft Sam?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="combi" data-label="Combinaties maken" data-uitleg="Combineer elke optie uit de eerste reeks met elke optie uit de tweede. Vraag hoeveel verschillende combinaties er zijn." onchange="vsKiesVraagsoort()"><span>Combinaties maken<small>Hoeveel outfits met 3 broeken en 4 T-shirts?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="oppervlak" data-label="Oppervlakte berekenen" data-uitleg="Geef lengte en breedte van een rechthoek in meter. Vraag de oppervlakte in vierkante meter." onchange="vsKiesVraagsoort()"><span>Oppervlakte berekenen<small>Hoe groot is een rechthoekige tuin van 5 m bij 8 m?</small></span></label>
+                </details>
+              </div>
+              <div data-vraag-bew="delen" data-rest="nee" style="display:none">
+                <details open><summary>Basisvraagstukken</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="verdelen" data-label="Eerlijk verdelen" data-uitleg="Verdeel eerlijk over een gegeven aantal groepen. Vraag hoeveel elke groep krijgt." onchange="vsKiesVraagsoort()"><span>Eerlijk verdelen<small>24 snoepjes voor 6 kinderen. Hoeveel krijgt elk kind?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="groepjes" data-label="Groepjes maken" data-uitleg="Geef de groepsgrootte. Vraag hoeveel groepjes je maakt door herhaalde aftrekking." onchange="vsKiesVraagsoort()"><span>Groepjes maken<small>24 snoepjes, 6 per zakje. Hoeveel zakjes vul je?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="stuk" data-label="Prijs per stuk" data-uitleg="Geef de totale prijs in euro en het aantal gelijke artikelen. Vraag de prijs per stuk." onchange="vsKiesVraagsoort()"><span>Prijs per stuk<small>5 schriften kosten 15 euro. Wat kost één schrift?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="een" data-label="Terugrekenen naar één" data-uitleg="Geef het totaal over een aantal periodes met telkens dezelfde hoeveelheid. Vraag de hoeveelheid per periode." onchange="vsKiesVraagsoort()"><span>Terugrekenen naar één<small>32 bladzijden in 4 dagen, elke dag evenveel. Hoeveel per dag?</small></span></label>
+                </details>
+                <details class="verdieping"><summary>Verdieping</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="factor" data-label="Vergelijken · hoeveel keer zoveel?" data-uitleg="Geef beide aantallen. Vraag hoeveel keer zoveel de ene heeft als de andere." onchange="vsKiesVraagsoort()"><span>Vergelijken · hoeveel keer zoveel?<small>Noor heeft 24 knikkers en Sam 6. Hoeveel keer zoveel heeft Noor?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="kleiner" data-label="Vergelijken · kleinere hoeveelheid zoeken" data-uitleg="Geef het grotere aantal en hoeveel keer zoveel dat is als het kleinere. Vraag naar het kleinere aantal." onchange="vsKiesVraagsoort()"><span>Vergelijken · kleinere hoeveelheid zoeken<small>Noor heeft 24 knikkers, 3 keer zoveel als Sam. Hoeveel heeft Sam?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="breuk" data-label="Een deel van een hoeveelheid" data-uitleg="Vraag een stambreuk van een aantal. De deler is de noemer. Schrijf de breuk in woorden waar mogelijk." onchange="vsKiesVraagsoort()"><span>Een deel van een hoeveelheid<small>Hoeveel is een vierde van 24 knikkers?</small></span></label>
+                </details>
+              </div>
+              <div data-vraag-bew="delen" data-rest="ja" style="display:none">
+                <details open><summary>Betekenis van de rest</summary>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="restwaarde" data-label="Rest bepalen" data-uitleg="Laat eerlijk verdelen en vraag zowel het aantal per persoon als de rest. Voor een deels ingevulde antwoordzin zijn twee invulplaatsen nodig." onchange="vsKiesVraagsoort()"><span>Rest bepalen<small>26 snoepjes voor 4 kinderen. Hoeveel per kind en hoeveel over?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="volledig" data-label="Alleen volledige groepjes" data-uitleg="Vraag uitsluitend het aantal volledige groepen. De rest telt niet mee." onchange="vsKiesVraagsoort()"><span>Alleen volledige groepjes<small>26 bloemen, 4 per boeket. Hoeveel volle boeketten?</small></span></label>
+                  <label><input type="checkbox" name="vs-vraagsoort" value="extraGroep" data-label="Een extra groep nodig" data-uitleg="Alles moet mee. Vraag het minimumaantal groepen, dus het quotiënt verhoogd met één. Vraag niet hoeveel overblijft." onchange="vsKiesVraagsoort()"><span>Een extra groep nodig<small>26 kinderen, 4 per auto. Hoeveel auto’s zijn er minstens nodig?</small></span></label>
+                </details>
+              </div>
+            </div>
+            <strong>Of kies een andere soort</strong>
+            <div class="vs-thema-chips" style="margin-bottom:6px" onclick="if(event.target.closest('button'))vsResetVraagsoorten()">
               <button type="button" class="vs-thema-chip" id="chip-geld" onclick="vsKiesGeld(this)">💶 Geld</button>
               <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('winst of verlies berekenen met de begrippen inkoopprijs en verkoopprijs',this);vsKiesWinstVerlies(this)">📈 Winst of verlies</button>
               <button type="button" class="vs-thema-chip" onclick="VraagstukkenModule._kiesBerekening('tijd berekenen',this);vsSetWaarde('vs-val-berekening','Tijd')">🕐 Tijd</button>
@@ -2153,7 +2194,7 @@
                 <button type="button" onclick="vsKiesProcentSub('percentages berekenen, kommagetallen zijn toegestaan','Komma mag',this)" style="padding:3px 8px;border-radius:12px;border:1.5px solid #ddd;background:#fff;color:#333;font-size:11px;font-weight:600;cursor:pointer">Komma mag</button>
               </div>
             </div>
-            <input type="text" id="vs-berekening" placeholder="Of typ zelf..." style="width:100%;padding:5px 8px;border:1.5px solid #ddd;border-radius:6px;font-size:12px" oninput="vsSetWaarde('vs-val-berekening',this.value||'geen')"/>
+            <input type="text" id="vs-berekening" placeholder="Of typ zelf..." style="width:100%;padding:5px 8px;border:1.5px solid #ddd;border-radius:6px;font-size:12px" oninput="vsResetVraagsoorten();vsSetWaarde('vs-val-berekening',this.value||'geen')"/>
           </div>
         </div>
 
@@ -2175,7 +2216,7 @@
               Cijferschema past automatisch aan niveau aan.
             </div>
             <div id="vs-cijfer-delen-melding" style="display:none;margin-bottom:8px;font-size:11px;color:#b45309;padding:6px 8px;background:#fef9c3;border-radius:6px;border:1px solid #fde68a">
-              💡 Wil je een ander type cijferschema voor deling? Stuur een mailtje naar <a href="/cdn-cgi/l/email-protection#cfb5aaadbdaebfa0bcbb8fa5baa9b5a6bcaee1adaa" style="color:#1565c0;font-weight:600"><span class="__cf_email__" data-cfemail="2b514e49594a5b44585f6b415e4d5142584a05494e">[email&#160;protected]</span></a>
+              💡 Wil je een ander type cijferschema voor deling? Stuur een mailtje naar <a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a>
             </div>
             <div style="margin-top:8px;font-size:11px;font-weight:700;color:#888;text-transform:uppercase;margin-bottom:4px">&#x270D;&#xFE0F; Antwoordzin</div>
             <div class="radio-groep" style="margin-bottom:8px">
@@ -2372,20 +2413,16 @@
   <section class="preview-zone">
 
     <div class="preview-toolbar">
-      <div class="toolbar-titel">📄 Bundel preview</div>
+      <button type="button" class="bk-groot" aria-pressed="false">⛶ Vergroot preview</button>
       <div class="bundel-teller" id="blok-teller">0 blokken</div>
       <button class="btn-genereer" id="btn-genereer"
         onclick="App.genereerPreview()" disabled>▶ Genereer preview</button>
-      <span class="btn-pagina-controle" id="btn-pagina-controle">Ontdek: maximaal 3 pagina's · PRO: geen paginalimiet</span>
-      <span class="ontdek-pagina-status" id="ontdek-pagina-status" data-status="onbekend">
-        Voeg oefeningen toe
-      </span>
       <button class="btn-pdf" id="btn-pdf"
         onclick="App.downloadPDF()" disabled>⬇ Download PDF</button>
-      <button class="btn-sleutel" id="btn-sleutel"
+      <button class="btn-sleutel" id="btn-sleutel" hidden disabled
         onclick="App.downloadSleutel()" disabled>🔑 Oplossingssleutel</button>
       <button class="btn-toggle-oplossingen" id="btn-toggle-oplossingen"
-        onclick="Preview.toggleOplossingen(this)" disabled>👁 Toon oplossingen</button>
+        onclick="App.toonToast('Oplossingen bekijken en downloaden kan in Pro.')" disabled>Oplossingen · Pro</button>
     </div>
 
     <div class="preview-inhoud" id="preview-inhoud">
@@ -2408,67 +2445,68 @@
 </div>
 
 <!-- ── SCRIPTS (volgorde is belangrijk!) ────────────────────── -->
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="modules/splitsingen.js?v=rekenverhalen-20261112"></script>
-<script src="modules/cijferen.js?v=99"></script>
-<script src="modules/tafels.js?v=1"></script>
-<script src="modules/tafels-inzicht.js?v=1"></script>
-<script src="modules/tafels-getallenlijn.js?v=1"></script>
-<script src="modules/optellen-tot20.js?v=rekenverhalen-20261112"></script>
-<script src="modules/optellen-tot100.js?v=3"></script>
-<script src="modules/aftrekken-tot20.js?v=rekenverhalen-20261112"></script>
-<script src="modules/aftrekken-tot100.js?v=3"></script>
-<script src="modules/herken-brug-tot100.js?v=3"></script>
-<script src="modules/aanvullen-tot1000.js?v=1"></script>
-<script src="modules/aanvullen-tot10000.js?v=1"></script>
-<script src="modules/aanvullen-tot100.js?v=4"></script>
-<script src="modules/compenseren-optellen.js?v=3"></script>
-<script src="modules/compenseren-optellen-tot1000.js?v=brug1000-1"></script>
-  <script src="modules/compenseren-optellen-tot10000.js?v=1"></script>
-  <script src="modules/compenseren-optellen-tot10000-dh-ht.js?v=1"></script>
-<script src="modules/compenseren-aftrekken-tot1000.js?v=brug1000-1"></script>
-  <script src="modules/compenseren-aftrekken-tot10000.js?v=1"></script>
-<script src="modules/compenseren-aftrekken.js?v=2"></script>
-  <script src="modules/transformeren-optellen.js?v=1"></script>
-  <script src="modules/transformeren-optellen-tot10000.js?v=1"></script>
-  <script src="modules/transformeren-optellen-tot10000-dh-ht.js?v=1"></script>
-  <script src="modules/transformeren-aftrekken.js?v=1"></script>
-  <script src="modules/transformeren-aftrekken-tot10000.js?v=1"></script>
-<script src="modules/optellen-tot1000.js?v=brug-beide-2"></script>
-  <script src="modules/optellen-tot10000.js?v=1"></script>
-  <script src="modules/optellen-tot10000-brug.js?v=1"></script>
-<script src="modules/aftrekken-tot1000.js?v=brug-beide-2"></script>
-  <script src="modules/aftrekken-tot10000.js?v=1"></script>
-  <script src="modules/aftrekken-tot10000-brug-aftrekker.js?v=1"></script>
-  <script src="modules/aftrekken-tot10000-brug-aftrektal.js?v=1"></script>
-  <script src="modules/aftrekken-tot10000-brug-rekenfeiten.js?v=1"></script>
-  <script src="modules/aftrekken-tot10000-brug-ht.js?v=1"></script>
-  <script src="modules/compenseren-aftrekken-tot10000-dh-ht.js?v=1"></script>
-  <script src="modules/transformeren-aftrekken-tot10000-dh-ht.js?v=1"></script>
 
-<script src="hulpmiddelen.js?v=3"></script>
-<script src="modules/schatten.js?v=1"></script>
-<script src="modules/breuken.js?v=5"></script>
-<script src="modules/percentages.js?v=1"></script>
-<script src="modules/kommagetallen.js?v=3"></script>
-<script src="tot100-hulp.js?v=kleurmozaiek-1"></script>
-<script src="tot20-hulp.js?v=vijfstructuur-20260924"></script>
-<script src="modules/tafels-aanvulling.js?v=1"></script>
-<script src="generator.js?v=rekenverhalen-20261112"></script>
-<script src="gemengd-hulp.js?v=rekenverhalen-20261112"></script>
-<script src="getalbeelden.js?v=rekenverhalen-20261112"></script>
-<script src="rekenverhalen-data.js?v=rekenverhalen-20261112"></script>
-<script src="rekenverhalen.js?v=rekenverhalen-20261112"></script>
-<script src="preview.js?v=kleurmozaiek-1"></script>
-<script src="pdf-engine.js?v=kleurmozaiek-1"></script>
-<!-- AI-vraagstukken worden bewust niet geladen in de openbare Ontdek-versie. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="modules/splitsingen.js?v=graden-1229a"></script>
+<script src="modules/cijferen.js?v=graden-1229a"></script>
+<script src="modules/tafels.js?v=graden-1229a"></script>
+<script src="modules/tafels-inzicht.js?v=graden-1229a"></script>
+<script src="modules/tafels-getallenlijn.js?v=graden-1229a"></script>
+<script src="modules/optellen-tot20.js?v=graden-1229a"></script>
+<script src="modules/optellen-tot100.js?v=graden-1229a"></script>
+<script src="modules/aftrekken-tot20.js?v=graden-1229a"></script>
+<script src="modules/aftrekken-tot100.js?v=graden-1229a"></script>
+<script src="modules/herken-brug-tot100.js?v=graden-1229a"></script>
+<script src="modules/aanvullen-tot1000.js?v=graden-1229a"></script>
+<script src="modules/aanvullen-tot10000.js?v=graden-1229a"></script>
+<script src="modules/aanvullen-tot100.js?v=graden-1229a"></script>
+<script src="modules/compenseren-optellen.js?v=graden-1229a"></script>
+<script src="modules/compenseren-optellen-tot1000.js?v=graden-1229a"></script>
+  <script src="modules/compenseren-optellen-tot10000.js?v=graden-1229a"></script>
+  <script src="modules/compenseren-optellen-tot10000-dh-ht.js?v=graden-1229a"></script>
+<script src="modules/compenseren-aftrekken-tot1000.js?v=graden-1229a"></script>
+  <script src="modules/compenseren-aftrekken-tot10000.js?v=graden-1229a"></script>
+<script src="modules/compenseren-aftrekken.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-optellen.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-optellen-tot10000.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-optellen-tot10000-dh-ht.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-aftrekken.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-aftrekken-tot10000.js?v=graden-1229a"></script>
+<script src="modules/optellen-tot1000.js?v=graden-1229a"></script>
+  <script src="modules/optellen-tot10000.js?v=graden-1229a"></script>
+  <script src="modules/optellen-tot10000-brug.js?v=graden-1229a"></script>
+<script src="modules/aftrekken-tot1000.js?v=graden-1229a"></script>
+  <script src="modules/aftrekken-tot10000.js?v=graden-1229a"></script>
+  <script src="modules/aftrekken-tot10000-brug-aftrekker.js?v=graden-1229a"></script>
+  <script src="modules/aftrekken-tot10000-brug-aftrektal.js?v=graden-1229a"></script>
+  <script src="modules/aftrekken-tot10000-brug-rekenfeiten.js?v=graden-1229a"></script>
+  <script src="modules/aftrekken-tot10000-brug-ht.js?v=graden-1229a"></script>
+  <script src="modules/compenseren-aftrekken-tot10000-dh-ht.js?v=graden-1229a"></script>
+  <script src="modules/transformeren-aftrekken-tot10000-dh-ht.js?v=graden-1229a"></script>
 
-<script src="modules/rekentaal.js?v=19"></script>
+<script src="hulpmiddelen.js?v=graden-1229a"></script>
+<script src="modules/schatten.js?v=graden-1229a"></script>
+<script src="modules/breuken.js?v=graden-1229a"></script>
+<script src="modules/percentages.js?v=graden-1229a"></script>
+<script src="modules/kommagetallen.js?v=graden-1229a"></script>
+<script src="tot100-hulp.js?v=graden-1229a"></script>
+<script src="tot20-hulp.js?v=graden-1229a"></script>
+<script src="modules/tafels-aanvulling.js?v=graden-1229a"></script>
+<script src="generator.js?v=graden-1229a"></script>
+<script src="gemengd-hulp.js?v=graden-1229a"></script>
+<script src="getalbeelden.js?v=graden-1229a"></script>
+<script src="rekenverhalen-data.js?v=graden-1229a"></script>
+<script src="rekenverhalen.js?v=graden-1229a"></script>
+<script src="modules/derde-graad.js?v=graden-1229a"></script>
+<script src="preview.js?v=graden-1229a"></script>
+<script src="pdf-engine.js?v=graden-1229a"></script>
 
-<link rel="stylesheet" href="halveren-verdubbelen.css?v=2">
-<script src="modules/halveren-verdubbelen.js?v=3"></script>
+
+<script src="modules/rekentaal.js?v=graden-1229a"></script>
+
+<link rel="stylesheet" href="halveren-verdubbelen.css?v=graden-1229a">
+<script src="modules/halveren-verdubbelen.js?v=graden-1229a"></script>
 <style>
   .tientallen[hidden], .tientallen:not(.gekozen) .keuzes,
   .tientallen.gekozen ~ .config-kaart:not(:has(#inp-aantal, #inp-aantal-gemengd)),
@@ -2479,7 +2517,7 @@
   .tientallen select { appearance:auto; font-size:14px; padding:8px; }
   .tientallen svg { display:block; width:100%; height:auto; margin:10px 0; }
 </style>
-<script src="app.js?v=tientallen-1"></script>
+<script src="app.js?v=graden-1229a"></script>
 <script>
 // Initialiseer vraagstukken module wanneer Firebase klaar is
 document.addEventListener('DOMContentLoaded', () => {
@@ -2597,7 +2635,7 @@ function scrollNaarActieveTab(tabEl) {
         <div>• Thema en soort berekening zijn optioneel</div>
         <div>• Bij Helft/dubbel kies je geheel getal of komma mag</div>
         <div>• Bij Geld kies je euro+cent, enkel € of wisselgeld</div>
-        <div>• Je hebt 10 genereringen per dag</div>
+        <div>• Je hebt 20 genereringen per dag</div>
         <div>• Elk klikje maakt 1 vraagstuk. Voor meerdere vraagstukken voeg je telkens toe aan je bundel en genereer je daarna opnieuw.</div>
         <div>• <b>Schema ververst niet automatisch</b> bij wijzigingen aan bereik of rest — klik het schema-vinkje even uit en terug aan om de preview bij te werken</div>
       </div>
@@ -2653,9 +2691,27 @@ function vsToggleVermDeel(type){
   if(m)m.style.display=type==='deel'?'':'none';
   vsUpdateNiveauZichtbaarheid();
 }
+document.addEventListener('change',function(e){
+  if(e.target.name==='vs-deel-rest')vsToonVraagsoorten('delen');
+  if(['vs-deel-bereik','vs-verm-bereik'].includes(e.target.name))vsUpdateNiveauZichtbaarheid();
+});
 function vsUpdateNiveauZichtbaarheid(){
+  for(const [id,naam] of [['vs-tafels-verm','vs-verm-bereik'],['vs-tafels-deel','vs-deel-bereik']]){
+    const box=document.getElementById(id);
+    const dubbel=document.querySelector('[name="'+naam+'"]:checked')?.value.endsWith('te');
+    if(box){
+      box.style.display=dubbel?'none':'flex';
+      box.previousElementSibling.style.display=dubbel?'none':'';
+    }
+  }
   var bew=document.querySelector('input[name="vs-bewerking"]:checked');
   var bereik=document.querySelector('input[name="vs-verm-bereik"]:checked');
+  const notatie=document.querySelector('[name=vs-verm-notatie]')?.closest('.radio-groep');
+  if(notatie){
+    const verbergNotatie=bereik?.value!=='exe';
+    notatie.style.display=verbergNotatie?'none':'';
+    notatie.previousElementSibling.style.display=verbergNotatie?'none':'';
+  }
   var blok=document.getElementById('vs-blok-niveau');
   if(!blok)return;
   var verberg=false;
@@ -2669,14 +2725,6 @@ function vsToggleTafel(el){
   var cb=el.querySelector('input');cb.checked=!cb.checked;
   var box=el.querySelector('.vink-box');if(box)box.textContent=cb.checked?'✓':'';
 }
-document.addEventListener('change',function(e){
-  if(e.target.name==='vs-deel-visie'){
-    var t=document.getElementById('vs-deel-uitleg-tekst');if(!t)return;
-    t.textContent=e.target.value==='verdelen'
-      ?'Bv: verdeel 10 snoepjes eerlijk over 2 zakjes — hoeveel per zakje?'
-      :'Bv: je hebt 10 snoepjes en stopt ze per 2 in een zakje — hoeveel zakjes?';
-  }
-});
 function vsToggleSchema(type){
   var rCb=document.getElementById('vs-schema-rooster'),cCb=document.getElementById('vs-schema-cijfer');
   var rBtn=document.getElementById('btn-schema-rooster'),cBtn=document.getElementById('btn-schema-cijfer');
@@ -2694,6 +2742,44 @@ function vsToggleSchema(type){
   var r=document.getElementById('vs-schema-rooster').checked,c=document.getElementById('vs-schema-cijfer').checked;
   vsSetWaarde('vs-val-schema',[r?'Rooster':'',c?'Cijferend':''].filter(Boolean).join(' + ')||'geen');
   if(window.VraagstukkenModule)VraagstukkenModule._toonSchemaVoorbeeld(true);
+}
+function vsResetVraagsoorten(){
+  document.querySelectorAll('[name=vs-vraagsoort]').forEach(input=>input.checked=false);
+}
+function vsToonVraagsoorten(bewerking){
+  const rest=document.querySelector('[name=vs-deel-rest]:checked')?.value || 'nee';
+  const veld=document.getElementById('vs-berekening');
+  const andere=veld.closest('.vs-acc-body').querySelector('.vs-thema-chips');
+  const beperkt= ['vermenigvuldigen','delen'].includes(bewerking);
+  const metRest= bewerking==='delen' && rest==='ja';
+  for(const knop of andere.querySelectorAll('button')){
+    const context=knop.id==='chip-geld'||/tijd berekenen|gewicht of inhoud/.test(knop.getAttribute('onclick'));
+    knop.style.display=metRest||(beperkt&&!context)?'none':'';
+  }
+  andere.previousElementSibling.style.display=metRest?'none':'';
+  if(veld.dataset.eigen!=='ja' && beperkt && (/^(winst|helft|percentages|gemiddelde)/i.test(veld.value) || (metRest && /^(geld|tijd|gewicht)/i.test(veld.value)))){
+    if(veld.value)vsSetWaarde('vs-val-berekening','geen');
+    veld.value='';
+    andere.querySelectorAll('.actief').forEach(el=>el.classList.remove('actief'));
+    vsHideAllSub();
+  }
+  document.querySelectorAll('[data-vraag-bew]').forEach(group=>{
+    const zichtbaar=group.dataset.vraagBew===bewerking && (bewerking!=='delen'||group.dataset.rest===rest);
+    group.style.display=zichtbaar?'block':'none';
+    if(group.style.display==='none' && group.querySelector('input:checked')){
+      vsResetVraagsoorten();
+      vsSetWaarde('vs-val-berekening','geen');
+    }
+  });
+}
+function vsKiesVraagsoort(){
+  const input=document.getElementById('vs-berekening');
+  input.value='';
+  input.dataset.eigen='nee';
+  input.closest('.vs-acc-blok').querySelectorAll('.vs-thema-chip').forEach(el=>el.classList.remove('actief'));
+  vsHideAllSub();
+  const labels=Array.from(document.querySelectorAll('[name=vs-vraagsoort]:checked'),el=>el.dataset.label);
+  vsSetWaarde('vs-val-berekening',labels.length>1?labels.length+' soorten':labels[0]||'geen');
 }
 function vsHideAllSub(){['vs-geld-subkeuze','vs-helft-subkeuze','vs-procent-subkeuze'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});}
 function vsKiesGeld(el){
@@ -2751,9 +2837,7 @@ function vsKiesProcentSub(w,l,el){
   document.getElementById('vs-berekening').value=w;vsSetWaarde('vs-val-berekening','Procent: '+l);
 }
 </script>
-<script type="module" src="ontdek-pilot.js?v=5"></script>
-<script type="module" src="ontdek-trial.js?v=5"></script>
 <dialog id="tafel-voorbeeld-dialog"><button type="button" onclick="this.closest('dialog').close()">Sluiten</button><div id="tafel-voorbeeld-groot"></div></dialog>
-<script src="tafels-voorbeelden.js?v=1"></script>
-</body>
+<script src="tafels-voorbeelden.js?v=graden-1229a"></script>
+<script type="module" src="ontdek-trial.js?v=graden-1229a"></script></body>
 </html>

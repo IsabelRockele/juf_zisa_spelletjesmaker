@@ -35,6 +35,7 @@ const App = (() => {
         if(input) input.checked = false;
       }
     }
+    document.querySelector('#tab-hoofdrekenen .dg-niveau')?.remove();
     actieveBewerking = bewerking;
     if (bewerking !== 'gemengd') Tientallen.toon(bewerking, Number(document.querySelector('[name="niveau"]:checked')?.value));
     Getalbeelden.kies(bewerking);
@@ -170,7 +171,7 @@ const App = (() => {
     // Standaard opdrachtzin
     const zinInp = document.getElementById('inp-opdrachtzin');
     if (zinInp) {
-      if (isHerken)           zinInp.value = 'Kleur Zisa groen bij elke brugoefening.';
+      if (isHerken) zinInp.value = BrugPrent.zin();
       else if (isSplitsingen) zinInp.value = 'Splits het getal.';
       else if (bewerking === 'aftrekken') zinInp.value = 'Trek af.';
       else                    zinInp.value = 'Reken vlug uit.';
@@ -346,6 +347,8 @@ const App = (() => {
 
     const niveau = parseInt(document.querySelector('[name="niveau"]:checked')?.value || 20);
     if (naam === 'niveau') {
+      DerdeGraad.niveau(actieveBewerking, Number(waarde));
+      if (Number(waarde) >= 100000) return;
       _updateTypesUI(parseInt(waarde), null, true);
       _updateBrugSubUI();
       _updateStrategieUI();
@@ -394,6 +397,7 @@ const App = (() => {
 
   /* ── Opdrachtzin aanpassen op basis van geselecteerde types ── */
   function _updateOpdrachtzin() {
+    if(actieveBewerking==='herken-brug')return;
     const zinInp = document.getElementById('inp-opdrachtzin');
     if (!zinInp) return;
     const geselecteerd = [...document.querySelectorAll('[name="types"]:checked')].map(c => c.value);
@@ -433,6 +437,16 @@ const App = (() => {
   }
 
   function voegTypevoorbeeldToe(label, type, bewerking, niveau, brug, hulpmiddelen) {
+    if(bewerking==='herken-brug'){
+      const hint={'TE+E':'23 + 4  ·  28 + 4','TE+TE':'23 + 14  ·  28 + 14','TE-E':'28 − 4  ·  23 − 4','TE-TE':'28 − 14  ·  23 − 14'}[type];
+      if(hint){const el=document.createElement('small');el.textContent=hint;label.lastElementChild.append(el);}
+      return;
+    }
+    if(bewerking==='splitsingen'){
+      const hint={'Klein splitshuis':'Eén splitsing invullen','Groot splitshuis':'Alle splitsingen zoeken','Splitsbeen':'Vul het ontbrekende deel in','Splitsbeen + bewerkingen':'Splits en maak sommen','Puntoefening':'3 + … = 5'}[type];
+      if(hint){const el=document.createElement('small');el.textContent=hint;label.lastElementChild.append(el);}
+      return;
+    }
     if(!['optellen','aftrekken'].includes(bewerking) || !/^[A-Z]+[+-][A-Z]+$/.test(type)) return;
     const blok = Generator.maakBlok({bewerking,niveau,brug,hulpmiddelen,oefeningstypes:[type],aantalOefeningen:1});
     const vraag = blok?.oefeningen[0]?.vraag;
@@ -544,7 +558,11 @@ const App = (() => {
 
     // Brugkaart verbergen voor niveau 5 en 10
     const kaartBrug = document.getElementById('kaart-brug');
-    if (kaartBrug) kaartBrug.style.display = (niveau <= 10) ? 'none' : 'block';
+    const herkenModus = actieveBewerking === 'herken-brug';
+    if (kaartBrug) kaartBrug.style.display = (herkenModus || niveau <= 10) ? 'none' : 'block';
+    container.previousElementSibling.textContent = herkenModus
+      ? 'Kies één of meer types. Oefeningen met en zonder brug komen door elkaar.'
+      : 'Kies types (meerdere mogelijk)';
     if (niveau <= 10) _updateHulpmiddelenUI('zonder');
     // Tot 10.000: geen brug-subkeuze (naar-tiental/naar-honderdtal), wel zonder/met
     const kaartBrugSub = document.getElementById('kaart-brug-sub');
@@ -772,7 +790,7 @@ const App = (() => {
     } else if (isZonderTot1000) {
       // Zonder brug: splitsbeen enkel tot 1000, niet bij hogere niveaus
       const isZonderBovén1000 = brug === 'zonder' && niveau > 1000;
-      if (chipSplits)    { 
+      if (chipSplits)    {
         if (isZonderBovén1000) { chipSplits.style.display = 'none'; _resetChip(chipSplits, 'rij-splitspositie'); }
         else chipSplits.style.display = '';
       }
@@ -861,6 +879,7 @@ const App = (() => {
     const splitsConfig  = isSplitsingen ? _getSplitsConfig() : null;
     const wilGroot = types.some(t => t.includes('Groot'));
     // Bij groot splitshuis: gebruik de aparte getallenkeuze
+    if(isSplitsingen&&!wilGroot&&!splitsConfig.getallen.length)return toonToast('Kies minstens één getal om te splitsen.');
     const grootGetallen = wilGroot ? _getGrootGetallen() : null;
     if (wilGroot && (!grootGetallen || grootGetallen.length === 0)) {
       toonToast('⚠️ Kies minstens één getal voor het groot splitshuis!', '#E74C3C');
@@ -878,6 +897,12 @@ const App = (() => {
       ? _puntBrug
       : (isHerken || isSplitsingen) ? 'zonder' : brug;
 
+    if(isHerken){
+      const herken=Generator.maakBlok({bewerking:actieveBewerking,niveau:100,brug:'gemengd',oefeningstypes:types,aantalOefeningen:aantal,opdrachtzin:zin||BrugPrent.zin(),hulpmiddelen:[]});
+      if(!herken)return toonToast('Kies minstens twee oefeningen.');
+      herken.brugPrent=BrugPrent.keuze;herken.config.voorbeeld=document.querySelector('#brug-voorbeeld').checked;
+      bundelData.push(herken);Preview.render(bundelData);toonToast('Brugoefeningen toegevoegd.');return;
+    }
     const blok = Generator.maakBlok({
       tienraamStructuur: document.getElementById('tot20-structuur')?.value || 'twee',
       tot100Hulp: document.getElementById('tot100-hulp')?.value || 'vakje',
@@ -925,19 +950,38 @@ const App = (() => {
   function verwijderOefening(blokId, idx) {
     const blok = bundelData.find(b => b.id === blokId);
     if (!blok) return;
+    if (BlokKeuzes.eigen(blok) && blok.oefeningen.length === 1) return verwijderBlok(blokId);
     blok.oefeningen.splice(idx, 1);
     Preview.render(bundelData);
+  }
+
+  function voegDerdeToe(blok) {
+    bundelData.push(blok);
+    Preview.render(bundelData);
+    toonToast('Oefeningen toegevoegd aan de bundel.');
   }
 
   function voegOefeningToe(blokId) {
     const blok = bundelData.find(b => b.id === blokId);
     if (!blok) return;
+    if(blok.bewerking==='herken-brug'){
+      const opties=HerkenBrugTot100.genereer({...blok.config,aantalOefeningen:32});
+      const helft=blok.oefeningen.filter(o=>o.heeftBrug).length*2;
+      const extra=opties.find(o=>o.heeftBrug===(helft<blok.oefeningen.length)&&!blok.oefeningen.some(v=>v.vraag===o.vraag));
+      if(extra){blok.oefeningen.push(extra);Preview.render(bundelData);}
+      return;
+    }
     if (blok.config?.tientallen) {
       Tientallen.vul(blok, 1);
       Preview.render(bundelData);
       return;
     }
 
+    if (blok.bewerking === 'derde') {
+      if ((blok.config.eersteGraad ? EersteGraad : DerdeGraad).voegToe(blok)) Preview.render(bundelData);
+      else toonToast('Geen andere oefening beschikbaar.');
+      return;
+    }
     if(blok.config?.getalbeelden){const kandidaten=Getalbeelden.maakBlok(blok.config,blok.bewerking,100).oefeningen;const nieuw=kandidaten.find(o=>!blok.oefeningen.some(v=>v.a===o.a&&v.b===o.b));if(nieuw){blok.oefeningen.push(nieuw);Preview.render(bundelData);}else toonToast('Geen nieuwe unieke oefening beschikbaar');return;}
     if(blok.config?.rekenverhalen){if(blok.oefeningen.length>=6){toonToast('Maximaal 6 verhaalprenten per blok');return;}const nieuw=Rekenverhalen.kiesPrenten(blok.niveau,blok.bewerking,1,blok.oefeningen.map(o=>o.id))[0];if(nieuw&&!blok.oefeningen.some(o=>o.id===nieuw.id)){blok.oefeningen.push({...nieuw});Preview.render(bundelData);}return;}
     if(blok.bewerking==='kommagetallen'){
@@ -1030,7 +1074,8 @@ const App = (() => {
     if (waarde === 'schrijflijnen') {
       const rijAantal = document.getElementById('rij-schrijflijnen-aantal');
       if (rijAantal) rijAantal.style.display = !was ? 'block' : 'none';
-      const isTussenstappenTot20 = actieveBewerking === 'aftrekken' && parseInt(document.querySelector('[name="niveau"]:checked')?.value || 20) === 20;
+      const isTussenstappenTot20 = actieveBewerking === 'aftrekken' &&
+        parseInt(document.querySelector('[name="niveau"]:checked')?.value || 20) === 20;
       _updateSchrijflijnenAantalUI(isTussenstappenTot20);
       const uitleg = document.getElementById('tussenstappen-tot20-uitleg');
       const rijVoorbeeld = document.getElementById('rij-schrijflijnen-voorbeeld');
@@ -1172,13 +1217,8 @@ const App = (() => {
 }
 
 function _getSplitsConfig() {
-  const basisGetallen =
-    _splitsTot <= 5  ? [3, 4, 5] :
-    _splitsTot <= 10 ? [3, 4, 5, 6, 7, 8, 9, 10] :
-    _splitsTot <= 20 ? [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] :
-    Array.from({ length: 98 }, (_, i) => i + 3);
-
-  const gecombineerd = [...new Set([...basisGetallen, ..._splitsGetallen])].sort((a, b) => a - b);
+  const los=document.getElementById('kaart-splits-niveau').dataset.splits==='los';
+  const gecombineerd=los?[..._splitsGetallen].sort((a,b)=>a-b):Array.from({length:_splitsTot-2},(_,i)=>i+3);
 
   return {
     mode: 'specifiek',
@@ -1695,82 +1735,39 @@ function _getSplitsConfig() {
     overlay.classList.remove('zichtbaar');
     overlay.setAttribute('aria-hidden', 'true');
   }
-  let _paginaTelTimer = null;
-  let _laatstePdfPaginaAantal = null;
-  function _markeerPdfLengteOnbekend() {
-    const status = document.getElementById('ontdek-pagina-status');
-    const btnPdf = document.getElementById('btn-pdf');
-    clearTimeout(_paginaTelTimer);
-    _laatstePdfPaginaAantal = null;
-    if (status) {
-      status.dataset.status = 'onbekend';
-      status.textContent = bundelData.length ? "Pagina's automatisch berekenen…" : 'Voeg oefeningen toe · de limiet geldt alleen in Ontdek';
-    }
-    if (btnPdf) btnPdf.disabled = true;
-    if (bundelData.length) _paginaTelTimer = setTimeout(controleerPdfLengte, 900);
-  }
-  window.OntdekPagesChanged = _markeerPdfLengteOnbekend;
+let versie=0,timer,bezig=false,geldig=false;
+function statusPdf(tekst,ok=false){
+ geldig=ok;
+ document.getElementById('ontdek-pagina-status').textContent=tekst;
+ document.getElementById('btn-pdf').disabled=!ok||bezig;
+}
+function controleerLengte(){
+ const nr=++versie;
+ clearTimeout(timer);
+ statusPdf(bundelData.length?'Pagina’s tellen…':'Maximaal 3 pagina’s per bundel');
+ if(!bundelData.length)return;
+ timer=setTimeout(async()=>{
+  try{
+   const n=await PdfEngine.telPaginas(bundelData.slice(),document.getElementById('bundel-titel').value.trim()||'Rekenbundel');
+   if(nr===versie)statusPdf(n>3?n+' pagina’s · verkort je bundel tot 3 pagina’s':n+' van 3 pagina’s · PDF zonder watermerk',n>0&&n<=3);
+  }catch(e){if(nr===versie)statusPdf('Tellen mislukt. Klik op Genereer preview om opnieuw te tellen.');console.error(e)}
+ },450);
+}
+window.OntdekPagesChanged=controleerLengte;
+document.getElementById('bundel-titel').addEventListener('input',controleerLengte);
+async function _maakPdf(metAntwoorden){
+ if(metAntwoorden || bezig || !geldig || !bundelData.length)return;
+ bezig=true;
+ const knop=document.getElementById('btn-pdf');
+ knop.disabled=true;
+ _toonPdfVoortgang('PDF voorbereiden');
+ try{
+  await PdfEngine.genereer(bundelData.slice(),document.getElementById('bundel-titel').value.trim()||'Rekenbundel',false,_updatePdfVoortgang);
+  toonToast('Werkblad gedownload.');
+ }catch(e){toonToast(e.message,'#af3445')}
+ finally{_verbergPdfVoortgang();bezig=false;knop.disabled=!geldig}
+}
 
-  async function controleerPdfLengte() {
-    if (bundelData.length === 0) return;
-    const status = document.getElementById('ontdek-pagina-status');
-    const btnPdf = document.getElementById('btn-pdf');
-    const titel = document.getElementById('bundel-titel').value.trim() || 'Rekenbundel';
-    status.dataset.status = 'bezig';
-    status.textContent = "Pagina's automatisch berekenen…";
-    try {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const paginaAantal = await PdfEngine.telPaginas(bundelData, titel, _updatePdfVoortgang);
-      _laatstePdfPaginaAantal = paginaAantal;
-      const toegestaan = paginaAantal <= 3;
-      status.dataset.status = toegestaan ? 'goed' : 'teveel';
-      status.textContent = toegestaan
-        ? `${paginaAantal} van maximaal 3 pagina${paginaAantal === 1 ? '' : "'s"} · download mogelijk · PRO heeft geen paginalimiet`
-        : `${paginaAantal} pagina's · download niet mogelijk in Ontdek (max. 3) · PRO heeft geen paginalimiet`;
-      btnPdf.disabled = !toegestaan;
-    } catch (fout) {
-      console.error('PDF-lengte controleren mislukt:', fout);
-      status.dataset.status = 'teveel';
-      status.textContent = 'Paginatelling mislukt · wijzig iets om opnieuw te proberen';
-      btnPdf.disabled = true;
-    }
-  }
-  async function _maakPdf(metAntwoorden) {
-    if (bundelData.length === 0) return;
-    if (metAntwoorden) {
-      alert('Oplossingssleutels zijn uitsluitend beschikbaar in PRO.');
-      return;
-    }
-    const titel = document.getElementById('bundel-titel').value.trim() || 'Rekenbundel';
-    const btnPdf = document.getElementById('btn-pdf');
-    const btnSleutel = document.getElementById('btn-sleutel');
-    btnPdf.disabled = true; btnSleutel.disabled = true;
-    _toonPdfVoortgang(metAntwoorden ? 'Oplossingssleutel maken' : 'PDF maken');
-    try {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      await PdfEngine.genereer(
-        bundelData,
-        titel,
-        false,
-        _updatePdfVoortgang,
-        async paginaAantal => {
-          if (!window.OntdekTrial?.authorizeDownload) throw new Error('De Ontdek-controle is nog niet klaar.');
-          return window.OntdekTrial.authorizeDownload(paginaAantal);
-        }
-      );
-      _updatePdfVoortgang(100, 'Klaar! De download wordt geopend.');
-      await new Promise(resolve => setTimeout(resolve, 450));
-      toonToast(metAntwoorden ? '🔑 Oplossingssleutel gedownload!' : '📄 PDF gedownload!', '#27AE60');
-    } catch (fout) {
-      console.error('PDF maken mislukt:', fout);
-      const ontdekFout = String(fout?.code || '').startsWith('ONTDEK_');
-      toonToast(ontdekFout ? `⚠️ ${fout.message}` : '❌ De PDF kon niet worden gemaakt. Probeer het opnieuw.', '#E74C3C');
-    } finally {
-      _verbergPdfVoortgang();
-      btnPdf.disabled = bundelData.length === 0 || _laatstePdfPaginaAantal === null || _laatstePdfPaginaAantal > 3;
-      btnSleutel.disabled = bundelData.length === 0;
-    }
-  }
   async function downloadPDF() { return _maakPdf(false); }
   async function downloadSleutel() { return _maakPdf(true); }
 
@@ -1895,8 +1892,29 @@ function _getSplitsConfig() {
   let _cijferStartpijl      = true;
   let _cijferSchatting      = false;
 
+  function cijferZin() {
+    const som = {
+      optellen: 'Tel cijferend op.',
+      aftrekken: 'Trek cijferend af.',
+      gemengd: 'Let op het teken. Tel op of trek af.',
+      vermenigvuldigen: 'Vermenigvuldig cijferend.',
+      delen: _cijferDeelRest === 'ja' ? 'Maak de staartdelingen. Noteer ook de rest.' : 'Maak de staartdelingen.',
+      komma: 'Zet de komma’s onder elkaar. ' + (_cijferKommaType === 'Et_plus_Et' ? 'Tel op.' : _cijferKommaType === 'Et_min_Et' ? 'Trek af.' : 'Tel op of trek af.')
+    };
+    return (_cijferSchatting ? 'Schat eerst. ' : '') + som[_cijferBewerking];
+  }
+  const eigenCijferZinnen = new Map();
+  function wisselCijferKeuze(wijzig) {
+    const invoer = document.getElementById('inp-opdrachtzin-cijferen');
+    const sleutel = () => _cijferBewerking === 'komma' ? _cijferKommaType : _cijferBewerking;
+    const tekst = invoer.value.trim();
+    if (tekst && tekst !== cijferZin()) eigenCijferZinnen.set(sleutel(), tekst);
+    else eigenCijferZinnen.delete(sleutel());
+    wijzig();
+    invoer.value = eigenCijferZinnen.get(sleutel()) || cijferZin();
+  }
   function selecteerCijferBewerking(waarde, el) {
-    _cijferBewerking = waarde;
+    wisselCijferKeuze(() => { _cijferBewerking = waarde; });
     document.querySelectorAll('[name="cijfer-bewerking"]').forEach(r =>
       r.closest('.radio-chip')?.classList.remove('geselecteerd'));
     el.classList.add('geselecteerd');
@@ -1922,13 +1940,6 @@ function _getSplitsConfig() {
     // "Brug over nul" enkel zichtbaar bij aftrekken
     if (chipBrugNul) chipBrugNul.style.display = isAftrek  ? '' : 'none';
 
-    const zinInp = document.getElementById('inp-opdrachtzin-cijferen');
-    if (zinInp) {
-      if (isKeer)       zinInp.value = 'Vermenigvuldig met cijferen.';
-      else if (isDeel)  zinInp.value = 'Deel met cijferen.';
-      else if (isKomma) zinInp.value = 'Reken met kommagetallen.';
-      else              zinInp.value = 'Reken met cijferen.';
-    }
   }
 
   function selecteerCijferVermType(waarde, el) {
@@ -2001,14 +2012,14 @@ function _getSplitsConfig() {
   }
 
   function selecteerCijferSchatting(waarde, el) {
-    _cijferSchatting = waarde;
+    wisselCijferKeuze(() => { _cijferSchatting = waarde; });
     document.querySelectorAll('[name="cijfer-schatting"]').forEach(r =>
       r.closest('.radio-chip')?.classList.remove('geselecteerd'));
     if (el) el.classList.add('geselecteerd');
   }
 
   function selecteerCijferKommaType(waarde, el) {
-    _cijferKommaType = waarde;
+    wisselCijferKeuze(() => { _cijferKommaType = waarde; });
     document.querySelectorAll('[name="cijfer-komma-type"]').forEach(r =>
       r.closest('.radio-chip')?.classList.remove('geselecteerd'));
     if (el) el.classList.add('geselecteerd');
@@ -2029,31 +2040,38 @@ function _getSplitsConfig() {
   }
 
   function selecteerCijferDeelRest(waarde, el) {
-    _cijferDeelRest = waarde;
+    wisselCijferKeuze(() => { _cijferDeelRest = waarde; });
     document.querySelectorAll('[name="cijfer-deel-rest"]').forEach(r =>
       r.closest('.radio-chip')?.classList.remove('geselecteerd'));
     if (el) el.classList.add('geselecteerd');
   }
 
+  function cijferInstellingen(){
+    return {
+        bewerking:             _cijferBewerking,
+        bereik:                _cijferBereik,
+        brug:                  _cijferBrug,
+        tafels:                [..._cijferTafels],
+        vermType:              _cijferVermType,
+        vermBrug:              _cijferVermBrug,
+        deelType:              _cijferDeelType,
+        metRest:               _cijferDeelRest === 'ja',
+        kommaType:             _cijferKommaType,
+        kommaBrug:             _cijferKommaBrug,
+        invulling:             _cijferInvulling,
+        startpijl:             _cijferStartpijl,
+        schatting:             _cijferSchatting,
+        uitzicht: CijferKeuze.uitzicht,
+
+    };
+  }
   function voegCijferenBlokToe() {
     const aantal = parseInt(document.getElementById('inp-aantal-cijferen').value) || 12;
     const zin    = document.getElementById('inp-opdrachtzin-cijferen').value.trim()
-                   || 'Reken met cijferen.';
+                   || cijferZin();
 
-    const oefeningen = Cijferen.genereer({
-      bewerking:             _cijferBewerking,
-      bereik:                _cijferBereik,
-      brug:                  _cijferBrug,
-      aantalOefeningen:      aantal,
-      tafels:                _cijferTafels,
-      vermType:              _cijferVermType,
-      vermBrug:              _cijferVermBrug,
-      deelType:              _cijferDeelType,
-      metRest:               _cijferDeelRest === 'ja',
-      kommaType:             _cijferKommaType,
-      kommaBrug:             _cijferKommaBrug,
-    });
-
+    const config={...cijferInstellingen(),aantalOefeningen:aantal};
+    const oefeningen=Cijferen.genereer(config);
     if (!oefeningen || oefeningen.length === 0) {
       toonToast('⚠️ Geen oefeningen gevonden. Pas de instellingen aan.', '#E74C3C');
       return;
@@ -2068,22 +2086,7 @@ function _getSplitsConfig() {
       opdrachtzin: zin,
       hulpmiddelen: [],
       oefeningen,
-      config: {
-        bewerking:             _cijferBewerking,
-        bereik:                _cijferBereik,
-        brug:                  _cijferBrug,
-        tafels:                [..._cijferTafels],
-        vermType:              _cijferVermType,
-        vermBrug:              _cijferVermBrug,
-        deelType:              _cijferDeelType,
-        metRest:               _cijferDeelRest === 'ja',
-        kommaType:             _cijferKommaType,
-        kommaBrug:             _cijferKommaBrug,
-        invulling:             _cijferInvulling,
-        startpijl:             _cijferStartpijl,
-        schatting:             _cijferSchatting,
-        aantalOefeningen:      aantal,
-      },
+      config,
     };
 
     bundelData.push(blok);
@@ -2278,6 +2281,12 @@ function _getSplitsConfig() {
   let _gemengdVerhouding = '50-50';
 
   function selecteerGemengdNiveau(waarde, el) {
+    DerdeGraad.niveau('gemengd', Number(waarde));
+    if (waarde >= 100000) {
+      document.querySelectorAll('[name="gem-niveau"]').forEach(r =>
+        r.closest('.radio-chip').classList.toggle('geselecteerd', r.closest('.radio-chip') === el));
+      return;
+    }
     _gemengdNiveau = waarde;
     document.querySelectorAll('[name="gem-niveau"]').forEach(r =>
       r.closest('.radio-chip')?.classList.remove('geselecteerd'));
@@ -2528,7 +2537,7 @@ function _getSplitsConfig() {
         'getal-maal-breuk':'Vermenigvuldig de breuken. Schrijf je uitkomst in de eenvoudigste vorm of als gemengd getal.',
         'gemengd-vermenigvuldigen':'Los de bewerkingen op. Schrijf je antwoord in de eenvoudigste vorm.',
         'verbinden':'Denk goed na. Werk uit. Verbind de oefeningen met de juiste oplossing.',
-        'vraagstukken':'Lees aandachtig. Vul het schema en de bewerking in. Schrijf een antwoordzin.'
+        'vraagstukken':'Teken het verdeelschema. Omring de juiste delen. Bereken en schrijf een antwoordzin.'
       };
       const inp=document.getElementById('inp-opdrachtzin-breuken');if(inp)inp.value=zinnen[waarde];
     }
@@ -2546,7 +2555,11 @@ function _getSplitsConfig() {
     }
   }
 
-  function voegBreukenBlokToe() {
+  function voegBreukenBlokToe(keuze) {
+    if(keuze?.soort==='vermenigvuldigen'){
+      const {opdrachtzin,...config}=keuze;
+      return voegBreukReeksToe(config,opdrachtzin);
+    }
     const soort = document.querySelector('[name="breuk-soort"]:checked')?.value || 'gelijknamig';
     const bewerking = document.querySelector('[name="breuk-bewerking"]:checked')?.value || 'optellen';
     const variant = soort === 'ongelijknamig'
@@ -2560,8 +2573,11 @@ function _getSplitsConfig() {
     const gemengdeNoemers = document.querySelector('[name="gemengde-noemers"]:checked')?.value || 'gemengd';
     const opdrachtzin = document.getElementById('inp-opdrachtzin-breuken')?.value.trim()
       || (soort === 'ongelijknamig' ? 'Maak de breuken gelijknamig. Los daarna de bewerkingen op.' : 'Los de bewerkingen op.');
-    const oefeningen = Breuken.genereer({ soort, bewerking, variant, gemengdeNoemers, aantalOefeningen });
-    bundelData.push({ id: `blok-breuken-${Date.now()}`, bewerking: 'breuken', subtype: soort, niveau: 'breuken', opdrachtzin, hulpmiddelen: [], oefeningen, config: { soort, bewerking, variant, gemengdeNoemers, aantalOefeningen } });
+    voegBreukReeksToe({soort,bewerking,variant,gemengdeNoemers,aantalOefeningen},opdrachtzin);
+  }
+  function voegBreukReeksToe(config,opdrachtzin){
+    const oefeningen = Breuken.genereer(config);
+    bundelData.push({ id: `blok-breuken-${Date.now()}`, bewerking: 'breuken', subtype: config.soort, niveau: 'breuken', opdrachtzin, hulpmiddelen: [], oefeningen, config });
     Preview.render(bundelData);
     toonToast(`Breukenblok toegevoegd! (${oefeningen.length} oefeningen)`, '#6f9f24');
   }
@@ -2920,7 +2936,13 @@ function _getSplitsConfig() {
     Preview.render(bundelData);toonToast(`Kommablok toegevoegd! (${oefeningen.length} oefeningen)`,'#2e9d62');
   }
 
-  function getLaatsteBlok() { const b=bundelData[bundelData.length-1]; return b ? JSON.parse(JSON.stringify(b)) : null; }
+  // Veilige, alleen-lezen-koppeling voor andere werkbladmakers.
+  // De volledige configuratie blijft in deze tool gebeuren; de aanroeper
+  // ontvangt enkel een kopie van het laatst gemaakte oefenblok.
+  function getLaatsteBlok() {
+    const blok = bundelData[bundelData.length - 1];
+    return blok ? JSON.parse(JSON.stringify(blok)) : null;
+  }
 
   return {
     init, toonBewerking, selecteerRadio, selecteerBrugHoofd, selecteerBrugSub, selecteerStrategie, _updateHulpmiddelenUI, toggleHulpmiddel, toggleVoorbeeld,
@@ -2928,9 +2950,9 @@ function _getSplitsConfig() {
     verversTafelVoorbeelden, kiesTafelOefenvorm, kiesInzichtOefenvorm, toggleTafel, toggleTafelType, selecteerTafelMax, selecteerTafelPositie, voegTafelBlokToe,
     selecteerInzichtModus, selecteerInzichtTafel, selecteerInzichtTafelMax, selecteerInzichtMaxUitkomst, selecteerInzichtEmoji, selecteerInzichtType, selecteerInzichtBewerking, selecteerGlVariantInzicht, voegInzichtBlokToe, selecteerVerdelenType,
     selecteerGlVariant, selecteerGlModus, selecteerGlTafel, selecteerGlTafelMax, selecteerGlMaxUitkomst, selecteerGlPositie, voegGlBlokToe,
-    voegBlokToe, verwijderBlok, verwijderOefening,
+    cijferInstellingen, voegDerdeToe, voegBlokToe, verwijderBlok, verwijderOefening,
     voegOefeningToe, bewerkZin, slaZinOp,
-    genereerPreview, controleerPdfLengte, downloadPDF, downloadSleutel,
+    genereerPreview, downloadPDF, downloadSleutel,
     selecteerCijferBewerking, selecteerCijferBereik, selecteerCijferBrug,
     selecteerCijferVermType, selecteerCijferVermBrug,
     selecteerCijferDeelType, selecteerCijferDeelRest,
@@ -2949,4 +2971,7 @@ function _getSplitsConfig() {
   };
 })();
 
+window.RekenbundelShared = { getLaatsteBlok: App.getLaatsteBlok };
+
 document.addEventListener('DOMContentLoaded', App.init);
+document.addEventListener('DOMContentLoaded', DerdeGraad.init);

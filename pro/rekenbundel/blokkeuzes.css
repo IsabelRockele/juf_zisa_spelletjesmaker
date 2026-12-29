@@ -1,0 +1,43 @@
+.bk-opties{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:9px 16px;border-top:1px solid #dce5ec;background:#f6fafb;color:#25435d;font:700 13px ZisaMenu,sans-serif}
+.bk-opties label{cursor:pointer}.bk-opties input{accent-color:#166657;vertical-align:middle}
+.bk-opties button{margin-left:auto;background:#e1f4ee;color:#165d50;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit}
+.preview-blok .bk-voorbeeld{outline:2px solid #dc9a2c;outline-offset:1px;border-radius:8px;background:#fff8df}
+.preview-blok :is(.dg-som,.hv-card,.oefening-herken,.e-kaarten>div){position:relative;min-width:0}
+.preview-blok :is(.dg-som,.hv-card,.oefening-herken,.e-kaarten>div)>.bk-wissel{position:absolute;top:-8px;right:20px;z-index:2;background:#e4f2fc;color:#195983;border:1px solid #bad6e8;border-radius:50%;font:700 16px/20px Arial;width:23px;height:23px;padding:0;cursor:pointer;opacity:0}
+.preview-blok :is(.dg-som,.hv-card,.oefening-herken,.e-kaarten>div):hover>.bk-wissel,.preview-blok button.bk-wissel:focus-visible{opacity:1}
+@media (hover:none){.preview-blok button.bk-wissel{opacity:1!important}}
+.preview-blok .e-kaarten>div>button:first-child{top:-8px;right:-5px}
+.preview-blok .dg-som>button:first-child{position:absolute;right:-4px;top:-8px}
+.preview-blok .bk-grid{display:grid;grid-template-columns:repeat(var(--kol),minmax(0,1fr));gap:16px 12px;container-type:normal}
+.preview-blok .hv-kort input{padding:0!important;min-height:0!important}
+.preview-blok .hv-kort .btn-del-oef{top:-12px}
+.preview-blok-body{container-type:inline-size}
+@container(max-width:670px){.preview-blok .bk-grid{grid-template-columns:repeat(min(2,var(--kol)),minmax(0,1fr))}}
+@container(max-width:410px){.preview-blok .bk-grid{grid-template-columns:1fr}}
+@media print{.bk-opties,.bk-wissel{display:none!important}}
+
+html body.zt-editor .preview-zone.bk-breed{display:flex!important;position:fixed!important;inset:0!important;z-index:8900!important;background:#f3f0f2;width:100%!important;height:100dvh!important;max-width:none!important;margin:0!important}
+html body.zt-editor .bk-breed #preview-inhoud{width:100%;max-width:1120px!important;margin-inline:auto;box-sizing:border-box}
+html body.zt-editor .bk-breed .preview-blok{max-width:none!important}
+html body.zt-editor .preview-toolbar{flex-wrap:wrap!important;gap:8px!important;height:auto!important}
+html body.zt-editor .preview-toolbar .bk-groot{font:800 14px ZisaMenu,sans-serif;background:#e2f5ee;color:#175d51;border:1px solid #a8d7cb;padding:10px;border-radius:12px;cursor:pointer}
+.t-proef small{display:block}
+
+.t-keeraantal{margin:16px 0;padding:12px;border-radius:12px;background:#eff6fa;color:#20465e;font:700 14px/1.45 ZisaMenu,sans-serif}
+.t-keeraantal small{display:block;font-size:12px;margin:4px 0 8px}
+.sidebar-content .t-keeraantal .t-mix{display:block}
+.sidebar-content .t-keeraantal .t-mix label{display:flex;align-items:center;justify-content:space-between;margin:5px 0;gap:6px;text-align:left}
+.sidebar-content .t-keeraantal .t-mix select{width:146px;max-width:52%!important;margin:0}
+.t-totaal{border-top:1px solid #cadbe6;padding-top:9px;margin:10px 0 0;color:#156357}
+.bk-mix-demo{display:grid;gap:7px}.bk-mix-demo.bk-kort,.t-zoom .bk-mix-demo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.t-zoom{max-height:88vh;overflow:auto}
+.t-zoom .bk-mix-demo{clear:both}
+.preview-blok .e-kaarten>.bk-voorbeeld{outline:none}
+
+.t-keeraantal{container-type:inline-size}
+@container(max-width:290px){
+ .sidebar-content .t-keeraantal .t-mix label{display:block;margin:10px 0}
+ .sidebar-content .t-keeraantal .t-mix select{display:block;width:100%;max-width:100%!important;margin:3px 0}
+}
+.preview-blok .oefeningen-grid.bk-drie{grid-template-columns:repeat(3,minmax(0,1fr))}
+@container(max-width:530px){.preview-blok .oefeningen-grid.bk-drie{grid-template-columns:repeat(2,minmax(0,1fr))}}

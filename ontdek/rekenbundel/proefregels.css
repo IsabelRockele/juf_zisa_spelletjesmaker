@@ -1,0 +1,8 @@
+.proefinfo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 20px;font-size:14px;background:#fff6dc;color:#653d0f;flex:none}
+.proefinfo details{position:relative}
+.proefinfo summary{cursor:pointer;font-weight:bold}
+.proefinfo .ontdek-quota-panel{position:absolute;z-index:5000;right:0;top:24px;width:320px;max-width:85vw!important;display:grid;gap:10px;padding:16px;background:white;border:1px solid #e6cca2;border-radius:12px;box-shadow:0 6px 25px #34455a22}
+#btn-sleutel{display:none!important}
+/* Alleen de kopie waarmee de PDF wordt opgebouwd. De zichtbare preview blijft beschermd. */
+body.pdf-opname #preview-inhoud .preview-blok::after{content:none!important;background-image:none!important}
+@media print{body>*{display:none!important}body::before{content:"Gebruik Downloaden of Afdrukken om je tegoed te controleren."}}

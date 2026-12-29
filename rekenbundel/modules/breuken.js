@@ -126,9 +126,12 @@ const Breuken = (() => {
     const zoekGeheel=id%2===0;
     const geheel=d*factor,deel=n*factor;
     const naam=kies(['Noor','Milan','Amina','Lars','Ella','Yassin','Lina','Ruben']);
+    const locatie=['schoolfeest','buurtfeest'].includes(plaats)?'op het '+plaats:
+      ['dierenasiel','knutselatelier','zwembad','museum','natuurcentrum'].includes(plaats)?'in het '+plaats:
+      ['sportclub','jeugdbeweging'].includes(plaats)?'bij de '+plaats:plaats==='boerderij'?'op de boerderij':'in de '+plaats;
     const regels=zoekGeheel
-      ? [`${naam} helpt in de ${plaats}.`,`Er zijn al ${deel} ${eenheid} klaargezet.`,`Dat is ${n}/${d} van alle ${voorraad} die nodig zijn.`]
-      : [`In de ${plaats} zijn ${geheel} ${eenheid} klaargezet.`,`${n}/${d} daarvan wordt vandaag gebruikt.`,`De rest blijft bewaard voor later.`];
+      ? [`${naam} helpt ${locatie}.`,`Er zijn al ${deel} ${eenheid} klaargezet.`,`Dat is ${n}/${d} van alle ${voorraad} die nodig zijn.`]
+      : [`${locatie[0].toUpperCase()+locatie.slice(1)} zijn ${geheel} ${eenheid} klaargezet.`,`${n}/${d} daarvan wordt vandaag gebruikt.`,`De rest blijft bewaard voor later.`];
     const vraag=zoekGeheel
       ? `Hoeveel ${eenheid} zijn er in totaal nodig?`
       : `Hoeveel ${eenheid} worden vandaag gebruikt?`;

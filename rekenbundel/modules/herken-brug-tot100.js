@@ -84,15 +84,25 @@ const HerkenBrugTot100 = (() => {
   function genereer({ oefeningstypes, aantalOefeningen }) {
     const oefeningen = [];
     const gebruikteSleutels = new Set();
+    const types = [...new Set(oefeningstypes)].filter(t=>TYPES.includes(t));
+    if(!types.length || aantalOefeningen<2)return [];
+    for(let i=types.length-1;i>0;i--){
+      const j=rand(0,i);[types[i],types[j]]=[types[j],types[i]];
+    }
+    const start=rand(0,1);
     const maxPogingen = aantalOefeningen * 60;
     let pogingen = 0;
 
     while (oefeningen.length < aantalOefeningen && pogingen < maxPogingen) {
       pogingen++;
-      const type = oefeningstypes[Math.floor(Math.random() * oefeningstypes.length)];
+      const index=oefeningen.length;
+      const type=types[index%types.length];
+      // Draai per ronde de brugkeuze van elk type om.
+      const metBrug=(index%types.length+Math.floor(index/types.length)+start)%2===1;
       const paar = maakPaar(type);
       if (!paar) continue;
 
+      if(BrugPrent.heeft(paar)!==metBrug) continue;
       const sleutel = paar.vraag;
       if (gebruikteSleutels.has(sleutel)) continue;
       gebruikteSleutels.add(sleutel);
@@ -102,8 +112,11 @@ const HerkenBrugTot100 = (() => {
         type: paar.type,
         vraag: paar.vraag,
         antwoord: paar.som,
-        heeftBrug: paar.brug,  // voor de antwoordsleutel (niet zichtbaar voor kind)
+        heeftBrug: BrugPrent.heeft(paar),  // voor de antwoordsleutel (niet zichtbaar voor kind)
       });
+    }
+    for(let i=oefeningen.length-1;i>0;i--){
+      const j=rand(0,i);[oefeningen[i],oefeningen[j]]=[oefeningen[j],oefeningen[i]];
     }
     return oefeningen;
   }

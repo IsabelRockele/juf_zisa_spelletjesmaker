@@ -1,0 +1,80 @@
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .t-actief > :not(.t-menu):not(.t-inhoud),
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .t-inhoud[hidden]{display:none!important}
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .sidebar-content{
+ --tekst:#21465d;--rand:#d7e3ea;--groen:#166657;
+ font:600 14px/1.45 ZisaMenu,Arial,sans-serif;color:var(--tekst)}
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .sidebar-content .config-kaart{
+ background:#fff!important;border:1px solid var(--rand)!important;border-radius:15px!important;
+ padding:14px!important;margin:0 0 12px!important;box-shadow:0 3px 9px #163c5805!important}
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .sidebar-content :is(.kaart-titel,.sectie-titel,.sectie-header,summary){
+ color:var(--tekst)!important;font:800 15px/1.35 ZisaMenu,Arial,sans-serif!important;letter-spacing:normal!important;text-transform:none!important}
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .sidebar-content .kaart-titel .icon{display:none!important}
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .sidebar-content :is(label,.form-rij>label,.e-noot,.e-uitleg,.g-tip){
+ font:650 13.5px/1.4 ZisaMenu,Arial,sans-serif!important;color:var(--tekst)}
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .sidebar-content :is(select,textarea,input[type=number],input[type=text]){
+ min-width:0;max-width:100%;border:1px solid #bdd1de!important;background-color:#f6fafc!important;border-radius:9px!important;
+ font:600 14px/1.4 ZisaMenu,Arial,sans-serif!important;padding:7px 9px!important;min-height:36px;box-sizing:border-box;color:var(--tekst)!important}
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .sidebar-content :is(.k-rij button,.brug-kies button,.radio-chip){
+ background:#edf3fa!important;color:#28526b!important;box-shadow:none!important;border-radius:10px!important;
+ border:2px solid transparent!important;min-height:38px;padding:8px!important;white-space:normal!important;
+ font:800 13px/1.32 ZisaMenu,Arial,sans-serif!important;text-align:center;cursor:pointer;box-sizing:border-box}
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .sidebar-content :is(.k-rij button,.brug-kies button,.radio-chip):is([aria-pressed=true],:has(input:checked)){
+ background:#dff5ec!important;color:var(--groen)!important;border-color:var(--groen)!important;box-shadow:inset 0 -2px var(--groen)!important}
+.sidebar-content :is(input[type=checkbox],input[type=radio]){accent-color:#166657}
+.sidebar-content .k-rij button:nth-child(3):not(:last-child){grid-column:auto}
+.sidebar-content .t-mix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.sidebar-content .t-proef,.sidebar-content .e-demo{margin:12px 0 6px}
+.sidebar-content .t-proef{padding:10px;border-radius:12px;background:#edf7f6;color:#28526b}
+.sidebar-content .t-proef svg{cursor:zoom-in}
+.sidebar-content .t-inhoud>label:first-child{margin-top:0}
+.sidebar-content .hv-keuze{display:grid;grid-template-columns:1fr 72px;gap:6px;align-items:center;padding:11px 0}
+.sidebar-content .hv-keuze label:last-of-type input{width:100%!important}
+.sidebar-content .hv-keuze .t-hint{grid-column:1/-1;text-align:left;background:none;border:0;color:#315d77;font:600 12px/1.45 ZisaMenu,sans-serif;padding:0;cursor:zoom-in}
+.t-zoom{border:0;border-radius:18px;width:min(680px,88vw);padding:20px;box-shadow:0 8px 40px #19395040;color:#21465d}
+.t-zoom::backdrop{background:#18354665}
+.t-zoom svg{display:block;width:100%;max-height:70vh;margin-top:12px}
+.t-zoom button{float:right;border:0;background:#def4ec;color:#166657;border-radius:10px;padding:8px 14px;font-weight:bold;cursor:pointer}
+.t-zoom strong{font:800 16px ZisaMenu,sans-serif}
+.sidebar-content .t-open{font:700 12px ZisaMenu,sans-serif;color:#225577;background:none;border:0;cursor:pointer;text-decoration:underline;padding:4px 0}
+
+html body.zt-editor .sidebar .sidebar-content .g-variant:not([open]),
+html body.zt-editor .sidebar .sidebar-content .g-variant>summary,
+html body.zt-editor .sidebar :is(#tab-hoofdrekenen,#tab-cijferen,#tab-tafels,#tab-rekentaal)>.sectie-titel{display:none!important}
+html body.zt-editor .sidebar .sidebar-content label.vink-chip{
+ display:flex;align-items:center;gap:8px;line-height:1.35!important;border-radius:10px!important;
+ border:1.5px solid #cdddea!important;padding:9px!important;cursor:pointer}
+html body.zt-editor .sidebar .sidebar-content label.vink-chip:has(input:checked){
+ background:#e2f6ee!important;border-color:#166657!important;color:#166657!important}
+html body.zt-editor .sidebar .sidebar-content .vink-box{flex:none}
+html body.zt-editor .sidebar .sidebar-content .vink-chip:has(input:checked) .vink-box{background:#166657;border-color:#166657;color:white}
+html body.zt-editor .sidebar .sidebar-content #cg-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+html body.zt-editor .sidebar .sidebar-content #cg-types .vink-chip{margin:0;white-space:normal;min-width:0;overflow-wrap:anywhere}
+.sidebar-content #cg-types small{display:block;color:#476579;font:600 12px/1.5 ZisaMenu,sans-serif}
+html body.zt-editor .sidebar .sidebar-content .t-menu button{white-space:normal!important;text-wrap:balance}
+
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .bb-actief>:not(.bb-menu):not(.bb-inhoud),
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar .bb-inhoud[hidden]{display:none!important}
+html body.zt-editor[data-graad="2"] .sidebar-tabs :is(.tab-maal,.tab-deel){flex-direction:column;gap:3px}
+.sidebar-tabs .sidebar-tab small{display:block;font:650 10.5px/1.15 ZisaMenu,sans-serif;white-space:nowrap}
+.sidebar-content .bb-menu .k-rij button:nth-child(odd):last-child{grid-column:1/-1}
+.sidebar-content .bb-inhoud>label:first-child{margin-top:0}
+.sidebar-content .bb-inhoud .t-proef small{font:600 12px/1.5 ZisaMenu,sans-serif}
+
+html body.zt-editor .sidebar #ck-menu[hidden]{display:none!important}
+#ck-menu>label{margin-top:0}
+.ck-demo{display:flex;justify-content:center;align-items:center;margin:10px auto}
+.ck-demo>svg{width:100%;height:auto;max-height:238px}
+.ck-demo .hulp-echt-voorbeeld{display:flex!important;justify-content:center;width:100%;max-width:100%}
+.ck-demo .hulp-echt-voorbeeld>:first-child{width:auto!important;max-width:100%;margin:0 auto}
+.preview-blok .ck-grid .ck-kaart{display:block;position:relative;padding:0;border:0;background:transparent;min-width:0}
+.ck-kaart svg{width:100%;height:auto;display:block}
+.preview-blok .ck-grid .ck-kaart .btn-del-oef{position:absolute;top:-6px;right:-5px}
+
+html body.zt-editor .sidebar .dg-keuze label[hidden]{display:none!important}
+.sidebar .dg-keuze [data-veld=voorbeeld] .dg-regel{margin-bottom:5px}
+.sidebar .dg-keuze [data-veld=voorbeeld] .dg-vak{padding-inline:3px;font-size:14px}
+
+.hv-card .hv-answer{border:1.5px solid #557184!important}
+@media print{.hv-card .hv-answer{border-width:.35mm!important}}
+
+.cij-schema-wrap.ck-zonder .cij-operator{top:calc(2 * 34px + 17px)}

@@ -192,281 +192,13 @@ const Preview = (() => {
     }
   }
 
-  function toggleOplossingen(btn) {
-    _toonOplossingen = !_toonOplossingen;
-    // Body-klasse zodat CSS weet of oplossingen zichtbaar moeten zijn
-    // (gebruikt voor deel-dalend stippellijn en deel-boog)
-    document.body.classList.toggle('toont-oplossingen', _toonOplossingen);
-    if (btn) {
-      btn.textContent = _toonOplossingen ? '🙈 Verberg oplossingen' : '👁 Toon oplossingen';
-      btn.style.background = _toonOplossingen ? '#27AE60' : '';
-      btn.style.color = _toonOplossingen ? '#fff' : '';
-    }
-
-    // Als er compenseer-blokken met zonder-hulp variant zijn: volledige
-    // re-render nodig, want de oplossing zit ingebed in de HTML (geen data-antwoord)
-    const heeftCompZonderHulp = _laatsteBundelData.some(blok =>
-      blok.hulpmiddelen?.includes('compenseren') &&
-      blok.compenserenVariant === 'zonder-hulp'
-    );
-    const heeftBreukSchrapping = _laatsteBundelData.some(blok =>
-      blok.bewerking === 'breuken' &&
-      blok.config?.soort === 'vermenigvuldigen'
-    );
-    if (_laatsteBundelData.some(b => b.config?.rekenverhalen || b.config?.getalbeelden || b.bewerking === 'halveren-verdubbelen') || heeftCompZonderHulp || heeftBreukSchrapping || _laatsteBundelData.some(b => b.config?.hulpPerBewerking || (typeof Tot20Hulp !== 'undefined' && Tot20Hulp.actief(b)) || (typeof Tot100Hulp !== 'undefined' && Tot100Hulp.actief(b)))) {
-      render(_laatsteBundelData);
-      // Toggle knop state behouden na re-render
-      if (btn) {
-        btn.textContent = _toonOplossingen ? '🙈 Verberg oplossingen' : '👁 Toon oplossingen';
-        btn.style.background = _toonOplossingen ? '#27AE60' : '';
-        btn.style.color = _toonOplossingen ? '#fff' : '';
-      }
-      return;
-    }
-    // Herrender voor compenseren/transformeren, daarna data-antwoord loop
-    const _doToggleUpdate = () => {
-      // Getallenlijn zelf: boogjes tonen/verbergen
-      document.querySelectorAll('.gl-boog-oplossing').forEach(el => {
-        el.setAttribute('opacity', _toonOplossingen ? '1' : '0');
-      });
-
-      // Herken-brug: lamp-kader inkleuren bij brugoefeningen
-      document.querySelectorAll('.lamp-kader[data-heeft-brug]').forEach(kader => {
-        if (_toonOplossingen && kader.dataset.heeftBrug === 'true') {
-          kader.classList.add('lamp-brug-oplossing');
-        } else {
-          kader.classList.remove('lamp-brug-oplossing');
-        }
-      });
-
-      // Alle elementen met data-antwoord — universeel
-      document.querySelectorAll('[data-antwoord]').forEach(el => {
-        const ant = String(el.dataset.antwoord ?? '').trim();
-        // Lege onthoud-cellen toch verwerken voor achtergrondkleur
-        if ((ant === '' || ant === 'undefined') && !el.classList.contains('cij-onthoud') && !el.classList.contains('komma-onthoud')) return;
-
-      const isSchrijflijn  = el.classList.contains('schrijflijn') || el.classList.contains('eerst10-schrijflijn');
-      const isSplitsVak    = el.classList.contains('splits-vak') || el.classList.contains('splits-vak-groot');
-      const isAntwoordVak  = el.classList.contains('antwoord-vak');
-      const isInvulhokje   = el.classList.contains('invulhokje');
-      const isAanvulVraag  = el.classList.contains('aanvullen-vraag');
-
-      if (_toonOplossingen) {
-        // Sla textContent over als cel spans heeft (doorstreep of gestapeld)
-        if (!el.querySelector('.cij-doorstreep-orig') && !el.dataset.gestapeld) el.textContent = ant;
-        el.style.color      = '#006100';
-        el.style.fontWeight = '700';
-
-        if (isSchrijflijn) {
-          // Schrijflijn: geef hoogte zodat tekst zichtbaar is
-          el.style.height        = 'auto';
-          el.style.minHeight     = '18px';
-          el.style.borderBottom  = '2px solid #00a650';
-          el.style.paddingBottom = '2px';
-          el.style.display       = 'block';
-          el.style.lineHeight    = '18px';
-          el.style.paddingLeft   = '4px';
-        } else if (isSplitsVak) {
-          // Splitsbeen vakje: groen kader
-          el.style.background    = '#c6efce';
-          el.style.border        = '1.5px solid #00a650';
-          el.style.display       = 'flex';
-          el.style.alignItems    = 'center';
-          el.style.justifyContent = 'center';
-        } else if (isAntwoordVak) {
-          // Antwoord vakje na =
-          el.style.background    = '#c6efce';
-          el.style.border        = '1.5px solid #00a650';
-          el.style.display       = 'flex';
-          el.style.alignItems    = 'center';
-          el.style.justifyContent = 'center';
-        } else if (isInvulhokje || el.classList.contains('comp-blokje-hokje')) {
-          // Aanvullen/compenseren invulhokje
-          el.style.background    = '#c6efce';
-          el.style.border        = '1.5px solid #00a650';
-          el.style.display       = 'inline-flex';
-          el.style.alignItems    = 'center';
-          el.style.justifyContent = 'center';
-          el.style.minWidth      = '28px';
-          el.style.padding       = '0 4px';
-        } else if (isAanvulVraag) {
-          // Aanvullen schema ?-vakje
-          el.style.background    = '#c6efce';
-          el.style.color         = '#006100';
-          el.style.fontWeight    = '700';
-        } else if (el.classList.contains('trans-schrijflijn') || el.classList.contains('comp-schrijf-tekst')) {
-          // Transformeren/compenseren schrijflijnen
-          el.style.borderBottom  = '2px solid #00a650';
-          el.style.minWidth      = '40px';
-          el.style.display       = 'inline-block';
-          el.style.paddingBottom = '1px';
-        } else if (el.classList.contains('sb-hokje') || el.classList.contains('sh-vakje') || el.classList.contains('vs-vakje')) {
-          // Splitsbeen / splitshuis / verdelen hokje
-          el.style.background = '#c6efce';
-          el.style.color      = '#006100';
-          el.style.fontWeight = 'bold';
-          el.style.display    = 'flex';
-          el.style.alignItems = 'center';
-          el.style.justifyContent = 'center';
-        } else if (el.classList.contains('tafel-vak') || el.classList.contains('sbw-vak')) {
-          // Tafels / splitsbeen bewerkingen
-          el.style.background   = '#c6efce';
-          el.style.color        = '#006100';
-          el.style.fontWeight   = 'bold';
-          el.style.borderBottom = '2px solid #00a650';
-        } else if (el.classList.contains('inzicht-lijn') || el.classList.contains('gl-lijn')) {
-          // Tafels inzicht / getallenlijn
-          el.style.background   = 'transparent';
-          el.style.color        = '#006100';
-          el.style.fontWeight   = 'bold';
-          el.style.fontSize     = '13px';
-          el.style.borderBottom = '2px solid #00a650';
-          el.style.display      = 'inline-block';
-          el.style.minWidth     = '16px';
-          el.style.width        = 'auto';
-          el.style.padding      = '0 2px';
-          el.style.textAlign    = 'center';
-          el.style.lineHeight   = '14px';
-          el.style.verticalAlign = 'bottom';
-
-        } else if (el.classList.contains('cij-getal')) {
-          // Cijferen getalrij: bij aftrekken met lenen → doorstreep via klasse
-          el.classList.add('cij-heeft-doorstreep');
-          return; // niet overschrijven met textContent
-        } else if (el.classList.contains('cij-oplossing')) {
-          // Cijferen oplossingsrij
-          el.style.background    = '#c6efce';
-          el.style.color         = '#006100';
-          el.style.fontWeight    = 'bold';
-          el.style.fontSize      = '14px';
-          el.style.textAlign     = 'center';
-          el.style.borderTop     = '2px solid #006100';
-        } else if (el.classList.contains('cij-onthoud') || el.classList.contains('komma-onthoud')) {
-          // Cijferen/komma onthoud-rij (brug)
-          el.style.background    = '#c6efce';
-          el.style.color         = '#006100';
-          el.style.fontWeight    = 'bold';
-          el.style.fontSize      = '11px';
-          el.style.textAlign     = 'center';
-          // Gestapelde getallen (twee bruggen): toon beide spans
-          const bovenSpan = el.querySelector('.cij-onth-boven');
-          const onderSpan = el.querySelector('.cij-onth-onder');
-          if (bovenSpan && onderSpan) {
-            bovenSpan.style.display = 'block';
-            onderSpan.style.display = 'block';
-            return; // spans zorgen voor de weergave, niet overschrijven
-          }
-          // Enkele waarde: textContent wordt hieronder gezet via normale flow
-        } else if (el.classList.contains('punt-lijn')) {
-          // Puntoefening vakje
-          el.style.background   = '#c6efce';
-          el.style.color        = '#006100';
-          el.style.fontWeight   = 'bold';
-          el.style.borderBottom = '2px solid #00a650';
-        } else if (el.classList.contains('rt-oef-lijn')) {
-          // Rekentaal schrijflijn
-          el.style.borderBottom  = '2px solid #00a650';
-          el.style.display       = 'inline-block';
-          el.style.minWidth      = '80px';
-          el.style.paddingBottom = '1px';
-        } else if (el.classList.contains('trans-schrijflijn-pijl')) {
-          // Transformeren pijl-waarde (delta tonen)
-          el.style.display    = 'inline-block';
-          el.style.minWidth   = '20px';
-        } else {
-          // Andere (tafels etc)
-          el.style.background    = '#c6efce';
-          el.style.border        = '1.5px solid #00a650';
-        }
-      } else {
-        // Verberg doorgestreepte originelen bij reset
-        el.classList.remove('cij-heeft-doorstreep');
-        el.querySelectorAll('.cij-onth-boven, .cij-onth-onder').forEach(s => s.style.display = 'none');
-        if (!el.classList.contains('cij-getal')) el.textContent = '';
-        el.style.background     = '';
-        el.style.color          = '';
-        el.style.fontWeight     = '';
-        el.style.border         = '';
-        el.style.borderBottom   = '';
-        el.style.paddingBottom  = '';
-        el.style.display        = '';
-        el.style.alignItems     = '';
-        el.style.justifyContent = '';
-        el.style.minWidth       = '';
-        el.style.height         = '';
-        el.style.minHeight      = '';
-        el.style.lineHeight     = '';
-        el.style.paddingLeft    = '';
-        el.style.padding        = '';
-        el.style.minWidth       = '';
-        el.style.display        = '';
-      }
-    });
-
-      // Strategievelden: dwing de zichtbare tekst af. Deze elementen hebben
-      // afwijkende flex/grid-opmaak en mogen niet alleen groen kleuren.
-      document.querySelectorAll('.komma-strategie [data-antwoord]').forEach(el => {
-        el.textContent = _toonOplossingen ? String(el.dataset.antwoord ?? '') : '';
-        if (_toonOplossingen) {
-          el.style.color = '#006100';
-          el.style.fontWeight = '700';
-        }
-      });
-
-      // Mogelijk checkboxen tonen/verbergen
-      document.querySelectorAll('.mogelijk-check').forEach(el => {
-        const isJuist = el.dataset.antwoord === 'ja';
-        if (_toonOplossingen && isJuist) {
-          el.textContent = '✕';
-          el.style.background = '#c6efce';
-          el.style.border = '2px solid #00a650';
-          el.style.color = '#006100';
-        } else {
-          el.textContent = '';
-          el.style.background = '';
-          el.style.border = '2px solid #333';
-          el.style.color = '';
-        }
-      });
-
-      // Maak eerst 10: onderstreep 2 getallen die samen 10 vormen
-      document.querySelectorAll('.eerst10-onderstreep').forEach(el => {
-        if (_toonOplossingen) {
-          el.style.borderBottom = '2px solid #00a650';
-          el.style.paddingBottom = '1px';
-          el.style.color = '#006100';
-          el.style.fontWeight = 'bold';
-        } else {
-          el.style.borderBottom = '';
-          el.style.paddingBottom = '';
-          el.style.color = '';
-          el.style.fontWeight = '';
-        }
-      });
-    }; // einde _doToggleUpdate
-
-    // Toon/verberg opmerking over tussenstappen
-    let opmDiv = document.getElementById('opm-tussenstappen');
-    if (!opmDiv) {
-      opmDiv = document.createElement('div');
-      opmDiv.id = 'opm-tussenstappen';
-      opmDiv.style.cssText = 'margin:8px 0 4px 0;padding:6px 10px;background:#f0faf0;border-left:3px solid #27ae60;font-size:12px;color:#555;font-style:italic;';
-      opmDiv.textContent = '* De tussenstappen bij splitsoefeningen kunnen afwijken van de gebruikte methode in de klas.';
-      const container = document.getElementById('preview-inhoud');
-      if (container) container.insertBefore(opmDiv, container.firstChild);
-    }
-    opmDiv.style.display = _toonOplossingen ? 'block' : 'none';
-
-    // Directe DOM update via data-antwoord loop
-    _doToggleUpdate();
-  }
-
+  function toggleOplossingen() { App.toonToast('Oplossingen zijn beschikbaar in Pro.'); }
   function esc(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
   function render(bundelData) {
-    window.OntdekPagesChanged?.();
+    window.OntdekPagesChanged();
     // Bewaar bundelData zodat toggleOplossingen kan re-renderen voor
     // compenseer-blokken met zonder-hulp variant (oplossing zit in HTML,
     // niet als data-antwoord)
@@ -479,7 +211,7 @@ const Preview = (() => {
     // (niet resetten als de gebruiker oplossingen bekijkt en een oefening toevoegt)
     if (!_toonOplossingen) {
       const btnToggleR = document.getElementById('btn-toggle-oplossingen');
-      if (btnToggleR) { btnToggleR.textContent = '👁 Toon oplossingen'; btnToggleR.style.background = ''; btnToggleR.style.color = ''; }
+      if (btnToggleR) { btnToggleR.textContent = 'Oplossingen · Pro'; btnToggleR.style.background = ''; btnToggleR.style.color = ''; }
     }
 
     teller.textContent = `${bundelData.length} blok${bundelData.length !== 1 ? 'ken' : ''}`;
@@ -526,13 +258,20 @@ const Preview = (() => {
     }
 
     btnGenereer.disabled = false;
-    btnPdf.disabled      = false;
+    btnPdf.disabled = true;
     const btnSleutel = document.getElementById('btn-sleutel');
-    if (btnSleutel) btnSleutel.disabled = false;
+    if (btnSleutel) btnSleutel.disabled = true;
     const btnToggle = document.getElementById('btn-toggle-oplossingen');
     if (btnToggle) btnToggle.disabled = false;
     container.innerHTML  = '';
-    bundelData.forEach(blok => container.appendChild(_maakBlokElement(blok)));
+    bundelData.forEach(blok=>{
+      const el=_maakBlokElement(blok);
+      BlokKeuzes.voegKeuzesToe(blok,el,()=>render(bundelData),()=>{
+        const was=_toonOplossingen;
+        try{_toonOplossingen=true;return _maakBlokElement(blok);}finally{_toonOplossingen=was;}
+      });
+      container.appendChild(el);
+    });
     // Splitsbeen ankers positioneren onder hun doelgetal
     requestAnimationFrame(() => { _positioneerSplitsbenen(); _positioneerCompenseren(); });
   }
@@ -561,6 +300,7 @@ const Preview = (() => {
     // ── Rekentaal: eigen renderer ────────────────────────────
     if (isRekentaal)  return _maakRekentaalElement(blok);
     if (blok.bewerking === 'breuken') return _maakBreukenElement(blok);
+    if (blok.bewerking === 'derde') return (blok.config.eersteGraad ? EersteGraad : DerdeGraad).render(blok, _zinWeergave(blok), _toonOplossingen);
     if (blok.bewerking === 'percentages') return _maakPercentageElement(blok);
     if (blok.bewerking === 'kommagetallen') return _maakKommaGetallenElement(blok);
     if (blok.bewerking === 'rekenrelaties') return _maakRekenrelatiesElement(blok);
@@ -570,7 +310,7 @@ const Preview = (() => {
     const heeftCompenseren = !isHerken && !isSplitsingen && !isTafels && !isTafelsInzicht && !isGetallenlijn && !isCijferen && blok.hulpmiddelen?.includes('compenseren');
     const heeftTransformeren = !isHerken && !isSplitsingen && !isTafels && !isTafelsInzicht && !isGetallenlijn && !isCijferen && blok.hulpmiddelen?.includes('transformeren');
     const heeftHulp        = !isHerken && !isSplitsingen && !isTafels && !isTafelsInzicht && !isGetallenlijn && !isCijferen && !heeftAanvullen && !heeftCompenseren && !heeftTransformeren && (blok.hulpmiddelen?.length > 0);
-    const brugLabel = { met:'🌉 Met brug', zonder:'✅ Zonder brug', gemengd:'🔀 Gemengd' }[blok.brug] || '';
+    const brugLabel = isHerken ? 'Met en zonder brug' : { met:'🌉 Met brug', zonder:'✅ Zonder brug', gemengd:'🔀 Gemengd' }[blok.brug] || '';
     const badgeTxt  = isGetallenlijn  ? '〰️ Getallenlijn' :
                       isCijferen      ? `🧮 Cijferen` :
                       isTafelsInzicht ? '🔍 Inzicht' :
@@ -596,6 +336,7 @@ const Preview = (() => {
     else if (heeftCompenseren)                                             gridKlasse = 'comp-grid';
     else if (heeftTransformeren)                                           gridKlasse = 'trans-grid';
     else if (heeftHulp)                                                    gridKlasse = 'hulp-grid';
+    else if (CijferKeuze.actief(blok))gridKlasse='bk-grid ck-grid';
     else if (isCijferen) {
       // Bij HTE÷E is de deelkaart breder → 2 kolommen ipv 3
       const isHTEDeel = blok.config?.bewerking === 'delen' && blok.config?.deelType === 'HTE:E';
@@ -603,11 +344,12 @@ const Preview = (() => {
       else if (blok.config?.bewerking === 'delen' || blok.config?.bereik >= 1000 || blok.config?.schatting) gridKlasse = 'cijferen-grid-3';
       else gridKlasse = 'cijferen-grid';
     }
-    else                                                                   gridKlasse = '';
+    else                                                                   gridKlasse = blok.niveau>=1000?'bk-drie':'';
 
     const div = document.createElement('div');
     div.className  = 'preview-blok';
     div.dataset.id = blok.id;
+    if(CijferKeuze.actief(blok))div.style.setProperty('--kol',CijferKeuze.kolommen(blok.config));
 
     div.innerHTML = `
       <div class="preview-blok-header">
@@ -685,6 +427,7 @@ const Preview = (() => {
 
     /* ── Cijferen ────────────────────────────────────────── */
     if (blok.bewerking === 'cijferen') {
+      if(CijferKeuze.actief(blok))return CijferKeuze.kaart(blok,oef,idx,_toonOplossingen);
       if (blok.config?.bewerking === 'delen') return _deelOefHTML(blok, oef, idx);
       if (blok.config?.bewerking === 'komma') return _kommaOefHTML(blok, oef, idx);
       return _cijferenOefHTML(blok, oef, idx);
@@ -702,18 +445,9 @@ const Preview = (() => {
 
     /* ── Herken-brug ─────────────────────────────────────── */
     if (isHerken) {
-      // Detecteer of deze oefening een brug heeft
-      const _herkenDelen = oef.vraag.replace(' =','').split(' ');
-      const _hg1 = parseInt(_herkenDelen[0]), _hop = _herkenDelen[1], _hg2 = parseInt(_herkenDelen[2]);
-      const _heeftBrug = _hop === '+' ? ((_hg1%10+_hg2%10)>=10 && (_hg1+_hg2)%10!==0) : (_hg1%10!==0 && _hg1%10<_hg2%10 && (_hg1-_hg2)%10!==0);
       return `
         <div class="oefening-item oefening-herken">
-          <div class="lamp-wrapper">
-            <div class="lamp-kader" data-heeft-brug="${_heeftBrug}">
-              <img src="../afbeeldingen_hoofdrekenen/zisa_lamp.png" class="zisa-lamp" alt="Zisa"
-                   crossOrigin="anonymous" onerror="this.style.display='none'"/>
-            </div>
-          </div>
+          ${BrugPrent.html(blok,oef,_toonOplossingen||blok.config.voorbeeld&&idx===0)}
           <span class="oef-tekst">${esc(oef.vraag)}</span>
           <span class="antwoord-vak" data-antwoord="${oef.antwoord ?? ''}"></span>
           <button class="btn-del-oef" onclick="App.verwijderOefening('${blokId}',${idx})" title="Verwijder">✕</button>
@@ -2260,19 +1994,19 @@ const Preview = (() => {
       '<div class="cij-oefening">' +
         '<button class="btn-del-oef" onclick="App.verwijderOefening(\'' + blok.id + '\',' + idx + ')" title="Verwijder">&#x2715;</button>' +
         '<div class="cij-vraag">' + g1Str + ' ' + op + ' ' + g2Str + ' =</div>' +
-        '<div class="cij-schema-wrap">' +
+        '<div class="cij-schema-wrap'+(CijferKeuze.onthouden(cfg)?'':' ck-zonder')+'">' +
           (oef.operator === '+' || oef.operator === '−'
             ? '<span class="cij-operator">' + op + '</span>' : '') +
           pijlHTML +
           '<table class="cij-schema komma-schema">' +
             '<thead><tr>' + hdrT + hdrE + hdrKomma + hdrT2 + '</tr></thead>' +
             '<tbody>' +
-              '<tr>' +
+              (CijferKeuze.onthouden(cfg)?'<tr>' +
                 '<td class="komma-onthoud" data-antwoord=""></td>' +
                 '<td class="komma-onthoud" data-antwoord="' + (_isMin ? _kOnthoudEAf : _kOnthoudE) + '"></td>' +
                 '<td class="komma-onthoud komma-kolom" data-antwoord=""></td>' +
                 '<td class="komma-onthoud" data-antwoord="' + _kOnthoudT + '"></td>' +
-              '</tr>' +
+              '</tr>':'') +
               rij('', g1E, g1t) +
               rij('', g2E, g2t) +
               '<tr>' +
@@ -2753,12 +2487,12 @@ const Preview = (() => {
         <button class="btn-del-oef" onclick="App.verwijderOefening('${blok.id}',${idx})" title="Verwijder">&#x2715;</button>
         <div class="cij-vraag">${esc(vraag)}</div>
         ${schattingHTML}
-        <div class="cij-schema-wrap">
+        <div class="cij-schema-wrap${CijferKeuze.onthouden(cfg)?'':' ck-zonder'}">
           <div class="cij-operator">${esc(op)}</div>
           <table class="cij-schema">
             <thead><tr>${hCelD}${hCelH}${hCelT}${hCelE}</tr></thead>
             <tbody>
-              <tr>${oCelD}${oCelH}${oCelT}${oCelE}</tr>
+              ${CijferKeuze.onthouden(cfg)?`<tr>${oCelD}${oCelH}${oCelT}${oCelE}</tr>`:''}
               <tr>${g1D}${g1H}${g1T}${g1E}</tr>
               <tr>${g2D}${g2H}${g2T}${g2E}</tr>
               <tr>${opD}${opH}${opT}${opE}</tr>
@@ -2768,7 +2502,23 @@ const Preview = (() => {
       </div>`;
   }
 
-  function _maakRekenrelatiesElement(blok){const soort=blok.config?.soort||'familie',kaarten=blok.oefeningen.map((o,i)=>{const del=`<button class="btn-del-oef" onclick="App.verwijderOefening('${blok.id}',${i})" title="Verwijder">✕</button>`;if(soort==='familie')return `<div class="oefening-item rr-familie"><div class="rr-getallen">${o.getallen.map(n=>`<span>${n}</span>`).join('')}</div><div class="rr-familie-lijnen">${o.oplossingen.map(s=>`<div class="rr-schrijfregel" data-antwoord="${esc(s)}"></div>`).join('')}</div>${del}</div>`;if(soort==='kader'){const teken=o.bewerking==='aftrekken'?'−':'+',leeg=new Set(o.legeSleutels||[]),vak=k=>`<span class="rr-kader-getal rr-k-${k} ${leeg.has(k)?'rr-kader-vak':''}" ${leeg.has(k)?`data-antwoord="${o.cellen[k]}"`:''}>${leeg.has(k)?'':o.cellen[k]}</span>`;return `<div class="oefening-item rr-kader"><div class="rr-kader-bank">${o.bank.map(n=>`<span>${n}</span>`).join('')}</div><div class="rr-kader-frame">${vak('tl')}<b class="rr-k-op-boven">${teken}</b>${vak('boven')}<b class="rr-k-eq-boven">=</b>${vak('tr')}<b class="rr-k-op-links">${teken}</b>${vak('links')}<b class="rr-k-eq-links">=</b>${vak('bl')}<b class="rr-k-op-rechts">${teken}</b>${vak('rechts')}<b class="rr-k-eq-rechts">=</b>${vak('br')}<b class="rr-k-op-onder">${teken}</b>${vak('onder')}<b class="rr-k-eq-onder">=</b></div>${del}</div>`;}const teken=o.bewerking==='aftrekken'?'−':'+';return `<div class="oefening-item rr-rooster"><table><thead><tr><th class="rr-hoek"><span>${teken}</span></th>${o.kolommen.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${o.rijen.map((r,ri)=>`<tr><th>${r}</th>${o.waarden[ri].map(v=>`<td><span data-antwoord="${v}"></span></td>`).join('')}</tr>`).join('')}</tbody></table>${del}</div>`;}).join(''),div=document.createElement('div');div.className='preview-blok';div.dataset.id=blok.id;div.innerHTML=`<div class="preview-blok-header"><span class="blok-type-badge">🔗 ${soort==='familie'?'Getallenfamilie':soort==='kader'?'Rekenkader':'Rekenrooster'}</span><span class="blok-niveau">Tot ${blok.niveau} · ${{zonder:'zonder brug',met:'met brug',beide:'beide'}[blok.brug]||''}</span><div class="spacer"></div><button class="btn-blok-actie verwijder" onclick="App.verwijderBlok('${blok.id}')">✕</button></div><div class="preview-blok-body"><div class="opdrachtzin-wrapper">${esc(blok.opdrachtzin)}</div><div class="rr-grid rr-${soort}">${kaarten}</div></div>`;return div;}
+  function _maakRekenrelatiesElement(blok) {
+    const soort=blok.config?.soort||'familie';
+    const kaarten=blok.oefeningen.map((o,i)=>{
+      const del=`<button class="btn-del-oef" onclick="App.verwijderOefening('${blok.id}',${i})" title="Verwijder">✕</button>`;
+      if(soort==='familie') return `<div class="oefening-item rr-familie"><div class="rr-getallen">${o.getallen.map(n=>`<span>${n}</span>`).join('')}</div><div class="rr-familie-lijnen">${o.oplossingen.map(s=>`<div class="rr-schrijfregel" data-antwoord="${esc(s)}"></div>`).join('')}</div>${del}</div>`;
+      if(soort==='kader'){
+        const teken=o.bewerking==='aftrekken'?'−':'+'; const leeg=new Set(o.legeSleutels||[]);
+        const vak=k=>`<span class="rr-kader-getal rr-k-${k} ${leeg.has(k)?'rr-kader-vak':''}" ${leeg.has(k)?`data-antwoord="${o.cellen[k]}"`:''}>${leeg.has(k)?'':o.cellen[k]}</span>`;
+        return `<div class="oefening-item rr-kader"><div class="rr-kader-bank">${o.bank.map(n=>`<span>${n}</span>`).join('')}</div><div class="rr-kader-frame">${vak('tl')}<b class="rr-k-op-boven">${teken}</b>${vak('boven')}<b class="rr-k-eq-boven">=</b>${vak('tr')}<b class="rr-k-op-links">${teken}</b>${vak('links')}<b class="rr-k-eq-links">=</b>${vak('bl')}<b class="rr-k-op-rechts">${teken}</b>${vak('rechts')}<b class="rr-k-eq-rechts">=</b>${vak('br')}<b class="rr-k-op-onder">${teken}</b>${vak('onder')}<b class="rr-k-eq-onder">=</b></div>${del}</div>`;
+      }
+      const teken=o.bewerking==='aftrekken'?'−':'+';
+      return `<div class="oefening-item rr-rooster"><table><thead><tr><th class="rr-hoek"><span>${teken}</span></th>${o.kolommen.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${o.rijen.map((r,ri)=>`<tr><th>${r}</th>${o.waarden[ri].map(v=>`<td><span data-antwoord="${v}"></span></td>`).join('')}</tr>`).join('')}</tbody></table>${del}</div>`;
+    }).join('');
+    const div=document.createElement('div');div.className='preview-blok';div.dataset.id=blok.id;
+    div.innerHTML=`<div class="preview-blok-header"><span class="blok-type-badge">🔗 ${soort==='familie'?'Getallenfamilie':soort==='kader'?'Rekenkader':'Rekenrooster'}</span><span class="blok-niveau">Tot ${blok.niveau} · ${{zonder:'zonder brug',met:'met brug',beide:'beide'}[blok.brug]||''}</span><div class="spacer"></div><button class="btn-blok-actie verwijder" onclick="App.verwijderBlok('${blok.id}')">✕</button></div><div class="preview-blok-body"><div class="opdrachtzin-wrapper">${esc(blok.opdrachtzin)}</div><div class="rr-grid rr-${soort}">${kaarten}</div></div>`;
+    return div;
+  }
 
   /* ── Vraagstuk blok renderer ─────────────────────────────── */
   function _maakVraagstukElement(blok) {
@@ -2913,18 +2663,21 @@ const Preview = (() => {
     }
 
     // Antwoordzin
-    const antwoordHTML = blok.antwoordzin
-      ? `<div class="vs-antwoordzin-rij"><span class="vs-antw-label">Antwoordzin:</span><span class="vs-antw-tekst">${esc(blok.antwoordzin)}</span></div>`
+    const brugsom = _toonOplossingen && blok.inst?.brugsom;
+    const antwoord = brugsom ? brugsom.oplossing : blok.antwoordzin;
+    const antwoordHTML = antwoord
+      ? `<div class="vs-antwoordzin-rij"><span class="vs-antw-label">${brugsom ? 'Oplossing' : 'Antwoordzin'}:</span><span class="vs-antw-tekst">${esc(antwoord)}</span></div>`
       : `<div class="vs-antwoordzin-rij"><span class="vs-antw-label">Antwoordzin:</span><div class="vs-antw-lijn"></div></div>`;
     const losseBewerkingHTML = `<div class="vs-bewerking-enkel"><span class="vs-bew-label">Bewerking:</span><div class="vs-bew-lijn"></div></div>`;
 
     // Schema zone
     const heeftSchema = metRooster || metCijfer;
+    const tekening=brugsom&&VerdeelSchema.som(inst);
     const schemaZone = heeftSchema ? `
       <div class="vs-schema-zone">
         ${metRooster ? `<div class="vs-schema-links">
           <div class="vs-schema-label">Schema:</div>
-          <div class="vs-rooster">${roosterRijen}</div>
+          <div class="vs-rooster" style="position:relative">${roosterRijen}${tekening?VerdeelSchema.svg(tekening):''}</div>
           ${!metCijfer ? bewerkingHTML : ''}
         </div>` : ''}
         <div class="vs-schema-rechts">
@@ -2963,7 +2716,7 @@ const Preview = (() => {
     div.className  = 'preview-blok';
     div.dataset.id = blok.id;
 
-    const brugLabel = { met:'🌉 Met brug', zonder:'✅ Zonder brug', gemengd:'🔀 Gemengd' }[blok.brug] || '';
+    const brugLabel = isHerken ? 'Met en zonder brug' : { met:'🌉 Met brug', zonder:'✅ Zonder brug', gemengd:'🔀 Gemengd' }[blok.brug] || '';
 
     function _renderZin(oef) {
       let t = (oef.template || '');
@@ -3370,14 +3123,12 @@ const Preview = (() => {
     if(oef.vorm==='vraagstuk'){
       const breukTekst=`${oef.n}/${oef.d}`;
       const regel=s=>s.split(breukTekst).join(_breukHTML(oef.n,oef.d));
-      const bewerking=oef.zoekGeheel
-        ? [`${oef.n} breukdelen → ${oef.gegeven}`,`1 breukdeel → ${oef.gegeven} : ${oef.n} = ${oef.deelPerBreuk}`,`${oef.d} breukdelen → ${oef.d} × ${oef.deelPerBreuk} = ${oef.antwoord}`]
-        : [`geheel → ${oef.gegeven}`,`1 breukdeel → ${oef.gegeven} : ${oef.d} = ${oef.deelPerBreuk}`,`${oef.n} breukdelen → ${oef.n} × ${oef.deelPerBreuk} = ${oef.antwoord}`];
+      const bewerking=VerdeelSchema.berekening(oef);
       return `<div class="oefening-item breuk-vraagstuk">
         <div class="breuk-vraagstuk-tekst">${oef.regels.map(r=>`<p>${regel(r)}</p>`).join('')}<p class="vraag">${oef.vraag}</p></div>
         <div class="breuk-vraagstuk-werk">
-          <div><h4>Schema:</h4><div class="breuk-vraagstuk-raster">${_toonOplossingen?`<span>${oef.zoekGeheel?'?':oef.gegeven}</span><b>${_breukHTML(oef.n,oef.d)}</b><em>${oef.gegeven}</em>`:''}</div></div>
-          <div><h4>Bewerking:</h4><div class="breuk-vraagstuk-raster breuk-vraagstuk-bewerking">${bewerking.map(v=>`<span data-antwoord="${v}"></span>`).join('')}</div></div>
+          <div><h4>Schema:</h4><div class="breuk-vraagstuk-raster">${_toonOplossingen?VerdeelSchema.svg(VerdeelSchema.breuk(oef)):''}</div></div>
+          <div><h4>Bewerking:</h4><div class="breuk-vraagstuk-raster breuk-vraagstuk-bewerking">${_toonOplossingen?bewerking.map(v=>`<strong>${v}</strong>`).join(''):''}</div></div>
         </div>
         <div class="breuk-vraagstuk-antwoordzin"><b>Antwoordzin:</b><span data-antwoord="${oef.antwoordzin}"></span></div>${del}</div>`;
     }

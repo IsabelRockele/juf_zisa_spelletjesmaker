@@ -213,7 +213,7 @@ const Preview = (() => {
       blok.bewerking === 'breuken' &&
       blok.config?.soort === 'vermenigvuldigen'
     );
-    if (_laatsteBundelData.some(b => b.config?.rekenverhalen || b.config?.getalbeelden || b.bewerking === 'halveren-verdubbelen') || heeftCompZonderHulp || heeftBreukSchrapping || _laatsteBundelData.some(b => b.config?.hulpPerBewerking || (typeof Tot20Hulp !== 'undefined' && Tot20Hulp.actief(b)) || (typeof Tot100Hulp !== 'undefined' && Tot100Hulp.actief(b)))) {
+    if (_laatsteBundelData.some(b => CijferKeuze.actief(b) || b.voorbeeldKeuze || b.config?.rekenverhalen || b.config?.getalbeelden || b.bewerking === 'herken-brug' || b.bewerking === 'derde' || b.bewerking === 'halveren-verdubbelen') || heeftCompZonderHulp || heeftBreukSchrapping || _laatsteBundelData.some(b => b.config?.hulpPerBewerking || (typeof Tot20Hulp !== 'undefined' && Tot20Hulp.actief(b)) || (typeof Tot100Hulp !== 'undefined' && Tot100Hulp.actief(b)))) {
       render(_laatsteBundelData);
       // Toggle knop state behouden na re-render
       if (btn) {
@@ -531,7 +531,14 @@ const Preview = (() => {
     const btnToggle = document.getElementById('btn-toggle-oplossingen');
     if (btnToggle) btnToggle.disabled = false;
     container.innerHTML  = '';
-    bundelData.forEach(blok => container.appendChild(_maakBlokElement(blok)));
+    bundelData.forEach(blok=>{
+      const el=_maakBlokElement(blok);
+      BlokKeuzes.voegKeuzesToe(blok,el,()=>render(bundelData),()=>{
+        const was=_toonOplossingen;
+        try{_toonOplossingen=true;return _maakBlokElement(blok);}finally{_toonOplossingen=was;}
+      });
+      container.appendChild(el);
+    });
     // Splitsbeen ankers positioneren onder hun doelgetal
     requestAnimationFrame(() => { _positioneerSplitsbenen(); _positioneerCompenseren(); });
   }
@@ -560,6 +567,7 @@ const Preview = (() => {
     // ── Rekentaal: eigen renderer ────────────────────────────
     if (isRekentaal)  return _maakRekentaalElement(blok);
     if (blok.bewerking === 'breuken') return _maakBreukenElement(blok);
+    if (blok.bewerking === 'derde') return (blok.config.eersteGraad ? EersteGraad : DerdeGraad).render(blok, _zinWeergave(blok), _toonOplossingen);
     if (blok.bewerking === 'percentages') return _maakPercentageElement(blok);
     if (blok.bewerking === 'kommagetallen') return _maakKommaGetallenElement(blok);
     if (blok.bewerking === 'rekenrelaties') return _maakRekenrelatiesElement(blok);
@@ -569,7 +577,7 @@ const Preview = (() => {
     const heeftCompenseren = !isHerken && !isSplitsingen && !isTafels && !isTafelsInzicht && !isGetallenlijn && !isCijferen && blok.hulpmiddelen?.includes('compenseren');
     const heeftTransformeren = !isHerken && !isSplitsingen && !isTafels && !isTafelsInzicht && !isGetallenlijn && !isCijferen && blok.hulpmiddelen?.includes('transformeren');
     const heeftHulp        = !isHerken && !isSplitsingen && !isTafels && !isTafelsInzicht && !isGetallenlijn && !isCijferen && !heeftAanvullen && !heeftCompenseren && !heeftTransformeren && (blok.hulpmiddelen?.length > 0);
-    const brugLabel = { met:'🌉 Met brug', zonder:'✅ Zonder brug', gemengd:'🔀 Gemengd' }[blok.brug] || '';
+    const brugLabel = isHerken ? 'Met en zonder brug' : { met:'🌉 Met brug', zonder:'✅ Zonder brug', gemengd:'🔀 Gemengd' }[blok.brug] || '';
     const badgeTxt  = isGetallenlijn  ? '〰️ Getallenlijn' :
                       isCijferen      ? `🧮 Cijferen` :
                       isTafelsInzicht ? '🔍 Inzicht' :
@@ -595,6 +603,7 @@ const Preview = (() => {
     else if (heeftCompenseren)                                             gridKlasse = 'comp-grid';
     else if (heeftTransformeren)                                           gridKlasse = 'trans-grid';
     else if (heeftHulp)                                                    gridKlasse = 'hulp-grid';
+    else if (CijferKeuze.actief(blok))gridKlasse='bk-grid ck-grid';
     else if (isCijferen) {
       // Bij HTE÷E is de deelkaart breder → 2 kolommen ipv 3
       const isHTEDeel = blok.config?.bewerking === 'delen' && blok.config?.deelType === 'HTE:E';
@@ -602,11 +611,12 @@ const Preview = (() => {
       else if (blok.config?.bewerking === 'delen' || blok.config?.bereik >= 1000 || blok.config?.schatting) gridKlasse = 'cijferen-grid-3';
       else gridKlasse = 'cijferen-grid';
     }
-    else                                                                   gridKlasse = '';
+    else                                                                   gridKlasse = blok.niveau>=1000?'bk-drie':'';
 
     const div = document.createElement('div');
     div.className  = 'preview-blok';
     div.dataset.id = blok.id;
+    if(CijferKeuze.actief(blok))div.style.setProperty('--kol',CijferKeuze.kolommen(blok.config));
 
     div.innerHTML = `
       <div class="preview-blok-header">
@@ -684,6 +694,7 @@ const Preview = (() => {
 
     /* ── Cijferen ────────────────────────────────────────── */
     if (blok.bewerking === 'cijferen') {
+      if(CijferKeuze.actief(blok))return CijferKeuze.kaart(blok,oef,idx,_toonOplossingen);
       if (blok.config?.bewerking === 'delen') return _deelOefHTML(blok, oef, idx);
       if (blok.config?.bewerking === 'komma') return _kommaOefHTML(blok, oef, idx);
       return _cijferenOefHTML(blok, oef, idx);
@@ -701,18 +712,9 @@ const Preview = (() => {
 
     /* ── Herken-brug ─────────────────────────────────────── */
     if (isHerken) {
-      // Detecteer of deze oefening een brug heeft
-      const _herkenDelen = oef.vraag.replace(' =','').split(' ');
-      const _hg1 = parseInt(_herkenDelen[0]), _hop = _herkenDelen[1], _hg2 = parseInt(_herkenDelen[2]);
-      const _heeftBrug = _hop === '+' ? ((_hg1%10+_hg2%10)>=10 && (_hg1+_hg2)%10!==0) : (_hg1%10!==0 && _hg1%10<_hg2%10 && (_hg1-_hg2)%10!==0);
       return `
         <div class="oefening-item oefening-herken">
-          <div class="lamp-wrapper">
-            <div class="lamp-kader" data-heeft-brug="${_heeftBrug}">
-              <img src="../afbeeldingen_hoofdrekenen/zisa_lamp.png" class="zisa-lamp" alt="Zisa"
-                   crossOrigin="anonymous" onerror="this.style.display='none'"/>
-            </div>
-          </div>
+          ${BrugPrent.html(blok,oef,_toonOplossingen||blok.config.voorbeeld&&idx===0)}
           <span class="oef-tekst">${esc(oef.vraag)}</span>
           <span class="antwoord-vak" data-antwoord="${oef.antwoord ?? ''}"></span>
           <button class="btn-del-oef" onclick="App.verwijderOefening('${blokId}',${idx})" title="Verwijder">✕</button>
@@ -2259,19 +2261,19 @@ const Preview = (() => {
       '<div class="cij-oefening">' +
         '<button class="btn-del-oef" onclick="App.verwijderOefening(\'' + blok.id + '\',' + idx + ')" title="Verwijder">&#x2715;</button>' +
         '<div class="cij-vraag">' + g1Str + ' ' + op + ' ' + g2Str + ' =</div>' +
-        '<div class="cij-schema-wrap">' +
+        '<div class="cij-schema-wrap'+(CijferKeuze.onthouden(cfg)?'':' ck-zonder')+'">' +
           (oef.operator === '+' || oef.operator === '−'
             ? '<span class="cij-operator">' + op + '</span>' : '') +
           pijlHTML +
           '<table class="cij-schema komma-schema">' +
             '<thead><tr>' + hdrT + hdrE + hdrKomma + hdrT2 + '</tr></thead>' +
             '<tbody>' +
-              '<tr>' +
+              (CijferKeuze.onthouden(cfg)?'<tr>' +
                 '<td class="komma-onthoud" data-antwoord=""></td>' +
                 '<td class="komma-onthoud" data-antwoord="' + (_isMin ? _kOnthoudEAf : _kOnthoudE) + '"></td>' +
                 '<td class="komma-onthoud komma-kolom" data-antwoord=""></td>' +
                 '<td class="komma-onthoud" data-antwoord="' + _kOnthoudT + '"></td>' +
-              '</tr>' +
+              '</tr>':'') +
               rij('', g1E, g1t) +
               rij('', g2E, g2t) +
               '<tr>' +
@@ -2752,12 +2754,12 @@ const Preview = (() => {
         <button class="btn-del-oef" onclick="App.verwijderOefening('${blok.id}',${idx})" title="Verwijder">&#x2715;</button>
         <div class="cij-vraag">${esc(vraag)}</div>
         ${schattingHTML}
-        <div class="cij-schema-wrap">
+        <div class="cij-schema-wrap${CijferKeuze.onthouden(cfg)?'':' ck-zonder'}">
           <div class="cij-operator">${esc(op)}</div>
           <table class="cij-schema">
             <thead><tr>${hCelD}${hCelH}${hCelT}${hCelE}</tr></thead>
             <tbody>
-              <tr>${oCelD}${oCelH}${oCelT}${oCelE}</tr>
+              ${CijferKeuze.onthouden(cfg)?`<tr>${oCelD}${oCelH}${oCelT}${oCelE}</tr>`:''}
               <tr>${g1D}${g1H}${g1T}${g1E}</tr>
               <tr>${g2D}${g2H}${g2T}${g2E}</tr>
               <tr>${opD}${opH}${opT}${opE}</tr>
@@ -2767,7 +2769,23 @@ const Preview = (() => {
       </div>`;
   }
 
-  function _maakRekenrelatiesElement(blok){const soort=blok.config?.soort||'familie',kaarten=blok.oefeningen.map((o,i)=>{const del=`<button class="btn-del-oef" onclick="App.verwijderOefening('${blok.id}',${i})" title="Verwijder">✕</button>`;if(soort==='familie')return `<div class="oefening-item rr-familie"><div class="rr-getallen">${o.getallen.map(n=>`<span>${n}</span>`).join('')}</div><div class="rr-familie-lijnen">${o.oplossingen.map(s=>`<div class="rr-schrijfregel" data-antwoord="${esc(s)}"></div>`).join('')}</div>${del}</div>`;if(soort==='kader'){const teken=o.bewerking==='aftrekken'?'−':'+',leeg=new Set(o.legeSleutels||[]),vak=k=>`<span class="rr-kader-getal rr-k-${k} ${leeg.has(k)?'rr-kader-vak':''}" ${leeg.has(k)?`data-antwoord="${o.cellen[k]}"`:''}>${leeg.has(k)?'':o.cellen[k]}</span>`;return `<div class="oefening-item rr-kader"><div class="rr-kader-bank">${o.bank.map(n=>`<span>${n}</span>`).join('')}</div><div class="rr-kader-frame">${vak('tl')}<b class="rr-k-op-boven">${teken}</b>${vak('boven')}<b class="rr-k-eq-boven">=</b>${vak('tr')}<b class="rr-k-op-links">${teken}</b>${vak('links')}<b class="rr-k-eq-links">=</b>${vak('bl')}<b class="rr-k-op-rechts">${teken}</b>${vak('rechts')}<b class="rr-k-eq-rechts">=</b>${vak('br')}<b class="rr-k-op-onder">${teken}</b>${vak('onder')}<b class="rr-k-eq-onder">=</b></div>${del}</div>`;}const teken=o.bewerking==='aftrekken'?'−':'+';return `<div class="oefening-item rr-rooster"><table><thead><tr><th class="rr-hoek"><span>${teken}</span></th>${o.kolommen.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${o.rijen.map((r,ri)=>`<tr><th>${r}</th>${o.waarden[ri].map(v=>`<td><span data-antwoord="${v}"></span></td>`).join('')}</tr>`).join('')}</tbody></table>${del}</div>`;}).join(''),div=document.createElement('div');div.className='preview-blok';div.dataset.id=blok.id;div.innerHTML=`<div class="preview-blok-header"><span class="blok-type-badge">🔗 ${soort==='familie'?'Getallenfamilie':soort==='kader'?'Rekenkader':'Rekenrooster'}</span><span class="blok-niveau">Tot ${blok.niveau} · ${{zonder:'zonder brug',met:'met brug',beide:'beide'}[blok.brug]||''}</span><div class="spacer"></div><button class="btn-blok-actie verwijder" onclick="App.verwijderBlok('${blok.id}')">✕</button></div><div class="preview-blok-body"><div class="opdrachtzin-wrapper">${esc(blok.opdrachtzin)}</div><div class="rr-grid rr-${soort}">${kaarten}</div></div>`;return div;}
+  function _maakRekenrelatiesElement(blok) {
+    const soort=blok.config?.soort||'familie';
+    const kaarten=blok.oefeningen.map((o,i)=>{
+      const del=`<button class="btn-del-oef" onclick="App.verwijderOefening('${blok.id}',${i})" title="Verwijder">✕</button>`;
+      if(soort==='familie') return `<div class="oefening-item rr-familie"><div class="rr-getallen">${o.getallen.map(n=>`<span>${n}</span>`).join('')}</div><div class="rr-familie-lijnen">${o.oplossingen.map(s=>`<div class="rr-schrijfregel" data-antwoord="${esc(s)}"></div>`).join('')}</div>${del}</div>`;
+      if(soort==='kader'){
+        const teken=o.bewerking==='aftrekken'?'−':'+'; const leeg=new Set(o.legeSleutels||[]);
+        const vak=k=>`<span class="rr-kader-getal rr-k-${k} ${leeg.has(k)?'rr-kader-vak':''}" ${leeg.has(k)?`data-antwoord="${o.cellen[k]}"`:''}>${leeg.has(k)?'':o.cellen[k]}</span>`;
+        return `<div class="oefening-item rr-kader"><div class="rr-kader-bank">${o.bank.map(n=>`<span>${n}</span>`).join('')}</div><div class="rr-kader-frame">${vak('tl')}<b class="rr-k-op-boven">${teken}</b>${vak('boven')}<b class="rr-k-eq-boven">=</b>${vak('tr')}<b class="rr-k-op-links">${teken}</b>${vak('links')}<b class="rr-k-eq-links">=</b>${vak('bl')}<b class="rr-k-op-rechts">${teken}</b>${vak('rechts')}<b class="rr-k-eq-rechts">=</b>${vak('br')}<b class="rr-k-op-onder">${teken}</b>${vak('onder')}<b class="rr-k-eq-onder">=</b></div>${del}</div>`;
+      }
+      const teken=o.bewerking==='aftrekken'?'−':'+';
+      return `<div class="oefening-item rr-rooster"><table><thead><tr><th class="rr-hoek"><span>${teken}</span></th>${o.kolommen.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${o.rijen.map((r,ri)=>`<tr><th>${r}</th>${o.waarden[ri].map(v=>`<td><span data-antwoord="${v}"></span></td>`).join('')}</tr>`).join('')}</tbody></table>${del}</div>`;
+    }).join('');
+    const div=document.createElement('div');div.className='preview-blok';div.dataset.id=blok.id;
+    div.innerHTML=`<div class="preview-blok-header"><span class="blok-type-badge">🔗 ${soort==='familie'?'Getallenfamilie':soort==='kader'?'Rekenkader':'Rekenrooster'}</span><span class="blok-niveau">Tot ${blok.niveau} · ${{zonder:'zonder brug',met:'met brug',beide:'beide'}[blok.brug]||''}</span><div class="spacer"></div><button class="btn-blok-actie verwijder" onclick="App.verwijderBlok('${blok.id}')">✕</button></div><div class="preview-blok-body"><div class="opdrachtzin-wrapper">${esc(blok.opdrachtzin)}</div><div class="rr-grid rr-${soort}">${kaarten}</div></div>`;
+    return div;
+  }
 
   /* ── Vraagstuk blok renderer ─────────────────────────────── */
   function _maakVraagstukElement(blok) {
@@ -2921,11 +2939,12 @@ const Preview = (() => {
 
     // Schema zone
     const heeftSchema = metRooster || metCijfer;
+    const tekening=brugsom&&VerdeelSchema.som(inst);
     const schemaZone = heeftSchema ? `
       <div class="vs-schema-zone">
         ${metRooster ? `<div class="vs-schema-links">
           <div class="vs-schema-label">Schema:</div>
-          <div class="vs-rooster">${roosterRijen}</div>
+          <div class="vs-rooster" style="position:relative">${roosterRijen}${tekening?VerdeelSchema.svg(tekening):''}</div>
           ${!metCijfer ? bewerkingHTML : ''}
         </div>` : ''}
         <div class="vs-schema-rechts">
@@ -2964,7 +2983,7 @@ const Preview = (() => {
     div.className  = 'preview-blok';
     div.dataset.id = blok.id;
 
-    const brugLabel = { met:'🌉 Met brug', zonder:'✅ Zonder brug', gemengd:'🔀 Gemengd' }[blok.brug] || '';
+    const brugLabel = isHerken ? 'Met en zonder brug' : { met:'🌉 Met brug', zonder:'✅ Zonder brug', gemengd:'🔀 Gemengd' }[blok.brug] || '';
 
     function _renderZin(oef) {
       let t = (oef.template || '');
@@ -3371,14 +3390,12 @@ const Preview = (() => {
     if(oef.vorm==='vraagstuk'){
       const breukTekst=`${oef.n}/${oef.d}`;
       const regel=s=>s.split(breukTekst).join(_breukHTML(oef.n,oef.d));
-      const bewerking=oef.zoekGeheel
-        ? [`${oef.n} breukdelen → ${oef.gegeven}`,`1 breukdeel → ${oef.gegeven} : ${oef.n} = ${oef.deelPerBreuk}`,`${oef.d} breukdelen → ${oef.d} × ${oef.deelPerBreuk} = ${oef.antwoord}`]
-        : [`geheel → ${oef.gegeven}`,`1 breukdeel → ${oef.gegeven} : ${oef.d} = ${oef.deelPerBreuk}`,`${oef.n} breukdelen → ${oef.n} × ${oef.deelPerBreuk} = ${oef.antwoord}`];
+      const bewerking=VerdeelSchema.berekening(oef);
       return `<div class="oefening-item breuk-vraagstuk">
         <div class="breuk-vraagstuk-tekst">${oef.regels.map(r=>`<p>${regel(r)}</p>`).join('')}<p class="vraag">${oef.vraag}</p></div>
         <div class="breuk-vraagstuk-werk">
-          <div><h4>Schema:</h4><div class="breuk-vraagstuk-raster">${_toonOplossingen?`<span>${oef.zoekGeheel?'?':oef.gegeven}</span><b>${_breukHTML(oef.n,oef.d)}</b><em>${oef.gegeven}</em>`:''}</div></div>
-          <div><h4>Bewerking:</h4><div class="breuk-vraagstuk-raster breuk-vraagstuk-bewerking">${bewerking.map(v=>`<span data-antwoord="${v}"></span>`).join('')}</div></div>
+          <div><h4>Schema:</h4><div class="breuk-vraagstuk-raster">${_toonOplossingen?VerdeelSchema.svg(VerdeelSchema.breuk(oef)):''}</div></div>
+          <div><h4>Bewerking:</h4><div class="breuk-vraagstuk-raster breuk-vraagstuk-bewerking">${_toonOplossingen?bewerking.map(v=>`<strong>${v}</strong>`).join(''):''}</div></div>
         </div>
         <div class="breuk-vraagstuk-antwoordzin"><b>Antwoordzin:</b><span data-antwoord="${oef.antwoordzin}"></span></div>${del}</div>`;
     }

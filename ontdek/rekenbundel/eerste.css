@@ -1,0 +1,15 @@
+html[data-zisa-tool="rekenbundel"] .sidebar .e-keuze[open] ~ *,
+.sidebar .e-keuze:not([open]) .e-form, .sidebar .e-form label[hidden]{display:none!important}
+.sidebar .e-keuze {margin:0 0 14px;padding:12px 14px!important;background:#f0f9f6!important;border:1px solid #b5ddd3!important}
+.e-keuze summary {cursor:pointer;color:#175a53;font:800 14px ZisaMenu,sans-serif}
+.e-keuze summary:focus-visible {outline:2px solid #196590}
+.e-form label,.e-uitleg{display:block;font:800 13px ZisaMenu,sans-serif;color:#26485a;margin:12px 0 5px}
+.e-form select,.e-form textarea{display:block;width:100%;margin-top:5px;padding:8px;font:600 14px ZisaMenu,sans-serif;border:1px solid #b3cecf;border-radius:8px;box-sizing:border-box}
+.e-form .e-vb input {accent-color:#196761;vertical-align:middle}
+.e-noot {font:600 12px/1.35 ZisaMenu,sans-serif;color:#486270}
+.e-demo svg,.e-kaarten svg{width:100%;height:auto;display:block}
+.e-kaarten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:10px 0}
+.e-kaarten.e-breed{grid-template-columns:minmax(0,1fr)}
+.e-kaarten>div{position:relative}
+.e-kaarten button{position:absolute;right:2px;top:2px;background:#fff;color:#aa3546;border:0;border-radius:10px;font-size:17px;cursor:pointer}
+@media(max-width:900px){.e-kaarten{grid-template-columns:1fr}}

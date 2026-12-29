@@ -1,0 +1,49 @@
+html[data-zisa-tool="rekenbundel"] .sidebar .g-weg,
+html[data-zisa-tool="rekenbundel"] .sidebar .sidebar-tabs.g-dicht + .tabs-scroll-hint,
+html[data-zisa-tool="rekenbundel"] .sidebar .dg-meer[open] ~ * {display:none!important}
+#g-keuze {padding:10px 12px 8px;flex:none;background:white;border-bottom:1px solid #e1eaec}
+#g-keuze .g-rij {display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#g-keuze button {border:1px solid transparent;border-radius:10px;padding:8px 0;background:#f0f3f6;color:#304e61;font:800 13px ZisaMenu,'Segoe UI',sans-serif;cursor:pointer}
+#g-keuze button:nth-child(1){background:#dff4e9;color:#155443}
+#g-keuze button:nth-child(2){background:#dfefff;color:#275d85}
+#g-keuze button:nth-child(3){background:#eee4fb;color:#5b3685}
+#g-keuze button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+#g-keuze .g-rij{container-type:inline-size}
+#g-keuze .g-rij button{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;line-height:1.2;min-width:0}
+#g-keuze .g-rij small{font:500 11px/1.2 ZisaMenu,'Segoe UI',sans-serif;color:inherit}
+@container (max-width: 370px){
+  #g-keuze .g-rij button{font-size:clamp(11px,3.55cqw,13px)}
+  #g-keuze .g-rij small{font-size:clamp(9px,2.95cqw,11px)}
+}
+#g-keuze p {font:700 12px ZisaMenu,sans-serif;color:#476374;margin:7px 0 0;display:flex;justify-content:space-between}
+#g-keuze .g-vouw {border-radius:0;font:inherit;color:#265678;background:none;padding:0;text-decoration:underline}
+html body.zt-editor .sidebar .sidebar-tabs{display:flex!important;position:relative;flex-wrap:nowrap;gap:5px!important;flex:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scrollbar-gutter:auto;padding:8px 11px 10px}
+html body.zt-editor .sidebar .sidebar-tabs.g-dicht{display:none!important}
+html body.zt-editor .sidebar-tabs .sidebar-tab{display:flex;justify-content:center;align-items:center;font:800 12.5px/1.15 ZisaMenu,'Segoe UI',sans-serif!important;padding:8px 13px!important;margin:0!important;min-width:105px!important;min-height:34px!important;white-space:nowrap!important;border-width:0!important;cursor:pointer;overflow-wrap:anywhere;transition:none}
+.sidebar-tab:hover,#g-keuze button:hover{filter:brightness(.95)}
+.sidebar-tab:focus-visible,#g-keuze button:focus-visible{outline:2px solid #145478;outline-offset:1px}
+.sidebar .dg-meer summary{font:800 14px ZisaMenu,sans-serif}
+.sidebar .dg-meer[open] summary{margin-bottom:10px}
+.sidebar .dg-keuze label{font-size:13px}
+.sidebar .dg-keuze select,.sidebar .dg-keuze textarea{font-size:14px;box-sizing:border-box}
+.sidebar .g-tip{font:700 13px/1.4 ZisaMenu,sans-serif;color:#34635c;margin:0 0 10px}
+@media(max-height:740px){html body.zt-editor .sidebar-tabs .sidebar-tab{min-height:29px!important;font-size:12px!important}#g-keuze{padding-block:5px}}
+.sidebar .dg-meer:not([open]) > .dg-keuze {display:none!important}
+.sidebar .dg-meer[open] > summary {color:#265678;text-decoration:underline}
+.sidebar #hv-bereik {font:700 14px ZisaMenu,sans-serif;padding:7px;border-radius:8px;margin-left:10px}
+.sidebar .g-tip {margin-top:8px}
+
+.sidebar .sidebar-tabs::-webkit-scrollbar {display:none}
+.sidebar .tabs-scroll-hint {display:flex;align-items:center;justify-content:space-between;padding:4px 12px;flex:none;font:700 12px ZisaMenu,sans-serif}
+.sidebar .tabs-scroll-btn {min-width:39px;font-size:16px;line-height:18px}
+.sidebar .tabs-scroll-btn:disabled {opacity:.38;cursor:default}
+#g-keuze p {align-items:center;margin-top:8px}
+#g-keuze .g-stand {display:flex;gap:3px;border-radius:10px;padding:3px;background:#f0f3f7}
+#g-keuze .g-stand button{font-size:12px;padding:4px 10px;background:transparent;color:#476374;border:none;border-radius:8px}
+#g-keuze .g-stand button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #38587933;color:#204964}
+html body.zt-editor .sidebar .sidebar-tabs.g-rooster{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));overflow-y:auto;max-height:37vh;scrollbar-width:thin}
+html body.zt-editor .sidebar-tabs.g-rooster .sidebar-tab{min-width:0!important;white-space:normal!important;padding:5px 1px!important}
+html body.zt-editor .sidebar .sidebar-tabs.g-rooster + .tabs-scroll-hint {display:none!important}
+.sidebar .bundel-info:has(#bundel-titel){display:none!important}
+
+html body.zt-editor .sidebar-tabs.g-rooster .tab-maal{font-size:clamp(11px,1vw,13px)!important;letter-spacing:-.25px}

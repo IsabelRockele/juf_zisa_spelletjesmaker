@@ -1,0 +1,30 @@
+html body .sidebar .k-extra > :not(.k-bar):not(.e-keuze),
+html body .sidebar .k-basis > .e-keuze,
+html body .sidebar .k-extra > .e-keuze > summary,
+html body .sidebar .k-halve > .sectie-titel,
+html body .sidebar .k-halve > .k-hv,
+html body .sidebar .k-rr > .sectie-header,
+html body .sidebar .k-splits > #sectie-titel,
+html body .sidebar .k-splits > .bundel-info{display:none!important}
+.k-rij,.brug-kies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+.k-rij button,.brug-kies button{display:flex;flex-direction:column;gap:4px;justify-content:center;align-items:center;background:#f0ebfb;border:2px solid transparent;color:#4d3768;border-radius:11px;cursor:pointer;font:800 13px/1.3 ZisaMenu,sans-serif;padding:9px 5px}
+.k-rij button:nth-child(odd),.brug-kies button:nth-child(odd){background:#e2f5ee;color:#165b52}
+.k-rij button[aria-pressed=true],.brug-kies button[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 -2px currentColor}
+.k-vormen{font:600 13px/1.45 ZisaMenu,sans-serif;margin-top:8px;color:#36566b}
+.k-vormen p{margin:8px 0 0}
+.brug-kies{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.brug-kies img,.brug-kies svg{height:56px;width:100%;object-fit:contain}
+.brug-kies svg{padding:7px;box-sizing:border-box}
+.oefening-herken .brug-beeld{width:100%;border-radius:10px;height:93px;display:flex;justify-content:center;align-items:center;position:relative}
+.brug-beeld img{height:90px;width:auto}
+.brug-beeld svg{width:62px;height:62px}
+.brug-ja{background:#d7f6de}
+.brug-ja:after{content:'✓';position:absolute;right:5px;top:3px;color:#18763c;font-weight:bold}
+.herken-grid .oefening-herken{gap:7px!important;align-items:center!important}
+.herken-grid .antwoord-vak{min-width:55px;min-height:34px}
+html body .sidebar .k-rr:not(.k-beeld) #gb-relaties,
+html body .sidebar .k-beeld > :not(.k-bar):not(#gb-relaties),
+html body .sidebar .k-beeld #gb-relaties summary,
+html body .sidebar #gb-relaties:not([open]) > :not(summary){display:none!important}
+.k-rij button:nth-child(3){grid-column:1/-1;background:#fff0d4;color:#74421b}
+.herken-grid .antwoord-vak{display:inline-flex!important;justify-content:center;align-items:center}

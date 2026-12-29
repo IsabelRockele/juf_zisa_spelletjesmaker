@@ -1,0 +1,20 @@
+.dg-kop { background:#d8f3ec;color:#104b48;border-color:#50ac9c!important }
+.dg-keuze [data-veld="toe"] { background:#10746e!important;color:white }
+.dg-keuze select,.dg-keuze textarea { width:100%;font:inherit;padding:9px;border:1px solid #a3bfca;border-radius:8px;color:#183852;background:white }
+.dg-keuze label { display:block;margin:10px 0 5px;font-weight:700 }
+.dg-keuze [data-veld="voorbeeld"] { font-size:14px;padding:8px;background:#f2faf8;border-radius:8px }
+.dg-som { padding:10px 0 10px 3px;border-bottom:1px solid #dde8ef;font:17px Arial,sans-serif;color:#142e45 }
+.dg-som button { float:right;border:none;background:#fff;color:#aa3546;font-size:18px;cursor:pointer }
+.dg-regel { display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:40px;line-height:1.55 }
+.dg-regel>span { white-space:pre-wrap;max-width:100% }
+.dg-vak { color:#0066b5;border-bottom:1px solid #638898;min-width:4em;text-align:center;font-weight:700;padding:4px 10px }
+.dg-breuk { display:inline-block;vertical-align:middle;line-height:1.24;text-align:center;padding:0 3px;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat }
+.dg-raster { margin:5px 0;color:#0066b5 }
+.dg-raster>div { display:flex }
+.dg-raster i { width:1.55em;height:1.55em;text-align:center;border:1px solid #afc5d2;margin:0 -1px -1px 0;font-style:normal;line-height:1.5 }
+.dg-kop .blok-type-badge { background:#10746e;color:white }
+
+.dg-niveau ~ * { display:none!important }
+.dg-meer summary { cursor:pointer;font-weight:700;color:#104b48 }
+.dg-meer[open] summary { margin-bottom:10px }
+.dg-keuze select,.dg-keuze textarea { display:block;margin-top:5px;font-weight:400 }
