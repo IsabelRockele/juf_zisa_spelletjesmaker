@@ -412,7 +412,47 @@ export function special(tool,edition,header) {
 
         // Beide exportknoppen houden hun eigen limieten en controles.
         const host=$('#bundel-bar');
-        shortcuts(host,'.btn-dl-all,.btn-dl-png',{local:true,print,lock:trial});
+        if(!trial && typeof window.rekenspellenPdf==='function'){
+          [pdf,png,print].forEach(conceal);
+          let busy=false;
+          async function run(mode,printing){
+            if(busy)return;
+            busy=true;
+            refresh();
+            try{
+              const files=[];
+              for(const answers of mode==='zip'?[false,true]:[mode==='answers']){
+                const doc=await window.rekenspellenPdf(answers);
+                if(!doc)return;
+                if(printing)return await printPdf(doc.output('blob'));
+                const name=answers?'Oplossingen.pdf':'Werkblad.pdf';
+                if(mode!=='zip')return doc.save(name);
+                files.push({name,bytes:new Uint8Array(doc.output('arraybuffer'))});
+              }
+              const link=make('a');
+              link.href=URL.createObjectURL(zip(files));
+              link.download='Rekenspellen - Werkblad en oplossingen.zip';
+              link.click();
+              setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+            }catch(error){
+              console.error(error);
+              alert('Het bestand kon niet worden verwerkt. Probeer opnieuw.');
+            }finally{
+              busy=false;
+              refresh();
+            }
+          }
+          const refresh=pair(host,printing=>{
+            const choice=(label,mode)=>({label,disabled:busy||pdf.disabled,run:()=>run(mode,printing)});
+            return [
+              choice(printing?'Werkblad':'Werkblad (PDF)','sheet'),
+              choice(printing?'Oplossingen':'Oplossingen (PDF)','answers'),
+              ...printing?[]:[choice('Werkblad + oplossingen (ZIP)','zip'),
+                {label:'Werkblad (PNG)',disabled:busy||png.disabled,run:()=>png.click()}]
+            ];
+          });
+          follow([pdf,png,print],refresh);
+        }else shortcuts(host,'.btn-dl-all,.btn-dl-png',{local:true,print,lock:trial});
       }
     }
   }

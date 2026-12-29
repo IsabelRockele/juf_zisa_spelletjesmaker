@@ -286,7 +286,7 @@ button:active{transform:scale(.97);}
 
 </style>
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
-<link rel="stylesheet" href="../zisa-pastel.css?v=4-rs2"><script defer src="../zisa-pastel.js?v=4-rs2" data-tool="reken-doolhof-generator"></script><script defer src="/rekenspellen-bundel.js?v=2"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=4-rs2"><script defer src="../zisa-pastel.js?v=4-rs3" data-tool="reken-doolhof-generator"></script><script defer src="/rekenspellen-bundel.js?v=2"></script></head>
 <body>
 
 <header class="pro-header">
@@ -2369,7 +2369,7 @@ addRoosterConfig();
 // ══════════════════════════════════════════════════════════
 // DOWNLOAD: PDF & PNG
 // ══════════════════════════════════════════════════════════
-async function captureWorksheets() {
+async function captureWorksheets(answers=false) {
   // Gebruik bundel als die gevuld is, anders de preview
   let sheets = [...document.querySelectorAll('#print-output .rs-content')].filter(s => !s.querySelector('.empty-msg'));
   if (!sheets.length) {
@@ -2394,27 +2394,37 @@ async function captureWorksheets() {
 
     // Maak een off-screen clone zodat het scherm niet verspringt
     const clone = sheet.cloneNode(true);
-    // Verberg no-print elementen in clone
-    clone.querySelectorAll('.no-print,.rs-solution').forEach(el => el.remove());
+    // Werk uitsluitend op de kopie, onafhankelijk van de gekozen voorbeeldweergave.
+    clone.querySelectorAll('.no-print').forEach(el=>el.remove());
+    if(answers){
+      clone.querySelectorAll('.rs-question').forEach(el=>el.remove());
+      clone.querySelectorAll('.rs-solution').forEach(el=>el.classList.remove('rs-solution'));
+      for(const el of clone.querySelectorAll('.rs-route')){
+        if(el.ownerSVGElement)el.setAttribute('stroke','#48b18a');
+        else el.style.setProperty('background','#aae4ce','important');
+      }
+    }else{
+      clone.querySelectorAll('.rs-solution,.ans-key').forEach(el=>el.remove());
+    }
 
     const wrapper = document.createElement('div');
     wrapper.style.cssText = 'position:fixed;left:-9999px;top:0;width:' + sheet.offsetWidth + 'px;background:white;z-index:-1;';
     wrapper.appendChild(clone);
     document.body.appendChild(wrapper);
 
-    await new Promise(r => setTimeout(r, 40));
-
-    const canvas = await html2canvas(clone, {
+    try {
+      await new Promise(r => setTimeout(r, 40));
+      canvases.push(await html2canvas(clone, {
       scale: 2,
       useCORS: true,
       backgroundColor: '#ffffff',
       logging: false,
       width: sheet.offsetWidth,
-      height: clone.scrollHeight,
-    });
-
-    document.body.removeChild(wrapper);
-    canvases.push(canvas);
+      height: clone.offsetHeight,
+      }));
+    } finally {
+      wrapper.remove();
+    }
   }
 
   // Progress naar 100%
@@ -2427,7 +2437,17 @@ async function captureWorksheets() {
 }
 
 async function downloadPDF() {
-  const canvases = await captureWorksheets();
+  const pdf=await rekenspellenPdf(false);
+  if(pdf)pdf.save('Werkblad.pdf');
+}
+
+async function rekenspellenPdf(answers) {
+  let canvases;
+  try {
+    canvases=await captureWorksheets(answers);
+  } finally {
+    document.getElementById('pdf-overlay').classList.remove('active');
+  }
   if (!canvases) return;
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
@@ -2474,11 +2494,10 @@ async function downloadPDF() {
     pdf.setPage(p);
     pdf.setFontSize(8);
     pdf.setTextColor(170, 170, 170);
-    pdf.text("Gemaakt met Zisa Tools · www.jufzisa.be", pW / 2, pH - 5, { align: 'center' });
+    pdf.text((answers ? "Oplossingen · " : "") + "Gemaakt met Zisa Tools · www.jufzisa.be", pW / 2, pH - 5, { align: 'center' });
   }
 
-  const filename = 'werkblad-' + new Date().toISOString().slice(0,10) + '.pdf';
-  pdf.save(filename);
+  return pdf;
 }
 
 async function downloadPNG() {
