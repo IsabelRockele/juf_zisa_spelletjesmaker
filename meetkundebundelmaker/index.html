@@ -125,7 +125,7 @@
 <div class="note"><b>Meten op papier:</b> alle meetfiguren en roosterhokjes gebruiken echte centimeters. Druk af op <b>100% / ware grootte</b> en zet <b>kop- en voetteksten uit</b>. Controleer na het afdrukken de lijn van 5 cm onderaan. <span class="print-warning">Past de lijn niet exact op 5 cm, gebruik het werkblad dan nog niet.</span></div>
 </aside>
 <section class="work">
-<div class="toolbar no-print"><div><h2 id="previewTitle">Leerlingpreview</h2><p id="previewText">Alles binnen de witte pagina's komt in de bundel.</p></div><div class="toolbar-actions"><select id="addType"><option value="recognize">Figuur herkennen</option><option value="properties">Eigenschappen</option><option value="perimeter">Omtrek</option><option value="area">Oppervlakte</option><option value="draw">Zelf tekenen</option><option value="similarity">Gelijkvormigheid</option><option value="solids">Ruimtelichamen</option><option value="linesRecognize">Lijnen herkennen</option><option value="linesDraw">Lijnen tekenen</option><option value="angleMark">Hoeken aanduiden</option><option value="angleElements">Hoekpunt en benen aanduiden</option><option value="angleRightMark">Rechte hoeken zoeken</option><option value="angleExtend">Hoekbenen verlengen</option><option value="angleTwo">Twee hoeken tekenen</option><option value="anglesRecognize">Hoeken herkennen</option><option value="angleMeasure">Hoek meten</option><option value="angleDraw">Hoek tekenen</option><option value="angleParts">Delen van een hoek</option><option value="mirrorCheck">Met een spiegel controleren</option><option value="mirrorAxis">Spiegelas tekenen</option><option value="mirrorRecognize">Spiegelbeeld herkennen</option><option value="mirrorColor">Spiegelbeeld kleuren</option><option value="mirrorDraw">Spiegelbeeld tekenen</option></select><button id="add" class="secondary">+ Andere oefening van dit type</button><button id="clear" class="danger">Alles wissen</button><button id="solutions" class="secondary">Oplossingen bekijken</button><button id="printSolutions" class="secondary">Oplossingen afdrukken</button><button id="print" class="primary">Afdrukken / opslaan als PDF</button></div></div>
+<div class="toolbar no-print"><div><h2 id="previewTitle">Leerlingpreview</h2><p id="previewText">Alles binnen de witte pagina's komt in de bundel.</p></div><div class="toolbar-actions"><select id="addType"><option value="recognize">Figuur herkennen</option><option value="properties">Eigenschappen</option><option value="perimeter">Omtrek</option><option value="area">Oppervlakte</option><option value="draw">Zelf tekenen</option><option value="similarity">Gelijkvormigheid</option><option value="solids">Ruimtelichamen</option><option value="linesRecognize">Lijnen herkennen</option><option value="linesDraw">Lijnen tekenen</option><option value="angleMark">Hoeken aanduiden</option><option value="angleElements">Hoekpunt en benen aanduiden</option><option value="angleRightMark">Rechte hoeken zoeken</option><option value="angleExtend">Hoekbenen verlengen</option><option value="angleTwo">Twee hoeken tekenen</option><option value="anglesRecognize">Hoeken herkennen</option><option value="angleMeasure">Hoek meten</option><option value="angleDraw">Hoek tekenen</option><option value="angleParts">Delen van een hoek</option><option value="mirrorCheck">Met een spiegel controleren</option><option value="mirrorAxis">Spiegelas tekenen</option><option value="mirrorRecognize">Spiegelbeeld herkennen</option><option value="mirrorColor">Spiegelbeeld kleuren</option><option value="mirrorDraw">Spiegelbeeld tekenen</option></select><button id="add" class="secondary">+ Andere oefening van dit type</button><button id="clear" class="danger">Alles wissen</button><button id="solutions" class="secondary">Oplossingen bekijken</button><button id="printSolutions" class="secondary">Oplossingen afdrukken</button><button id="print" class="primary">Afdrukken</button></div></div>
 <div id="empty" class="empty"><h3>Nog geen bundel</h3><p>Kies links je oefeningen en klik op <b>Voeg toe aan bundel</b>.</p></div>
 <div id="pages" class="pages"></div>
 </section>
@@ -876,9 +876,34 @@ function addChosenToBundle(){
 $('#generate').onclick=addChosenToBundle;
 $('#add').onclick=()=>{const ex=makeUnique($('#addType').value,{},state.exercises);if(ex){state.exercises.push(ex);render()}else alert('Er is geen andere unieke oefening van dit type beschikbaar.');};
 $('#clear').onclick=()=>{state.exercises=[];render()};
-$('#print').onclick=()=>{document.title=$('#title').value||'Meetkundebundel';window.print()};
+async function uitvoerMeetkunde(event){
+  const button=event.currentTarget;
+  const mode=button.dataset.uitvoer;
+  const solutions=button.id==='printSolutions';
+  if(!state.exercises.length)return alert('Voeg eerst oefeningen toe.');
+  const title=$('#title').value||'Meetkundebundel';
+  const previous=state.solutionMode;
+  function show(value){
+    if(state.solutionMode!==value){state.solutionMode=value;render();}
+  }
+  show(solutions);
+  if(!mode || mode==='print'){
+    document.title=title+(solutions?' - oplossingen':'');
+    window.print();
+    return;
+  }
+  const pages=()=>Array.from(document.querySelectorAll('#pages .page'));
+  const output=pages();
+  if(mode==='samen'){show(true);output.push(...pages());}
+  show(previous);
+  try{
+    const {downloadPages}=await import('/zisa-pagina-pdf.js');
+    await downloadPages(output,title+(solutions?' - oplossingen':mode==='samen'?' - met oplossingen':''));
+  }catch(error){alert('Downloaden lukt niet. '+error.message);}
+}
+$('#print').onclick=uitvoerMeetkunde;
 $('#solutions').onclick=()=>{state.solutionMode=!state.solutionMode;render()};
-$('#printSolutions').onclick=()=>{state.solutionMode=true;render();document.title=($('#title').value||'Meetkundebundel')+' - oplossingen';setTimeout(()=>window.print(),60)};
+$('#printSolutions').onclick=uitvoerMeetkunde;
 window.addEventListener('afterprint',()=>{if(state.solutionMode){state.solutionMode=false;render()}});
 ['title','headerMode','spaceMode','pageNumbers','propertyName','anglePartsWords','mirrorPoints'].forEach(id=>$('#'+id).addEventListener('change',render));
 $$('.tab').forEach(tab=>tab.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('active'));$$('.tab-panel').forEach(x=>x.classList.remove('active'));tab.classList.add('active');document.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.add('active')});

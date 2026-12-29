@@ -16,7 +16,7 @@ const mascots = [
   ['Lana', 'lana_leerjaar4.png'],
 ];
 
-export async function printClassPoster(url, theme, grades = []) {
+export async function printClassPoster(url, theme, grades = [], download = false) {
   if (!url) return;
   const { title, subtitle } = themes[theme];
   const qr = window.qrcode(0, 'M');
@@ -38,7 +38,7 @@ export async function printClassPoster(url, theme, grades = []) {
 
   const row = poster.querySelector('.klasposter-mascots');
   if (theme === 'lezen') {
-    row.innerHTML = `<img src="https://zisa-leesprenten.pages.dev/images/zisa-leest.webp" alt="Zisa leest een boek">`;
+    row.innerHTML = `<img crossorigin="anonymous" src="https://zisa-leesprenten.pages.dev/images/zisa-leest.webp" alt="Zisa leest een boek">`;
   } else {
     row.innerHTML = mascots.map(([name, file], index) => {
       const grade = index + 1;
@@ -49,6 +49,13 @@ export async function printClassPoster(url, theme, grades = []) {
   }
   await Promise.allSettled([...row.querySelectorAll('img')].map(img => img.decode()));
 
+  if(download){
+    try{
+      const {downloadPages}=await import('/zisa-pagina-pdf.js');
+      await downloadPages([poster],title+' - klasposter',10);
+    }catch(error){alert(error.message);}
+    return;
+  }
   document.body.append(poster);
   document.body.classList.add('klasposter-print');
   window.addEventListener('afterprint', () => {

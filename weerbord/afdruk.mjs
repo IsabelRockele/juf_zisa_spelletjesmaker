@@ -38,8 +38,25 @@ if(savePdf){
   const sync=()=>{savePdf.disabled=print.disabled;};
   new MutationObserver(sync).observe(print,{attributeFilter:['disabled']});
   sync();
-  savePdf.onclick=()=>{
-    document.querySelector('.print-toolbar p').textContent='Kies bij Bestemming voor ‘Opslaan als pdf’.';
-    print.click();
+  savePdf.onclick=async()=>{
+    if(accountChanged||print.disabled)return;
+    savePdf.disabled=true;
+    try{
+      const {downloadPages}=await import('/zisa-pagina-pdf.js');
+      await downloadPages(pages.querySelectorAll('.sheet'),document.title,0,()=>!accountChanged);
+    }catch(error){alert(error.message);}
+    finally{sync();}
   };
+  const action=new URLSearchParams(location.search).get('actie');
+  if(action){
+    history.replaceState(null,'',location.pathname);
+    const ready=()=>{
+      if(print.disabled||accountChanged)return;
+      observer.disconnect();
+      (action==='pdf'?savePdf:print).click();
+    };
+    const observer=new MutationObserver(ready);
+    observer.observe(print,{attributeFilter:['disabled']});
+    ready();
+  }
 }

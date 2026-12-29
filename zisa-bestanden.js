@@ -326,13 +326,36 @@ export function shortcuts(host, selectors = '#downloadPdfBtn,#downloadPdfOplBtn,
   follow(native?[...sources,native]:sources,refresh);
 }
 
-// Voor pagina’s met een eigen afdrukopmaak bewaart de browser diezelfde
-// pagina’s via 'Opslaan als PDF', ook voor vectorfiguren en invulbladen.
-function browserPair(host,sources,labels) {
+// Geef de uitvoerkeuze alleen door aan de knop die dit menu opent.
+// De oorspronkelijke knop voert de toegangscontrole en teller uit.
+function browserPair(host,sources,labels,combined=false) {
   sources.forEach(conceal);
-  const refresh=pair(host,()=>sources.map((b,i)=>({
-    label:labels[i],disabled:b.disabled,run:()=>b.click()
-  })),{note:'Kies in het volgende venster bij Bestemming voor ‘Opslaan als pdf’ en klik op ‘Opslaan’.'});
+  function open(source, mode) {
+    if(source.id==='mab-qr-print' && mode==='pdf'){
+      const png=document.getElementById('mab-qr-download');
+      if(!png?.href)return alert('Maak eerst een QR-code.');
+      import('/zisa-pagina-pdf.js').then(m=>m.qrPdf(png.href)).catch(error=>alert(error.message));
+      return;
+    }
+    source.dataset.uitvoer=mode;
+    try { source.click(); } finally { delete source.dataset.uitvoer; }
+  }
+  const refresh=pair(host,printing=>{
+    const list=sources.map((b,i)=>({
+      label:labels[i], disabled:b.disabled,
+      run:()=>open(b,printing?'print':'pdf')
+    }));
+    const png=document.getElementById('mab-qr-download');
+    if(!printing && sources[0].id==='mab-qr-print' && png){
+      png.style.display='none';
+      list.push({label:'QR-code (PNG)',run:()=>png.click()});
+    }
+    if(combined && !printing) list.push({
+      label:'Werkblad + oplossingen (PDF)',disabled:sources.some(b=>b.disabled),
+      run:()=>open(sources[0],'samen')
+    });
+    return list;
+  });
   follow(sources,refresh);
 }
 
@@ -378,7 +401,7 @@ export function special(tool,edition,header) {
     for(const id of ['downloadPdf2','printPdf2']) $('#'+id)?.classList.add('zt-duplicate');
   }
   if(tool==='meetkundebundelmaker' && header && $('#printSolutions')) {
-    browserPair(header,[$('#print'),$('#printSolutions')],['Werkblad',trial?'Oplossingen · Pro':'Oplossingen']);
+    browserPair(header,[$('#print'),$('#printSolutions')],['Werkblad',trial?'Oplossingen · Pro':'Oplossingen'],!trial && !location.pathname.startsWith('/ontdek/'));
   }
   if(tool==='blokkenbouwsels' && $('.download-btn')) {
     const source=$('.download-btn');
@@ -486,11 +509,8 @@ export function special(tool,edition,header) {
     const dialog=$('#print-dialog');
     dialog.classList.add('zt-output-menu');
     const title=$('#print-title');
-    const hint=make('p');
-    hint.textContent='Kies na het voorbeeld bij Bestemming voor ‘Opslaan als pdf’.';
-    title.parentElement.after(hint);
     for (const b of [download,print]) b.onclick=()=>{
-      hint.hidden=b!==download;
+      dialog.dataset.uitvoer=b===download?'pdf':'print';
       title.textContent=b===download?'Wat wil je downloaden?':'Wat wil je afdrukken?';
       src.click();
     };
@@ -502,7 +522,7 @@ export function special(tool,edition,header) {
     browserPair(host,[...document.querySelectorAll('#maker .printButtons button')],['Alles','Bouwkaarten + oplossingen','Alleen puzzelstukken','Alleen oplossing']);
   }
   if(['zisa-lezen','zisa-spelen','keuze-hulpschema'].includes(tool)) {
-    const src=$('#mab-qr-print,#print');
+    const src=$('#mab-qr-print,#print,#printQr');
     if(src){
       const host=make('div');
       src.before(host);

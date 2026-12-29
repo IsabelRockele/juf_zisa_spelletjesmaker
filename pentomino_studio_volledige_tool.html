@@ -228,8 +228,8 @@ function pieceOutlines(data,cell,pad,stroke='#999',width=.6){
  }))});
  return q;
 }
-function makerSvg(data,mode,forPrint=false){
- const rows=data.rows,d=dims(rows),cell=makerCell(data),pad=2,owner=ownerMap(data);
+function makerSvg(data,mode,cell=makerCell(data)){
+ const rows=data.rows,d=dims(rows),pad=2,owner=ownerMap(data);
  const compact=mode==='expert'||mode==='expertSolution';
  let c=compact?Math.min(70/d.w,42/d.h):cell,W=d.w*c+4,H=d.h*c+4;
  let q=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">`;
@@ -275,34 +275,43 @@ document.querySelectorAll('.level').forEach(el=>{el.onclick=()=>toggleMakerLevel
 const ontdekAfdruk = new URLSearchParams(location.search).get('ontdek') === '1'
   ? import('./ontdek/pentomino-teller.js').catch(() => null) : null;
 let afdrukBezig = false;
-function makePrint(type){
- const data=FIG[$('mFig').value], cell=makerCell(data);
+async function makePrint(type,download){
+ const data=FIG[$('mFig').value];
  const cardW=Math.max(6,Math.min(18,+$('mW').value||14)),cardH=Math.max(5,Math.min(11.5,+$('mH').value||10)),innerMargin=Math.max(2,+$('mMargin').value||5);
+ // Reserveer ruimte voor de rand, het opschrift en de marge van de tekening.
+ const size=dims(data.rows);
+ const cell=Math.min((cardW*10-2*innerMargin-6)/size.w,(cardH*10-2*innerMargin-18)/size.h);
+ if(!(cell>0))return alert('Kies een grotere kaart of een kleinere marge.');
  let pages=[];
  if(type==='all'||type==='card') [...selectedMakerLevels].sort().forEach(level=>{
   const expert=level===4,mode=level===1?'level1':level===2?'level2':level===3?'level3':'expert';
   const stars='★'.repeat(level),levelLabel=expert?'Expert':`Niveau ${level}`;
   const printedW=expert?9:cardW,printedH=expert?6.5:cardH,printedMargin=expert?4:innerMargin;
   const hint=expert?'<div class="printCardHint">Bekijk het voorbeeld en bouw de figuur ernaast op tafel.</div>':'';
-  pages.push(`<section class="printPair"><div class="printPairTitle">${data.label} · ${levelLabel} <span class="printDifficulty">${stars}</span></div><article class="printCardFrame" style="width:${printedW}cm;height:${printedH}cm;padding:${printedMargin}mm"><div class="printCardLabel">Bouwkaart · ${data.label} <span class="printDifficulty">${stars} ${levelLabel}</span></div>${hint}<div class="printCardDrawing">${makerSvg(data,mode,true)}</div></article><article class="printCardFrame solution" style="width:${printedW}cm;height:${printedH}cm;padding:${printedMargin}mm"><div class="printCardLabel">Oplossing · ${data.label} <span class="printDifficulty">${stars} ${levelLabel}</span></div><div class="printCardDrawing">${makerSvg(data,expert?'expertSolution':'solution',true)}</div></article></section>`)
+  pages.push(`<section class="printPair"><div class="printPairTitle">${data.label} · ${levelLabel} <span class="printDifficulty">${stars}</span></div><article class="printCardFrame" style="width:${printedW}cm;height:${printedH}cm;padding:${printedMargin}mm"><div class="printCardLabel">Bouwkaart · ${data.label} <span class="printDifficulty">${stars} ${levelLabel}</span></div>${hint}<div class="printCardDrawing">${makerSvg(data,mode,cell)}</div></article><article class="printCardFrame solution" style="width:${printedW}cm;height:${printedH}cm;padding:${printedMargin}mm"><div class="printCardLabel">Oplossing · ${data.label} <span class="printDifficulty">${stars} ${levelLabel}</span></div><div class="printCardDrawing">${makerSvg(data,expert?'expertSolution':'solution',cell)}</div></article></section>`)
  });
  if(type==='all'||type==='pieces') pages.push(`<div class="printPage"><h2>Puzzelstukken</h2><div style="display:flex;flex-wrap:wrap;gap:5mm">${NAMES.map((n,i)=>`<div><b>${n}</b><br>${makerPieceSvg(n,i,cell)}</div>`).join('')}</div><p class="small">De vakjes zijn exact even groot als op de bouwkaart.</p></div>`);
- if(type==='solution') pages.push(`<section class="printPair"><div class="printPairTitle">Oplossing · ${data.label}</div><article class="printCardFrame solution" style="width:${cardW}cm;height:${cardH}cm;padding:${innerMargin}mm"><div class="printCardLabel">Oplossing · ${data.label}</div><div class="printCardDrawing">${makerSvg(data,'solution',true)}</div></article></section>`);
- if (ontdekAfdruk) {
-   if (afdrukBezig || !pages.length) return;
-   afdrukBezig = true;
-   ontdekAfdruk.then(async teller => {
+ if(type==='solution') pages.push(`<section class="printPair"><div class="printPairTitle">Oplossing · ${data.label}</div><article class="printCardFrame solution" style="width:${cardW}cm;height:${cardH}cm;padding:${innerMargin}mm"><div class="printCardLabel">Oplossing · ${data.label}</div><div class="printCardDrawing">${makerSvg(data,'solution',cell)}</div></article></section>`);
+ if (afdrukBezig || !pages.length) return;
+ afdrukBezig = true;
+ try {
+   if (ontdekAfdruk) {
+     const teller = await ontdekAfdruk;
      if (!teller) return alert('De accountcontrole kon niet laden. Vernieuw de pagina.');
-     if (await teller.toestaan(pages.length)) toonAfdrukvenster(pages);
-   }).finally(() => { afdrukBezig = false; });
-   return;
- }
- toonAfdrukvenster(pages);
+     if (!await teller.toestaan(pages.length)) return;
+   }
+   if (!download) return toonAfdrukvenster(pages);
+   const area = document.createElement('div');
+   area.innerHTML = pages.join('');
+   const {downloadPages} = await import('/zisa-pagina-pdf.js');
+   await downloadPages(area.children, 'Pentomino - '+data.label, 10);
+ } catch(error) { alert('Uitvoer mislukt. '+error.message); }
+ finally { afdrukBezig = false; }
 }
 function toonAfdrukvenster(pages){
  $('printArea').innerHTML=pages.join('');$('printArea').classList.add('printing');window.print();setTimeout(()=>$('printArea').classList.remove('printing'),500);
 }
-$('printAll').onclick=()=>makePrint('all');$('printCard').onclick=()=>makePrint('card');$('printPieces').onclick=()=>makePrint('pieces');$('printSolution').onclick=()=>makePrint('solution');
+$('printAll').onclick=event=>makePrint('all',event.currentTarget.dataset.uitvoer==='pdf');$('printCard').onclick=event=>makePrint('card',event.currentTarget.dataset.uitvoer==='pdf');$('printPieces').onclick=event=>makePrint('pieces',event.currentTarget.dataset.uitvoer==='pdf');$('printSolution').onclick=event=>makePrint('solution',event.currentTarget.dataset.uitvoer==='pdf');
 
 /* ---------- GAME ---------- */
 let gState={},gSelected=null,gOutlines=false,gHelp=0,gCell=28,gPad=7,gDrag=null;

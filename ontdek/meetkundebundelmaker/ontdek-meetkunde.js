@@ -53,7 +53,34 @@ function start(){
   blokkeerPro('solutions','Oplossingen bekijken is uitsluitend beschikbaar in PRO.');
   blokkeerPro('printSolutions','Oplossingen afdrukken is uitsluitend beschikbaar in PRO.');
   function update(){const pages=document.querySelectorAll('#pages .page-wrap').length;if(!pages){paginaStatus.dataset.status='';paginaStatus.textContent="Ontdek: maximaal 3 pagina's · PRO: geen paginalimiet · voeg oefeningen toe";print.disabled=true;return;}const ok=pages<=3;paginaStatus.dataset.status=ok?'goed':'teveel';paginaStatus.textContent=ok?`${pages} van maximaal 3 pagina${pages===1?'':"'s"} · download mogelijk · PRO heeft geen paginalimiet`:`${pages} pagina's · download niet mogelijk in Ontdek (max. 3) · PRO heeft geen paginalimiet`;print.disabled=!ok;}
-  if(print){print.onclick=null;print.addEventListener('click',async e=>{e.preventDefault();e.stopImmediatePropagation();const pages=document.querySelectorAll('#pages .page-wrap').length;try{await authorizeDownload(pages);document.body.classList.add('ontdek-clean-output');document.title=document.getElementById('title')?.value||'Meetkundebundel';window.print();}catch(error){alert(error.message);}},true);}
+  if(print){
+    print.onclick=null;
+    let busy=false;
+    print.addEventListener('click',async e=>{
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(busy)return;
+      const download=print.dataset.uitvoer==='pdf';
+      const pages=Array.from(document.querySelectorAll('#pages .page'));
+      if(!pages.length)return alert('Voeg eerst oefeningen toe.');
+      const title=document.getElementById('title')?.value||'Meetkundebundel';
+      const user=currentUser;
+      busy=true;
+      try{
+        const result=await authorizeDownload(pages.length);
+        if(!user || user!==currentUser || !(result?.reserved || result?.pro))return;
+        if(download){
+          const {downloadPages}=await import('/zisa-pagina-pdf.js');
+          await downloadPages(pages,title,0,()=>user===currentUser);
+        }else if(pages.every(page=>page.isConnected)){
+          document.body.classList.add('ontdek-clean-output');
+          document.title=title;
+          window.print();
+        }
+      }catch(error){alert(error.message);}
+      finally{busy=false;}
+    },true);
+  }
   window.addEventListener('afterprint',()=>document.body.classList.remove('ontdek-clean-output'));
   const pages=document.getElementById('pages');if(pages)new MutationObserver(update).observe(pages,{childList:true,subtree:true});update();
 }

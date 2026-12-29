@@ -1544,7 +1544,8 @@ tbody.innerHTML = zichtbareLeerlingen
               <div class="pdf-note">${escapeHtml(leerlingStatusTekst(leerling))}</div>
             </div>
             <div class="name-actions">
-              <button type="button" class="ghost-btn leerling-pdf-btn" data-student-id="${leerling.id}">PDF leerling</button>
+              <button type="button" class="ghost-btn leerling-pdf-btn" data-student-id="${leerling.id}">Downloaden</button>
+              <button type="button" class="ghost-btn leerling-pdf-btn" data-student-id="${leerling.id}" data-afdruk>Afdrukken</button>
             </div>
           </div>
         </td>
@@ -1626,7 +1627,7 @@ tbody.innerHTML = zichtbareLeerlingen
 
   tbody.querySelectorAll(".leerling-pdf-btn").forEach((button) => {
     button.addEventListener("click", () => {
-      genereerLeerlingPdf(button.dataset.studentId);
+      genereerLeerlingPdf(button.dataset.studentId,button.hasAttribute("data-afdruk"));
     });
   });
 
@@ -2003,7 +2004,7 @@ function berekenStatusTellingenVoorKlas() {
 // PDF's
 // ----------------------
 
-function genereerLeerlingPdf(studentId) {
+function genereerLeerlingPdf(studentId,afdruk=false) {
   if (!ensureJsPdf()) return;
 
   const leerling = state.leerlingen.find((item) => item.id === studentId);
@@ -2071,10 +2072,10 @@ const vervolgY = addLeerlingKop(doc, leerling.name, state.className, state.schoo
   }
 
   addFooter(doc);
-  doc.save(`${leerling.name.replace(/\s+/g, "_")}_${(periode?.name || "periode").replace(/\s+/g, "_")}.pdf`);
+  bewaarOfPrint(doc,afdruk,`${leerling.name.replace(/\s+/g, "_")}_${(periode?.name || "periode").replace(/\s+/g, "_")}.pdf`);
 }
 
-function genereerAlleLeerlingenPdf() {
+function genereerAlleLeerlingenPdf(afdruk=false) {
   if (!ensureJsPdf()) return;
 
   const { jsPDF } = window.jspdf;
@@ -2154,10 +2155,10 @@ const vervolgY = addLeerlingKop(doc, leerling.name, state.className, state.schoo
     addFooter(doc);
   });
 
-  doc.save(`Alle_leerlingen_${(periode?.name || "periode").replace(/\s+/g, "_")}.pdf`);
+  bewaarOfPrint(doc,afdruk,`Alle_leerlingen_${(periode?.name || "periode").replace(/\s+/g, "_")}.pdf`);
 }
 
-async function genereerKlasoverzichtPdf() {
+async function genereerKlasoverzichtPdf(afdruk=false) {
   if (!ensureJsPdf()) return;
 
   return new Promise((resolve) => {
@@ -2227,14 +2228,14 @@ async function genereerKlasoverzichtPdf() {
         }
 
         addFooter(doc);
-        doc.save(`Klasoverzicht_${(periode?.name || "periode").replace(/\s+/g, "_")}.pdf`);
+        bewaarOfPrint(doc,afdruk,`Klasoverzicht_${(periode?.name || "periode").replace(/\s+/g, "_")}.pdf`);
         resolve();
       }, 80);
     });
   });
 }
 
-function genereerKlasoverzichtPdfZwartWit() {
+function genereerKlasoverzichtPdfZwartWit(afdruk=false) {
   if (!ensureJsPdf()) return;
 
   const { jsPDF } = window.jspdf;
@@ -2301,10 +2302,10 @@ function genereerKlasoverzichtPdfZwartWit() {
   }
 
   addFooter(doc);
-  doc.save(`Klasoverzicht_${(periode?.name || "periode").replace(/\s+/g, "_")}.pdf`);
+  bewaarOfPrint(doc,afdruk,`Klasoverzicht_${(periode?.name || "periode").replace(/\s+/g, "_")}.pdf`);
 }
 
-function genereerAlleLeerlingenPdfZwartWit() {
+function genereerAlleLeerlingenPdfZwartWit(afdruk=false) {
   if (!ensureJsPdf()) return;
 
   const { jsPDF } = window.jspdf;
@@ -2384,25 +2385,49 @@ function genereerAlleLeerlingenPdfZwartWit() {
     addFooter(doc);
   });
 
-  doc.save(`Alle_leerlingen_${(periode?.name || "periode").replace(/\s+/g, "_")}.pdf`);
+  bewaarOfPrint(doc,afdruk,`Alle_leerlingen_${(periode?.name || "periode").replace(/\s+/g, "_")}.pdf`);
 }
 
 function setupPdfKnoppen() {
-  document.getElementById("pdfKlasBtn")?.addEventListener("click", async () => {
-    await voerPdfActieUit("Klasoverzicht wordt voorbereid...", () => genereerKlasoverzichtPdf());
-  });
-
-  document.getElementById("pdfKlasZwartWitBtn")?.addEventListener("click", async () => {
-    await voerPdfActieUit("Klasoverzicht wordt voorbereid...", () => genereerKlasoverzichtPdfZwartWit());
-  });
-
-  document.getElementById("pdfAlleLeerlingenBtn")?.addEventListener("click", async () => {
-    await voerPdfActieUit("Alle leerlingen worden voorbereid...", () => genereerAlleLeerlingenPdf());
-  });
-
-  document.getElementById("pdfAlleLeerlingenZwartWitBtn")?.addEventListener("click", async () => {
-    await voerPdfActieUit("Alle leerlingen worden voorbereid...", () => genereerAlleLeerlingenPdfZwartWit());
-  });
+  const group=document.getElementById('pdfKlasBtn')?.parentElement;
+  if(group){
+    const choices=[
+      ['Klasoverzicht in kleur',genereerKlasoverzichtPdf],
+      ['Klasoverzicht in zwart-wit',genereerKlasoverzichtPdfZwartWit],
+      ['Alle leerlingen in kleur',genereerAlleLeerlingenPdf],
+      ['Alle leerlingen in zwart-wit',genereerAlleLeerlingenPdfZwartWit]
+    ];
+    group.replaceChildren();
+    for(const print of [false,true]){
+      const open=document.createElement('button');
+      open.type='button';
+      open.className=print?'ghost-btn':'soft-btn';
+      open.textContent=print?'Afdrukken':'Downloaden';
+      open.onclick=()=>{
+        const menu=document.createElement('dialog');
+        menu.style.cssText='max-width:90vw;border:0;border-radius:20px;padding:22px;color:inherit';
+        const title=document.createElement('h3');
+        title.textContent=print?'Wat wil je afdrukken?':'Wat wil je downloaden?';
+        menu.append(title);
+        for(const [label,make] of [...choices,['Sluiten',null]]){
+          const option=document.createElement('button');
+          option.type='button';
+          option.style.cssText='display:block;width:100%;margin-top:8px';
+          option.className=make?'soft-btn':'ghost-btn';
+          option.textContent=label;
+          option.onclick=()=>{
+            menu.close();
+            if(make)voerPdfActieUit('Rapport wordt voorbereid...',()=>make(print));
+          };
+          menu.append(option);
+        }
+        menu.onclose=()=>menu.remove();
+        document.body.append(menu);
+        menu.showModal();
+      };
+      group.append(open);
+    }
+  }
 }
 
 // ----------------------
@@ -2448,3 +2473,9 @@ renderRegistratie();
 switchView(state.currentView || "dashboard");
   });
 });
+function bewaarOfPrint(doc,afdruk,naam){
+  if(!afdruk)return doc.save(naam);
+  const pdf=doc.output('blob');
+  import('/zisa-bestanden.js?v=pdf3').then(m=>m.printPdf(pdf))
+    .catch(()=>alert('Afdrukken lukt niet. Download het rapport en open de PDF.'));
+}

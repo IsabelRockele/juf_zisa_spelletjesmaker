@@ -70,7 +70,7 @@
     </div>
   </dialog>
   <section class="print-area" id="printArea" aria-hidden="true"></section>
-  <script type="module">import { printClassPoster } from '../assets/klasposter.js?v=20261111-playmedia1';
+  <script type="module">import { printClassPoster } from '../assets/klasposter.js?v=pdf2';
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
     const firebaseConfig={apiKey:"AIzaSyA1svbzlhdjiiDMyRIgqQq1jSu_F8li3Bw",authDomain:"zisa-spelletjesmaker-pro.firebaseapp.com",projectId:"zisa-spelletjesmaker-pro",storageBucket:"zisa-spelletjesmaker-pro.appspot.com",messagingSenderId:"828063957776",appId:"1:828063957776:web:8d8686b478846fe980db95"};
@@ -86,9 +86,24 @@
     async function load(){render((await call('getPlayClass')({})).data)}
     async function save(){const config={grade1:el('grade1').checked,grade2:el('grade2').checked,grade3:el('grade3').checked,grade4:el('grade4').checked};if(!Object.values(config).some(Boolean)){feedback('Activeer minstens één leerjaar.');render(current);return}if(localPreview){current.config=config;render(current);feedback('Voorbeeld aangepast — er wordt lokaal niets opgeslagen.');return}render((await call('updatePlayClass')({config})).data);feedback('Je keuzes zijn opgeslagen.')}
     function addQr(target,url,size){new QRCode(target,{text:url,width:size,height:size,colorDark:'#17324d',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
-    function printPoster(){if(!current)return;el('printDialog').close();printClassPoster(sharedUrl(),'spelen',[1,2,3,4].filter(grade=>current.config['grade'+grade]))}
-    function printSlips(){const count=Math.max(1,Math.min(30,Number(el('studentCount').value)||1));el('studentCount').value=count;const area=el('printArea');area.className='print-area print-slips';area.replaceChildren();for(let i=0;i<count;i++){const slip=document.createElement('article');slip.className='print-slip';slip.innerHTML='<div class="slip-qr"></div><div><h3>Zisa Spelen</h3><p>Scan thuis met een iPad of tablet. Open de link en oefen met een spel.</p><small></small></div>';slip.querySelector('small').textContent=sharedUrl();area.append(slip);addQr(slip.querySelector('.slip-qr'),sharedUrl(),114)}el('printDialog').close();setTimeout(()=>window.print(),120)}
-    ['grade1','grade2','grade3'].forEach(id=>el(id).addEventListener('change',save));el('copyUrl').onclick=async()=>{await navigator.clipboard.writeText(sharedUrl());feedback('De veilige leerlinglink is gekopieerd. Deze geeft geen toegang tot PRO.')};el('printQr').onclick=()=>el('printDialog').showModal();el('closePrintDialog').onclick=()=>el('printDialog').close();el('printPoster').onclick=printPoster;el('printSlips').onclick=printSlips;window.addEventListener('afterprint',()=>{el('printArea').replaceChildren();el('printArea').className='print-area'});el('clearDevices').onclick=async()=>{if(confirm('Alle gekoppelde leerlingentoestellen wissen? Ze kunnen daarna opnieuw via de QR aansluiten.'))render((await call('clearPlayClassDevices')({})).data)};el('rotateQr').onclick=async()=>{if(confirm('Een nieuwe QR maken? De oude QR stopt onmiddellijk en alle leerlingentoestellen worden losgekoppeld.'))render((await call('rotatePlayClassCode')({})).data)};
+    function printPoster(){if(!current)return;el('printDialog').close();printClassPoster(sharedUrl(),'spelen',[1,2,3,4].filter(grade=>current.config['grade'+grade]),el('printDialog').dataset.uitvoer==='pdf')}
+    function printSlips(){const count=Math.max(1,Math.min(30,Number(el('studentCount').value)||1));el('studentCount').value=count;const area=el('printArea');area.className='print-area print-slips';area.replaceChildren();for(let i=0;i<count;i++){const slip=document.createElement('article');slip.className='print-slip';slip.innerHTML='<div class="slip-qr"></div><div><h3>Zisa Spelen</h3><p>Scan thuis met een iPad of tablet. Open de link en oefen met een spel.</p><small></small></div>';slip.querySelector('small').textContent=sharedUrl();area.append(slip);addQr(slip.querySelector('.slip-qr'),sharedUrl(),114)}el('printDialog').close();if(el('printDialog').dataset.uitvoer==='pdf'){
+      const sheets=[];
+      while(area.children.length){
+        const page=area.cloneNode(false);
+        page.removeAttribute('id');
+        for(let i=0;i<8 && area.firstChild;i++)page.append(area.firstChild);
+        sheets.push(page);
+      }
+      area.className='print-area';
+      import('/zisa-pagina-pdf.js').then(({downloadPages})=>downloadPages(sheets,'Zisa Spelen - QR-briefjes',7)).catch(e=>alert(e.message));
+    }else setTimeout(()=>window.print(),120)}
+    ['grade1','grade2','grade3'].forEach(id=>el(id).addEventListener('change',save));el('copyUrl').onclick=async()=>{await navigator.clipboard.writeText(sharedUrl());feedback('De veilige leerlinglink is gekopieerd. Deze geeft geen toegang tot PRO.')};el('printQr').onclick=()=>{
+      const dialog=el('printDialog');
+      dialog.dataset.uitvoer=el('printQr').dataset.uitvoer||'print';
+      dialog.querySelector('h2').textContent=dialog.dataset.uitvoer==='pdf'?'Wat wil je downloaden?':'Wat wil je afdrukken?';
+      dialog.showModal();
+    };el('closePrintDialog').onclick=()=>el('printDialog').close();el('printPoster').onclick=printPoster;el('printSlips').onclick=printSlips;window.addEventListener('afterprint',()=>{el('printArea').replaceChildren();el('printArea').className='print-area'});el('clearDevices').onclick=async()=>{if(confirm('Alle gekoppelde leerlingentoestellen wissen? Ze kunnen daarna opnieuw via de QR aansluiten.'))render((await call('clearPlayClassDevices')({})).data)};el('rotateQr').onclick=async()=>{if(confirm('Een nieuwe QR maken? De oude QR stopt onmiddellijk en alle leerlingentoestellen worden losgekoppeld.'))render((await call('rotatePlayClassCode')({})).data)};
     el('grade4').addEventListener('change',save);
     el('exercise').addEventListener('change',()=>{if(current)render(current)});
     const localPreview=['localhost','127.0.0.1'].includes(location.hostname);
