@@ -48,7 +48,7 @@ window.OntdekTrial = { authorizeDownload, get status() { return currentTrial; } 
 
 function start() {
   const uitleg = document.createElement('div'); uitleg.className = 'ontdek-uitleg';
-  uitleg.innerHTML = '<strong>Ontdek-versie.</strong> Stel je geldbundel volledig samen. Gratis PDF’s bevatten maximaal 3 pagina’s; PRO heeft geen paginalimiet en kan rechtstreeks afdrukken. <a href="https://demo.jufzisa.be/#zg-prijzen" target="_blank" rel="noopener">Bekijk en koop PRO</a>';
+  uitleg.innerHTML = '<strong>Ontdek-versie.</strong> Stel je geldbundel volledig samen. Je kunt maximaal 3 pagina’s per PDF downloaden of afdrukken. Beide samen tellen voor dezelfde bundel één keer. <a href="https://demo.jufzisa.be/#zg-prijzen" target="_blank" rel="noopener">Bekijk en koop PRO</a>';
   const preview = document.getElementById('preview');
   preview?.insertAdjacentElement('afterbegin', uitleg);
   const download = document.querySelector('.download-btn');

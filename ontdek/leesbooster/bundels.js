@@ -385,7 +385,12 @@
       const pages=Array.from(document.querySelectorAll('.paper'));
       for(let i=0;i<pages.length;i++){
         $('status').textContent=`PDF maken: blad ${i+1} van ${pages.length}…`;
-        const canvas=await window.html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:1400,onclone:doc=>{doc.body.classList.add('exporting');doc.querySelectorAll('.ontdek-watermarked').forEach(el=>el.classList.remove('ontdek-watermarked'));doc.querySelectorAll('.ontdek-canvas-watermark').forEach(el=>el.remove());fitBoardWords(doc);drawExportWords(doc);}});
+        const canvas=await window.html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:1400,onclone:doc=>{doc.body.classList.add('exporting');
+          // html2canvas heeft het watermerk uit ::after al gekopieerd vóór onclone.
+          doc.querySelectorAll('#pages .paper > html2canvaspseudoelement').forEach(el=>{
+            if(el.style.backgroundImage.includes('ONTDEK')) el.remove();
+          });
+          doc.querySelectorAll('.ontdek-watermarked').forEach(el=>el.classList.remove('ontdek-watermarked'));doc.querySelectorAll('.ontdek-canvas-watermark').forEach(el=>el.remove());fitBoardWords(doc);drawExportWords(doc);}});
         if(canvas.height/canvas.width>297/210+.003)throw new Error('Blad '+(i+1)+' is te hoog voor A4.');
         if(i)pdf.addPage();
         pdf.addImage(canvas.toDataURL('image/png'),'PNG',0,0,210,canvas.height*210/canvas.width,undefined,'FAST');
