@@ -6,7 +6,7 @@
   <title>Kies Hulpschema</title>
   <link rel="stylesheet" href="keuze-hulpschema.css">
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
-<link rel="stylesheet" href="../zisa-pastel.css?v=1"><script defer src="../zisa-pastel.js?v=1" data-tool="keuze-hulpschema"></script><link rel="stylesheet" media="screen" href="/zisa-keuze.css?v=1"></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=1"><script defer src="../zisa-pastel.js?v=1" data-tool="keuze-hulpschema"></script><link rel="stylesheet" media="screen" href="/zisa-keuze.css?v=1"><link rel="stylesheet" href="/mab-uitzicht.css?v=1"><script defer src="/mab-uitzicht.js?v=1"></script></head>
 <body>
   <div class="panel">
     <div id="stap1" class="stap">
@@ -114,28 +114,7 @@
       return getApps().length > 0;
     }
 
-    // Hoge-res QR (PNG dataURL) — gebruikt door PDF
-    function makeQrDataUrl(text, sizePx = 900) {
-      return new Promise((resolve) => {
-        const tmp = document.createElement('div');
-        tmp.style.position = 'fixed';
-        tmp.style.left = '-10000px';
-        document.body.appendChild(tmp);
-
-        new QRCode(tmp, { text, width: sizePx, height: sizePx, correctLevel: QRCode.CorrectLevel.M });
-
-        setTimeout(() => {
-          const img = tmp.querySelector('img');
-          const canvas = tmp.querySelector('canvas');
-          const dataUrl = img?.src || canvas?.toDataURL('image/png') || '';
-          document.body.removeChild(tmp);
-          resolve(dataUrl);
-        }, 30);
-      });
-    }
-
-    // PDF: A4 liggend, 2 kolommen × 5 rijen; elk in een eigen vak, titel erboven
- async function makePdfFromQr(url, copies = 20) {
+    async function makePdfFromQr(url, copies = 20) {
   if (!url) return;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
@@ -154,34 +133,10 @@
   const cardW = (pageW - 2*margin - gutterX*(cols-1)) / cols;   // ≈ 87 mm
   const cardH = (pageH - 2*margin - gutterY*(rows-1)) / rows;   // ≈ 56.7 mm
 
-  const title = 'Hulpschema rekenen';
-
-  // Binnenmarges in elk vak (ruim genoeg voor volledige QR)
-  const padTop    = 5;   // boven de titel
-  const padSides  = 6;   // links/rechts
-  const padUnderT = 2;   // tussen titel en QR
-  const padBottom = 5;   // onderaan
-
-  // Titelhoogte (visueel) in mm – we tekenen met fontSize in pt,
-  // maar rekenen hier met een conservatieve 4.5 mm voor de zone.
-  const titleZone = 4.5;
-
-  // Beschikbare ruimte voor QR
-  const availW = cardW - 2*padSides;                                   // ≈ 75 mm
-  const availH = cardH - padTop - titleZone - padUnderT - padBottom;   // ≈ 40+ mm
-
-  // Veiligheidsmarge zodat QR nooit “aanraakt”
-  const safety  = 1.5; // mm
-
-  // QR-maat: zo groot mogelijk, maar netjes binnen het vak
-  // 34–44 mm scant comfortabel; we kiezen de min van breedte/hoogte minus safety.
-  const qrSize  = Math.max(34, Math.min(44, Math.min(availW, availH) - safety));
-
-  // Eén hoge-res QR genereren en hergebruiken
-  const qrPng = await makeQrDataUrl(url, 1000);
+  const kaart = await window.mabKaart.png(url);
 
   // Bovenaan elke pagina een korte instructie
-  const instruct = "Druk af (liggend, 3 kolommen). Hang op in de klas of kleef in de agenda. QR blijft een schooljaar geldig.";
+  const instruct = "Druk af (liggend, 3 kolommen). Hang op in de klas of kleef in de agenda.";
   const drawPageHeader = () => {
     doc.setFont('helvetica','normal');
     doc.setFontSize(9);
@@ -207,22 +162,7 @@
 
     const x = margin + c * (cardW + gutterX);
     const y = margin + r * (cardH + gutterY);
-    const centerX = x + cardW / 2;
-
-    // 1) Vak (wit + rand)
-    doc.setFillColor(255,255,255);
-    doc.rect(x, y, cardW, cardH, 'FD');
-
-    // 2) Titel
-    doc.setFont('helvetica','bold');
-    doc.setFontSize(11);
-    const titleY = y + padTop + 3.2; // ≈ baselinepositie zodat er ruimte boven/onder is
-    doc.text(title, centerX, titleY, { align: 'center' });
-
-    // 3) QR (gecentreerd)
-    const qrX = centerX - qrSize / 2;
-    const qrY = y + padTop + titleZone + padUnderT;
-    doc.addImage(qrPng, 'PNG', qrX, qrY, qrSize, qrSize);
+    doc.addImage(kaart, 'PNG', x, y, cardW, cardH, 'mab-kaart');
   }
 
   doc.save('hulpschema-qr.pdf');
@@ -271,17 +211,7 @@
           box.innerHTML = "";
           new QRCode(box, { text: data.url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
 
-          // PNG-download
-          setTimeout(() => {
-            const img = box.querySelector("img"); if (!img) return;
-            const c = document.createElement("canvas");
-            c.width = img.width; c.height = img.height;
-            const ctx = c.getContext("2d");
-            ctx.fillStyle = "#fff"; ctx.fillRect(0,0,c.width,c.height);
-            const ph = new Image(); ph.crossOrigin = "anonymous";
-            ph.onload = () => { ctx.drawImage(ph, 0, 0); dl.href = c.toDataURL("image/png"); };
-            ph.src = img.src;
-          }, 80);
+          window.mabKaart.toon(box, dl, lastUrl);
 
           if (exp && data.expiresAt) {
             exp.textContent = "Geldig t/m: " + new Date(data.expiresAt).toLocaleDateString("nl-BE");

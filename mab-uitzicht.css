@@ -1,0 +1,119 @@
+@font-face{font-family:MabRond;src:url(/comfortaa-bold.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:MabMenu;src:url(/assets/fonts/Nunito-Variable.ttf);font-weight:200 1000;font-display:swap}
+@media screen{
+html body[data-mab]{
+  background:#f8f8fc!important;color:#163f50;font-family:MabMenu,sans-serif;
+}
+html body[data-mab=menu],body[data-mab] #start-screen,body[data-scherm=keuze][data-mab]{
+  background:linear-gradient(155deg,#fcf9fb,#f2f7fd 45%,#fff3f4)!important;
+  margin:0;padding:0;min-height:100dvh;height:auto;justify-content:flex-start;align-items:stretch;overflow:auto;
+}
+html body[data-mab=menu]{display:block!important}
+body[data-mab] :is(.panel,#start-screen-container){
+  width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+  background:transparent!important;box-shadow:none!important;border:0!important;
+}
+body[data-mab] .mab-kop,body[data-mab] header{
+  background:white;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px 2vw;border-bottom:1px solid #e1e4ee;max-width:none;
+  color:#163f50;font:700 clamp(18px,2vw,24px) MabRond,sans-serif;
+}
+html body[data-mab] .mab-kop :is(.menu-btn,.terug,.btn-terug),body[data-mab] header :is(a,button){
+  position:static!important;padding:10px 15px!important;margin:0!important;
+  font:800 15px/1.35 MabMenu,sans-serif!important;color:#163f50!important;
+  background:white!important;border:1px solid #cbdfea!important;border-radius:12px!important;
+  width:auto!important;height:auto!important;box-shadow:none!important;text-decoration:none;
+}
+body[data-mab] .mab-kop .zt-edition{position:static!important;margin:0!important}
+html body[data-mab] :is(.stap,#start-screen-container) > h1,
+body[data-mab] #keuzescherm:not([hidden])::before{
+  display:block;text-align:center;width:100%;margin:clamp(24px,6vh,76px) auto 28px!important;
+  font:700 clamp(23px,3vw,36px)/1.3 MabRond,sans-serif!important;color:#163f50!important;text-shadow:none!important;
+}
+body[data-mab] #keuzescherm:not([hidden])::before{content:'Hoe wil je oefenen?';grid-column:1/-1;margin-bottom:0!important}
+html body[data-mab] :is(.button-container,.keuzescherm,#keuzescherm:not([hidden])){
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,28px);
+  width:min(92%,740px);margin:0 auto 34px;min-height:0;
+}
+html body[data-mab] #stap1 .button-container{grid-template-columns:repeat(3,minmax(0,1fr));width:min(92%,1100px)}
+html body[data-mab] :is(#stap1,#stap2,#start-screen,#keuzescherm) .mab-tegel{
+  display:flex!important;flex-direction:column;align-items:stretch;justify-content:center;
+  box-sizing:border-box;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;padding:0!important;margin:0!important;border-radius:22px!important;
+  border:1px solid #dedde9!important;background:white!important;overflow:hidden;
+  box-shadow:0 4px #ebe5e8,0 8px 20px #39335d0b!important;cursor:pointer;text-decoration:none;
+}
+body[data-mab] .mab-tegel *{pointer-events:none}
+body[data-mab] .mab-tegel:is(:focus-visible,:hover){outline:3px solid #65a69a;outline-offset:2px}
+html body[data-mab] .mab-tegel span{margin:0;padding:0;box-sizing:border-box;text-shadow:none}
+html body[data-mab] .mab-tegel .mab-art{
+  display:grid;place-items:center;position:relative;width:100%;height:clamp(144px,min(22vw,30vh),240px);
+  background:radial-gradient(ellipse at 48% 44%,#ffffff88,transparent 71%),var(--tegel)!important;
+}
+.mab-art svg{position:absolute;height:100%;width:100%;inset:0;margin:auto}
+html body[data-mab] .mab-tegel .mab-naam{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;padding:17px;
+  font:700 clamp(16px,2vw,24px)/1.3 MabRond,sans-serif;color:#163f50;background:white!important;text-align:left;
+}
+html body[data-mab] .mab-tegel .mab-naam span{
+  display:grid;place-items:center;background:var(--tegel)!important;border-radius:50%;width:33px;height:33px;font:700 21px Arial;flex:none;
+}
+body[data-mab] :is(.collega-qr,#kid-qr-panel,.ontdek-mab-info,.smartboard-test){
+  box-sizing:border-box;position:static!important;transform:none!important;text-align:center;
+  margin:12px auto!important;width:min(94%,720px)!important;background:transparent!important;
+  border:none!important;box-shadow:none!important;padding:8px!important;
+}
+body[data-mab] :is(.collega-qr h2,#kid-qr-panel>div:first-child){display:inline-block;font:800 16px MabMenu,sans-serif!important;color:#365470!important;margin-right:14px}
+body[data-mab] .collega-qr>p{margin:6px}
+body[data-mab] :is(.collega-qr,#kid-qr-panel) :is(button,a),body[data-mab] .smartboard-btn{
+  display:inline-block!important;width:auto!important;margin:5px!important;background:#eee5fc!important;color:#593e84!important;
+  font:800 15px MabMenu,sans-serif!important;padding:10px 14px!important;border-radius:12px!important;
+  border:1px solid #e0d1f6!important;box-shadow:none!important;text-decoration:none!important;
+}
+body[data-mab] :is(#qr-box,#mab-qr-box){display:block!important;background:none!important;border:0!important}
+body[data-mab] .mab-kaart{display:block;width:min(100%,430px);margin:auto;height:auto}
+body[data-mab] #qr-uitleg{font:15px/1.5 MabMenu,sans-serif!important}
+body[data-mab] .smartboard-test h2{color:#294661;font-size:20px}
+body[data-mab=honderd]{margin:0;padding:0}
+body[data-mab] :is(.mab-kop h1,#app-title,header h1){color:#163f50;font:700 clamp(19px,2vw,25px)/1.25 MabRond,sans-serif}
+body[data-mab] .mab-kop h1{margin:0}
+body[data-mab] #sidebar{background:transparent}
+body[data-mab] #bord-instellingen{margin-top:14px}
+body[data-mab] header a{order:-1}
+body[data-mab] #vuilbak-teller div:first-child span:nth-last-child(3){color:#295681}
+body[data-mab] #vuilbak-teller div:first-child span:nth-last-child(2){color:#14532f}
+body[data-mab] #vuilbak-teller div:first-child span:last-child{color:#815500}
+body[data-mab] .light-t .wissel-knop{left:25%;min-width:0;padding:8px 14px;top:-46px;font-size:18px}
+body[data-mab] .schema-header>div:first-child{border-top-left-radius:13px}
+body[data-mab] .schema-header>div:last-child{border-top-right-radius:13px}
+body[data-mab] :is(#toolbar,.les){border:1px solid #dfe4ed;border-radius:17px;background:white;box-shadow:none}
+body[data-mab] :is(#schema,#schema-min,#schema-plus){border-color:#b9c9dc;border-radius:15px;box-shadow:0 4px 12px #39335d08}
+body[data-mab] :is(.label-t,.header-t){background:#85cd91;color:#14532f}
+body[data-mab] :is(.label-e,.header-e){background:#ffda65;color:#815500}
+body[data-mab] .header-h{background:#a8c9ef;color:#295681}
+body[data-mab] :is(.schema-header>div,.schema-vak,.vak){border-color:#b9c9dc}
+body[data-mab] :is(#toolbar button,#sidebar .knop,.instellingen button:not(.bewerk),#vrij-opnieuw){
+  font:800 16px/1.3 MabMenu,sans-serif;color:#163f50;background:white;border:1px solid #cbdfea;border-radius:12px;
+  box-shadow:none;cursor:pointer;
+}
+body[data-mab] #sidebar .knop{width:100%;padding:11px 5px}
+body[data-mab] :is(#sidebar #reset,#opnieuw,#vrij-opnieuw,.exchange-btn,.wissel-knop){
+  background:#ffe09c;color:#794313;border:1px solid #f5c265;border-radius:12px;font-weight:800;
+}
+body[data-mab] #sidebar .wissel{background:#eee5fc;color:#593e84;border-color:#e0d1f6}
+body[data-mab] #toolbar:has(#kubus:not([style*="none"])) #blokjes,
+body[data-mab] #toolbar:has(#schijf-geel:not([style*="none"])) #schijfjes,
+body[data-mab] #toolbar button:hover{background:#def3eb;color:#145445;box-shadow:inset 0 0 0 2px #257361}
+@media(max-width:700px){
+  html body[data-mab] :is(#stap1,#stap2,#start-screen-container) :is(.button-container,.keuzescherm),
+  html body[data-mab] #keuzescherm:not([hidden]){grid-template-columns:1fr}
+  html body[data-mab] :is(#stap1,#stap2,#start-screen,#keuzescherm) .mab-tegel{flex-direction:row;align-items:center}
+  html body[data-mab] .mab-tegel .mab-art{height:110px;width:38%;flex:none}
+  html body[data-mab] .mab-tegel .mab-naam{padding:10px}
+  body[data-mab] .mab-kop{gap:7px}
+}
+}
+@media print{
+  .collega-qr h2,.collega-qr-code>:not(#mab-qr-box){display:none!important}
+  .mab-kaart{width:130mm;max-width:100%;height:auto}
+}
