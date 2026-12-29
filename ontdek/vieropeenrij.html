@@ -11,7 +11,11 @@
   </style>
 <link rel="stylesheet" href="../zisa-pastel.css?v=1"><script defer src="../zisa-pastel.js?v=1" data-tool="vieropeenrij"></script><link rel="stylesheet" media="screen" href="/zisa-keuze.css?v=1">
 <link rel="stylesheet" media="screen" href="/zisa-spel.css?v=1">
-<script defer src="/zisa-spel.js?v=1"></script></head>
+<script defer src="/zisa-spel.js?v=1"></script><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
   <header class="ontdek-kop"><a href="app.html">← Keuzemenu alle tools</a><span>Vier op een rij — Ontdek</span><span id="vier-status" class="ontdek-status">3 van 3 spelborden over</span><button id="vier-account" class="account-knop" type="button">Gratis account / aanmelden</button></header>
   <div class="hoofd-menu"><hr><h3>Vier op een rij</h3><p>Kies woorden, getallen of tafels en maak een echt speelbaar spelbord.</p></div>
@@ -24,7 +28,7 @@
     <div id="tafels-opties" class="optie-groep verborgen"><h2>Stap 2: Kies één of meer tafels</h2><div id="tafel-checkboxes"></div><h2>Stap 3: Kies de soort oefening</h2><div id="tafel-type-radios" class="radio-groep"><div class="radio-container"><input type="radio" id="type-maal" name="tafel-type" value="maal" checked><label for="type-maal">Enkel maal</label></div><div class="radio-container"><input type="radio" id="type-deel" name="tafel-type" value="deel"><label for="type-deel">Enkel deel</label></div><div class="radio-container"><input type="radio" id="type-beide" name="tafel-type" value="beide"><label for="type-beide">Maal en deel</label></div></div></div>
     <hr><button id="genereer-bord-knop" class="genereer-knop verborgen">Genereer spelbord</button>
   </div></main>
-  <script type="module" src="vieropeenrij-ontdek.js?v=20260810a"></script>
+  <script type="module" src="vieropeenrij-ontdek.js?v=print1"></script>
   <script src="../vieropeenrij.js?v=spel1"></script>
 </body>
 </html>

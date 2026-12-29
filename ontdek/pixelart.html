@@ -24,7 +24,11 @@
         }
         body { margin-top: 60px; }
     </style>
-<link rel="stylesheet" href="../zisa-pastel.css?v=9"><script defer src="../zisa-pastel.js?v=9" data-tool="pixelart"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=9"><script defer src="../zisa-pastel.js?v=9" data-tool="pixelart"></script><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
 <header class="tool-header"><a href="app.html" class="back-button">← Keuzemenu alle tools</a><div><p class="eyebrow">Zisa Tools Ontdek</p><h1>Pixelart en magneetpatronen</h1><p>Ontwerp een patroon of kies een voorbeeld uit de Bibliotheek.</p></div></header>
 
@@ -124,7 +128,7 @@
 <!-- 1) Stabiele device-id (localStorage + cookie) -->
 <script src="pixelart.js"></script>
 <script src="pixelart-catalogus.js"></script>
-<script>window.ONTDEK_TAAL={toolId:'pixelart',previewSelectors:['#drawingCanvas','#werkblad-canvas'],pageSelector:'#drawingCanvas,#werkblad-canvas',pdfSelectors:['#downloadPdfBtn','#werkblad-download-pdf'],proSelectors:['#downloadPngBtn','#werkblad-download-png']};</script><script type="module" src="taal-ontdek.js"></script>
+<script>window.ONTDEK_TAAL={toolId:'pixelart',previewSelectors:['#drawingCanvas','#werkblad-canvas'],pageSelector:'#drawingCanvas,#werkblad-canvas',pdfSelectors:['#downloadPdfBtn','#werkblad-download-pdf'],proSelectors:['#downloadPngBtn','#werkblad-download-png']};</script><script type="module" src="taal-ontdek.js?v=print1"></script>
 
 </body>
 </html>

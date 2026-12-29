@@ -11,7 +11,11 @@
   <meta name="theme-color" content="#fffaf4">
   <link href="doolhof.css?v=route2" rel="stylesheet"/>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
-<link rel="stylesheet" href="../zisa-pastel.css?v=9"><script defer src="../zisa-pastel.js?v=9" data-tool="doolhof"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=9"><script defer src="../zisa-pastel.js?v=9" data-tool="doolhof"></script><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
   <div class="pro-header"><a href="app.html" class="back-link">← Keuzemenu</a><span>Zisa Tools PRO</span></div>
   <header class="tool-header pro-tool-header">
@@ -133,6 +137,6 @@
   </main>
 
   <script src="doolhof.js?v=route2"></script>
-  <script>window.ONTDEK_TAAL={toolId:'doolhof',previewSelectors:['#worksheetPreview'],pageSelector:'#worksheetPreview',pdfSelectors:['#downloadPdfBtn'],proSelectors:['#downloadPngBtn','#solveMazeBtn','#hideSolutionBtn']};</script><script type="module" src="taal-ontdek.js"></script>
+  <script>window.ONTDEK_TAAL={toolId:'doolhof',previewSelectors:['#worksheetPreview'],pageSelector:'#worksheetPreview',pdfSelectors:['#downloadPdfBtn'],proSelectors:['#downloadPngBtn','#solveMazeBtn','#hideSolutionBtn']};</script><script type="module" src="taal-ontdek.js?v=print1"></script>
 </body>
 </html>

@@ -28,7 +28,11 @@
         }
     </style>
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
-<link rel="stylesheet" href="../zisa-pastel.css?v=9"><script defer src="../zisa-pastel.js?v=9" data-tool="kruiswoordpuzzel"></script><link rel="stylesheet" media="screen" href="/zisa-keuze.css?v=1"></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=9"><script defer src="../zisa-pastel.js?v=9" data-tool="kruiswoordpuzzel"></script><link rel="stylesheet" media="screen" href="/zisa-keuze.css?v=1"><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
 <div class="pro-banner">
     <span class="pro-badge">★ PRO</span>
@@ -152,6 +156,6 @@
 
 <!-- 1) Stabiele device-id (localStorage + cookie) -->
 <script src="../kruiswoordpuzzel.js"></script>
-<script>window.ONTDEK_TAAL={toolId:'kruiswoordpuzzel',statusText:'Voorbeeld met watermerk',previewSelectors:['#center-panel','#vwWerkbladContainer'],pageSelector:'#center-panel,#vwWerkbladContainer',pdfSelectors:['#downloadPdfBtn','#vwDownloadPdfBtn'],proSelectors:['#downloadPngBtn','#vwDownloadPngBtn','#vwPrintBtn','#vwGenereerOplossingBtn']};</script><script type="module" src="taal-ontdek.js"></script>
+<script>window.ONTDEK_TAAL={toolId:'kruiswoordpuzzel',statusText:'Voorbeeld met watermerk',previewSelectors:['#center-panel','#vwWerkbladContainer'],pageSelector:'#center-panel,#vwWerkbladContainer',pdfSelectors:['#downloadPdfBtn','#vwDownloadPdfBtn'],proSelectors:['#downloadPngBtn','#vwDownloadPngBtn','#vwPrintBtn','#vwGenereerOplossingBtn']};</script><script type="module" src="taal-ontdek.js?v=print1"></script>
 </body>
 </html>

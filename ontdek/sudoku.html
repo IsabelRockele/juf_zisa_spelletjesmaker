@@ -7,7 +7,11 @@
   <link rel="stylesheet" href="../woordzoeker.css?v=20261008-sudoku2">
   <link rel="stylesheet" href="../sudoku_versie2.css?v=20261008-sudoku2">
   <script src="../leesbooster/vendor/jspdf.umd.min.js?v=20261008-sudoku2"></script><script src="/afdruk-voet.js?v=1"></script>
-<link rel="stylesheet" href="../zisa-pastel.css?v=9"><script defer src="../zisa-pastel.js?v=9" data-tool="sudoku"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=9"><script defer src="../zisa-pastel.js?v=9" data-tool="sudoku"></script><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
   <header class="tool-header">
     <button id="menuBtn" onclick="window.location.href='app.html'">← Keuzemenu</button>
@@ -97,6 +101,6 @@
   <script src="../sudoku_versie2.js?v=20261111-media1"></script>
   <script src="sudoku-thema-ontdek.js?v=20261008-sudoku2"></script>
   <script>window.ONTDEK_TAAL={toolId:'sudoku',previewSelectors:['#mainCanvas'],pageCount:()=>Number(document.getElementById('mainCanvas').dataset.pageCount||0),pdfSelectors:['#downloadPdfBtn'],proSelectors:['#downloadPngBtn','#toggleSolutionsBtn','#downloadSolutionsPdfBtn']};</script>
-  <script type="module" src="taal-ontdek.js"></script>
+  <script type="module" src="taal-ontdek.js?v=print1"></script>
 </body>
 </html>

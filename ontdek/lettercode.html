@@ -31,7 +31,11 @@
     header.page-title { margin-top: 60px; padding: 8px 12px; }
     #main-content { padding: 0 12px 24px; }
   </style>
-<link rel="stylesheet" href="../zisa-pastel.css?v=4"><script defer src="../zisa-pastel.js?v=4" data-tool="lettercode"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=4"><script defer src="../zisa-pastel.js?v=4" data-tool="lettercode"></script><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
 
   <div class="pro-header">
@@ -97,7 +101,7 @@
   <!-- 1) Stabiele device-id (localStorage + cookie) -->
   <script defer src="lettercode.js?v=2025-08-31"></script>
   <script defer src="lettercode-modern.js"></script>
-  <script>window.ONTDEK_TAAL={toolId:'lettercode',previewSelectors:['#puzzelOutput'],pageSelector:'#puzzelOutput',pdfSelectors:['#downloadPdfBtn'],proSelectors:['#downloadPngBtn','#toggleSolutionsBtn','#downloadSolutionsPdfBtn']};</script><script type="module" src="taal-ontdek.js"></script>
+  <script>window.ONTDEK_TAAL={toolId:'lettercode',previewSelectors:['#puzzelOutput'],pageSelector:'#puzzelOutput',pdfSelectors:['#downloadPdfBtn'],proSelectors:['#downloadPngBtn','#toggleSolutionsBtn','#downloadSolutionsPdfBtn']};</script><script type="module" src="taal-ontdek.js?v=print1"></script>
 </body>
 </html>
 

@@ -39,7 +39,11 @@
         }
         body { margin-top: 60px; }
     </style>
-<link rel="stylesheet" href="../zisa-pastel.css?v=4"><script defer src="../zisa-pastel.js?v=4" data-tool="slangendoolhof"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=4"><script defer src="../zisa-pastel.js?v=4" data-tool="slangendoolhof"></script><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
 <header class="pro-header">
     <a href="app.html" class="back-link">&larr; Terug naar menu</a>
@@ -157,7 +161,7 @@
 
 <!-- Uniforme device- en guard-laag: ALTIJD in deze volgorde -->
 <script src="slangendoolhof.js"></script>
-<script>window.ONTDEK_TAAL={toolId:'slangendoolhof',previewSelectors:['#mainCanvas'],pageSelector:'#mainCanvas',pdfSelectors:['#downloadPdfBtn'],proSelectors:['#downloadPngBtn','#toggleSolutionBtn']};</script><script type="module" src="taal-ontdek.js"></script>
+<script>window.ONTDEK_TAAL={toolId:'slangendoolhof',previewSelectors:['#mainCanvas'],pageSelector:'#mainCanvas',pdfSelectors:['#downloadPdfBtn'],proSelectors:['#downloadPngBtn','#toggleSolutionBtn']};</script><script type="module" src="taal-ontdek.js?v=print1"></script>
 </body>
 </html>
 

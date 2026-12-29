@@ -118,7 +118,11 @@
             color: #55708d;
         }
     </style>
-<link rel="stylesheet" href="../../zisa-pastel.css?v=4"><script defer src="../../zisa-pastel.js?v=4" data-tool="blokkenbouwsels"></script><link rel="stylesheet" href="../../zisa-uitleg.css?v=1"><script defer src="../../zisa-uitleg.js?v=1"></script></head>
+<link rel="stylesheet" href="../../zisa-pastel.css?v=4"><script defer src="../../zisa-pastel.js?v=4" data-tool="blokkenbouwsels"></script><link rel="stylesheet" href="../../zisa-uitleg.css?v=1"><script defer src="../../zisa-uitleg.js?v=1"></script><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
 
     <!-- PRO BANNER -->
@@ -289,6 +293,6 @@
     <script src="blokken.js?v=1774251161"></script>
     <script src="pdf-engine.js?v=1774251161"></script>
     <script src="script.js?v=1774251161"></script>
-    <script>window.ONTDEK_TAAL={toolId:'blokkenbouwsels',back:'../app.html',previewSelectors:['#werkblad'],pageCount:()=>{const w=document.querySelector('#werkblad');if(!w)return 0;const pageHeight=Math.max(1,Math.round(w.clientWidth*297/210)+2);return Math.max(1,Math.ceil(w.scrollHeight/pageHeight));},pdfSelectors:['.download-btn'],proSelectors:['#oplossingen-btn','#download-opl-btn','.print-btn']};</script><script type="module" src="../taal-ontdek.js"></script>
+    <script>window.ONTDEK_TAAL={toolId:'blokkenbouwsels',back:'../app.html',previewSelectors:['#werkblad'],pageCount:()=>{const w=document.querySelector('#werkblad');if(!w)return 0;const pageHeight=Math.max(1,Math.round(w.clientWidth*297/210)+2);return Math.max(1,Math.ceil(w.scrollHeight/pageHeight));},pdfSelectors:['.download-btn'],proSelectors:['#oplossingen-btn','#download-opl-btn','.print-btn']};</script><script type="module" src="../taal-ontdek.js?v=print1"></script>
 </body>
 </html>

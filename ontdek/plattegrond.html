@@ -7,7 +7,11 @@
     <title>Klaslokaal Plattegrond Generator</title>
     <link rel="stylesheet" href="../plattegrond.css"/>
     <link rel="stylesheet" href="plattegrond-pro.css"/>
-<link rel="stylesheet" href="../zisa-pastel.css?v=4"><script defer src="../zisa-pastel.js?v=4" data-tool="plattegrond"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=4"><script defer src="../zisa-pastel.js?v=4" data-tool="plattegrond"></script><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
 <header class="pro-header">
     <a href="app.html" class="back-link">&larr; Terug naar menu</a>
@@ -201,7 +205,7 @@
 <!-- 1) Stabiele device-id (localStorage + cookie) -->
 <script src="../plattegrond.js?v=plattegrond-stabiel-5"></script>
 <script src="plattegrond-ontdek.js"></script>
-<script>window.ONTDEK_TAAL={toolId:'plattegrond',previewSelectors:['#canvas'],pageSelector:'#canvas',pdfSelectors:['#downloadPdfPlattegrondKnop'],proSelectors:['#namenModusKnop','#legendeModusKnop','#wisselModusKnop','#downloadPdfNamenKnop','#downloadPdfLegendeKnop','#importeerJsonKnop']};</script><script type="module" src="taal-ontdek.js"></script>
+<script>window.ONTDEK_TAAL={toolId:'plattegrond',previewSelectors:['#canvas'],pageSelector:'#canvas',pdfSelectors:['#downloadPdfPlattegrondKnop'],proSelectors:['#namenModusKnop','#legendeModusKnop','#wisselModusKnop','#downloadPdfNamenKnop','#downloadPdfLegendeKnop','#importeerJsonKnop']};</script><script type="module" src="taal-ontdek.js?v=print1"></script>
 
 </body>
 </html>

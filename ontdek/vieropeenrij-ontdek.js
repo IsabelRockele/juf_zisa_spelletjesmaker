@@ -23,7 +23,30 @@ function updateStatus() {
 startOntdekAuth({ onState: state => { user = state.user; trial = state.trial; pro = Boolean(state.pro); updateStatus(); } });
 account.addEventListener('click', () => { if (!user) window.openOntdekAuth?.('registreren'); });
 
-async function authorize() {
+// Een bord staat in een eigen document. Alleen de goedgekeurde afdruk mag het tonen.
+const bordSelector = 'iframe[title="Spelbord en spelregels"]';
+document.addEventListener('load', event => {
+  const frame = event.target;
+  if (!frame.matches?.(bordSelector)) return;
+  const doc = frame.contentDocument;
+  if (!doc?.getElementById('print-knop')) return;
+  const style = doc.createElement('style');
+  style.media = 'print';
+  style.textContent = 'html:root > body:not(.bord-afdruk) { display:none!important }';
+  doc.head.append(style);
+}, true);
+
+function staBordAfdrukToe() {
+  const doc = document.querySelector(bordSelector)?.contentDocument;
+  if (!doc) return;
+  const herstel = () => doc.body?.classList.remove('bord-afdruk');
+  doc.body.classList.add('bord-afdruk');
+  doc.defaultView.addEventListener('afterprint', herstel, {once:true});
+  // Het spel start print() direct na authorize, in dezelfde taak.
+  setTimeout(herstel, 0);
+}
+
+async function authorize(kind) {
   if (!user) { window.openOntdekAuth?.('registreren'); return false; }
   try {
     const reserve = httpsCallable(getFunctions(getApps().length ? getApp() : undefined, 'europe-west1'), 'reserveDiscoverDownload');
@@ -31,6 +54,7 @@ async function authorize() {
     trial = response;
     pro = Boolean(response.pro);
     updateStatus();
+    if (kind === 'print') staBordAfdrukToe();
     return true;
   } catch (error) {
     const raw = String(error?.message || error?.details || '');

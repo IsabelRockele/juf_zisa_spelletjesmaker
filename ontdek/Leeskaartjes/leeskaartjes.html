@@ -101,7 +101,11 @@
       }
     }
   </style>
-<link rel="stylesheet" href="../../zisa-pastel.css?v=4"><script defer src="../../zisa-pastel.js?v=4" data-tool="Leeskaartjes"></script></head>
+<link rel="stylesheet" href="../../zisa-pastel.css?v=4"><script defer src="../../zisa-pastel.js?v=4" data-tool="Leeskaartjes"></script><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
 
   <!-- PRO BANNER -->
@@ -217,6 +221,6 @@
     </section>
   </main>
 
-  <script>window.ONTDEK_TAAL={toolId:'leeskaartjes',back:'../app.html',previewSelectors:['.page-preview'],pdfSelectors:['#downloadPdfBtn'],pageCount:()=>window.getLeeskaartjesPdfPageCount?.()||0};</script><script type="module" src="../taal-ontdek.js"></script>
+  <script>window.ONTDEK_TAAL={toolId:'leeskaartjes',back:'../app.html',previewSelectors:['.page-preview'],pdfSelectors:['#downloadPdfBtn'],pageCount:()=>window.getLeeskaartjesPdfPageCount?.()||0};</script><script type="module" src="../taal-ontdek.js?v=print1"></script>
 </body>
 </html>

@@ -65,7 +65,11 @@
       background: rgba(0, 0, 0, 0.02);
     }
   </style>
-<link rel="stylesheet" href="../../zisa-pastel.css?v=10"><script defer src="../../zisa-pastel.js?v=10" data-tool="spelling"></script><link rel="stylesheet" href="../../zisa-uitleg.css?v=1"><script defer src="../../zisa-uitleg.js?v=1"></script><link rel="stylesheet" media="screen" href="/zisa-keuze.css?v=2"></head>
+<link rel="stylesheet" href="../../zisa-pastel.css?v=10"><script defer src="../../zisa-pastel.js?v=10" data-tool="spelling"></script><link rel="stylesheet" href="../../zisa-uitleg.css?v=1"><script defer src="../../zisa-uitleg.js?v=1"></script><link rel="stylesheet" media="screen" href="/zisa-keuze.css?v=2"><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
 
   <header class="topbar">
@@ -704,6 +708,6 @@
   <script src="modus.js?v=20260803a"></script>
   <script src="werkblad-stappen.js?v=20261110j"></script>
 
-  <script>window.ONTDEK_TAAL={toolId:'spellingbundel',back:'../app.html',previewSelectors:['#preview','#hb-pages','#wd-preview'],pageCount:()=>{const bladen=[...document.querySelectorAll('#preview .werkblad,#hb-pages .werkblad,#wd-preview .werkblad')].filter(x=>x.offsetParent!==null);const breuken=[...document.querySelectorAll('#preview .pagina-break-voor,#hb-pages .pagina-break-voor,#wd-preview .pagina-break-voor')].filter(x=>x.offsetParent!==null);return bladen.length+breuken.length;},pdfSelectors:['#download-alles','#download-basis','#download-kern','#download-verdieping','#download-uitbreiding','#hb-download','#wd-paneel-download','#wd-download'],proSelectors:['#download-oplossingen-alles','#preview-oplossingen-toggle','#hb-download-oplossingen','#wd-paneel-download-opl','#wd-download-opl']};</script><script type="module" src="/ontdek/taal-ontdek.js"></script>
+  <script>window.ONTDEK_TAAL={toolId:'spellingbundel',back:'../app.html',previewSelectors:['#preview','#hb-pages','#wd-preview'],pageCount:()=>{const bladen=[...document.querySelectorAll('#preview .werkblad,#hb-pages .werkblad,#wd-preview .werkblad')].filter(x=>x.offsetParent!==null);const breuken=[...document.querySelectorAll('#preview .pagina-break-voor,#hb-pages .pagina-break-voor,#wd-preview .pagina-break-voor')].filter(x=>x.offsetParent!==null);return bladen.length+breuken.length;},pdfSelectors:['#download-alles','#download-basis','#download-kern','#download-verdieping','#download-uitbreiding','#hb-download','#wd-paneel-download','#wd-download'],proSelectors:['#download-oplossingen-alles','#preview-oplossingen-toggle','#hb-download-oplossingen','#wd-paneel-download-opl','#wd-download-opl']};</script><script type="module" src="/ontdek/taal-ontdek.js?v=print1"></script>
 </body>
 </html>

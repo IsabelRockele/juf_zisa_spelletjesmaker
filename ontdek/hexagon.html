@@ -30,7 +30,11 @@
         }
         body { margin-top: 0; }
     </style>
-<link rel="stylesheet" href="../zisa-pastel.css?v=10"><script defer src="../zisa-pastel.js?v=10" data-tool="hexagon"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=10"><script defer src="../zisa-pastel.js?v=10" data-tool="hexagon"></script><style media="print">
+  html:root > body { display: none !important; }
+  html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
+</style>
+</head>
 <body>
     <!-- PRO-header: enkel ‘Keuzemenu’ -->
     <div id="main-content">
@@ -185,7 +189,7 @@
     <!-- 1) Stabiele device-id (localStorage + cookie) -->
     <script src="../hexagon.js?v=20260807"></script>
     <script src="catalogus-pro-themas.js"></script>
-    <script>window.ONTDEK_TAAL={toolId:'hexagonaal-raster',previewSelectors:['#drawingCanvas','#werkblad-canvas'],pageSelector:'#drawingCanvas,#werkblad-canvas',pdfSelectors:['#downloadPdfBtn','#werkblad-download-pdf'],proSelectors:['#downloadPngBtn','#werkblad-download-png']};</script><script type="module" src="taal-ontdek.js"></script>
+    <script>window.ONTDEK_TAAL={toolId:'hexagonaal-raster',previewSelectors:['#drawingCanvas','#werkblad-canvas'],pageSelector:'#drawingCanvas,#werkblad-canvas',pdfSelectors:['#downloadPdfBtn','#werkblad-download-pdf'],proSelectors:['#downloadPngBtn','#werkblad-download-png']};</script><script type="module" src="taal-ontdek.js?v=print1"></script>
 </body>
 </html>
 
