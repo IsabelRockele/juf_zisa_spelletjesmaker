@@ -41,8 +41,9 @@ const DagelijkseTaal = (() => {
         if(!words.has(word.textContent.trim()))word.dataset.dailyAfleider='';
       }
     }
+    const newLines=copy.querySelectorAll('canvas');
     root.querySelectorAll('canvas').forEach((canvas, i) => {
-      const target = copy.querySelectorAll('canvas, img[data-line-copy]')[i];
+      const target = newLines[i];
       const image = document.createElement('img');
       image.dataset.lineCopy = '';
       if(canvas.closest('.to-prenten') && ['type6','type7'].includes(canvas.dataset.type)){
@@ -358,7 +359,7 @@ const DagelijkseTaal = (() => {
         <select id="spellingAantal">${Array.from({length:16},(_,i)=>`<option ${i===3?'selected':''}>${i+1}</option>`).join('')}<option value="0">Alles</option></select>
       </label>` : ''}
       ${spelling ? '<input type="checkbox" class="daily-full-spelling" hidden checked>' : ''}
-      <iframe title="Bron voor ${kind}" src="./${kind}.html?dagelijkse-kost"></iframe>
+      <iframe title="Bron voor ${kind}" src="./${kind}.html?dagelijkse-kost&v=los1"></iframe>
       <p role="status"></p><button type="button" class="daily-language-add primary">＋ Voeg toe aan werkblad</button>`;
     const frame = dialog.querySelector('iframe');
     const fullSpelling = dialog.querySelector('.daily-full-spelling');
@@ -622,13 +623,13 @@ const DagelijkseTaal = (() => {
   async function editSpelling(block, index, action, wordIndex) {
     const original = new DOMParser().parseFromString(block.html, 'text/html');
     const plural = block.spellingConfig.type === 'meervoud';
-    const selector = plural ? '.ov08-rooster [data-woord]' : '.ov04-woord';
+    const selector = plural ? '.ov08-rooster > [data-woord]' : '.ov04-woord';
     const wordKey = word => word.dataset.woord || word.textContent.trim();
     const words = [...original.querySelectorAll(selector)];
     if (!words.length || (action === 'remove' && words.length <= 1)) return;
     const frame = document.createElement('iframe');
     frame.style.cssText='position:fixed;left:-10000px;width:1100px;height:1100px';
-    frame.src = './spelling.html?dagelijkse-kost';
+    frame.src = './spelling.html?dagelijkse-kost&v=los1';
     try {
       await new Promise((resolve, reject) => {
         frame.onload = resolve;
@@ -713,7 +714,7 @@ const DagelijkseTaal = (() => {
     if(!remaining.size)return dropTask(block,index);
     const frame=document.createElement('iframe');
     frame.style.cssText='position:fixed;left:-10000px;width:1100px;height:1100px';
-    frame.src='./taalsystematiek.html?dagelijkse-kost';
+    frame.src='./taalsystematiek.html?dagelijkse-kost&v=los1';
     try{
       await new Promise(resolve=>{frame.onload=resolve;document.body.append(frame)});
       const win=frame.contentWindow;
@@ -803,7 +804,7 @@ const DagelijkseTaal = (() => {
     const frame = document.createElement('iframe');
     try {
       if (action !== 'remove') {
-        frame.src = './taalsystematiek.html?dagelijkse-kost';
+        frame.src = './taalsystematiek.html?dagelijkse-kost&v=los1';
         frame.style.cssText = 'position:fixed;left:-10000px;width:1100px;height:1100px';
         await new Promise(resolve => {
           frame.onload = resolve;
@@ -1079,7 +1080,7 @@ const DagelijkseTaal = (() => {
     else if (action === 'renew') words[position] = normalize(replacement.tekst);
     else words.splice(position, 1);
     const frame = document.createElement('iframe');
-    frame.src = './spelling.html?dagelijkse-kost';
+    frame.src = './spelling.html?dagelijkse-kost&v=los1';
     frame.style.cssText = 'position:fixed;left:-10000px;width:1100px;height:1100px';
     try {
       await new Promise(resolve => { frame.onload = resolve; document.body.append(frame); });
@@ -1128,7 +1129,7 @@ const DagelijkseTaal = (() => {
         const keyed = Boolean(fullWordSource(target));
         if (keyed && !available.length && action==='check')return false;
         if (keyed && !available.length) throw Error('Kies meer woorden in Bundel Spelling om een ander woord te kunnen gebruiken.');
-        frame.src = './spelling.html?dagelijkse-kost';
+        frame.src = './spelling.html?dagelijkse-kost&v=los1';
         frame.style.cssText = 'position:fixed;left:-10000px;width:1100px;height:1100px';
         await new Promise(resolve => {
           frame.onload = resolve;

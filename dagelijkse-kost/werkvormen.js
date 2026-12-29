@@ -129,5 +129,5 @@ const Werkvormen=(()=>{
     }
     return page;
   }
-  return {open,place};
+  return {open,place,hearts};
 })();

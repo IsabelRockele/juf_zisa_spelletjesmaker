@@ -781,6 +781,10 @@ const DagKeuzes=(()=>{
         el.append(tools);
         el.tabIndex=0;
       }
+      for(const [key,title] of [['refresh','Heel vak vernieuwen'],['trash','Heel vak verwijderen']]){
+        const btn=tools.querySelector('[data-action="'+key+'"]');
+        if(btn){btn.title=title;btn.setAttribute('aria-label',title)}
+      }
       const pencil=tools.querySelector('[data-action="edit"]');
       if(pencil){
         pencil.title='Oefeningen aanpassen in de keuzebalk';
@@ -1077,44 +1081,88 @@ const DagKeuzes=(()=>{
     }
     return grids;
   }
-  function heartControls(el,b,index){
-    const mode=b.source.cfg.mode,fill=mode==='invullen';
+function heartControls(el,b,index){
+    const {mode,total}=b.source.cfg,fill=mode==='invullen';
     const selector=fill?'.invul-opgave':'.werkblad-hart';
+    const parse=html=>{const box=document.createElement('div');box.innerHTML=html;return box};
     const cards=[...el.querySelectorAll(selector)];
     const value=node=>Number(node.querySelector('span').textContent);
-    cards.forEach((card,j)=>{
-      const other=fill?-1:cards.findIndex((n,k)=>k!==j&&value(n)+value(card)===b.source.cfg.total);
-      if(!fill&&other<0)return;
-      const button=document.createElement('button');
-      button.type='button';button.className='quickDel no-print';button.textContent='×';
-      button.title=fill?'Verwijder deze oefening':'Verwijder dit hartenpaar';
-      button.setAttribute('aria-label',button.title);
-      button.onclick=e=>{
-        e.stopPropagation();
-        change(()=>{
-          if(cards.length===(fill?1:2)){state.blocks.splice(index,1);return}
-          const source={...b.source};
-          for(const key of ['sheet','solution']){
-            const copy=document.createElement('div');copy.innerHTML=source[key];
-            const nodes=copy.querySelectorAll(selector);
-            for(const pos of [j,other]){
-              const node=nodes[pos];
-              if(node)(node.closest('.knip-vak')||node).remove();
-            }
-            const svg=copy.querySelector('.hartLijnen');
-            if(svg){
-              const [left,right]=[...copy.querySelectorAll('.verbind-kolom')].map(col=>[...col.children].map(value));
-              svg.setAttribute('viewBox','0 0 100 '+(left.length*2));
-              svg.innerHTML=left.map((n,k)=>'<line x1="0" x2="100" y1="'+(k*2+1)+'" y2="'+(right.indexOf(source.cfg.total-n)*2+1)+'" stroke="#087553" stroke-width="2" vector-effect="non-scaling-stroke"/>').join('');
-            }
-            source[key]=copy.innerHTML;
+    const key=node=>Math.min(value(node),total-value(node));
+    const pairs=[...parse(b.source.solution).querySelectorAll(selector)].map(key);
+    const free=Array.from({length:6},(_,i)=>i*total/10).filter(n=>!pairs.includes(n));
+    const count=cards.length/(fill?1:2);
+    function edit(action,j){
+      if(state.blocks[index]!==b)return;
+      if(action==='del'&&count===1)return change(()=>state.blocks.splice(index,1),null,true);
+      const source={...b.source};
+      const next=free[Math.floor(Math.random()*free.length)];
+      const fresh=action==='del'||next==null?null:Werkvormen.hearts(b.source.cfg);
+      const side=fill&&j!=null&&cards[j].querySelector('span').textContent===''?1:0;
+      for(const field of ['sheet','solution']){
+        const box=parse(source[field]),area=box.querySelector('.werkblad-inhoud');
+        const nodes=[...box.querySelectorAll(selector)];
+        const targets=fill?[nodes[j]]:nodes.filter((_,k)=>pairs[k]===pairs[j]);
+        const outer=n=>n.closest('.knip-vak')||n;
+        if(action==='del')targets.forEach(n=>outer(n).remove());
+        else if(fresh){
+          const pool=[...parse(fresh.solution).querySelectorAll(selector)];
+          const choices=[...parse(fresh[field]).querySelectorAll(selector)].filter((_,k)=>key(pool[k])===next);
+          for(const node of choices){
+            const left=node.classList.contains('left-half');
+            if(action==='renew'){
+              const old=fill?nodes[j]:targets.find(n=>n.classList.contains('left-half')===left);
+              outer(old).replaceWith(outer(node));
+            }else if(mode==='verbinden')area.querySelectorAll('.verbind-kolom')[left?0:1].append(node);
+            else area.append(outer(node));
           }
-          state.blocks[index]={...b,source,count:cards.length/(fill?1:2)-1};
-        },index,true);
-      };
-      card.append(button);
+        }else if(fill){
+          const values=[...parse(b.source.solution).querySelectorAll(selector)][j].querySelectorAll('span');
+          const digits=[...values].map(n=>n.textContent);
+          if(field==='sheet')digits[side]='';
+          nodes[j].querySelectorAll('span').forEach((span,k)=>{
+            span.textContent=digits[k];span.dataset.digits=digits[k].length;
+            span.style.color=field==='solution'&&k===side?'#087553':'';
+          });
+          nodes[j].querySelector('.invul-som').textContent=digits.map(x=>x||'____').join(' + ')+' = '+total;
+        }
+        const svg=box.querySelector('.hartLijnen');
+        if(svg){
+          const [left,right]=[...box.querySelectorAll('.verbind-kolom')].map(col=>[...col.children].map(value));
+          svg.setAttribute('viewBox','0 0 100 '+(left.length*2));
+          svg.innerHTML=left.map((n,k)=>'<line x1="0" x2="100" y1="'+(k*2+1)+'" y2="'+(right.indexOf(total-n)*2+1)+'" stroke="#087553" stroke-width="2" vector-effect="non-scaling-stroke"/>').join('');
+        }
+        source[field]=box.innerHTML;
+      }
+      change(()=>state.blocks[index]={...b,source,count:count+(action==='add'?1:action==='del'?-1:0)},index,true);
+    }
+    const plus=el.querySelector('.extraOef');
+    plus.disabled=!free.length;
+    plus.onclick=e=>{e.stopPropagation();edit('add')};
+    if(answers)return;
+    cards.forEach((card,j)=>{
+      let controls=card;
+      if(mode==='zoeken'){
+        controls=document.createElement('div');
+        card.before(controls);
+        controls.append(card);
+        controls.style.minHeight='0';
+      }else if(mode==='knippen')controls=card.closest('.knip-vak');
+      controls.style.position='relative';
+      for(const action of ['del','renew']){
+        const del=action==='del',btn=document.createElement('button');
+        btn.type='button';btn.className='quickDel no-print';btn.textContent=del?'×':'↻';
+        btn.title=(del?'Verwijder ':'Vernieuw ')+(fill?'deze oefening':'dit hartenpaar');
+        if(!del){
+          Object.assign(btn.style,{right:'26px',color:'#075e58',background:'#e6f5f2'});
+          if(!fill&&!free.length){btn.disabled=true;btn.title='Alle zes hartenparen staan al in dit vak.'}
+        }
+        btn.setAttribute('aria-label',btn.title);
+        btn.onclick=e=>{e.stopPropagation();edit(action,j)};
+        controls.append(btn);
+      }
     });
   }
+
   // Laat de bron al met de uiteindelijke maten op volledige rijen pagineren.
   window.dagMeetBewerkingen=(el,b,root)=>{
     rekenTekst(root);
