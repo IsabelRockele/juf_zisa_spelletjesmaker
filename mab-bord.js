@@ -25,6 +25,10 @@ function vangEenheid(e,zone,tool,offsetX,offsetY,bron){
 }
 window.mabVangEenheid = vangEenheid;
 
+// De leerling gebruikt het werkboek. Het vangen van eenheden blijft actief.
+if (new URLSearchParams(location.search).get('kid') === '1' ||
+    /\/hulpschema-kid\.html(?:[?#]|$)/i.test(document.referrer)) return;
+
 const q = selector => document.querySelector(selector);
 const bestaand = q('#schrijfvlak-container');
 if (!bestaand) {
