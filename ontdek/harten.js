@@ -164,8 +164,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 210, 297);
             }
             pdf.save(pages.length > 1 ? 'bundel-verliefde-harten.pdf' : 'werkblad-verliefde-harten.pdf');
-            previewModal.style.display = 'none';
-            previewBody.innerHTML = '';
         } finally {
             downloadPdfBtn.textContent = 'Download als PDF';
             downloadPdfBtn.disabled = false;
