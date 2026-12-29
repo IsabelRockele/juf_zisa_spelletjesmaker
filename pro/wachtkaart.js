@@ -24,6 +24,13 @@ export function wachtkaart(bezig, doel) {
     panel.setAttribute('role','status');
     const message = document.createElement('p');
     message.textContent = 'We controleren je PRO-toegang.';
+    // Alleen de vormgeving bij het wisselen tussen twee Pro-MAB-schermen.
+    const internMab = url => url.origin === location.origin &&
+      /^\/pro\/(keuze-hulpschema|handelend-tot20|plus100|min100|Tot_1000)\.html$/.test(url.pathname);
+    if (internMab(location) && document.referrer && internMab(new URL(document.referrer))) {
+      panel.part.add('mab-controle');
+      message.part.add('mab-melding');
+    }
     panel.append(message);
     style.onload = () => {
       if (!bezig() || document.querySelector('dialog[open]')) return sluit();
