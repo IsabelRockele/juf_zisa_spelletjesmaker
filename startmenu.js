@@ -258,7 +258,7 @@
         'Pixelart','Coderen','Blokkenbouwsels','Plattegrond','Ons weerbord'],
       Bundel: ['Zisa’s Rekenmix','Bundel taalsystematiek','Bundel bewerkingen','Bundel getalinzicht','Bundel meetkunde',
         'Bundel kloklezen','Bundel kalenders','Bundel spelling'],
-      Digibord: ['Onze wereldbol','Zon en planeten','Stiltemeter','Bordklok','Rekenavonturen','Loopspel',
+      Digibord: ['MAB en schema','Onze wereldbol','Zon en planeten','Stiltemeter','Bordklok','Rekenavonturen','Loopspel',
         'Leesspel – eigen woorden','Leesbooster','Galgje','Bingo','Rad','Timer','Planbord','Ons weerbord',
         'Het kompas','Wiskanjers instructielessen 2de leerjaar'],
       Kaartjes: ['Leeskaartjes per AVI'],

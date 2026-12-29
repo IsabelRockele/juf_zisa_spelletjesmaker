@@ -247,7 +247,7 @@
 
         .drag-ghost { position: absolute; pointer-events: none; z-index: 1000; opacity: 0.85; }
     </style>
-<link rel="stylesheet" href="./zisa-pastel.css?v=1"><script defer src="./zisa-pastel.js?v=1" data-tool="Tot_1000"></script><link rel="stylesheet" media="screen" href="/zisa-keuze.css?v=1"><link rel="stylesheet" href="/mab-uitzicht.css?v=1"><script defer src="/mab-uitzicht.js?v=1"></script></head>
+<link rel="stylesheet" href="./zisa-pastel.css?v=1"><script defer src="./zisa-pastel.js?v=1" data-tool="Tot_1000"></script><link rel="stylesheet" media="screen" href="/zisa-keuze.css?v=1"><link rel="stylesheet" href="/mab-uitzicht.css?v=1"><script defer src="/mab-uitzicht.js?v=1"></script><link rel="stylesheet" href="/mab-bord.css?v=1"><script defer src="/mab-bord.js?v=1"></script></head>
 <body>
 
     <div id="start-screen">
@@ -498,6 +498,10 @@
             fromToolbar = false;
         }
 
+        // De wisselknoppen volgen de vakken bij het openen en sluiten van het schrijfvlak.
+        new ResizeObserver(() => {
+            if (mainContent.clientWidth && mainContent.querySelector('.exchange-btn')) updateSchema();
+        }).observe(mainContent);
         function updateSchema() {
             document.querySelectorAll('.exchange-btn').forEach(b => b.remove());
             if (schemaPlus.style.display === 'grid') updatePlusSchema();
@@ -575,7 +579,7 @@
                         ten.dataset.value = '10';
                         ten.style.position = 'absolute';
                         if (isDisc) {
-                            ten.style.left = `${10 + (i % 5) * 65}px`;
+                            ten.style.left = 'calc(' + ((i % 5) * 20 + 10) + '% - min(29.5px, 9cqw))';
                             ten.style.top  = `${10 + Math.floor(i / 5) * 65}px`;
                             ten.className = 'tool schijf schijf-groen'; ten.textContent = '10';
                         } else {
@@ -606,11 +610,11 @@
                         one.dataset.value = '1';
                         one.style.position = 'absolute';
                         if (isDisc) {
-                            one.style.left = `${10 + (i % 5) * 65}px`;
+                            one.style.left = 'calc(' + ((i % 5) * 20 + 10) + '% - min(29.5px, 9cqw))';
                             one.style.top  = `${10 + Math.floor(i / 5) * 65}px`;
                             one.className = 'tool schijf schijf-geel'; one.textContent = '1';
                         } else {
-                            one.style.left = `${10 + (i % 5) * 45}px`;
+                            one.style.left = 'calc(' + ((i % 5) * 20 + 10) + '% - min(19.5px, 9cqw))';
                             one.style.top  = `${10 + Math.floor(i / 5) * 45}px`;
                             one.className = 'tool geel-blok';
                         }

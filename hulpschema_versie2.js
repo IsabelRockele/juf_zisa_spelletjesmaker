@@ -66,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- Sleep Logica ---
+    let bron;
     function startDragPointer(e) {
         const tool = e.target.closest('.tool');
         if (!tool) return;
@@ -75,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const isClone = tool.closest('#toolbar') !== null;
         
+        bron = isClone ? null : {parent:tool.parentElement,stijl:tool.style.cssText};
         if (isClone) {
             actiefElement = tool.cloneNode(true);
             actiefElement.id = tool.id + '-clone-' + Date.now();
@@ -132,8 +134,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const dropTarget = document.elementFromPoint(e.clientX, e.clientY);
         actiefElement.style.visibility = 'visible';
 
-        const targetZone = dropTarget ? dropTarget.closest('.cirkel, .vak, .light-t, .wissel-vak, #vuilbak') : null;
+        let targetZone = dropTarget ? dropTarget.closest('.cirkel, .vak, .light-t, .wissel-vak, #vuilbak') : null;
 
+        if (window.mabVangEenheid) {
+            targetZone = window.mabVangEenheid(e, targetZone, actiefElement, offsetX, offsetY, bron);
+            bron = null;
+            if (targetZone === false) {
+                actiefElement = null;
+                document.body.style.userSelect = '';
+                return;
+            }
+        }
         if (targetZone) {
             if (targetZone.id === 'vuilbak' && isMinPage) {
                 handleVuilbakDrop(actiefElement);
@@ -331,9 +342,11 @@ function afstandPuntTotSegment(px, py, x1, y1, x2, y2) {
     function canvasGrootteInstellen() {
         canvas.width = canvas.clientWidth;
         canvas.height = canvas.clientHeight;
+        tekenAllesOpnieuw();
     }
 
 
+    new ResizeObserver(() => { if (canvas.clientWidth && canvas.clientHeight) canvasGrootteInstellen(); }).observe(canvas);
     /* === Schrijfvlak openen/sluiten === */
     openBtn?.addEventListener("click", () => {
     document.body.classList.add("schrijfvlak-open");
