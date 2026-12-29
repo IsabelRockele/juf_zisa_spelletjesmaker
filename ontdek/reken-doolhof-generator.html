@@ -287,7 +287,7 @@ button:active{transform:scale(.97);}
 
 </style>
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
-<link rel="stylesheet" href="../zisa-pastel.css?v=4"><script defer src="../zisa-pastel.js?v=4" data-tool="reken-doolhof-generator"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=4-rs2"><script defer src="../zisa-pastel.js?v=4-rs2" data-tool="reken-doolhof-generator"></script><script defer src="/rekenspellen-bundel.js?v=1"></script></head>
 <body>
 
 <header class="pro-header">
@@ -432,15 +432,7 @@ button:active{transform:scale(.97);}
   </div>
 </div>
 
-  <div class="actions">
-    <button class="btn-gen" onclick="previewDoolhof()">▶ Genereer preview</button>
-    <button class="btn-sec" onclick="previewDoolhof()">🔀 Nieuwe variant</button>
-    <button class="btn-add-d" onclick="addPreviewToBundel()" id="btn-voeg-d" style="display:none;">✅ Voeg toe aan bundel</button>
-  </div>
-  <div class="workflow-tip">
-    <span class="tip-icon">💡</span>
-    <div>Zo maak je een PDF:<ol><li>Stel je opties in en klik <strong>Genereer preview</strong></li><li>Klik <strong>Voeg toe aan bundel</strong> (knop verschijnt na preview)</li><li>Herhaal voor elk werkblad dat je wil toevoegen</li><li>Klik <strong>⬇ PDF</strong> in de bundelbalk om te downloaden</li></ol></div>
-  </div>
+  <button type="button" onclick="addPreviewToBundel()" id="btn-voeg-d">＋ Voeg toe aan bundel</button>
   <div class="dl-spinner" id="dl-spin">⏳ Bezig met genereren…</div>
   <div class="err" id="d-err"></div>
 </div>
@@ -538,12 +530,7 @@ button:active{transform:scale(.97);}
     </div>
   </div>
 
-  <div class="actions">
-    <button class="btn-gen" onclick="previewInUit()">▶ Genereer preview</button>
-    <button class="btn-sec" onclick="previewInUit()">🔀 Nieuwe variant</button>
-    <button class="btn-add-iu" onclick="addPreviewToBundel()" id="btn-voeg-iu" style="display:none;">✅ Voeg toe aan bundel</button>
-  </div>
-  <div class="workflow-tip"><span class="tip-icon">💡</span><div>Klik eerst <strong>Genereer preview</strong>, daarna <strong>Voeg toe aan bundel</strong> — anders komt het niet in de PDF.</div></div>
+  <button type="button" onclick="addPreviewToBundel()" id="btn-voeg-iu">＋ Voeg toe aan bundel</button>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════ REKENPAD PANEL -->
@@ -660,12 +647,7 @@ button:active{transform:scale(.97);}
     </div>
   </div>
 
-  <div class="actions">
-    <button class="btn-gen" onclick="previewRekenpad()">▶ Genereer preview</button>
-    <button class="btn-sec" onclick="previewRekenpad()">🔀 Nieuwe variant</button>
-    <button class="btn-add-iu" onclick="addPreviewToBundel()" id="btn-voeg-rp" style="display:none;background:#9b59b6;border-color:#8e44ad;">✅ Voeg toe aan bundel</button>
-  </div>
-  <div class="workflow-tip"><span class="tip-icon">💡</span><div>Klik eerst <strong>Genereer preview</strong>, daarna <strong>Voeg toe aan bundel</strong> — anders komt het niet in de PDF.</div></div>
+  <button type="button" onclick="addPreviewToBundel()" id="btn-voeg-rp">＋ Voeg toe aan bundel</button>
 </div>
 
 
@@ -705,12 +687,7 @@ button:active{transform:scale(.97);}
     </button>
   </div>
 
-  <div class="actions" style="margin-top:12px;">
-    <button class="btn-gen" onclick="previewRooster()">▶ Genereer preview</button>
-    <button class="btn-sec" onclick="previewRooster()">🔀 Nieuwe variant</button>
-    <button style="background:#e8a030;color:white;border:2px solid #c07820;border-radius:10px;padding:9px 18px;font-weight:800;font-size:.88rem;cursor:pointer;" onclick="addPreviewToBundel()" id="btn-voeg-ro">✅ Voeg toe aan bundel</button>
-  </div>
-  <div class="workflow-tip"><span class="tip-icon">💡</span><div>Klik eerst <strong>Genereer preview</strong>, daarna <strong>Voeg toe aan bundel</strong> — anders komt het niet in de PDF.</div></div>
+  <button type="button" onclick="addPreviewToBundel()" id="btn-voeg-ro">＋ Voeg toe aan bundel</button>
 
 </div><!-- /panel-rooster -->
 
@@ -740,12 +717,7 @@ button:active{transform:scale(.97);}
     </button>
   </div>
 
-  <div class="actions" style="margin-top:12px;">
-    <button class="btn-gen" onclick="previewSpringpad()">▶ Genereer preview</button>
-    <button class="btn-sec" onclick="previewSpringpad()">🔀 Nieuwe variant</button>
-    <button class="btn-add-sp" onclick="addPreviewToBundel()" id="btn-voeg-sp" style="display:none;background:#2e7d32;color:white;border:2px solid #1b5e20;border-radius:10px;padding:9px 18px;font-weight:800;font-size:.88rem;cursor:pointer;">✅ Voeg toe aan bundel</button>
-  </div>
-  <div class="workflow-tip"><span class="tip-icon">💡</span><div>Klik eerst <strong>Genereer preview</strong>, daarna <strong>Voeg toe aan bundel</strong> — anders komt het niet in de PDF.</div></div>
+  <button type="button" onclick="addPreviewToBundel()" id="btn-voeg-sp">＋ Voeg toe aan bundel</button>
 </div><!-- /panel-springpad -->
 
 
@@ -761,7 +733,7 @@ button:active{transform:scale(.97);}
 <!-- BUNDEL BAR -->
 <div class="combo-bar no-print" id="bundel-bar">
   <span class="combo-bar-title">📚 Bundel:</span>
-  <span class="page-counter" id="page-counter">0 pagina's</span>
+  <span class="page-counter" id="page-counter" role="status">0 werkbladen</span>
   <button class="btn-clear" onclick="clearAll()">🗑 Wissen</button>
   <button class="btn-pdf" onclick="window.print()" style="background:#e84c4c;color:white;">🖨 Afdrukken</button>
   <button class="btn-dl-all" onclick="downloadPDF()">⬇ PDF</button>
@@ -1298,15 +1270,7 @@ function generateDoolhof(){
 
     // Werkblad kop: naam/datum enkel bij eerste doolhof
     const titel=`🌀 Doolhof${aantal>1?' '+(n+1):''}`;
-    if(n===0){
-      div.innerHTML=renderWorksheetHeader(naam,datum,titel,opdracht);
-    } else {
-      div.innerHTML=`<div class="ws-header" style="padding:6px 20px 4px;font-family:Arial,sans-serif;text-align:center;">
-        <div style="border:2px solid #7ab8e8;border-radius:8px;padding:5px 20px;background:#f0f7ff;display:inline-block;">
-          <span style="font-size:20px;font-weight:900;color:#1a4e8a;font-family:Arial,sans-serif;">${titel}</span>
-        </div>
-      </div>`;
-    }
+    div.innerHTML=renderWorksheetHeader(naam,datum,titel,opdracht);
 
     // SVG
     const svgWrap=document.createElement('div');
@@ -1894,8 +1858,6 @@ function generateRekenpad(appendMode) {
   div.appendChild(svgWrap);
   output.appendChild(div);
 
-  const btn = document.getElementById('btn-voeg-rp');
-  if (btn) btn.style.display = 'inline-block';
 }
 
 function updateRPUI() {
@@ -1919,7 +1881,6 @@ function updateRPHint() {
     : `⚠ Mogelijk te hoog voor A4 — probeer minder paden`;
 }
 
-function previewRekenpad() { generateRekenpad(false); updateRPHint(); }
 
 
 // ══════════════════════════════════════════════════════════
@@ -2377,103 +2338,12 @@ function generateRooster() {
 
   div.appendChild(grid);
   output.appendChild(div);
-  const btn = document.getElementById('btn-voeg-ro');
-  if (btn) btn.style.display = 'inline-block';
 }
 
-function previewRooster() { generateRooster(); }
 
 // ══════════════════════════════════════════════════════════
 // PREVIEW & BUNDEL SYSTEEM
 // ══════════════════════════════════════════════════════════
-
-// Huidige actieve tab bijhouden
-let _activeTab = 'doolhof';
-
-function switchTab(name, btn) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('panel-' + name).classList.add('active');
-  _activeTab = name;
-  // Verberg voeg-toe knoppen bij wisselen
-  const bd = document.getElementById('btn-voeg-d');
-  const bi = document.getElementById('btn-voeg-iu');
-  const br = document.getElementById('btn-voeg-rp');
-  const bs = document.getElementById('btn-voeg-sp');
-  if (bd) bd.style.display = 'none';
-  if (bi) bi.style.display = 'none';
-  if (br) br.style.display = 'none';
-  if (bs) bs.style.display = 'none';
-  document.getElementById('preview-area').innerHTML = '';
-}
-
-function previewDoolhof() {
-  generateDoolhof();
-  // Toon "Voeg toe" knop
-  const btn = document.getElementById('btn-voeg-d');
-  if (btn) btn.style.display = 'inline-block';
-}
-
-function previewInUit() {
-  generateInUit();
-  const btn = document.getElementById('btn-voeg-iu');
-  if (btn) btn.style.display = 'inline-block';
-}
-
-function addPreviewToBundel() {
-  const preview = document.getElementById('preview-area');
-  const bundel  = document.getElementById('print-output');
-  const sheets  = [...preview.querySelectorAll('.worksheet')];
-  if (!sheets.length) { alert('Genereer eerst een preview.'); return; }
-
-  // Verplaats alle werkbladen van preview naar bundel
-  const isFirstInBundel = bundel.querySelectorAll('.worksheet').length === 0;
-  sheets.forEach((sheet, idx) => {
-    // Naam/datum enkel op het allereerste blad van de bundel
-    const showND = isFirstInBundel && idx === 0;
-    if (!showND) {
-      const ndRow = sheet.querySelector('.ws-naam-datum');
-      if (ndRow) ndRow.style.display = 'none';
-    }
-    // Voeg verwijderknop toe
-    const del = document.createElement('button');
-    del.textContent = '✕ Verwijder';
-    del.className = 'btn-clear no-print';
-    del.style.cssText = 'margin:6px 16px;font-size:.75rem;padding:4px 10px;border-radius:6px;border:1px solid #e8b0b0;background:#fdeaea;color:#a02020;cursor:pointer;';
-    del.onclick = () => { sheet.remove(); updatePageCounter(); };
-    sheet.appendChild(del);
-    bundel.appendChild(sheet);
-  });
-
-  preview.innerHTML = '';
-  // Verberg voeg-toe knoppen
-  const bd = document.getElementById('btn-voeg-d');
-  const bi = document.getElementById('btn-voeg-iu');
-  if (bd) bd.style.display = 'none';
-  if (bi) bi.style.display = 'none';
-
-  }
-
-function updatePageCounter() {
-  const sheets = document.querySelectorAll('#print-output .worksheet');
-  const c = document.getElementById('page-counter');
-  if (c) c.textContent = sheets.length + (sheets.length === 1 ? ' pagina' : " pagina's");
-}
-
-function clearAll() {
-  document.getElementById('print-output').innerHTML = '';
-  document.getElementById('preview-area').innerHTML = '';
-  const bd = document.getElementById('btn-voeg-d');
-  const bi = document.getElementById('btn-voeg-iu');
-  const br = document.getElementById('btn-voeg-rp');
-  const bs = document.getElementById('btn-voeg-sp');
-  if (bd) bd.style.display = 'none';
-  if (bi) bi.style.display = 'none';
-  if (br) br.style.display = 'none';
-  if (bs) bs.style.display = 'none';
-  updatePageCounter();
-}
 
 // Init
 buildMachineConfig();
@@ -4106,11 +3976,8 @@ function generateSpringpad() {
     });
   }, 80);
 
-  const btn = document.getElementById('btn-voeg-sp');
-  if (btn) btn.style.display = 'inline-block';
 }
 
-function previewSpringpad() { generateSpringpad(); }
 
 // Init: start met 1 springpad
 addSpringpadConfig();

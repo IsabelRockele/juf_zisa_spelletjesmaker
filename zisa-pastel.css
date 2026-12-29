@@ -309,13 +309,6 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
  .zt-editor .zt-maker .zt-back {position:static!important;inset:auto!important}
  .zt-games {padding:0 0 20px!important}
  .zt-games > .subtitle {display:none}
- .zt-games > .tabs {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;max-width:100%;margin:16px auto}
- .zt-games > .tabs .tab {background:#e1f3ea;color:#215745;border-radius:12px;flex:none}
- .zt-games > .tabs .tab:nth-child(2){background:#eee4fb;color:#553b74}
- .zt-games > .tabs .tab:nth-child(3){background:#f7dfea;color:#783759}
- .zt-games > .tabs .tab:nth-child(4){background:#ffe5cf;color:#844d21}
- .zt-games > .tabs .tab:nth-child(5){background:#dcecff;color:#315b7e}
- .zt-games > .tabs .tab.active {box-shadow:inset 0 -3px currentColor,inset 0 0 0 1px currentColor}
  .zt-editor #modus-werkblad .sidebar .actie-knoppen {position:sticky;bottom:0;background:white;z-index:3;padding:10px 0}
  .zt-editor .gi4-level-panel {margin-bottom:14px}
  .zt-editor .sidebar-tabs {column-gap:5px}
@@ -433,20 +426,33 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
 }
 @media screen {
  .zt-games .zt-play-layout {display:grid;grid-template-columns:clamp(355px,32vw,445px) minmax(0,1fr);width:min(100%,1500px);padding:0 16px 16px;box-sizing:border-box;gap:18px}
- .zt-games .zt-play-options {min-width:0}
- .zt-games .zt-play-options .panel.active {height:calc(100dvh - var(--zt-panel-top,174px));min-height:320px;display:flex;flex-direction:column;margin:0;padding:0;gap:10px;overflow:hidden}
+ .zt-games .zt-play-layout {margin-top:14px}
+ .zt-games .rs-tools {display:flex;gap:8px;justify-content:flex-end;padding:10px 14px 0}
+ .zt-games .rs-tools button,.zt-games .rs-cancel {border:1px solid #d6e1ef;background:#edf5ff;color:#274b71;padding:7px 12px;border-radius:11px;font:800 14px ZisaMenu,sans-serif}
+ .zt-games .rs-tools button:last-child {color:#853858;background:#fbedf1;border-color:#f6dbe4}
+ .zt-games .rs-cancel {margin:0 14px;flex:none}
+ .zt-games .rs-editing {outline:3px solid #5689b7;outline-offset:2px}
+ .zt-games .zt-play-options {
+   min-width:0;height:calc(100dvh - var(--zt-panel-top,174px));min-height:400px;
+   display:flex;flex-direction:column;background:white;border:1px solid #eadfe6;border-radius:16px;overflow:hidden
+ }
+ .zt-games .zt-play-options > .zo-control {flex:none;align-self:flex-start;margin:12px 14px 0}
+ .zt-games .zt-play-options .sidebar-tabs {flex:none;overflow-x:auto;gap:6px;padding:12px 12px 6px;scrollbar-width:thin}
+ .zt-games .sidebar-tabs .tab {flex:none;white-space:nowrap;padding:10px 14px;border:0;font:800 14px/1.4 ZisaMenu,sans-serif}
+ .zt-games .tab-scroll-hint:not([hidden]) {display:flex;flex:none;align-items:center;justify-content:center;gap:12px;padding:6px;border-bottom:1px solid #ece6eb;font:700 13px ZisaMenu,sans-serif;color:#465b71}
+ .zt-games .tab-scroll-hint button {padding:3px 14px;border-radius:9px;border:1px solid #c9dcef;background:#e8f2fd;color:#234965;font-size:18px}
+ .zt-games .tab-scroll-hint button:disabled {opacity:.4;cursor:default}
+ .zt-games .zt-play-options .panel.active {flex:1;min-height:0;border:0;border-radius:0;padding-bottom:14px!important;display:flex;flex-direction:column;margin:0;padding:0;gap:10px;overflow:hidden}
  .zt-games .zt-play-fields {overflow:auto;min-height:0;flex:1;padding:18px;overflow-wrap:anywhere}
  .zt-games .zt-play-fields :is(.field,.row,input,select) {max-width:100%;min-width:0;box-sizing:border-box}
  .zt-games .zt-play-fields .row {gap:10px;flex-wrap:wrap}
  .zt-games .zt-play-fields .field {flex:1 1 124px}
  .zt-games .zt-play-fields .section-title {color:#273f59;font-size:15px;letter-spacing:0;text-transform:none}
- .zt-games .zt-play-options .panel > button[id^="btn-voeg"] {flex:none;margin:0 14px 14px;background:#ffdf9a!important;color:#633d13!important;border:1px solid #edc478!important;border-radius:12px;padding:12px;font:900 15px ZisaMenu,sans-serif}
+ .zt-games .zt-play-options .panel > button[id^="btn-voeg"] {flex:none;margin:0 14px;background:#ffdf9a!important;color:#633d13!important;border:1px solid #edc478!important;border-radius:12px;padding:12px;font:900 15px ZisaMenu,sans-serif}
  .zt-games .zt-play-pages {height:calc(100dvh - var(--zt-panel-top,174px));min-height:320px;border:1px solid #eadfe6;background:#f4f2f5;border-radius:16px;overflow:auto;min-width:0;padding:14px}
  .zt-games .zt-play-pages > div {margin-inline:auto}
- .zt-games #preview-area:empty::before {content:'Voorbeeld';display:block;font:700 19px ZisaRond,sans-serif;color:#233b50;margin:6px}
+ .zt-games #preview-area:empty:has(+ #print-output > .worksheet) {display:none}
  .zt-games .zt-maker #bundel-bar {justify-content:flex-end}
- .zt-editor.zt-games > .tabs {max-width:min(100%,1500px);padding-inline:16px}
- .zt-editor.zt-games > .tabs .tab {padding:10px 15px;border:0}
  .zt-editor.zt-games .zt-maker #bundel-bar .btn-pdf {margin-right:0}
  html[data-zisa-tool="schaduw"] .zt-editor .zt-head {display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;padding:12px 20px}
  html[data-zisa-tool="schaduw"] .zt-editor .zt-head :is(.header-spacer,h1) {flex:0 1 auto;margin:0}
@@ -467,7 +473,7 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
  .zt-editor.zt-games .zt-head > .zt-back {position:static!important}
  @media(max-width:900px){
    .zt-games .zt-play-layout {grid-template-columns:minmax(0,1fr)}
-   .zt-games .zt-play-options .panel.active {height:62dvh}
+   .zt-games .zt-play-options {height:72dvh}
    .zt-games .zt-play-pages {height:80dvh}
  }
 }
@@ -489,8 +495,6 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
 }
 
 @media screen {
- .zt-editor.zt-games .zt-play-fields button.zt-duplicate {display:none!important}
- .zt-editor.zt-games .zt-play-fields .btn-gen {border-radius:11px;width:100%;margin:0 auto}
  .zt-editor .zt-maker .zt-actions button {align-self:center}
  .zt-editor .zt-head .zt-library {text-align:center}
 }
@@ -652,7 +656,7 @@ html body.zt-editor button:is(.zt-dock,.btn-toevoegen,.voeg-toe-knop,#add,#gener
   [data-zisa-tool="spelling"] #wd-paneel-preview { --zt-startzin: "Kies links je dicteewoorden en vernieuw het voorbeeld."; }
   [data-zisa-tool="spelling"] #hb-pages { --zt-startzin: "Kies links een spellingdoel en voeg een korte oefening toe."; }
   [data-zisa-tool="schrijfgenerator"] { --zt-startzin: "Kies links een schrijfoefening en voeg ze toe aan je werkblad."; }
-  [data-zisa-tool="reken-doolhof-generator"] { --zt-startzin: "Kies links een rekenspel en maak een voorbeeld."; }
+  [data-zisa-tool="reken-doolhof-generator"] { --zt-startzin: "Kies links een rekenspel en voeg het toe aan je bundel."; }
   [data-zisa-tool="lettercode"] { --zt-startzin: "Vul links je zin en woorden in of probeer het voorbeeld."; }
   [data-zisa-tool="kruiswoordpuzzel"] #center-panel { --zt-startzin: "Vul links je woorden in en maak je kruiswoordpuzzel."; }
   [data-zisa-tool="kruiswoordpuzzel"] #vwWerkbladContainer { --zt-startzin: "Vul links het verborgen woord en de omschrijvingen in."; }

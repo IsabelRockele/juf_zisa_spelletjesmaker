@@ -942,14 +942,42 @@
       pages.className='zt-play-pages';
       tabs.after(workspace);
       workspace.append(options,pages);
+      tabs.classList.add('sidebar-tabs');
+      tabs.setAttribute('role','group');
+      tabs.setAttribute('aria-label','Kies een rekenspel');
+      const hint=document.createElement('div');
+      hint.className='tab-scroll-hint';
+      function arrow(direction,label){
+        const button=document.createElement('button');
+        button.type='button';
+        button.textContent=direction<0?'←':'→';
+        button.setAttribute('aria-label',label);
+        button.onclick=()=>tabs.scrollBy({left:direction*tabs.clientWidth*.7});
+        return button;
+      }
+      const prev=arrow(-1,'Vorige spellen'), next=arrow(1,'Meer spellen');
+      hint.append(prev,'Scroll voor meer',next);
+      options.append(tabs,hint);
+      function updateArrows(){
+        const end=tabs.scrollWidth-tabs.clientWidth;
+        hint.hidden=end<=1;
+        prev.disabled=tabs.scrollLeft<=1;
+        next.disabled=tabs.scrollLeft>=end-1;
+      }
+      tabs.addEventListener('scroll',updateArrows);
+      new ResizeObserver(updateArrows).observe(tabs);
+      for(const tab of tabs.querySelectorAll('.tab')){
+        tab.classList.add('sidebar-tab');
+        tab.setAttribute('aria-pressed',String(tab.classList.contains('active')));
+        tab.addEventListener('click',()=>{
+          for(const item of tabs.children)item.setAttribute('aria-pressed',String(item===tab));
+          const left=tab.getBoundingClientRect().left-tabs.getBoundingClientRect().left;
+          tabs.scrollLeft+=left+(tab.offsetWidth-tabs.clientWidth)/2;
+        });
+      }
+      updateArrows();
       for(const panel of document.querySelectorAll('body>.panel')){
         const add=panel.querySelector('[id^="btn-voeg-"]');
-        const make=panel.querySelector('.btn-gen');
-        const alternate=panel.querySelector('.btn-sec');
-        if(make && alternate && make.getAttribute('onclick')===alternate.getAttribute('onclick')){
-          alternate.classList.add('zt-duplicate');
-          make.textContent='Nieuw voorbeeld maken';
-        }
         const fields=document.createElement('div');
         fields.className='zt-play-fields';
         fields.append(...panel.childNodes);
