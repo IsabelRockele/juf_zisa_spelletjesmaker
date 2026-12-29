@@ -658,7 +658,7 @@ const Maateenheden = (() => {
       document.getElementById('meldingMaateenheden').textContent = '';
 
       const kolommen   = parseInt(document.getElementById('maatKolommen').value) || 2;
-      const metSleutel = document.getElementById('maatMetSleutel').checked;
+      const metSleutel = false;
 
       // Vragen = geselecteerde zinnen in volgorde van ALLE_ZINNEN
       const vragen = ALLE_ZINNEN.filter(z => geselecteerd.includes(z.id));
@@ -3533,6 +3533,7 @@ const Bundel = (() => {
 
   // ── PDF genereren ─────────────────────────────────────────────
   async function downloadPdf(oplossingen = false, alleenVoorbeeld = false) {
+    if (oplossingen) return toonMelding('Oplossingen zijn alleen beschikbaar in PRO.');
     if (oefeningen.length === 0) {
       toonMelding('Voeg eerst oefeningen toe aan de bundel.');
       return;
