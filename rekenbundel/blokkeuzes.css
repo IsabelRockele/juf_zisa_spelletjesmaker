@@ -41,3 +41,48 @@ html body.zt-editor .preview-toolbar .bk-groot{font:800 14px ZisaMenu,sans-serif
 }
 .preview-blok .oefeningen-grid.bk-drie{grid-template-columns:repeat(3,minmax(0,1fr))}
 @container(max-width:530px){.preview-blok .oefeningen-grid.bk-drie{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* De lege en gevulde preview delen één bladbreedte en dezelfde binnenmarge. */
+@media screen {
+ #preview-inhoud { --bladruimte:min(6%,47.64px); }
+ #preview-inhoud > .zt-sheet-top,
+ #preview-inhoud > .leeg-state > .zt-sheet-top {
+   padding: min(4.5%,35.73px) var(--bladruimte) min(2%,15.88px);
+ }
+ #preview-inhoud > .preview-blok {
+   box-sizing:border-box;
+   width:min(100%,794px);
+   max-width:100%;
+   margin:0 auto;
+   padding:0 var(--bladruimte) 22px;
+   background:white;
+   border:0!important;
+   box-shadow:none!important;
+   border-radius:0!important;
+   position:relative;
+ }
+ #preview-inhoud > .preview-blok:last-child { padding-bottom:40px }
+ #preview-inhoud > .preview-blok > .preview-blok-body { padding:0;min-width:0 }
+ #preview-inhoud > .preview-blok > .preview-blok-header {
+   display:flex;
+   justify-content:flex-end;
+   background:none!important;
+   padding:0;
+   margin:0;
+   min-height:0;
+   border:0;
+   box-shadow:none;
+ }
+ #preview-inhoud .preview-blok-header > :is(span,.spacer) {display:none!important}
+ #preview-inhoud .preview-blok-header:has(+ .preview-blok-body .opdrachtzin-wrapper) {
+   position:absolute;
+   top:3px;
+   right:var(--bladruimte);
+   z-index:2;
+ }
+ #preview-inhoud .preview-blok-body .opdrachtzin-wrapper {margin-right:36px;min-height:34px}
+ #preview-inhoud .preview-blok-header .verwijder {background:#fff0ee;color:#aa3e36;border:1px solid #efc7c1;border-radius:8px}
+ #preview-inhoud .preview-blok-header .verwijder:hover {background:#b7362e;color:white}
+ #preview-inhoud .preview-blok .bk-opties,
+ #preview-inhoud .preview-blok .preview-blok-footer {background:white;border-color:#e4ebee;padding-inline:0}
+}
