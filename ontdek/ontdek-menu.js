@@ -212,6 +212,11 @@ function updateDownloadBadges({ user = null, pro = false, trial = null } = {}) {
       badge.dataset.status = 'login';
       return;
     }
+    if (trial.totalRemaining === 0) {
+      badge.textContent = 'Gratis downloads opgebruikt';
+      badge.dataset.status = 'op';
+      return;
+    }
     const limiet = Number(trial.toolLimit || 3);
     const gebruikt = Math.max(0, Number(trial.byTool?.[toolId] || 0));
     const over = Math.max(0, limiet - gebruikt);
@@ -373,4 +378,9 @@ startOntdekAuth({
     zone.innerHTML = `<span>${user.email || 'Aangemeld'} · <strong>${resterend} van ${totaal} totale downloads over</strong></span><button type="button" id="ontdekLogout">Uitloggen</button>`;
     zone.querySelector('#ontdekLogout').addEventListener('click', () => window.ontdekSignOut?.());
   },
+});
+
+// Ook bij terugkeren via de browsercache kan de laatste download intussen gebruikt zijn.
+window.addEventListener('pageshow', event => {
+  if (event.persisted && document.querySelector('.ontdek-card-downloads[data-status="goed"]')) location.reload();
 });
