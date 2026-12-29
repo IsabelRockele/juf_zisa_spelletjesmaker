@@ -249,7 +249,7 @@ button:active{transform:scale(.97);}
 
 </style>
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
-<link rel="stylesheet" href="./zisa-pastel.css?v=4-rs2"><script defer src="./zisa-pastel.js?v=4-rs2" data-tool="reken-doolhof-generator"></script><script defer src="/rekenspellen-bundel.js?v=1"></script></head>
+<link rel="stylesheet" href="./zisa-pastel.css?v=4-rs2"><script defer src="./zisa-pastel.js?v=4-rs2" data-tool="reken-doolhof-generator"></script><script defer src="/rekenspellen-bundel.js?v=2"></script></head>
 <body>
 
 <a href="index.html" style="position:fixed;top:16px;left:16px;background:#1a3a6a;color:white;font-family:'Nunito',sans-serif;font-weight:800;font-size:.85rem;padding:8px 16px;border-radius:10px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:1000;">← Keuzemenu</a>
@@ -1096,7 +1096,7 @@ function renderWorksheetHeader(naam, datum, titel, opdracht, showNaamDatum=true)
   const naamTxt  = naam  ? naam  : '';
   const datumTxt = datum ? datum : '';
   const safeTitle = document.createElement("span");
-  safeTitle.textContent = window.zisaWerkbladtitel?.("") || titel.replace(/[^\w\s\-&]/g, '').trim();
+  safeTitle.textContent = titel.replace(/[^\w\s\-&]/g, '').trim();
   const titelClean = safeTitle.innerHTML;
   const dp = datumTxt.split('/');
 
@@ -1235,6 +1235,12 @@ function generateDoolhof(){
     const svgWrap=document.createElement('div');
     svgWrap.style.padding='0 24px 16px';
     svgWrap.innerHTML=renderMazeSVG(maze);
+    const route = maze.path.map(i=>maze.nodes[i]);
+    const links = svgWrap.querySelectorAll('line');
+    maze.conns.forEach(({from,to},i)=>{
+      if(route.some((n,k)=>k && ((n===maze.nodes[from] && route[k-1]===maze.nodes[to]) || (n===maze.nodes[to] && route[k-1]===maze.nodes[from]))))
+        links[2*i+1].classList.add('rs-route');
+    });
     div.appendChild(svgWrap);
 
     // Antwoordsleutel
@@ -1503,6 +1509,11 @@ function generateInUit() {
   const svgWrap = document.createElement('div');
   svgWrap.style.padding = '0 12px 20px';
   svgWrap.innerHTML = renderInUitSVG(m1sels, m2sels, data);
+  const machines = svgWrap.querySelectorAll('svg > g');
+  [data.uits1,data.uits2].forEach((answers,i)=>{
+    const label=(x,y,n)=>'<text class="rs-solution" x="'+x+'" y="'+y+'" text-anchor="middle" fill="#08745b" font-weight="bold" font-size="17">'+n+'</text>';
+    machines[i].insertAdjacentHTML('beforeend',label(190,62,i?data.in2:data.in1)+answers.map((n,k)=>label(380*(k+.5)/answers.length,280,n)).join(''));
+  });
   div.appendChild(svgWrap);
   output.appendChild(div);
   }
@@ -1814,6 +1825,7 @@ function generateRekenpad(appendMode) {
   const svgWrap = document.createElement('div');
   svgWrap.style.padding = '0 16px 20px';
   svgWrap.innerHTML = renderRekenpadSVG(paden);
+  rsSolution(svgWrap, renderRekenpadSVG(paden.map(p=>({...p,vBlanks:[],oBlanks:[]}))));
   div.appendChild(svgWrap);
   output.appendChild(div);
 
@@ -2292,6 +2304,7 @@ function generateRooster() {
     const data = getRoosterConfigData(cfg.id);
     const wrap = document.createElement('div');
     wrap.innerHTML = renderRoosterSVG(data);
+    rsSolution(wrap, renderRoosterSVG({...data,rowBlanks:[],colBlanks:[],cellBlanks:data.cells.map(()=>[])}));
     grid.appendChild(wrap);
   });
 
@@ -2318,7 +2331,7 @@ addRoosterConfig();
 // ══════════════════════════════════════════════════════════
 async function captureWorksheets() {
   // Gebruik bundel als die gevuld is, anders de preview
-  let sheets = [...document.querySelectorAll('#print-output .worksheet')].filter(s => !s.querySelector('.empty-msg'));
+  let sheets = [...document.querySelectorAll('#print-output .rs-content')].filter(s => !s.querySelector('.empty-msg'));
   if (!sheets.length) {
     sheets = [...document.querySelectorAll('#preview-area .worksheet')];
   }
@@ -2342,7 +2355,7 @@ async function captureWorksheets() {
     // Maak een off-screen clone zodat het scherm niet verspringt
     const clone = sheet.cloneNode(true);
     // Verberg no-print elementen in clone
-    clone.querySelectorAll('.no-print').forEach(el => el.style.display = 'none');
+    clone.querySelectorAll('.no-print,.rs-solution').forEach(el => el.remove());
 
     const wrapper = document.createElement('div');
     wrapper.style.cssText = 'position:fixed;left:-9999px;top:0;width:' + sheet.offsetWidth + 'px;background:white;z-index:-1;';
@@ -3362,7 +3375,7 @@ function buildSprongenOefening(themaInfo, sprong, bereikMax, size, avoidIdx = -1
   `;
 
   return {
-    blockHTML: `<section class="exerciseBlock">${headerHTML}${gridWrapperHTML}</section>`,
+    route:pad, blockHTML: `<section class="exerciseBlock">${headerHTML}${gridWrapperHTML}</section>`,
     startCell,
     endCell,
     startIcon: themaInfo.startIcon,
@@ -3565,7 +3578,7 @@ function buildMazeOefening(themaInfo, size, avoidIdx = -1){
 
   // Teruggeven naar renderWorksheet()
   return {
-    blockHTML: `<section class="exerciseBlock mazeBlock">${headerHTML}${gridWrapperHTML}</section>`,
+    route:padGefixt, blockHTML: `<section class="exerciseBlock mazeBlock">${headerHTML}${gridWrapperHTML}</section>`,
     startCell,
     endCell,            // <-- nu bestaat endCell weer en is geldig (roosterhoek)
     startIcon: themaInfo.startIcon,
@@ -3912,6 +3925,7 @@ function generateSpringpad() {
 
     const oefDiv = document.createElement('div');
     oefDiv.innerHTML = oef.blockHTML;
+    oef.route?.forEach(([r,c])=>oefDiv.querySelector('[data-r="'+r+'"][data-c="'+c+'"]')?.classList.add('rs-route'));
     const block = oefDiv.firstElementChild;
     // Verwijder de hoofdopdrachtzin uit renderWorksheetHeader want die staat al in het kader
     wrapper.appendChild(block);
