@@ -11,7 +11,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js';
-import './ontdek-analytics.js';
+
 
 function laadAccountOpmaak() {
   if (document.querySelector('link[data-ontdek-auth-styles]')) return;
@@ -72,7 +72,7 @@ function bouwDialoog() {
       <button type="button" class="ontdek-auth-close" aria-label="Sluiten">×</button>
       <span class="ontdek-auth-kicker">ÉÉN ACCOUNT VOOR ONTDEK EN PRO</span>
       <h2 id="ontdekAuthTitle">Gratis account maken</h2>
-      <p class="ontdek-auth-intro">Ditzelfde account wordt automatisch PRO wanneer jij of je school een abonnement activeert.</p>
+      <p class="ontdek-auth-intro">Ditzelfde account wordt automatisch PRO wanneer jij of je school een abonnement activeert. <a href="${new URL('./privacy.html',import.meta.url).href}" target="_blank" rel="noopener" style="color:#155955;font-weight:700;text-decoration:underline">Privacyverklaring</a></p>
       <button type="button" class="ontdek-google" id="ontdekGoogle">Doorgaan met Google</button>
       <div class="ontdek-auth-of"><span>of met e-mail</span></div>
       <label>E-mailadres<input id="ontdekEmail" type="email" autocomplete="email" required></label>
@@ -118,10 +118,8 @@ export function startOntdekAuth({ onState } = {}) {
     try {
       if (modus === 'registreren') {
         await createUserWithEmailAndPassword(auth, email.value.trim(), password.value);
-        window.zisaTrack?.('sign_up', { method: 'email', omgeving: 'ontdek' });
       } else {
         await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
-        window.zisaTrack?.('login', { method: 'email', omgeving: 'ontdek' });
       }
       dialoog.close();
     } catch (error) {
@@ -131,7 +129,6 @@ export function startOntdekAuth({ onState } = {}) {
   dialoog.querySelector('#ontdekGoogle').addEventListener('click', async () => {
     try {
       await signInWithPopup(auth, googleProvider);
-      window.zisaTrack?.('login', { method: 'google', omgeving: 'ontdek' });
       dialoog.close();
     }
     catch (error) { feedback.textContent = fouttekst(error); }
