@@ -4,7 +4,7 @@ const STORAGE_KEY = (function(){
   const type = params.get('type') || 'klasbord';
   if(bordId){
     try {
-      const all = JSON.parse(localStorage.getItem('borden_v1')||'{}');
+      const all = JSON.parse(demoGeheugen.getItem('borden_v1')||'{}');
       const lijst = all[type] || [];
       const bord = lijst.find(function(b){ return b.id === bordId; });
       if(bord && bord.storageKey) return bord.storageKey;
@@ -69,9 +69,9 @@ var _sharedUnsubscribe = null;
 function loadState(){
   if(_sharedUnsubscribe){ try{ _sharedUnsubscribe(); }catch(e){} _sharedUnsubscribe=null; }
 
-  // 1. localStorage eerst (snel, synchron)
+  // 1. demoGeheugen eerst (snel, synchron)
   try{
-    const r=localStorage.getItem(STORAGE_KEY);
+    const r=demoGeheugen.getItem(STORAGE_KEY);
     if(r) applyStateData(JSON.parse(r));
   }catch(e){}
 
@@ -102,7 +102,7 @@ function loadState(){
       state.progress = merged;
     }
 
-    try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
+    try{ demoGeheugen.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
 
     // Zorg dat gedeeld bord ook up-to-date is met de volledige state
     if(window.fbSaveShared) window.fbSaveShared(STORAGE_KEY, state).catch(console.warn);
@@ -119,14 +119,14 @@ function loadState(){
         merged[pid] = Object.assign({}, merged[pid]||{}, sharedData.progress[pid]);
       });
       state.progress = merged;
-      try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
+      try{ demoGeheugen.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
       renderBoard();
     });
   }
 }
 function saveState(){
   // Lokaal opslaan als fallback
-  try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
+  try{ demoGeheugen.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
   // Firestore opslaan
   if(window.fbSave) window.fbSave(STORAGE_KEY, state).catch(console.warn);
   if(window.fbSaveShared) window.fbSaveShared(STORAGE_KEY, state).catch(console.warn);
@@ -136,12 +136,12 @@ function saveState(){
     const bordId = params.get('bordid');
     const type = params.get('type')||'klasbord';
     if(bordId){
-      const all = JSON.parse(localStorage.getItem('borden_v1')||'{}');
+      const all = JSON.parse(demoGeheugen.getItem('borden_v1')||'{}');
       const lijst = all[type]||[];
       const bord = lijst.find(function(b){ return b.id===bordId; });
       if(bord){
         bord.bijgewerkt=Date.now();
-        localStorage.setItem('borden_v1',JSON.stringify(all));
+        demoGeheugen.setItem('borden_v1',JSON.stringify(all));
         // Update ook in Firestore meta
         if(window.fbSaveMeta) window.fbSaveMeta(all).catch(console.warn);
       }
@@ -355,7 +355,7 @@ function exportData(){
   a.click();
   URL.revokeObjectURL(a.href);
   // Sla tijdstip laatste backup op
-  localStorage.setItem('last_export_'+STORAGE_KEY, Date.now());
+  demoGeheugen.setItem('last_export_'+STORAGE_KEY, Date.now());
   hideBackupReminder();
 }
 function importData(e){ const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d.pupils){alert('Ongeldig bestand.');return;}confirmAction('custom',`Bord vervangen door backup van ${f.name}?`,()=>{state={...state,...d};saveState();renderShell();});}catch{alert('Kon bestand niet lezen.');}};r.readAsText(f);e.target.value=''; }
@@ -455,7 +455,7 @@ function openLaadUitBibliotheek(){
   if(!select) return;
   select.innerHTML = '<option value="">Kies een bord...</option>';
   try {
-    const all = JSON.parse(localStorage.getItem('borden_v1')||'{}');
+    const all = JSON.parse(demoGeheugen.getItem('borden_v1')||'{}');
     const huidigBordId = new URLSearchParams(window.location.search).get('bordid');
     let n = 0;
     Object.keys(all).forEach(function(type){
@@ -480,9 +480,9 @@ function laadUitBibliotheek(){
   const bronKey = select ? select.value : '';
   if(!bronKey){ showToast('Kies eerst een bronbord.'); return; }
 
-  // Probeer eerst localStorage, dan Firebase
+  // Probeer eerst demoGeheugen, dan Firebase
   let bronData = null;
-  try { bronData = JSON.parse(localStorage.getItem(bronKey)||'null'); } catch(e){}
+  try { bronData = JSON.parse(demoGeheugen.getItem(bronKey)||'null'); } catch(e){}
 
   if(bronData){
     _verwerkBibliotheekData(bronData);
@@ -586,7 +586,7 @@ function getBordNaam(){
     const bordId = params.get('bordid');
     const type = params.get('type') || 'klasbord';
     if(!bordId) return '';
-    const all = JSON.parse(localStorage.getItem('borden_v1')||'{}');
+    const all = JSON.parse(demoGeheugen.getItem('borden_v1')||'{}');
     const bord = (all[type]||[]).find(function(b){ return b.id === bordId; });
     return bord ? bord.naam : '';
   } catch { return ''; }
@@ -940,7 +940,7 @@ function renderPupilList(){
 
   // Eerste-keer-hint foto's (punt 3) — toon als er leerlingen zijn maar nog geen foto
   const hasAnyPhoto = state.pupils.some(p => state.pupilPhotos[p.id]);
-  const hintDismissed = localStorage.getItem('hint_photos_dismissed');
+  const hintDismissed = demoGeheugen.getItem('hint_photos_dismissed');
   const hintEl = document.getElementById('hint-photos');
   if(hintEl){
     hintEl.style.display = (!hasAnyPhoto && !hintDismissed && state.pupils.length > 0) ? 'flex' : 'none';
@@ -960,8 +960,8 @@ function renderPupilList(){
     const photo     = state.pupilPhotos&&state.pupilPhotos[p.id];
     // Foto-knop: groot en duidelijk zichtbaar in de rij
     const photoCell = photo
-      ? `<button class="pupil-photo-btn has-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klik om foto te wijzigen"><img src="${photo}" class="pupil-row-photo" alt="" /></button>`
-      : `<button class="pupil-photo-btn no-photo" onclick="uploadPupilPhoto('${p.id}')" title="Foto toevoegen">📷 foto</button>`;
+      ? `<button class="pupil-photo-btn has-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klik om het klassymbool te wijzigen"><img src="${photo}" class="pupil-row-photo" alt="" /></button>`
+      : `<button class="pupil-photo-btn no-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klassymbool toevoegen">📷 icoon</button>`;
     html += '<div class="insert-zone" onclick="insertAfter('+(i-1)+')"></div>';
     html += '<div class="pupil-row" draggable="true"'
       +' ondragstart="onDragStart(event,'+i+')" ondragover="onDragOver(event,'+i+')"'
@@ -974,7 +974,7 @@ function renderPupilList(){
         + achHtml + extraHtml
       +'</div>'
       +'<div class="row-btns">'
-        +(photo?`<button class="row-btn del" onclick="removePupilPhoto('${p.id}')" title="Foto verwijderen" style="font-size:10px;">🗑</button>`:'')
+        +(photo?`<button class="row-btn del" onclick="removePupilPhoto('${p.id}')" title="Klassymbool verwijderen" style="font-size:10px;">🗑</button>`:'')
         +'<button class="row-btn" onclick="openPupilTasksModal(\''+p.id+'\')" title="Taken aanpassen">\uD83D\uDCCB</button>'
         +'<button class="row-btn notes-btn '+noteCls+'" onclick="openNotesModal(\''+p.id+'\')" title="Bevindingen">\uD83D\uDD12</button>'
         +'<button class="row-btn" onclick="startEdit(\''+p.id+'\')" title="Naam aanpassen">\u270E</button>'
@@ -1039,7 +1039,7 @@ function renderPupilList(){
 
   // Eerste-keer-hint foto's (punt 3) — toon als er leerlingen zijn maar nog geen foto
   const hasAnyPhoto = state.pupils.some(p => state.pupilPhotos[p.id]);
-  const hintDismissed = localStorage.getItem('hint_photos_dismissed');
+  const hintDismissed = demoGeheugen.getItem('hint_photos_dismissed');
   const hintEl = document.getElementById('hint-photos');
   if(hintEl){
     hintEl.style.display = (!hasAnyPhoto && !hintDismissed && state.pupils.length > 0) ? 'flex' : 'none';
@@ -1059,8 +1059,8 @@ function renderPupilList(){
     const photo     = state.pupilPhotos&&state.pupilPhotos[p.id];
     // Foto-knop: groot en duidelijk zichtbaar in de rij
     const photoCell = photo
-      ? `<button class="pupil-photo-btn has-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klik om foto te wijzigen"><img src="${photo}" class="pupil-row-photo" alt="" /></button>`
-      : `<button class="pupil-photo-btn no-photo" onclick="uploadPupilPhoto('${p.id}')" title="Foto toevoegen">📷 foto</button>`;
+      ? `<button class="pupil-photo-btn has-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klik om het klassymbool te wijzigen"><img src="${photo}" class="pupil-row-photo" alt="" /></button>`
+      : `<button class="pupil-photo-btn no-photo" onclick="uploadPupilPhoto('${p.id}')" title="Klassymbool toevoegen">📷 icoon</button>`;
     html += '<div class="insert-zone" onclick="insertAfter('+(i-1)+')"></div>';
     html += '<div class="pupil-row" draggable="true"'
       +' ondragstart="onDragStart(event,'+i+')" ondragover="onDragOver(event,'+i+')"'
@@ -1073,7 +1073,7 @@ function renderPupilList(){
         + achHtml + extraHtml
       +'</div>'
       +'<div class="row-btns">'
-        +(photo?`<button class="row-btn del" onclick="removePupilPhoto('${p.id}')" title="Foto verwijderen" style="font-size:10px;">🗑</button>`:'')
+        +(photo?`<button class="row-btn del" onclick="removePupilPhoto('${p.id}')" title="Klassymbool verwijderen" style="font-size:10px;">🗑</button>`:'')
         +'<button class="row-btn" onclick="openPupilTasksModal(\''+p.id+'\')" title="Taken aanpassen">\uD83D\uDCCB</button>'
         +'<button class="row-btn notes-btn '+noteCls+'" onclick="openNotesModal(\''+p.id+'\')" title="Bevindingen">\uD83D\uDD12</button>'
         +'<button class="row-btn" onclick="startEdit(\''+p.id+'\')" title="Naam aanpassen">\u270E</button>'
@@ -1593,7 +1593,7 @@ function hideBackupReminder(){
 
 function checkBackupReminder(){
   if(!state.pupils.length) return;
-  const last = parseInt(localStorage.getItem('last_export_'+STORAGE_KEY)||'0');
+  const last = parseInt(demoGeheugen.getItem('last_export_'+STORAGE_KEY)||'0');
   const days = (Date.now() - last) / (1000*60*60*24);
   const el = document.getElementById('backup-reminder');
   if(!el) return;

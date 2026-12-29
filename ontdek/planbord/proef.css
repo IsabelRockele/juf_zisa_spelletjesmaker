@@ -167,3 +167,5 @@ body.groot-werkvlak .snelleknoppen { left: 14px; }
   .proefindeling { height: calc(100% - 128px); grid-template-columns: 190px 1fr; }
   .huidigebord div { min-width: 180px; }
 }
+
+.bewaar-uitleg {margin:0 0 12px;padding:10px 12px;background:#f1effb;color:#463980;border-radius:12px;font-size:13px;line-height:1.45}

@@ -82,10 +82,10 @@
     set.actiefId = actiefId;
     try {
       await schrijfNaarDatabase(set);
-      status.textContent = `Automatisch bewaard om ${new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}`;
+      status.textContent = `In deze browser bewaard om ${new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}`;
     } catch (fout) {
       console.warn('Automatisch bewaren is mislukt.', fout);
-      status.textContent = 'Gebruik “Bordenset meenemen” om je werk veilig te bewaren';
+      status.textContent = 'Bewaren lukt niet. Kies “Alles exporteren” voor een kopie.';
     }
   }
 

@@ -877,7 +877,8 @@ body.ipad-modus #timer-popup { display:none !important; }
 }
 </style>
   <!-- DEMO: Firebase vervangen door dummy + voorbeeldklas -->
-  <script src="demo-config-kind.js"></script>
+  <script src="demo-geheugen.js?v=1"></script>
+<script src="demo-config-kind.js?v=geheugen1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -974,7 +975,7 @@ body.ipad-modus #timer-popup { display:none !important; }
           </div>
           <div id="setupStatus" style="margin-bottom:8px;"></div>
           <div id="autosave-kind" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#166534;">
-            ✅ <strong>Automatisch opgeslagen</strong>
+            <strong>Demo · tijdelijk</strong>
           </div>
           <div id="setupAddedList" class="setup-added-list"></div>
         </div>
@@ -1111,8 +1112,8 @@ body.ipad-modus #timer-popup { display:none !important; }
 
 <!-- Foto-hint: inline boven het namenraster, verdwijnt na sluiten -->
 <div id="kind-hint-photos" style="display:none;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:10px 16px;margin:0 0 14px;font-size:13px;color:#92400e;align-items:center;gap:10px;flex-wrap:wrap;">
-  <span>💡 <strong>Tip:</strong> Je kan foto's bij namen en afbeeldingen bij taken toevoegen via <strong>← Terug naar beheer</strong>.</span>
-  <button onclick="localStorage.setItem('kind_hint_photos','1');document.getElementById('kind-hint-photos').style.display='none'" style="border:none;background:none;color:#a16207;font-size:13px;font-weight:800;cursor:pointer;padding:0;flex-shrink:0;margin-left:auto;">✕ Sluiten</button>
+  <span>💡 <strong>Tip:</strong> Kies een klassymbool bij de naam. Gebruik liever geen foto van een kind. Ga naar <strong>← Terug naar beheer</strong>.</span>
+  <button onclick="demoGeheugen.setItem('kind_hint_photos','1');document.getElementById('kind-hint-photos').style.display='none'" style="border:none;background:none;color:#a16207;font-size:13px;font-weight:800;cursor:pointer;padding:0;flex-shrink:0;margin-left:auto;">✕ Sluiten</button>
 </div>
 
 <div class="name-grid" id="nameGrid"></div>
@@ -1226,7 +1227,7 @@ body.ipad-modus #timer-popup { display:none !important; }
   <span style="font-size:11px;color:#9ca3af;margin-top:4px;display:block;">Wil je later terug naar de taken van het klasbord? Klik dan op "↩ Terug naar klasbord-taken".</span>
 </div>
 <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:8px 12px;margin:0 0 14px;font-size:12px;color:#166534;display:flex;align-items:center;gap:8px;">
-  ✅ <strong>Automatisch opgeslagen</strong> — namen, taken, afbeeldingen en naamwijzigingen blijven bewaard bij elke opening.
+  <strong>Demo · tijdelijk</strong>
 </div>
 <div class="teacher-actions" style="margin-top:0;margin-bottom:18px;">
 <button class="danger-btn teacher-btn" id="emptyBoardBtn">🧹 Eigen taken instellen per kind</button>
@@ -1277,7 +1278,7 @@ const STORAGE_KEY = (function(){
   const type = params.get('type') || 'kindbord';
   if(bordId){
     try {
-      const all = JSON.parse(localStorage.getItem('borden_v1')||'{}');
+      const all = JSON.parse(demoGeheugen.getItem('borden_v1')||'{}');
       const lijst = all[type] || [];
       const bord = lijst.find(function(b){ return b.id === bordId; });
       if(bord && bord.storageKey) return bord.storageKey;
@@ -1422,7 +1423,7 @@ function kbUpdateWizard(){
   var s1=document.getElementById('kb-sub-namen'); if(s1) s1.textContent=hN?state.pupils.length+' leerlingen':'Leerlingen toevoegen';
   var s2=document.getElementById('kb-sub-taken'); if(s2) s2.textContent=hT?'Taken toegewezen':'Taken toewijzen';
   var bn=document.getElementById('kb-sb-bord-naam');
-  if(bn){ try{ var borden=JSON.parse(localStorage.getItem('kbBorden')||'[]'); var b=borden.find(function(x){return x.id===bordId;}); bn.textContent=b?b.naam:''; }catch(e){} }
+  if(bn){ try{ var borden=JSON.parse(demoGeheugen.getItem('kbBorden')||'[]'); var b=borden.find(function(x){return x.id===bordId;}); bn.textContent=b?b.naam:''; }catch(e){} }
   // "Enkel eigen taken" toggle sync
   var op=document.getElementById('setup-only-personal'); if(op) op.checked=!!state.kindBoardOnlyPersonal;
   var sl=document.getElementById('setup-show-lastname'); if(sl) sl.checked=!!setupShowLastname;
@@ -1651,7 +1652,7 @@ function openBackupKind(){
 
 function loadState(){
   try{
-    const r = localStorage.getItem(STORAGE_KEY);
+    const r = demoGeheugen.getItem(STORAGE_KEY);
     state = r ? JSON.parse(r) : {};
   }catch(e){
     state = {};
@@ -1664,7 +1665,7 @@ function loadState(){
         // Shared data beschikbaar
         state = Object.assign({}, state, sharedData);
         applyStateDefaults();
-        try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
+        try{ demoGeheugen.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
         renderNames();
         renderSetupAddedList();
       } else if(window.fbLoad){
@@ -1675,7 +1676,7 @@ function loadState(){
             applyStateDefaults();
             // Migreer naar shared zodat kinderen het kunnen zien
             if(window.fbSaveShared) window.fbSaveShared(STORAGE_KEY, state).catch(console.warn);
-            try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
+            try{ demoGeheugen.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
             renderNames();
             renderSetupAddedList();
           }
@@ -1687,7 +1688,7 @@ function loadState(){
       if(fbData){
         state = Object.assign({}, state, fbData);
         applyStateDefaults();
-        try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
+        try{ demoGeheugen.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
         renderNames();
         renderSetupAddedList();
       }
@@ -1699,7 +1700,7 @@ function loadState(){
       if(fbData){
         state = Object.assign({}, state, fbData);
         applyStateDefaults();
-        try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
+        try{ demoGeheugen.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){}
         renderNames();
       }
     });
@@ -1725,7 +1726,7 @@ function applyStateDefaults(){
 }
 
 function saveState(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  demoGeheugen.setItem(STORAGE_KEY, JSON.stringify(state));
   // Sla op via gedeelde collectie zodat kind en leerkracht dezelfde data zien
   const saver = window.fbSaveShared || window.fbSave;
   if(saver) saver(STORAGE_KEY, state).catch(console.warn);
@@ -1735,12 +1736,12 @@ function saveState(){
     const bordId = params.get('bordid');
     const type = params.get('type')||'kindbord';
     if(bordId){
-      const all = JSON.parse(localStorage.getItem('borden_v1')||'{}');
+      const all = JSON.parse(demoGeheugen.getItem('borden_v1')||'{}');
       const lijst = all[type]||[];
       const bord = lijst.find(function(b){ return b.id===bordId; });
       if(bord){
         bord.bijgewerkt=Date.now();
-        localStorage.setItem('borden_v1',JSON.stringify(all));
+        demoGeheugen.setItem('borden_v1',JSON.stringify(all));
         if(window.fbSaveMeta) window.fbSaveMeta(all).catch(console.warn);
       }
     }
@@ -1954,7 +1955,7 @@ function renderNames(){
   const kindHintEl = document.getElementById('kind-hint-photos');
   if(kindHintEl){
     const hasPhoto = state.pupils.some(p => state.pupilPhotos[p.id]);
-    const dismissed = localStorage.getItem('kind_hint_photos');
+    const dismissed = demoGeheugen.getItem('kind_hint_photos');
     kindHintEl.style.display = (!hasPhoto && !dismissed && state.pupils.length > 2) ? 'flex' : 'none';
   }
 
@@ -2278,7 +2279,7 @@ function renderTeacherModal(){
     // Foto-thumbnail (klikbaar voor upload)
     const photoBtn = document.createElement('button');
     photoBtn.type = 'button';
-    photoBtn.title = photo ? 'Foto wijzigen' : 'Foto toevoegen';
+    photoBtn.title = photo ? 'Klassymbool wijzigen' : 'Klassymbool toevoegen';
     photoBtn.style.cssText = 'width:32px;height:32px;border:none;border-radius:50%;cursor:pointer;flex-shrink:0;padding:0;overflow:hidden;background:'+(photo?'transparent':'#ede9fe')+';font-size:14px;display:flex;align-items:center;justify-content:center;';
     photoBtn.innerHTML = photo ? `<img src="${photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />` : '📷';
     photoBtn.addEventListener('click', () => uploadPupilPhotoKind(pupil.id));
@@ -3009,7 +3010,7 @@ function doKindNewSchoolYear(){
     const bordId = params.get('bordid');
     const type = params.get('type') || 'kindbord';
     if(!bordId) return;
-    const all = JSON.parse(localStorage.getItem('borden_v1')||'{}');
+    const all = JSON.parse(demoGeheugen.getItem('borden_v1')||'{}');
     const bord = (all[type]||[]).find(function(b){ return b.id === bordId; });
     if(bord){
       const el = document.getElementById('kind-bord-naam');
@@ -3301,7 +3302,7 @@ function timerDone(){
 <div style="font-size:13px;font-weight:800;color:#374151;margin-bottom:6px;">👦 Leerlingen &amp; namen</div>
 <ul style="font-size:13px;color:#4b5563;line-height:1.8;padding-left:18px;">
 <li>Namen invoeren via het <strong>setup-scherm</strong> (verschijnt automatisch bij eerste gebruik).</li>
-<li>Klik <strong>📷</strong> naast een naam om een foto toe te voegen — verschijnt op de naamkaart.</li>
+<li>Klik <strong>📷</strong> naast een naam om een klassymbool toe te voegen — verschijnt op de naamkaart.</li>
 <li>Klik <strong>🔒</strong> naast een naam om privé bevindingen toe te voegen. Zichtbaar in het PDF-rapport.</li>
 </ul>
 </div>
@@ -3355,7 +3356,7 @@ function timerDone(){
 <div class="overlay" id="kind-notes-overlay">
 <div class="popup" style="text-align:left;max-width:500px;width:100%;">
 <h3 id="kind-notes-title" style="font-size:20px;margin-bottom:8px;">🔒 Bevindingen</h3>
-<p style="font-size:14px;color:#6b7280;margin-bottom:12px;">Privé notities — nooit zichtbaar op het bord. Verschijnen wel in het PDF-rapport.</p>
+<p style="font-size:14px;color:#6b7280;margin-bottom:12px;">Gebruik een verzonnen voorbeeld. Notities verdwijnen bij vernieuwen en kunnen in een rapport staan.</p>
 <textarea id="kind-notes-input" style="width:100%;min-height:120px;border:2px solid #c7d2fe;border-radius:14px;padding:12px;font-size:15px;font-family:Nunito,Arial,sans-serif;resize:vertical;" placeholder="bv. Werkte zelfstandig · Had hulp nodig · Meer uitdaging nodig…"></textarea>
 <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
   <button class="close-btn" onclick="closeNotesModal()" type="button">Annuleren</button>
@@ -3715,7 +3716,7 @@ function showKindClosed(){
   overlay.innerHTML = '<div style="background:#fff;border-radius:24px;padding:32px 28px;max-width:380px;width:90%;box-shadow:0 12px 40px rgba(0,0,0,.1);text-align:center;">'
     + '<div style="font-size:48px;margin-bottom:12px;">✅</div>'
     + '<div style="font-size:22px;font-weight:800;color:#1e1b4b;margin-bottom:8px;">Klaar voor vandaag!</div>'
-    + '<div style="font-size:15px;color:#64748b;line-height:1.6;">Goed gedaan! Je taken zijn opgeslagen.</div>'
+    + '<div style="font-size:15px;color:#64748b;line-height:1.6;">Goed gedaan! Je taken zijn aangeduid.</div>'
     + '</div>';
   document.body.appendChild(overlay);
 }
@@ -4003,7 +4004,7 @@ function openLaadUitBibliotheekKind(){
   // Verzamel alle borden (kindborden + klasborden)
   var allBorden = [];
   try {
-    var bv1 = JSON.parse(localStorage.getItem('borden_v1') || '{}');
+    var bv1 = JSON.parse(demoGeheugen.getItem('borden_v1') || '{}');
     ['kindbord','klasbord'].forEach(function(type){
       (bv1[type]||[]).forEach(function(b){
         if(b.id !== huidigBordId) allBorden.push({ type:type, bord:b });
@@ -4020,7 +4021,7 @@ function openLaadUitBibliotheekKind(){
       var storageKey = b.storageKey || (item.type === 'kindbord' ? 'kind_'+b.id : 'klas_'+b.id);
       // Probeer pupil-count
       var n = 0;
-      try { n = (JSON.parse(localStorage.getItem(storageKey)||'{}')).pupils.length || 0; } catch(e){}
+      try { n = (JSON.parse(demoGeheugen.getItem(storageKey)||'{}')).pupils.length || 0; } catch(e){}
       var rij = document.createElement('div');
       rij.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#f8fafc;border:1.5px solid #e0e7ff;border-radius:12px;cursor:pointer;transition:all .12s;gap:10px;';
       rij.onmouseover = function(){ this.style.borderColor='#059669';this.style.background='#ecfdf5'; };
@@ -4053,7 +4054,7 @@ function closeKindBib(){
 function uitvoerenKindBib(){
   if(!_kindBibBronKey) return;
   var bronData = {};
-  try { bronData = JSON.parse(localStorage.getItem(_kindBibBronKey)||'{}'); } catch(e){}
+  try { bronData = JSON.parse(demoGeheugen.getItem(_kindBibBronKey)||'{}'); } catch(e){}
 
   var optNamen     = document.getElementById('bib-opt-namen').checked;
   var optTaken     = document.getElementById('bib-opt-taken').checked;

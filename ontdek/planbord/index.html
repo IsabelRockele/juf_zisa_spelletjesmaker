@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mijn digitale klasbord Ontdek — Juf Zisa</title>
-  <link rel="stylesheet" href="proef.css?v=40">
+  <link rel="stylesheet" href="proef.css?v=lokaal1">
   <script src="../../planbord/media.js?v=20261111-media1"></script>
 </head>
 <body>
@@ -15,7 +15,7 @@
       <p>Kies een bord, pas het aan en ga vlot naar het volgende onderdeel.</p>
     </div>
     <div class="kopacties">
-      <span id="bewaarstatus" aria-live="polite">Borden worden automatisch bewaard</span>
+      <span id="bewaarstatus" aria-live="polite">Automatisch bewaren in deze browser</span>
       <button id="start-klasmodus" type="button" class="klasmodusknop">▶ Start klasmodus</button>
       <button id="exporteer-set" type="button">Alles exporteren</button>
       <button id="importeer-set" type="button">Voorbereiding importeren</button>
@@ -40,6 +40,7 @@
         <strong>Mijn borden</strong>
         <span>Klik om te openen</span>
       </div>
+      <p class="bewaar-uitleg">Je borden blijven in deze browser staan. Wie hetzelfde browserprofiel gebruikt, kan ze ook zien.</p>
       <div id="bordenlijst"></div>
     </nav>
 
@@ -89,7 +90,7 @@
         <details><summary>Eigen afbeeldingen en gedeelde bibliotheek</summary><p>De knop <strong>Afbeeldingen</strong> werkt op ieder bord. Typ bovenaan de afbeeldingenbalk een zoekwoord, zoals <strong>zwemmen</strong>, <strong>boekentas</strong> of <strong>herfst</strong>, om snel de juiste afbeelding te vinden. Dezelfde verjaardag, uitstap, seizoensboom of eigen foto kun je gebruiken bij de maandkalender, het dagprogramma, de start van de dag en eigen borden. <strong>Alles exporteren neemt ook je volledige eigen bibliotheek mee.</strong> Na importeren verschijnen die afbeeldingen opnieuw en kun je verder werken.</p></details>
         <details><summary>Werken met de klasmodus</summary><p>Klik rechtsboven op <strong>Start klasmodus</strong>. Je begint op het huidige bord en navigeert daarna met de pijlen linksonder en rechtsonder door alle aangevinkte borden in jouw volgorde. Met <strong>Bewerken</strong> rechtsboven keer je terug naar het werkdocument. Er is bewust maar één knop om de grote klasweergave te starten.</p></details>
         <details><summary>Maandkalender, dagprogramma en bordboeken</summary><p>Klik in de maandkalender op een dag om één of meerdere activiteiten toe te voegen. Bij een verjaardag kun je een naam typen. In het dagprogramma kies je per dagdeel activiteiten, verandert de volgorde en vinkt tijdens de les af wat voorbij is.</p><p><strong>Een bordboek koppelen:</strong> open bij je uitgever, bijvoorbeeld Scoodle, het bordboek of de les die je later nodig hebt. Kopieer het volledige internetadres bovenaan in je browser. Ga terug naar het dagprogramma en plak dat adres bij <strong>Bordboeklink</strong> onder de juiste les. Herhaal dit alleen bij de lessen waarvoor je een link wilt.</p><p><strong>Openen in de klasmodus:</strong> een gekoppelde les krijgt een klein 🔗-symbool. Klik gewoon op de volledige leskaart, bijvoorbeeld <strong>Rekenen</strong>. Het bordboek opent in een nieuw venster of tabblad en het planbord blijft open. De uitgever kan vragen om eerst aan te melden. Het planbord bewaart nooit je gebruikersnaam of wachtwoord.</p></details>
-        <details><summary>Bewaren, exporteren en de juiste versie terugvinden</summary><p><strong>Automatisch lokaal bewaren is gemak, geen veilige back-up.</strong> Het werkt alleen in dezelfde browser op dezelfde laptop. Maakt de IT-dienst de browser leeg of wordt de schoollaptop vervangen, dan kan die lokale versie verdwijnen. Maak daarom vooraf zelf via <strong>Verkenner, OneDrive of Google Drive</strong> een vaste map, bijvoorbeeld <strong>Planbord</strong>, eventueel met een submap per maand. Bewaar iedere export in die map. De bestandsnaam bevat automatisch datum en uur. Sorteer de map op <strong>Datum gewijzigd</strong>; het bovenste of nieuwste bestand is de recentste versie. Je mag de naam vóór <strong>.zisabord</strong> aanpassen, maar laat <strong>.zisabord</strong> achteraan staan. Dit is technisch JSON. Open je het als tekst, dan zie je vreemde codes: dat klopt. Kies in deze tool <strong>Voorbereiding importeren</strong>; het programma leest de codes en zet alle borden én je eigen afbeeldingenbibliotheek terug.</p></details>
+        <details><summary>Bewaren, exporteren en de juiste versie terugvinden</summary><p><strong>Je borden en eigen afbeeldingen blijven in deze browser. Met ‘Alles exporteren’ maak je zelf een reservekopie.</strong> Het werkt alleen in dezelfde browser op dezelfde laptop. Maakt de IT-dienst de browser leeg of wordt de schoollaptop vervangen, dan kan die lokale versie verdwijnen. Maak daarom vooraf zelf via <strong>Verkenner, OneDrive of Google Drive</strong> een vaste map, bijvoorbeeld <strong>Planbord</strong>, eventueel met een submap per maand. Bewaar iedere export in die map. De bestandsnaam bevat automatisch datum en uur. Sorteer de map op <strong>Datum gewijzigd</strong>; het bovenste of nieuwste bestand is de recentste versie. Je mag de naam vóór <strong>.zisabord</strong> aanpassen, maar laat <strong>.zisabord</strong> achteraan staan. Dit is technisch JSON. Open je het als tekst, dan zie je vreemde codes: dat klopt. Kies in deze tool <strong>Voorbereiding importeren</strong>; het programma leest de codes en zet alle borden én je eigen afbeeldingenbibliotheek terug.</p></details>
       </div>
       <p class="hulpwaarschuwing"><strong>Belangrijk:</strong> wis je browsergegevens of gebruik je een andere computer, dan is de lokale versie daar niet beschikbaar. Neem daarom altijd je laatst geëxporteerde bestand mee.</p>
     </section>
@@ -114,6 +115,6 @@
 
   <script src="sjablonen.js?v=40"></script>
   <script src="rijke-borden.js?v=20261111-media1"></script>
-  <script src="proef.js?v=20261111-media1"></script>
+  <script src="proef.js?v=lokaal1"></script>
 </body>
 </html>

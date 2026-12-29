@@ -303,18 +303,18 @@ window.closeNotesModal = function(){
 // ── Opslaan naar Firestore ────────────────────────────────────────────────
 function saveSlot(slot){
   if(!slot.storageKey || !slot.state) return;
-  try { localStorage.setItem(slot.storageKey, JSON.stringify(slot.state)); } catch(e){}
+  try { demoGeheugen.setItem(slot.storageKey, JSON.stringify(slot.state)); } catch(e){}
   if(window.fbSave)       window.fbSave(slot.storageKey, slot.state).catch(function(){});
   if(window.fbSaveShared) window.fbSaveShared(slot.storageKey, slot.state).catch(function(){});
 
   // Timestamp bijwerken in borden-index zodat de leerkracht ziet dat er iets gebeurd is
   try{
-    const all = JSON.parse(localStorage.getItem('borden_v1')||'{}');
+    const all = JSON.parse(demoGeheugen.getItem('borden_v1')||'{}');
     const lijst = all.klasbord || [];
     const bord  = lijst.find(function(b){ return b.id === slot.bordid; });
     if(bord){
       bord.bijgewerkt = Date.now();
-      localStorage.setItem('borden_v1', JSON.stringify(all));
+      demoGeheugen.setItem('borden_v1', JSON.stringify(all));
       if(window.fbSaveMeta) window.fbSaveMeta(all).catch(function(){});
     }
   }catch(e){}
@@ -325,9 +325,9 @@ function loadSlot(slot){
   return new Promise(function(resolve){
     if(!slot.storageKey){ resolve(); return; }
 
-    // 1. localStorage voor snelle eerste render
+    // 1. demoGeheugen voor snelle eerste render
     try {
-      const r = localStorage.getItem(slot.storageKey);
+      const r = demoGeheugen.getItem(slot.storageKey);
       if(r) applyData(slot, JSON.parse(r));
     } catch(e){}
 
@@ -352,7 +352,7 @@ function loadSlot(slot){
 
       if(!slot.state) slot.state = emptyState();
 
-      try{ localStorage.setItem(slot.storageKey, JSON.stringify(slot.state)); }catch(e){}
+      try{ demoGeheugen.setItem(slot.storageKey, JSON.stringify(slot.state)); }catch(e){}
       if(window.fbSaveShared) window.fbSaveShared(slot.storageKey, slot.state).catch(function(){});
 
       // 3. Realtime listener voor live kind-updates
@@ -371,7 +371,7 @@ function loadSlot(slot){
             });
             slot.state.progress = merged;
           }
-          try{ localStorage.setItem(slot.storageKey, JSON.stringify(slot.state)); }catch(e){}
+          try{ demoGeheugen.setItem(slot.storageKey, JSON.stringify(slot.state)); }catch(e){}
           renderSlot(slot);
         });
       }
@@ -387,10 +387,10 @@ function loadGraadsklasSet(){
   return new Promise(function(resolve, reject){
     if(!graadId){ reject('Geen graadid in URL.'); return; }
 
-    // localStorage fallback (leerkracht heeft hem net aangemaakt)
+    // demoGeheugen fallback (leerkracht heeft hem net aangemaakt)
     let localData = null;
     try {
-      const raw = localStorage.getItem('graadsklas_'+graadId);
+      const raw = demoGeheugen.getItem('graadsklas_'+graadId);
       if(raw) localData = JSON.parse(raw);
     } catch(e){}
 
@@ -404,7 +404,7 @@ function loadGraadsklasSet(){
         reject('Graadsklas-set niet gevonden. Maak hem eerst aan via het welkomstbord.');
         return;
       }
-      try { localStorage.setItem('graadsklas_'+graadId, JSON.stringify(data)); } catch(e){}
+      try { demoGeheugen.setItem('graadsklas_'+graadId, JSON.stringify(data)); } catch(e){}
       resolve(data);
     });
   });

@@ -95,23 +95,7 @@
     boardSize: 'normal'
   };
 
-  // ─── 2. VERVANG LOCALSTORAGE ───────────────────────────────────────────────
-  // We laden de voorbeeldklas in localStorage zodat klasbord.js hem vindt.
-  // Elke "opslag" wordt wel uitgevoerd in het geheugen, maar bij refresh
-  // reset alles naar de voorbeeldklas.
-
-  var STORAGE_KEY = 'taakbord_test_v4';
-
-  // Schrijf de voorbeeldklas ALTIJD bij pagina-start (forceer!)
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEMO_STATE));
-    // Wis eventuele borden_v1 data zodat we zeker de default gebruiken
-    localStorage.removeItem('borden_v1');
-    console.log('[DEMO] Voorbeeldklas geladen:', DEMO_STATE.pupils.length, 'leerlingen,', DEMO_STATE.activeTasks.length, 'actieve taken');
-  } catch(e) {
-    console.warn('[DEMO] localStorage niet beschikbaar:', e);
-  }
+  demoGeheugen.setItem('taakbord_test_v4', JSON.stringify(DEMO_STATE));
 
   // ─── 3. DUMMY FIREBASE-FUNCTIES ────────────────────────────────────────────
   // Deze vervangen de echte Firebase-oproepen zodat klasbord.js normaal werkt
@@ -140,7 +124,7 @@
       '<div class="demo-banner-inner">' +
         '<span class="demo-banner-emoji">🦓</span>' +
         '<span class="demo-banner-text">' +
-          '<strong>Dit is een demo met een fictieve voorbeeldklas</strong> — wijzigingen worden niet bewaard.' +
+          '<strong>Voorbeeldklas</strong> · Gebruik verzonnen namen. Bij vernieuwen begin je opnieuw.' +
         '</span>' +
         '<a href="../app.html" class="demo-banner-btn">' +
           '← Keuzemenu alle tools' +

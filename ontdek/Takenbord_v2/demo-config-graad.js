@@ -152,15 +152,6 @@
     history.replaceState({}, '', newUrl);
   }
 
-  // ─── 3b. LOCALSTORAGE RESETTEN ─────────────────────────────────────────────
-  // Anders kan een vorige sessie (of een andere demo) vervuilde data hebben.
-  // We willen altijd vers starten vanaf de voorbeeld-klassen.
-  try {
-    localStorage.removeItem('demo_storage_3a');
-    localStorage.removeItem('demo_storage_4a');
-    localStorage.removeItem('graadsklas_' + DEMO_GRAADID);
-  } catch(e) {}
-
   // ─── 4. DUMMY FIREBASE-FUNCTIES ────────────────────────────────────────────
   // De graadsklas-pagina verwacht fbLoadShared voor graadsklas_{id} EN voor
   // de bord-storagekeys (voor de twee afzonderlijke klasborden).
@@ -229,8 +220,7 @@
       '<div class="demo-banner-inner">' +
         '<span class="demo-banner-emoji">🦓</span>' +
         '<span class="demo-banner-text">' +
-          '<strong>Graadsklas-demo</strong> — wijzigingen worden niet bewaard. ' +
-          'In Zisa Tools werkt alles realtime en bewaart alles automatisch.' +
+          '<strong>Voorbeeldklas</strong> · Gebruik verzonnen namen. Bij vernieuwen begin je opnieuw.' +
         '</span>' +
         '<a href="../app.html" class="demo-banner-btn">' +
           'Meer over Zisa Tools →' +

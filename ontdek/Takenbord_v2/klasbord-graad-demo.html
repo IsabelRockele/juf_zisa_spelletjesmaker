@@ -334,8 +334,8 @@ body.smartboard .graad-btn-slot{display:inline-flex;}
       <span class="notes-klas-badge" id="notes-klas-badge">3A</span>
       <span id="notes-pupil-name">Naam</span>
     </div>
-    <p class="notes-modal-sub">Deze notities zijn <strong>alleen voor jou</strong> — nooit zichtbaar op het smartboard of bij de kinderen. Ze worden opgeslagen en komen in het PDF-rapport van dat klasbord.</p>
-    <textarea id="notes-input" placeholder="bv. Had veel hulp nodig · Werkte vlot en zelfstandig · Verstoorde de rust · Meer uitdaging nodig…"></textarea>
+    <p class="notes-modal-sub">Probeer dit met een verzonnen voorbeeld. Bij vernieuwen verdwijnt je notitie. Ze kan wel in een rapport staan dat je zelf opslaat.</p>
+    <textarea id="notes-input" placeholder="bv. Had veel hulp nodig · Werkte vlot en zelfstandig · Meer uitdaging nodig…"></textarea>
     <div class="notes-modal-btns">
       <button class="notes-modal-btn notes-btn-cancel" onclick="closeNotesModal()">Annuleren</button>
       <button class="notes-modal-btn notes-btn-ok" onclick="saveNotes()">Opslaan</button>
@@ -396,8 +396,9 @@ body.smartboard .graad-btn-slot{display:inline-flex;}
 </div>
 
 <!-- DEMO: geen login, geen Firebase. demo-config-graad.js laadt de dummy-data -->
-<script src="demo-config-graad.js"></script>
-<script src="klasbord_graad.js"></script>
+<script src="demo-geheugen.js?v=1"></script>
+<script src="demo-config-graad.js?v=geheugen1"></script>
+<script src="klasbord_graad.js?v=geheugen1"></script>
 
 </body>
 </html>

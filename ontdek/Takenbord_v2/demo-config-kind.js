@@ -118,19 +118,7 @@
     taskLabelOverrides: {}
   };
 
-  // ─── 2. LAAD DEMO-DATA IN LOCALSTORAGE ─────────────────────────────────────
-
-  var STORAGE_KEY = 'takenbord_kind_v1';
-
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEMO_STATE));
-    localStorage.removeItem('borden_v1');
-    localStorage.removeItem('kbBorden');
-    console.log('[DEMO KIND] Voorbeeldklas geladen:', DEMO_STATE.pupils.length, 'leerlingen, 3 niveaus differentiatie');
-  } catch(e) {
-    console.warn('[DEMO KIND] localStorage niet beschikbaar:', e);
-  }
+  demoGeheugen.setItem('takenbord_kind_v1', JSON.stringify(DEMO_STATE));
 
   // ─── 3. DUMMY FIREBASE-FUNCTIES ────────────────────────────────────────────
 
@@ -156,7 +144,7 @@
       '<div class="demo-banner-inner">' +
         '<span class="demo-banner-emoji">🦓</span>' +
         '<span class="demo-banner-text">' +
-          '<strong>Dit is een demo met een fictieve voorbeeldklas</strong> — wijzigingen worden niet bewaard.' +
+          '<strong>Voorbeeldklas</strong> · Gebruik verzonnen namen. Bij vernieuwen begin je opnieuw.' +
         '</span>' +
         '<a href="../app.html" class="demo-banner-btn">' +
           'Meer over Zisa Tools →' +
@@ -446,7 +434,7 @@
           '<div style="background:#fff;border-radius:24px;padding:32px 28px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.1);text-align:center;font-family:\'Nunito\',sans-serif;">' +
             '<div style="font-size:48px;margin-bottom:12px;">✅</div>' +
             '<div style="font-size:22px;font-weight:800;color:#1e1b4b;margin-bottom:8px;">Klaar voor vandaag!</div>' +
-            '<div style="font-size:15px;color:#64748b;line-height:1.6;margin-bottom:24px;">Goed gedaan! In Zisa Tools worden je taken automatisch opgeslagen.</div>' +
+            '<div style="font-size:15px;color:#64748b;line-height:1.6;margin-bottom:24px;">Goed gedaan! Je taken zijn aangeduid.</div>' +
             '<button onclick="document.getElementById(\'kind-klaar-overlay\').remove()" style="background:#6366f1;color:#fff;border:none;border-radius:10px;padding:12px 24px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:10px;width:100%;">' +
               '← Terug naar takenbord' +
             '</button>' +

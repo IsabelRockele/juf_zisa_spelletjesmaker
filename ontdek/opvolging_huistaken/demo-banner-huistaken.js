@@ -118,7 +118,7 @@
       '<div class="demo-banner-inner">' +
         '<span class="demo-banner-emoji">🦓</span>' +
         '<span class="demo-banner-text">' +
-          '<strong>Dit is een demo met een fictieve voorbeeldklas</strong> — wijzigingen worden niet bewaard.' +
+          '<strong>Voorbeeldklas</strong> · Gebruik verzonnen namen. Bij vernieuwen begin je opnieuw.' +
         '</span>' +
         '<a href="../app.html" class="demo-banner-btn">' +
           '← Keuzemenu alle tools' +

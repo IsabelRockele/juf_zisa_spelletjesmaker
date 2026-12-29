@@ -10,7 +10,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
   <!-- DEMO: Firebase vervangen door dummy + voorbeeldklas -->
-  <script src="demo-config.js"></script>
+  <script src="demo-geheugen.js?v=1"></script>
+<script src="demo-config.js?v=geheugen1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
 </head>
@@ -112,15 +113,15 @@
           <span id="pupil-count-title" class="namen-count">Leerlingen (0)</span>
           <button class="btn btn-secondary btn-sm" onclick="sortAlpha()">🔤 A–Z</button>
         </div>
-        <div class="namen-lijst-hint">⠳ sleep · ✎ naam · 📋 taken · 🔒 bevindingen · 📷 foto
+        <div class="namen-lijst-hint">⠳ sleep · ✎ naam · 📋 taken · 🔒 bevindingen · 📷 icoon
           <button class="help-inline-btn" onclick="document.getElementById('help-beheer-overlay').classList.remove('hidden')">❓ uitleg</button>
         </div>
         <div id="hint-photos" style="display:none;background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#92400e;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span>💡 Foto toevoegen? Klik het 📷-knopje naast een naam.</span>
-          <button onclick="localStorage.setItem('hint_photos_dismissed','1');this.parentElement.style.display='none'" style="border:none;background:none;color:#a16207;font-size:12px;font-weight:800;cursor:pointer;padding:0;margin-left:auto;">✕</button>
+          <span>💡 Klik op 📷 voor een klassymbool. Gebruik liever geen foto van een kind.</span>
+          <button onclick="demoGeheugen.setItem('hint_photos_dismissed','1');this.parentElement.style.display='none'" style="border:none;background:none;color:#a16207;font-size:12px;font-weight:800;cursor:pointer;padding:0;margin-left:auto;">✕</button>
         </div>
         <div id="autosave-notice" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:#166534;align-items:center;gap:8px;">
-          <span>✅ <strong>Automatisch opgeslagen</strong></span>
+          <span><strong>Demo · tijdelijk</strong></span>
         </div>
         <div id="pupil-list"></div>
       </div>
@@ -131,7 +132,7 @@
   <div class="sb-paneel sb-paneel-hidden" id="sb-paneel-taken">
     <div class="sb-paneel-titel">Taken kiezen</div>
     <div id="icons-banner" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#166534;align-items:center;gap:8px;">
-      <span>✅ Eigen afbeeldingen opgeslagen</span>
+      <span>Eigen afbeeldingen blijven alleen in deze demo</span>
     </div>
     <div id="hint-icons" style="display:none;"></div>
     <div style="font-size:14px;color:#6b7280;margin-bottom:16px;">
@@ -185,7 +186,7 @@
 <div id="backup-reminder" style="display:none;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:10px;padding:9px 14px;margin:8px 12px 0;font-size:12px;color:#92400e;align-items:center;gap:10px;flex-wrap:wrap;">
   <span>⚠️ <strong>Geen recente backup.</strong> Sla je gegevens op als bestand zodat je ze nooit kwijt bent.</span>
   <button onclick="openBackupModal()" style="border:none;background:#f59e0b;color:#fff;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;">💾 Backup maken</button>
-  <button onclick="localStorage.setItem('last_export_'+STORAGE_KEY, Date.now());document.getElementById('backup-reminder').style.display='none'" style="border:none;background:none;color:#a16207;font-size:11px;font-weight:800;cursor:pointer;margin-left:auto;">✕ Later</button>
+  <button onclick="demoGeheugen.setItem('last_export_'+STORAGE_KEY, Date.now());document.getElementById('backup-reminder').style.display='none'" style="border:none;background:none;color:#a16207;font-size:11px;font-weight:800;cursor:pointer;margin-left:auto;">✕ Later</button>
 </div>
 <div id="board-bar">
 <div class="board-bar-left">
@@ -339,8 +340,8 @@
 </div><div class="overlay hidden" id="notes-overlay">
 <div class="modal" style="max-width:500px;">
 <div class="modal-title" id="notes-title">🔒 Bevindingen</div>
-<p class="modal-sub">Deze notities zijn <strong>alleen voor jou</strong> — nooit zichtbaar op het smartboard. Ze worden opgeslagen en komen in het PDF rapport.</p>
-<textarea id="notes-input" placeholder="bv. Had veel hulp nodig · Werkte vlot en zelfstandig · Verstoorde de rust · Meer uitdaging nodig…" style="min-height:140px;"></textarea>
+<p class="modal-sub">Probeer dit met een verzonnen voorbeeld. Bij vernieuwen verdwijnt je notitie. Ze kan wel in een rapport staan dat je zelf opslaat.</p>
+<textarea id="notes-input" placeholder="bv. Had veel hulp nodig · Werkte vlot en zelfstandig · Meer uitdaging nodig…" style="min-height:140px;"></textarea>
 <div class="modal-btns"><button class="btn btn-secondary" onclick="closeNotesModal()">Annuleren</button><button class="btn btn-primary" onclick="saveNotes()">Opslaan</button></div>
 </div>
 </div><div class="overlay hidden" id="pdf-overlay">
@@ -442,7 +443,7 @@
 <li><strong>✎</strong> — naam aanpassen van een leerling.</li>
 <li><strong>📋</strong> — taken individueel aan/uitzetten voor die leerling (differentiatie).</li>
 <li><strong>🔒</strong> — jouw privé-bevindingen per leerling. Nooit zichtbaar op het bord, wel in het PDF-rapport.</li>
-<li><strong>📷</strong> — foto of afbeelding toevoegen bij een leerling. Die verschijnt op het bord.</li>
+<li><strong>📷</strong> — een klassymbool toevoegen bij een naam. Die verschijnt op het bord.</li>
 </ul>
 </div>
 
@@ -466,7 +467,7 @@
 
 <div class="help-section">
 <h3>💾 Backup &amp; herstel</h3>
-<p>Je gegevens worden automatisch opgeslagen in de cloud. Via <strong>Backup &amp; herstel</strong> in de zijbalk kan je ook een lokaal bestand downloaden als extra zekerheid, of een eerdere backup terugzetten.</p>
+<p>In deze demo werk je met een voorbeeldklas. Je wijzigingen verdwijnen bij het vernieuwen van de pagina. Een reservekopie maken of terugzetten kan hier niet.</p>
 </div>
 
 <div class="modal-btns"><button class="btn btn-primary" onclick="document.getElementById('help-beheer-overlay').classList.add('hidden')">✓ Begrepen!</button></div>
@@ -527,7 +528,7 @@ Als de tijd om is klinkt een geluidssignaal en knippert de timer rood tot je op 
 
 <div class="help-section">
 <h3>💾 Backup</h3>
-<p>Je gegevens worden automatisch opgeslagen in de cloud via Firebase. Voor een extra veiligheidsnet kan je via <strong>"Meer opties"</strong> → <strong>"💾 Backup"</strong> je gegevens ook als bestand opslaan op je computer. Handig als extra zekerheid aan het einde van een periode.</p>
+<p>In deze demo werk je met een voorbeeldklas. Je wijzigingen verdwijnen bij het vernieuwen van de pagina. Een reservekopie maken of terugzetten kan hier niet.</p>
 </div>
 
 <div class="modal-btns"><button class="btn btn-primary" onclick="document.getElementById('help-overlay').classList.add('hidden')">Begrepen!</button></div>
@@ -547,7 +548,7 @@ Als de tijd om is klinkt een geluidssignaal en knippert de timer rood tot je op 
 </div>
 </div>
 </div>
-<script src="klasbord.js"></script>
+<script src="klasbord.js?v=geheugen1"></script>
 
 <!-- TIMER POPUP -->
 <div id="timer-popup" style="display:none;position:fixed;z-index:8000;background:#fff;border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.22);border:3px solid #e0e7ff;padding:14px 16px;user-select:none;top:80px;right:30px;min-width:180px;">
@@ -628,11 +629,11 @@ body{padding-top:44px!important;}
 <div class="overlay hidden" id="backup-modal">
 <div class="modal" style="max-width:460px;">
   <div class="modal-title">💾 Backup</div>
-  <p class="modal-sub">Je gegevens worden automatisch bewaard door de app. Een backup is enkel nodig als noodoplossing — bv. als je van computer wisselt of de browser-cache wordt leeggemaakt.</p>
+  <p class="modal-sub">Je probeert dit bord uit met een voorbeeldklas.</p>
 
   <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#166534;line-height:1.7;">
     🦓 <strong>Demo: wijzigingen worden niet bewaard.</strong><br/>
-    Namen, taken, afbeeldingen en voortgang blijven bewaard bij elke opening van de app — je hoeft zelf niets te doen.
+    Na het vernieuwen zie je opnieuw de voorbeeldklas.
   </div>
 
   <div style="margin-bottom:12px;">
