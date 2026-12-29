@@ -155,7 +155,7 @@ body.zt-games:has(#print-output .rs-paper) #preview-area {display:none!important
 .rs-content {width:760px;height:1076px;display:flow-root}
 .rs-footer {position:absolute;bottom:15px;left:0;right:0;text-align:center;color:#777;font:11px Arial}
 .rs-content .worksheet {box-shadow:none!important;border-radius:0;margin:0;position:relative}
-.zt-games:has(.rs-paper) .zt-pencil,.rs-content .sp-worksheet .ws-header > div:last-child:empty {display:none!important}
+.rs-content .sp-worksheet .ws-header > div:last-child:empty {display:none!important}
 .rs-content .rs-tools {position:absolute;right:12px;top:2px;z-index:3;padding:0}
 .rs-sub {font:bold 20px/32px Arial;color:#243953;margin-bottom:6px}
 .rs-content .rs-heading {padding:0 20px 6px;font:18px Arial;color:#213951}
@@ -185,7 +185,7 @@ body.zt-games:has(#print-output .rs-paper) #preview-area {display:none!important
 document.head.append(rsStyle);
 const rsSwitch=document.createElement('div');
 rsSwitch.className='rs-switch no-print';
-rsSwitch.innerHTML='<button type="button">✎ Titel aanpassen</button><button type="button" aria-pressed="false">Toon oplossingen</button>';
+rsSwitch.innerHTML='<button type="button" aria-pressed="false">Toon oplossingen</button>';
 rsSwitch.hidden=true;
 const rsToggle=rsSwitch.lastElementChild;
 if(location.pathname.startsWith('/ontdek/')){
@@ -199,8 +199,6 @@ rsToggle.onclick=()=>{
   rsToggle.setAttribute('aria-pressed',String(show));
   rsToggle.textContent=show?'Toon werkblad':'Toon oplossingen';
 };
-rsSwitch.firstElementChild.onclick=()=>outputArea.querySelector('.rs-title span')?.click();
-let rsTitle='',rsEditingTitle;
 function updatePageCounter() {
   const pane=outputArea.closest('.zt-play-pages');
   const scroll=pane?.scrollTop;
@@ -208,9 +206,8 @@ function updatePageCounter() {
   rsSwitch.hidden=!sheets.length;
   if(!sheets.length && outputArea.classList.contains('rs-show')) rsToggle.click();
   const first=sheets[0]?.querySelector('.ws-naam-datum');
-  if(!sheets.length)rsTitle='';
   let page,used=0,count=0;
-  if(sheets.length)rsTitle ||= window.zisaWerkbladtitel?.('Rekenspellen') || 'Rekenspellen';
+  const rsTitle= window.zisaWerkbladtitel?.('Rekenspellen') || 'Rekenspellen';
   function newPage(){
     const paper=document.createElement('div');
     paper.className='rs-paper';
@@ -228,7 +225,6 @@ function updatePageCounter() {
       head.insertAdjacentHTML('beforeend','<div class="rs-title"><span></span></div>');
       const title=head.querySelector('.rs-title span');
       title.textContent=rsTitle;
-      title.addEventListener('click',()=>{rsEditingTitle=title;});
       page.append(head);
       used=head.offsetHeight;
     }
@@ -268,11 +264,7 @@ function updatePageCounter() {
   if(pane)pane.scrollTop=scroll;
   document.getElementById('page-counter').textContent=count+(count===1?' pagina':' pagina’s');
 }
-window.addEventListener('zisa-titel',()=>{
-  rsTitle=rsEditingTitle?.textContent || window.zisaWerkbladtitel('Rekenspellen');
-  rsEditingTitle=null;
-  updatePageCounter();
-});
+window.addEventListener('zisa-titel',updatePageCounter);
 new MutationObserver(()=>updatePageCounter()).observe(document.documentElement,{attributes:true,attributeFilter:['data-zt-herhaal']});
 document.addEventListener('DOMContentLoaded',()=>{
   outputArea.before(rsSwitch);

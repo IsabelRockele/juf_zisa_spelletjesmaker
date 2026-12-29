@@ -286,7 +286,7 @@ button:active{transform:scale(.97);}
 
 </style>
 <style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
-<link rel="stylesheet" href="../zisa-pastel.css?v=4-rs2"><script defer src="../zisa-pastel.js?v=4-rs3" data-tool="reken-doolhof-generator"></script><script defer src="/rekenspellen-bundel.js?v=2"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=4-rs2"><script defer src="../zisa-pastel.js?v=4-rs4" data-tool="reken-doolhof-generator"></script><script defer src="/rekenspellen-bundel.js?v=3"></script></head>
 <body>
 
 <header class="pro-header">
@@ -3972,11 +3972,11 @@ function generateSpringpad() {
       oef = buildMazeOefening(themaInfo, 5, prevPadIdx);
     }
 
-    // Kader per springpad
+    // Houd rechts ruimte voor het eindicoon.
     const wrapper = document.createElement('div');
-    wrapper.style.cssText = 'border:1.5px solid #c8dff5;border-radius:10px;padding:10px 48px 14px 12px;background:#fafcff;display:flex;flex-direction:column;';
+    wrapper.style.cssText = 'padding:0 40px 10px 0;display:flex;flex-direction:column;';
 
-    // Opdrachtzin bovenaan het kader (altijd tonen, ook als ze gelijk zijn)
+    // Alleen de opdrachtzin krijgt de gekozen opmaak.
     const opDiv = document.createElement('div');
     opDiv.style.cssText = 'font-size:14pt;font-weight:700;color:#1a4e8a;font-style:italic;margin-bottom:8px;line-height:1.3;';
     opDiv.classList.add("zt-padzin");opDiv.textContent = cfg.opdracht || '';
