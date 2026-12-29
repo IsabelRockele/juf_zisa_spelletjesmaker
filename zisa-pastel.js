@@ -86,6 +86,11 @@
   })();
   if(pageTitles)window.ZisaTitels=pageTitles;
   // Eén instelling voor opdrachtzinnen. Alleen de vormgeving wordt bewaard.
+  const eigenOpmaak = (() => {
+    const apart = /dagelijkse[-_]?kost|klasmanagement/i;
+    if (apart.test(location.pathname)) return true;
+    try { return window.parent!==window && apart.test(parent.location.pathname); } catch { return false; }
+  })();
   function opdrachtStijlen() {
     const targets = {
       bundel_getallen:['.title-row-inner','.exercise-title'],
@@ -198,6 +203,11 @@
       ${selector} :is(.title-delete-btn,.title-add-btn){color:#264967!important;background:white!important}
       ${Object.keys(names).map(k=>selector.replace('html','html[data-opmaak="'+k+'"]')+',.zo-dialog label span[data-k="'+k+'"]{'+rules[k]+'}').join('\n')}
     `;
+    // Behoud de rand van het blad en van de invulvakken. De oefening zelf heeft al een opdrachtkader.
+    if(!eigenOpmaak && ['rekenbundel','kalender','kloklezen'].includes(tool))
+      style.textContent+='.preview-blok:has(.preview-opdracht,.opdrachtzin-wrapper){border:none!important;box-shadow:none!important;border-radius:0!important}';
+    if(!eigenOpmaak && tool==='leesbooster')
+      style.textContent+='.paper .block:has(.level-note){border-color:transparent!important;background:white!important}';
     if(tool==='geldrekenen')style.textContent+='html[data-zisa-tool="geldrekenen"] .oefening-sectie > .sectie-titel{text-decoration:none!important}';
     if(helpTargets[tool]){
       const whiteHelp='html[data-zo-wit][data-zisa-tool="'+tool+'"] body :is('+helpTargets[tool]+')';
@@ -350,6 +360,7 @@
   opdrachtStijlen();
   // Naam, datum en titel delen één bron met de bestaande werkbladmakers.
   const titleFields = {
+    Leeskaartjes:'#titelInput', rekenrooster:'#werkbladTitel', reken_en_kleur:'#worksheetTitleInput',
     rekenmix:'#title', rekenbundel:'#bundel-titel', meetkundebundelmaker:'#title',
     taalsystematiek:'#title', woordzoeker:'#werkbladTitel', zoekverschillen:'#worksheetTitle',
     schrijfgenerator:'#worksheetTitleDisplay', punttekening:'#titleInput',
@@ -444,7 +455,7 @@
     if(tool==='spelling')dialog.querySelector('label').firstChild.textContent='Grote titel van de bundel';
     pageTitles?.options(dialog,dialog.querySelector('form > div'));
     input.maxLength = source?.maxLength > 0 ? source.maxLength : 60;
-    input.value = source?.value ?? (button.classList.contains('zt-change-title')
+    input.value = source?.value ?? (eigenOpmaak ? null : source?.textContent) ?? (button.classList.contains('zt-change-title')
       ? window.zisaWerkbladtitel(getComputedStyle(root).getPropertyValue('--zt-titel').trim().slice(1,-1))
       : button.textContent);
     dialog.querySelector('[value=cancel]').type = 'button';
@@ -593,6 +604,67 @@
       reposition();
     };
   }
+  function toolbarTitleHint() {
+    // De knop hoort bij de werkbalk en wordt nooit in een werkblad gekopieerd.
+    const hint = document.createElement('button');
+    hint.type = 'button';
+    hint.hidden = true;
+    labelPencil(hint);
+
+    if(tool==='coderen'){
+      const style=document.createElement('style');
+      style.textContent='@media screen and (max-width:1280px){html[data-zisa-tool="coderen"] .zt-editor .zt-head{flex-wrap:wrap!important;padding-inline:12px!important}}';
+      document.head.append(style);
+    }
+    if(tool==='rekenmix'){
+      const name=$('header .name:has(#title)');
+      if(name)name.style.display='none';
+    }
+    const extra = {
+      lettercode:'.lettercode-sheet-header h2', woordzoeker:'#previewTitel',
+      spelling:'#hb-pages .hb-boekje-titel', Leeskaartjes:'#previewTitel',
+      reken_en_kleur:'#worksheet-preview-title'
+    };
+    const selector = '.zt-sheet-top > button:not(.zt-pencil),[data-zt-editable]' + (extra[tool] ? ',' + extra[tool] : '');
+    const visible = el => el && el.getClientRects().length && getComputedStyle(el).visibility!=='hidden';
+    return () => {
+      const title=Array.from(document.querySelectorAll(selector)).find(visible);
+      const writer=$('#worksheetTitleView .worksheet-title-edit-btn');
+      if(writer)writer.style.display='none';
+      const source=titleSource(document.body);
+      let action;
+      if(tool==='schrijfgenerator'){
+        if(visible($('#worksheetTitleView')))action=()=>editTitle(hint,$('#worksheetTitleView'));
+      }else if(title){
+        if(extra[tool] && title.matches(extra[tool]) && !title.dataset.ztPencil){
+          title.dataset.ztPencil='true';
+          title.addEventListener('click',()=>{if(!title.isContentEditable)editTitle(title,title);});
+        }
+        action=()=>title.isContentEditable ? editTitle(title,title) : title.click();
+      }else if(tool==='kloklezen' || tool==='schaduw'){
+        const host=tool==='kloklezen'?$('#bundelPreview'):$('#werkbladWeergave');
+        if(visible(host) && host.querySelector('.bundel-pdf-paginas,canvas,.kolom')){
+          if(!hint.classList.contains('zt-change-title'))hint.classList.add('zt-change-title');
+          action=()=>editTitle(hint,host);
+        }
+      }else if(source && (visible(source) || (tool==='punttekening' && $('#downloadPdf:not(:disabled)')) || (tool==='zoekverschillen' && $('#downloadPdfBtn:not(:disabled)')))){
+        action=()=>editTitle(hint,source);
+      }
+      const bar=Array.from(document.querySelectorAll('.zt-head:not(.zt-duplicate)')).find(visible) || Array.from(document.querySelectorAll('.zt-banner:not(.zt-duplicate)')).find(visible);
+      hint.hidden=!action || !bar;
+      if(!hint.hidden){
+        const download=Array.from(bar.querySelectorAll('button')).find(el=>visible(el) && !el.classList.contains('zt-relay') && /downloaden/i.test(el.textContent));
+        if(download){
+          if(hint.nextElementSibling!==download)download.before(hint);
+          hint.style.order=getComputedStyle(download).order;
+        }else if(hint.parentNode!==bar){
+          bar.append(hint);
+          hint.style.order='8';
+        }
+        hint.onclick=action;
+      }
+    };
+  }
   function updateHeadings() {
     const editable = {
       leesbooster:'.zt-reading-title',
@@ -628,7 +700,7 @@
       title.onkeydown = e => { if (e.key === 'Enter') title.click(); };
     }
     if (!previews[tool]) return;
-    if (tool === 'kloklezen' || tool === 'schaduw') {
+    if (eigenOpmaak && (tool === 'kloklezen' || tool === 'schaduw')) {
       const slot = tool === 'kloklezen' ? $('#previewWeergave') : $('#library-solution');
       const host = tool === 'kloklezen' ? $('#bundelPreview') : $('#werkbladWeergave');
       if (slot && host) {
@@ -673,7 +745,7 @@
       if (button.textContent !== label) button.textContent = label;
     }
   }
-  if (previews[tool] || nativeHeadings[tool]) {
+  if (previews[tool] || nativeHeadings[tool] || titleFields[tool]) {
     let queued = false;
     let showHint;
     function schedule() {
@@ -682,10 +754,12 @@
       requestAnimationFrame(() => { queued = false; updateHeadings(); showHint(); });
     }
     function start() {
-      showHint = titleHint(schedule);
+      showHint = eigenOpmaak ? titleHint(schedule) : toolbarTitleHint();
       new MutationObserver(schedule).observe(document.body,{subtree:true, childList:true,
         attributes:true,attributeFilter:['class','disabled']});
       document.addEventListener('input',schedule);
+      document.addEventListener('click',schedule);
+      window.addEventListener('resize',schedule);
       window.addEventListener('load',schedule);
       window.addEventListener('beforeprint', () => { root.dataset.ztPrinting = 'true'; });
       window.addEventListener('afterprint', () => { delete root.dataset.ztPrinting; schedule(); });
