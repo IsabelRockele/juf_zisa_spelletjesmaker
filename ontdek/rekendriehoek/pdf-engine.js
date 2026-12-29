@@ -415,7 +415,8 @@ const PdfEngine = (() => {
     const pages = doc.getNumberOfPages();
     if (opties.countOnly) return { pages };
 
-    if (!toonOplossing && window.OntdekTrial?.authorizeDownload) {
+    if (!toonOplossing && !window.OntdekTrial?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+    if (!toonOplossing) {
       await window.OntdekTrial.authorizeDownload(pages);
     }
 

@@ -37,8 +37,8 @@ accountButton?.addEventListener('click', () => {
 
 function errorMessage(error) {
   const raw = String(error?.message || error?.details || '');
-  if (raw.includes('TOOL_LIMIT')) return 'Je drie gratis bingospellen zijn opgebruikt. Je kunt Bingo wel blijven samenstellen en spelen, maar niet meer downloaden of als spelbestand bewaren.';
-  if (raw.includes('TOTAL_LIMIT')) return 'Je vijftien gratis Ontdek-downloads zijn opgebruikt. Je kunt Bingo wel blijven samenstellen en spelen.';
+  if (raw.includes('TOOL_LIMIT')) return 'Je drie gratis bingospellen zijn opgebruikt. Je kunt Bingo wel blijven samenstellen en spelen, maar niet meer downloaden of als spelbestand bewaren. Verder downloaden kan met PRO.';
+  if (raw.includes('TOTAL_LIMIT')) return 'Je vijftien gratis Ontdek-downloads zijn opgebruikt. Je kunt Bingo wel blijven samenstellen en spelen. Verder downloaden kan met PRO.';
   return 'De gratis Bingo-download kon niet worden gecontroleerd. Probeer het straks opnieuw.';
 }
 

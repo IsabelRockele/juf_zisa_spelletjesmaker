@@ -215,7 +215,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     doc.addImage(canvas.toDataURL('image/png'),'PNG',5,5,200,287);
     const pages=doc.getNumberOfPages();
     if(opties.countOnly){if(toonOplossingen!==vorigeWeergave){toonOplossingen=vorigeWeergave;teken()}return{pages}}
-    if(!metOplossingen&&window.OntdekTrial?.authorizeDownload)await window.OntdekTrial.authorizeDownload(pages);
+    if (!metOplossingen&&!window.OntdekTrial?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+    if (!metOplossingen)await window.OntdekTrial.authorizeDownload(pages);
     doc.save(metOplossingen?'rekenrooster-oplossingen.pdf':'rekenrooster-werkblad.pdf');
     if(toonOplossingen!==vorigeWeergave){toonOplossingen=vorigeWeergave;teken()}
     return{pages,saved:true};

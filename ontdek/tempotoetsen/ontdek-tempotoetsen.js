@@ -22,8 +22,8 @@ startOntdekAuth({ onState: ({ user, pro, trial }) => {
 
 function foutmelding(error) {
   const raw = String(error?.message || error?.details || '');
-  if (raw.includes('TOOL_LIMIT')) return 'Je 3 gratis downloads voor Tempotoetsen zijn opgebruikt. Je kunt blijven samenstellen en bekijken.';
-  if (raw.includes('TOTAL_LIMIT')) return 'Je 15 gratis Ontdek-downloads zijn opgebruikt. Je kunt blijven samenstellen en bekijken.';
+  if (raw.includes('TOOL_LIMIT')) return 'Je 3 gratis downloads voor Tempotoetsen zijn opgebruikt. Je kunt blijven samenstellen en bekijken. Verder downloaden kan met PRO.';
+  if (raw.includes('TOTAL_LIMIT')) return 'Je 15 gratis Ontdek-downloads zijn opgebruikt. Je kunt blijven samenstellen en bekijken. Verder downloaden kan met PRO.';
   return 'De gratis download kon niet worden gecontroleerd. Probeer het straks opnieuw.';
 }
 

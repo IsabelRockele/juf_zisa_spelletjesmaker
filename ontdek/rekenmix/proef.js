@@ -57,8 +57,8 @@ startOntdekAuth({
 function meldingUitFout(error) {
   const raw = String(error?.message || error?.details || '');
   if (raw.includes('PAGE_LIMIT')) return 'Je bundel telt meer dan 3 pagina’s. Verwijder enkele oefeningen en probeer opnieuw.';
-  if (raw.includes('TOOL_LIMIT')) return `Je hebt je 3 gratis downloads voor ${discoverToolNaam} gebruikt.`;
-  if (raw.includes('TOTAL_LIMIT')) return 'Je hebt je 15 gratis Ontdek-downloads gebruikt.';
+  if (raw.includes('TOOL_LIMIT')) return `Je hebt je 3 gratis downloads voor ${discoverToolNaam} gebruikt. Verder downloaden kan met PRO.`;
+  if (raw.includes('TOTAL_LIMIT')) return 'Je hebt je 15 gratis Ontdek-downloads gebruikt. Verder downloaden kan met PRO.';
   return 'De gratis download kon niet worden gecontroleerd. Probeer het straks opnieuw.';
 }
 
@@ -115,6 +115,7 @@ async function uitvoeren(afdrukken){
     await authorizeDownload(aantal,vorige.key);
     if(versie!==JSON.stringify(state)||aantal!==pages.childElementCount||vorige.uid!==currentUser?.uid)return;
     await RekenmixPDF.download('sheet',null,afdrukken ? printPdf : null);
+    vorige=null;
   }catch(e){if(e.code!=='ONTDEK_LOGIN')alert(e.message)}
   finally{bezig=false;main.inert=false;document.querySelector('header').inert=false}
 };

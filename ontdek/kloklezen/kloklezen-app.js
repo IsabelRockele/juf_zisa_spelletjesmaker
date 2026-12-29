@@ -3752,7 +3752,8 @@ const Bundel = (() => {
       return doc;
     }
 
-    if(window.OntdekTijd){try{await window.OntdekTijd.authorizeDownload(aantalPaginas);}catch{return;}}
+    if (!window.OntdekTijd?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+  try{await window.OntdekTijd.authorizeDownload(aantalPaginas);}catch{return;}
     doc.save(oplossingen ? 'kloklezen_oplossingen.pdf' : 'kloklezen_bundel.pdf');
   }
 

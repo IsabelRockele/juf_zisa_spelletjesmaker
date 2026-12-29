@@ -633,7 +633,8 @@ document.addEventListener("DOMContentLoaded", function() {
     drawFooter(doc, pageW, pageH);
     var pages = doc.getNumberOfPages();
     if (opts.countOnly) return { pages: pages };
-    if (!solutionsMode && window.OntdekTrial && window.OntdekTrial.authorizeDownload) {
+    if (!solutionsMode && !window.OntdekTrial?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+    if (!solutionsMode) {
       await window.OntdekTrial.authorizeDownload(pages);
     }
     doc.save(solutionsMode ? "rekencirkels-oplossingen.pdf" : "rekencirkels-werkblad.pdf");

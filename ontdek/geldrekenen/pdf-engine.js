@@ -1317,7 +1317,8 @@ ensureSpace(leadNeeded + 8);
 
     const pages = doc.internal.getNumberOfPages();
     if (options.countOnly) return { pages };
-    if (window.OntdekTrial?.authorizeDownload) await window.OntdekTrial.authorizeDownload(pages);
+    if (!window.OntdekTrial?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+    await window.OntdekTrial.authorizeDownload(pages);
     await doc.save("rekenen-met-geld.pdf", { returnPromise: true });
     return { pages };
   }

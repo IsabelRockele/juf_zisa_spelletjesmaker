@@ -1511,7 +1511,8 @@ async function genereerPdf({ titel, oefeningen, modus, kolommen = null, alleenVo
   }
 
   if (alleenVoorbeeld) return { doc, naam: `${titel.replace(/—/g, '-')}.pdf` };
-  if (!window.ISPRO && window.OntdekTrial?.authorizeDownload) {
+  if (!window.ISPRO && !window.OntdekTrial?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+  if (!window.ISPRO) {
     try { await window.OntdekTrial.authorizeDownload(doc.internal.getNumberOfPages()); }
     catch (error) { alert(error.message); return; }
   }
@@ -2671,7 +2672,8 @@ async function genereerWeekbladPdf(groepen, weekVan, isHuistaak, alleenVoorbeeld
     naam = allesInvulblad ? 'Tempotoets-Weekblad-invulblad.pdf' : 'Tempotoets-Weekblad.pdf';
   }
   if (alleenVoorbeeld) return { doc, naam };
-  if (!window.ISPRO && window.OntdekTrial?.authorizeDownload) {
+  if (!window.ISPRO && !window.OntdekTrial?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+  if (!window.ISPRO) {
     try { await window.OntdekTrial.authorizeDownload(doc.internal.getNumberOfPages()); }
     catch (error) { alert(error.message); return; }
   }

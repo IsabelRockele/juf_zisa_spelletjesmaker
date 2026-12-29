@@ -1202,7 +1202,8 @@ async function downloadPdf(){
     doc.setFontSize(8); doc.setFont(undefined,'normal'); doc.setTextColor(160,160,160);
     doc.text("Gemaakt met Zisa Tools · www.jufzisa.be",pageW/2,pageH-margin+3,{align:'center'});
   }
-  if(window.OntdekTijd){try{await window.OntdekTijd.authorizeDownload(n);}catch{return;}}
+  if (!window.OntdekTijd?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+  try{await window.OntdekTijd.authorizeDownload(n);}catch{return;}
   doc.save('kalender_bundel.pdf');
 }
 

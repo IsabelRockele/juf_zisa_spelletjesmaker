@@ -54,8 +54,8 @@ startOntdekAuth({
 function meldingUitFout(error) {
   const raw = String(error?.message || error?.details || '');
   if (raw.includes('PAGE_LIMIT')) return 'Je bundel telt meer dan 3 pagina’s. Verwijder enkele oefeningen en probeer opnieuw.';
-  if (raw.includes('TOOL_LIMIT')) return `Je hebt je 3 gratis downloads voor ${discoverToolNaam} gebruikt.`;
-  if (raw.includes('TOTAL_LIMIT')) return 'Je hebt je 15 gratis Ontdek-downloads gebruikt.';
+  if (raw.includes('TOOL_LIMIT')) return `Je hebt je 3 gratis downloads voor ${discoverToolNaam} gebruikt. Verder downloaden kan met PRO.`;
+  if (raw.includes('TOTAL_LIMIT')) return 'Je hebt je 15 gratis Ontdek-downloads gebruikt. Verder downloaden kan met PRO.';
   return 'De gratis download kon niet worden gecontroleerd. Probeer het straks opnieuw.';
 }
 

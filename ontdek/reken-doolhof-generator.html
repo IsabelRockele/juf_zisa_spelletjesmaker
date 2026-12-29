@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Rekenspellen Generator – Zisa Tools Ontdek</title>
-<link rel="stylesheet" href="rekenspellen-ontdek.css">
+<link rel="stylesheet" href="rekenspellen-ontdek.css?v=preview2">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
 <style>
@@ -2414,7 +2414,23 @@ async function captureWorksheets() {
   return canvases;
 }
 
+let pdfBezig = false;
 async function downloadPDF() {
+  if (pdfBezig) return;
+  if (!window.OntdekTrial?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+  if (!window.OntdekTrial.signedIn) { window.openOntdekAuth?.('registreren'); return; }
+  pdfBezig = true;
+  try {
+    await maakOntdekPdf();
+  } catch (error) {
+    if (!['ONTDEK_LIMIT','ONTDEK_LOGIN'].includes(error.code)) alert('De PDF kon niet worden gemaakt. Probeer opnieuw.');
+  } finally {
+    pdfBezig = false;
+    document.getElementById('pdf-overlay').classList.remove('active');
+  }
+}
+
+async function maakOntdekPdf() {
   const canvases = await captureWorksheets();
   if (!canvases) return;
   const { jsPDF } = window.jspdf;
@@ -2458,9 +2474,7 @@ async function downloadPDF() {
 
   // Voettekst op elke pagina
   const totalPages = pdf.getNumberOfPages();
-  if (window.OntdekTrial?.authorizeDownload) {
-    await window.OntdekTrial.authorizeDownload(totalPages);
-  }
+  await window.OntdekTrial.authorizeDownload(totalPages);
   for (let p = 1; p <= totalPages; p++) {
     pdf.setPage(p);
     pdf.setFontSize(8);
@@ -3985,7 +3999,7 @@ addSpringpadConfig();
 </script>
 
   <script>document.querySelector('.pro-header')?.insertAdjacentElement('afterend',document.querySelector('#bundel-bar'));</script>
-  <script type="module" src="./rekenspellen-ontdek.js"></script>
+  <script type="module" src="./rekenspellen-ontdek.js?v=preview2"></script>
 
 </body>
 </html>

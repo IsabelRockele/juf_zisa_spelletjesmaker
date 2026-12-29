@@ -1,9 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
     async function ontdekBewaarPdf(doc, bestandsnaam) {
-        if (window.OntdekTrial?.authorizeDownload) {
-            try { await window.OntdekTrial.authorizeDownload(doc.internal.getNumberOfPages()); }
-            catch (error) { alert(error.message); throw error; }
-        }
+        if (!window.OntdekTrial?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+        try { await window.OntdekTrial.authorizeDownload(doc.internal.getNumberOfPages()); }
+        catch (error) { alert(error.message); throw error; }
         doc.save(bestandsnaam);
     }
 

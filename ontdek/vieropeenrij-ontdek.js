@@ -34,8 +34,8 @@ async function authorize() {
     return true;
   } catch (error) {
     const raw = String(error?.message || error?.details || '');
-    if (raw.includes('TOOL_LIMIT')) alert('Je drie gratis spelborden zijn opgebruikt. Je kunt wel nieuwe borden blijven samenstellen en bekijken.');
-    else if (raw.includes('TOTAL_LIMIT')) alert('Je vijftien gratis Ontdek-downloads zijn opgebruikt. Je kunt de tool wel blijven verkennen.');
+    if (raw.includes('TOOL_LIMIT')) alert('Je drie gratis spelborden zijn opgebruikt. Je kunt wel nieuwe borden blijven samenstellen en bekijken. Verder downloaden kan met PRO.');
+    else if (raw.includes('TOTAL_LIMIT')) alert('Je vijftien gratis Ontdek-downloads zijn opgebruikt. Je kunt de tool wel blijven verkennen. Verder downloaden kan met PRO.');
     else alert('De gratis download kon niet worden gecontroleerd. Probeer het straks opnieuw.');
     return false;
   }

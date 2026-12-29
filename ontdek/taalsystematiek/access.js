@@ -34,8 +34,8 @@ async function authorizeDownload(pages) {
     return result;
   } catch (error) {
     const message = String(error?.message || '');
-    if (message.includes('TOOL_LIMIT')) throw new Error('Je 3 gratis downloads voor deze bundel zijn opgebruikt. Je kunt het voorbeeld blijven gebruiken.');
-    if (message.includes('TOTAL_LIMIT')) throw new Error('Je totale Ontdek-tegoed is opgebruikt. Je kunt het voorbeeld blijven gebruiken.');
+    if (message.includes('TOOL_LIMIT')) throw new Error('Je 3 gratis downloads voor deze bundel zijn opgebruikt. Je kunt het voorbeeld blijven gebruiken. Verder downloaden kan met PRO.');
+    if (message.includes('TOTAL_LIMIT')) throw new Error('Je totale Ontdek-tegoed is opgebruikt. Je kunt het voorbeeld blijven gebruiken. Verder downloaden kan met PRO.');
     throw new Error('De download kon niet worden gecontroleerd. Probeer het straks opnieuw.');
   }
 }

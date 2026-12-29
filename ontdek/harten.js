@@ -154,7 +154,8 @@ document.addEventListener('DOMContentLoaded', () => {
         downloadPdfBtn.textContent = 'Bezig met downloaden...';
         downloadPdfBtn.disabled = true;
         try {
-            if (window.OntdekTrial?.authorizeDownload) await window.OntdekTrial.authorizeDownload(pages.length);
+            if (!window.OntdekTrial?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+            try { await window.OntdekTrial.authorizeDownload(pages.length); } catch { return; }
             const { jsPDF } = window.jspdf;
             const pdf = new jsPDF('p', 'mm', 'a4');
             for (let index = 0; index < pages.length; index++) {
@@ -192,6 +193,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function createWorksheetPage(type, targetTotal) {
         const page = document.createElement('div');
         page.className = `werkblad-pagina werkblad-${type}`;
+        const mark = document.createElement('div');
+        mark.className = 'ontdek-preview-mark';
+        mark.setAttribute('data-html2canvas-ignore', 'true');
+        mark.setAttribute('aria-hidden', 'true');
+        page.appendChild(mark);
         const identity = document.createElement('div');
         identity.className = 'werkblad-identiteit';
         identity.innerHTML = '<span>Naam: <i></i></span><span>Datum: <i></i></span>';

@@ -623,7 +623,8 @@ window.GI_Pdf = (() => {
         pdf.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', ML, contentTop, usableW, imgH);
       });
 
-      if (!opties.solutions && window.OntdekTrial?.authorizeDownload) {
+      if (!opties.solutions && !window.OntdekTrial?.authorizeDownload) { alert('De accountcontrole is nog niet klaar. Probeer het zo opnieuw.'); return; }
+      if (!opties.solutions) {
         await window.OntdekTrial.authorizeDownload(plakjes.length);
       }
       pdf.save(bestandsnaam);
