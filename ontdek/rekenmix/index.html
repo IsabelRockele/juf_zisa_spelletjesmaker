@@ -17,8 +17,8 @@
 <script defer src="../rekenbundel/modules/tafels.js"></script>
 <script defer src="rekenen.js"></script>
 <script defer src="voorbeelden.js"></script>
-<script defer src="bundel-sjabloon.js"></script>
-<script defer src="bundel.js?v=mix14-1"></script>
+<script defer src="keuzeblad.js?v=1"></script>
+<script defer src="bundel.js?v=graden-1"></script>
 <script defer src="getallen-sjabloon.js"></script>
 <script defer src="getalinzicht.js?v=mix14-1"></script>
 <script defer src="geld-sjabloon.js"></script>
@@ -58,7 +58,38 @@
   html:root > body { display: none !important; }
   html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
 </style>
-</head>
+<style>#chapter option[value="optellen"],#chapter:has(option[value="optellen"]:checked){background-color:#dff4e9!important;color:#155443!important}
+#chapter option[value="aftrekken"],#chapter:has(option[value="aftrekken"]:checked){background-color:#f3dfeb!important;color:#7a3b63!important}
+#chapter option[value="gemengd"],#chapter:has(option[value="gemengd"]:checked){background-color:#fce4d2!important;color:#804220!important}
+#chapter option[value="maal"],#chapter:has(option[value="maal"]:checked){background-color:#eee4fb!important;color:#5b3685!important}
+#chapter option[value="deel"],#chapter:has(option[value="deel"]:checked){background-color:#fff0c7!important;color:#795419!important}
+#chapter option[value="brug"],#chapter:has(option[value="brug"]:checked){background-color:#d7eff8!important;color:#205870!important}
+#chapter option[value="splits"],#chapter:has(option[value="splits"]:checked){background-color:#f9deda!important;color:#823c3b!important}
+#chapter option[value="halveren"],#chapter:has(option[value="halveren"]:checked){background-color:#e8f4cd!important;color:#416124!important}
+#chapter option[value="rekenrelaties"],#chapter:has(option[value="rekenrelaties"]:checked){background-color:#ffe6b6!important;color:#754914!important}
+#chapter option[value="komma"],#chapter:has(option[value="komma"]:checked){background-color:#dfefff!important;color:#275d85!important}
+#chapter option[value="schatten"],#chapter:has(option[value="schatten"]:checked){background-color:#f9d7bb!important;color:#733c1e!important}
+#chapter option[value="breuken"],#chapter:has(option[value="breuken"]:checked){background-color:#cbefe9!important;color:#135e58!important}
+#chapter option[value="percentages"],#chapter:has(option[value="percentages"]:checked){background-color:#f7dbf7!important;color:#713774!important}
+#chapter option[value="rekentaal"],#chapter:has(option[value="rekentaal"]:checked){background-color:#e0e2fc!important;color:#43427e!important}
+#chapter option[value="tafels"],#chapter:has(option[value="tafels"]:checked){background-color:#e8dcfa!important;color:#5b3685!important}
+#chapter option[value="tafels-inzicht"],#chapter:has(option[value="tafels-inzicht"]:checked){background-color:#ffefb9!important;color:#795419!important}
+#mixGraad option[value="1"],#mixGraad:has(option[value="1"]:checked){background-color:#dff4e9!important;color:#155443!important}
+#mixGraad option[value="2"],#mixGraad:has(option[value="2"]:checked){background-color:#dfefff!important;color:#275d85!important}
+#mixGraad option[value="3"],#mixGraad:has(option[value="3"]:checked){background-color:#eee4fb!important;color:#5b3685!important}
+#mixGraad option[value="0"],#mixGraad:has(option[value="0"]:checked){background-color:#f0f3f6!important;color:#304e61!important}
+#mixGraad{font-weight:800}#mixGraad option:disabled{opacity:.55}
+@supports (appearance:base-select){
+ :is(#chapter,#mixGraad),:is(#chapter,#mixGraad)::picker(select){appearance:base-select}
+ :is(#chapter,#mixGraad){align-items:center;text-align:left;line-height:1.35;white-space:normal}
+ :is(#chapter,#mixGraad)::picker(select){padding:5px;border:1px solid #cbdce5;border-radius:13px;background:white;box-shadow:0 6px 20px #16385822;max-height:min(65vh,520px);overflow-y:auto}
+ :is(#chapter,#mixGraad) option{border-radius:8px;padding:8px 10px;font-weight:700;line-height:1.35;white-space:normal}
+ :is(#chapter,#mixGraad) option+option{margin-top:3px}
+ :is(#chapter,#mixGraad) option:checked{box-shadow:inset 0 0 0 2px currentColor}
+ :is(#chapter,#mixGraad) option:is(:hover,:focus-visible){outline:2px solid currentColor;outline-offset:-2px;filter:brightness(.96)}
+ :is(#chapter,#mixGraad) option::checkmark{order:1;margin-left:auto}
+}
+</style></head>
 <body>
 <header>
   <div class="brand"><a id="naarTools" data-icon="back" href="../ontdek/app.html#reken">Rekenoefeningen</a><img src="../start_afbeeldingen/zisa.png" alt=""><h1>Zisa’s <span>Rekenmix</span></h1></div>
@@ -98,7 +129,7 @@
       <strong id="cijferTitel" hidden>🧮 Cijferen</strong>
       <button id="quick">Snelle keuze</button>
     </div>
-    <label class="bundle-label">Onderdeel<select id="chapter"></select></label>
+    <label class="bundle-label">Graad<select id="mixGraad"><option value="1">1ste graad · leerjaar 1 en 2</option><option value="2">2de graad · leerjaar 3 en 4</option><option value="3">3de graad · leerjaar 5 en 6</option><option value="0">Alle graden</option></select></label><label class="bundle-label">Onderdeel<select id="chapter"></select></label>
     <label class="page-choice"><input type="checkbox" id="startPage"> Begin op een nieuwe pagina</label>
     <div id="bundleError" role="alert"></div>
     <div id="editor"></div>

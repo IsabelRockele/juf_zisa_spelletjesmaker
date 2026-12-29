@@ -2,7 +2,7 @@
 // De zijbalk draait in een eigen document om de CSS en globale namen te scheiden.
 const Bundel = (() => {
   const chapters = {
-    optellen:'Optellen', aftrekken:'Aftrekken', gemengd:'Optellen en aftrekken',
+    optellen:'Optellen', aftrekken:'Aftrekken', gemengd:'Gemengd', maal:'Vermenigvuldigen', deel:'Delen',
     brug:'Herken de brug', splits:'Splitsingen', halveren:'Halveren en verdubbelen',
     rekenrelaties:'Rekenrelaties', komma:'Kommagetallen', schatten:'Schatten',
     breuken:'Breuken', percentages:'Percentages', rekentaal:'Rekentaal',
@@ -102,11 +102,15 @@ const Bundel = (() => {
     const source=doc.querySelector('#preview-inhoud .preview-blok');
     if(!source)throw Error('Dit blok heeft geen afdrukvoorbeeld.');
     const node=source.cloneNode(true);
-    node.querySelectorAll('.btn-del-oef').forEach(button=>{
+    for(const svg of node.querySelectorAll('.bk-grid > div > svg')){
+      const vb=svg.viewBox.baseVal;
+      if(vb.width)svg.style.maxWidth=Math.round(vb.width*1.12)+'px';
+    }
+    node.querySelectorAll('.btn-del-oef,[onclick*="App.verwijderOefening"]').forEach(button=>{
       const idx=button.getAttribute('onclick')?.match(/,\s*(\d+)\s*\)/)?.[1];
       if(idx!=null)button.parentElement.dataset.mixIndex=idx;
     });
-    node.querySelectorAll('button,.preview-blok-header,.preview-blok-footer,.opdrachtzin-wrapper,script').forEach(el=>el.remove());
+    node.querySelectorAll('button,.bk-opties,.preview-blok-header,.preview-blok-footer,.opdrachtzin-wrapper,script').forEach(el=>el.remove());
     node.querySelectorAll('*').forEach(el=>{
       for(const attr of [...el.attributes])if(attr.name.startsWith('on'))el.removeAttribute(attr.name);
     });
@@ -127,7 +131,7 @@ const Bundel = (() => {
       preview.render=renderOriginal;
       const old=session.block;
       const unchanged=!session.adjust && old.source && !session.refresh && JSON.stringify(old.source.steps)===JSON.stringify(session.steps)
-        && old.source.chapter===session.chapter;
+        && old.source.graad===session.graad && old.source.chapter===session.chapter;
       const items=unchanged?[{...old}]:data.map(block=>{
         renderOriginal([block]);
         const sheet=cleanSnapshot(doc);
@@ -148,7 +152,7 @@ const Bundel = (() => {
         return {
           type:old.type,grade:old.grade,
           count:block.oefeningen.length,task:block.opdrachtzin||'Los op.',
-          source:{chapter:session.chapter,steps:session.steps.slice(),sheet,solution,data:block,adjusted:!!session.adjust}
+          source:{graad:session.graad??old.source?.graad,chapter:session.chapter,steps:session.steps.slice(),sheet,solution,data:block,adjusted:!!session.adjust}
         };
       });
       items[0].newPage=session.adjust?old.newPage:$('startPage').checked;
@@ -189,6 +193,7 @@ const Bundel = (() => {
         if(!preview||!win.RekenbundelShared)throw Error('De lokale bundel kon niet geladen worden.');
         position=preview.positioneerBlok;
         const original=preview.render;
+        doc.querySelector('[data-g="'+session.graad+'"]').click();
         const tab=doc.querySelector('.tab-'+session.chapter);
         if(!tab)throw Error('Dit onderdeel is niet beschikbaar.');
         tab.click();
@@ -207,7 +212,7 @@ const Bundel = (() => {
           const limit=[20,100,1000,10000,10000,10000][session.block.grade-1];
           const group=session.chapter==='gemengd'?'gem-niveau':'niveau';
           const chip=doc.querySelector('input[name="'+group+'"][value="'+limit+'"]')?.closest('label');
-          if(chip)steps.push({...pathTo(chip),event:'click'});
+          if(chip&&!chip.closest(".g-weg"))steps.push({...pathTo(chip),event:'click'});
         }
         session.steps=steps;
         session.replaying=true;
@@ -223,7 +228,31 @@ const Bundel = (() => {
           if(session.pending.length===1)queueMicrotask(()=>consume(session,win,session.pending,original));
         };
         const run=steps.slice();
+        const labelButtons=()=>{
+          for(const btn of doc.querySelectorAll('.btn-toevoegen,.voeg-toe-knop')){
+            const text=session.index<0?'＋ Voeg toe aan '+(typeof DagKeuzes==='undefined'?'werkblad':'vak'):'✓ Wijzigingen toepassen';
+            if(btn.textContent!==text)btn.textContent=text;
+          }
+        };
+        labelButtons();
+        new win.MutationObserver(labelButtons).observe(doc.querySelector('.sidebar'),{childList:true,subtree:true});
         const submit=session.refresh?run.pop():null;
+        if(typeof DagKeuzes!=='undefined'){
+          const initAantal=()=>{
+            for(const select of doc.querySelectorAll('[data-t="aantal"],[data-b="aantal"]')){
+              if(select.dataset.kort||![...select.options].some(o=>o.value==='2'))continue;
+              select.dataset.kort='1';
+              select.value=doc.querySelector('[data-b="maalvorm"]')?.value==='vraagstukken'?'1':'2';
+              select.dispatchEvent(new win.Event('change',{bubbles:true}));
+            }
+          };
+          initAantal();
+          doc.addEventListener('click',initAantal);
+          doc.addEventListener('change',e=>{
+            if(e.target.dataset.b==='maalvorm')win.queueMicrotask(initAantal);
+          },true);
+          doc.addEventListener('change',initAantal);
+        }
         for(const step of run)replay(doc,step);
         if(session.block.source?.adjusted&&session.block.source.chapter===session.chapter){
           const field=[...doc.querySelectorAll('[id^="inp-aantal"],#rr-aantal,#rt-aantal')].find(el=>el.offsetHeight>0);
@@ -258,21 +287,34 @@ const Bundel = (() => {
     $('quick').style.display=cijferen?'none':'';
     $('chapter').parentElement.style.display=cijferen?'none':'';
     $('cijferTitel').hidden=!cijferen;
-    const chapter=block.source?.chapter||(cijferen?'cijferen':block.type===2?'tafels':index>=0&&block.mode===0?'gemengd':'optellen');
+    let chapter=block.source?.chapter||(cijferen?'cijferen':block.type===2?'tafels':index>=0&&block.mode===0?'gemengd':'optellen');
     const select=$('chapter');
-    select.replaceChildren();
-    if(cijferen)select.add(new Option('Cijferen','cijferen'));
-    else for(const [key,name] of Object.entries(chapters)){
-      if(key.startsWith('tafels')===(block.type===2))select.add(new Option(name,key));
+    const grades=$('mixGraad');
+    grades.value=String(block.source?.graad??(block.grade?Math.ceil(block.grade/2):block.source?0:1));
+    if(block.type===2&&grades.value==='3')grades.value='2';
+    grades.querySelector('[value="3"]').disabled=block.type===2;
+    function lijst(){
+      const g=Number(grades.value);
+      select.replaceChildren();
+      if(cijferen)select.add(new Option('Cijferen','cijferen'));
+      else for(const [key,name] of Object.entries(chapters)){
+        if(key.startsWith('tafels')!==(block.type===2))continue;
+        const bereik={maal:'23',deel:'23',brug:'1',splits:'1',halveren:'1',rekenrelaties:'123',komma:'23',schatten:'23',breuken:'23',percentages:'3',rekentaal:'12'};
+        if(g&&bereik[key]&&!bereik[key].includes(g))continue;
+        select.add(new Option(name+(g===2&&['maal','deel'].includes(key)?' · grotere getallen':''),key));
+      }
+      if([...select.options].some(o=>o.value===chapter))select.value=chapter;
+      chapter=select.value;
     }
-    select.value=chapter;
+    lijst();
+    grades.onchange=()=>{chapter=select.value;lijst();select.onchange()};
     const steps=structuredClone(block.source?.steps||[]);
     // De laatste stap is de toevoegknop zelf. Alleen bij vernieuwen ook die uitvoeren.
     if(!refresh&&steps.length)steps.pop();
-    current={block,index,chapter,refresh};
+    current={block,index,chapter,refresh,graad:+grades.value};
     start(current,steps);
     select.onchange=()=>{
-      current={block:current.block,index:current.index,chapter:select.value,refresh:false};
+      current={block:current.block,index:current.index,chapter:select.value,refresh:false,graad:+grades.value};
       start(current,[]);
     };
     $('quick').onclick=()=>configure({...current.block,source:undefined,count:Math.min(18,current.block.count),task:topics[block.type][2]},current.index,true);
@@ -395,7 +437,7 @@ const Bundel = (() => {
       page.append(el);
       const root=mount(el,b,answers);
       const body=root.querySelector('.preview-blok-body');
-      const grid=body.querySelector('.oefeningen-grid,.hv-grid,.gb-grid,.verhaal-grid')||body;
+      const grid=body.querySelector('.bk-grid,.oefeningen-grid,.hv-grid,.gb-grid,.verhaal-grid')||body;
       if(b.type===3){
         // Behoud de afmetingen van de originele roosters, ook bij brede staartdelingen.
         let cols=grid.classList.contains('cijferen-grid-3')?3:4;

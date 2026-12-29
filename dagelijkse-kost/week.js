@@ -675,6 +675,7 @@ const DagKeuzes=(()=>{
       }
     }
     for(const node of elements){
+      if(tekeningen&&node.closest('.bk-grid'))continue;
       if(!node.matches || node.closest('style,script,button,.tools,.daily-source-actions,.daily-word-actions'))continue;
       if(node.closest('.no-print')&&!node.matches('.mini'))continue;
       if(!node.matches('input,textarea,[data-dk-text]')&&
@@ -988,6 +989,14 @@ const DagKeuzes=(()=>{
         }
       }
     }
+    if([1,2,3].includes(b.type)){
+      for(const n of root?.querySelectorAll('.bk-grid')||[]){
+        const max=Number(n.style.getPropertyValue('--kol'))||2;
+        const vb=n.querySelector('svg')?.viewBox?.baseVal;
+        const min=vb?.width?Math.min(660,Math.max(145,vb.width*.88)):max===1?415:260;
+        grid(n,min,max,10);
+      }
+    }
     if([1,2].includes(b.type)){
       for(const n of root?.querySelectorAll('.gb-grid,.hv-grid,.verhaal-grid')||[])grid(n,255,2);
     }
@@ -1153,7 +1162,7 @@ const DagKeuzes=(()=>{
       for(const [item,side] of trims)item.style.setProperty(side,'10px','important');
       el.dayPaddingChecked=true;
     }
-    if(sums && [1,2].includes(b.type)){
+    if(sums && !sums.matches('.bk-grid') && [1,2].includes(b.type)){
       const large=sums.matches('.hulp-grid,.tot100-grid,.tot20-grid');
       if(large){
         sums.style.rowGap=state.space==='Compact'?'6px':state.space==='Ruim'?'20px':'10px';
@@ -1168,7 +1177,7 @@ const DagKeuzes=(()=>{
         }
       }
       const schema=b.type===1 && sums.matches('.percentage-grid,.komma-getallen-grid:not(.komma-kort):not(.komma-aftrek-kort)');
-      const max=sums.matches('.tot100-sprongen-grid,.mg-grid,.komma-vermenigvuldigen-factoren')?1:
+      const max=sums.querySelector('.breuk-vraagstuk')?1:sums.matches('.tot100-sprongen-grid,.mg-grid,.komma-vermenigvuldigen-factoren')?1:
         width<400?(large||schema?1:2):large||schema?2:4;
       let n=Math.min(max,b.dailyExercisesPerRow||max,sums.children.length);
       const set=cols=>sums.style.setProperty('grid-template-columns','repeat('+cols+',minmax(0,1fr))','important');
@@ -1337,12 +1346,14 @@ const DagKeuzes=(()=>{
       const preferWide=b.dailyWidth==='wide'||(!b.dailyWidth && ![1,2].includes(b.type) &&
         source.querySelector('.native')&&!(b.type===10&&b.source?.items?.length===1)&&(!source.classList.contains('daily-clocks')||
           (b.dailyColumn==null && b.count>=3 && (!b.dailyExercisesPerRow||b.dailyExercisesPerRow===3))));
-      const longAxis=source.querySelector('.native')?.shadowRoot?.querySelector('.tot100-sprongen-grid') ||
+      const bredeKaart=Array.from(source.querySelector('.native')?.shadowRoot?.querySelectorAll('.bk-grid svg')||[])
+        .some(svg=>svg.viewBox.baseVal.width>410);
+      const longAxis=bredeKaart||source.querySelector('.native')?.shadowRoot?.querySelector('.tot100-sprongen-grid') ||
         b.source?.data?.oefeningen?.some(o=>o.hulpConfig?.tot100Hulp?.startsWith('sprongen'));
       let wide=!!(preferWide||longAxis);
       if(b.type===1&&(!first||!last)&&auto)wide=true;
       let box=size(wide?710:348);
-      if(auto&&first&&last&&wide&&[3,4,6,7,9].includes(b.type)&&source.dayGrids.length){
+      if(!bredeKaart&&auto&&first&&last&&wide&&[3,4,6,7,9].includes(b.type)&&source.dayGrids.length){
         const half=size(348);
         if(half.extra<=2&&half.height<=box.height*1.12){
           wide=false;box=half;
