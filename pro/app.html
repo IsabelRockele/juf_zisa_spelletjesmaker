@@ -585,6 +585,44 @@
     body[data-pro-laden] > :not(#pro-controle, #pro-verification-error) { visibility:hidden!important }
     #pro-controle { position:fixed; inset:0; background:#fffdf9; padding:24px; z-index:2147483645 }
     #pro-controle a { color:#154e4b; font-weight:bold }
+    /* Bij terugkeer alleen de voortgang tonen. Het overzicht blijft afgeschermd. */
+    #pro-controle[data-terug] {background:transparent!important;display:block!important;padding:0!important;cursor:progress}
+    #pro-controle[data-terug] > p {display:none!important}
+    #pro-controle[data-terug]::before {
+      content:"";display:block;height:4px;
+      background:linear-gradient(90deg,#67bbac 45%,#f6bc5a 45% 72%,#ae9cdb 72%);
+      transform-origin:left; animation:pro-terug-laden 14s ease-out forwards;
+    }
+    @keyframes pro-terug-laden {
+      from {transform:scaleX(.12)}
+      12% {transform:scaleX(.65)}
+      to {transform:scaleX(.96)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #pro-controle[data-terug]::before {animation:none}
+    }
+    /* Alleen het vaste logo en de categorienamen zijn al zichtbaar.
+       De werkelijke inhoud, favorieten en accountgegevens blijven verborgen. */
+    #pro-controle[data-terug] ~ nav.sidebar > :is(.sidebar-logo,.nav-btn) {
+      visibility:visible;
+    }
+    #pro-controle[data-terug] ~ nav.sidebar > .nav-btn {opacity:.68}
+    #pro-controle[data-terug] .pro-plaats {
+      position:absolute;top:24px;left:calc(clamp(255px,21vw,322px) + 48px);right:24px;
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:16px;
+    }
+    .pro-plaats {display:none}
+    .pro-plaats::before {
+      content:"";grid-column:1/-1;height:42px;border-radius:22px;background:#fff;
+      border:1px solid #dfece7;margin-bottom:12px;
+    }
+    .pro-plaats span {
+      height:202px;border-radius:18px;border:1px solid #f1e8d8;
+      background:linear-gradient(to bottom,#fffdf8 58%,#f8efdc 58%);
+    }
+    @media(max-width:740px){
+      #pro-controle[data-terug] .pro-plaats {display:none}
+    }
   </style>
 </head>
 <body data-pro-laden>
@@ -593,20 +631,42 @@
     <a hidden href="">Opnieuw proberen</a>
   </div>
   <script>
+    // Deze aanwijzingen bepalen uitsluitend de opmaak, nooit de toegang.
+    (() => {
+      const vorige = document.referrer && new URL(document.referrer);
+      const uitTool = vorige && vorige.origin === location.origin &&
+        !/^\/(?:pro\/|ontdek\/)?(?:index\.html|app\.html)?$/.test(vorige.pathname);
+      let zonderVerwijzer = false;
+      if (!vorige) {
+        try { zonderVerwijzer = Boolean(sessionStorage.getItem('zisa-terug-pro')); } catch {}
+      }
+      if (!uitTool && !zonderVerwijzer && !history.state?.zisaTerug) return;
+      const kaart = document.getElementById('pro-controle');
+      const plaats = document.createElement('div');
+      plaats.className = 'pro-plaats';
+      plaats.setAttribute('aria-hidden','true');
+      for (let i=0; i<12; i++) plaats.append(document.createElement('span'));
+      kaart.append(plaats);
+      kaart.dataset.terug = '';
+      kaart.setAttribute('aria-label','Overzicht laden');
+    })();
     function toonProOverzicht() {
       document.body.removeAttribute('data-pro-laden');
+      document.querySelector('nav.sidebar')?.removeAttribute('inert');
       document.getElementById('pro-controle')?.remove();
     }
     setTimeout(() => {
       const kaart = document.getElementById('pro-controle');
       if (!kaart) return;
+      kaart.removeAttribute('data-terug');
+      kaart.removeAttribute('aria-label');
       kaart.querySelector('p').textContent = 'De controle duurt langer dan verwacht. Controleer je internetverbinding.';
       kaart.querySelector('a').hidden = false;
     }, 15000);
   </script>
 
 <!-- ═══ ZIJBALK ═══ -->
-<nav class="sidebar">
+<nav class="sidebar" inert>
 
   <div class="sidebar-logo">
     <img src="../start_afbeeldingen/zisa.png" alt="Zisa logo">
