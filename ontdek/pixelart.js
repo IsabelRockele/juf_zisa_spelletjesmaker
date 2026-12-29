@@ -520,7 +520,7 @@ document.addEventListener("DOMContentLoaded", () => {
             actionPanel.prepend(previewGroup);
         }
         showPreviewBtn.textContent = 'Voorbeeld bekijken';
-        downloadPngBtn.textContent = 'PNG downloaden';
+        downloadPngBtn.textContent = 'PNG · Alleen PRO';
         downloadPdfBtn.textContent = 'PDF downloaden';
         saveDrawingBtn.textContent = 'Ontwerp opslaan';
         loadDrawingBtn.textContent = 'Ontwerp laden';
