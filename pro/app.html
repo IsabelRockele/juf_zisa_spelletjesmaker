@@ -578,8 +578,32 @@
 #pro-uitleg button {font:inherit;color:white;background:#205957;border:none;border-radius:12px;padding:8px 18px;cursor:pointer}
 </style>
 <link rel="stylesheet" href="../startinfo.css?v=1">
-<script defer src="/zisa-venster.js?v=1"></script></head>
-<body>
+<script defer src="/zisa-venster.js?v=1"></script>
+  <link rel="stylesheet" href="./wachten.css">
+  <style>
+    body[data-pro-laden] { overflow:hidden }
+    body[data-pro-laden] > :not(#pro-controle, #pro-verification-error) { visibility:hidden!important }
+    #pro-controle { position:fixed; inset:0; background:#fffdf9; padding:24px; z-index:2147483645 }
+    #pro-controle a { color:#154e4b; font-weight:bold }
+  </style>
+</head>
+<body data-pro-laden>
+  <div id="pro-controle" role="status">
+    <p>We controleren je PRO-toegang.</p>
+    <a hidden href="">Opnieuw proberen</a>
+  </div>
+  <script>
+    function toonProOverzicht() {
+      document.body.removeAttribute('data-pro-laden');
+      document.getElementById('pro-controle')?.remove();
+    }
+    setTimeout(() => {
+      const kaart = document.getElementById('pro-controle');
+      if (!kaart) return;
+      kaart.querySelector('p').textContent = 'De controle duurt langer dan verwacht. Controleer je internetverbinding.';
+      kaart.querySelector('a').hidden = false;
+    }, 15000);
+  </script>
 
 <!-- ═══ ZIJBALK ═══ -->
 <nav class="sidebar">
@@ -1134,6 +1158,7 @@ window.startProTeller = function(){
   document.getElementById('logout').onclick = () => signOut(auth);
 
   window.onProReady = ({ user, expiresAt, limit }) => {
+    toonProOverzicht();
     if(new URLSearchParams(location.search).get('zisa_traffic_test')!=='1')window.startProTeller?.();
     window._zisaUser = user;
     try { userPill.textContent = user.email ?? user.uid; } catch {}
@@ -1213,6 +1238,7 @@ window.startProTeller = function(){
       import('./consent.js?v=3.0').then(m => m.sluitBijAccountwissel(u?.uid)).catch(() => {});
     }
     if (!u && isLocalPreview) {
+      toonProOverzicht();
       userPill.textContent = 'Lokale voorbeeldweergave';
       statusEl.className = 'status good';
       statusEl.textContent = 'Voorbeeldmodus — geen echte PRO-gegevens geladen';
