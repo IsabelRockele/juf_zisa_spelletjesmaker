@@ -48,7 +48,7 @@ async function authorize() {
     return false;
   }
   let gameData;
-  try { gameData = JSON.parse(localStorage.getItem('bingoGameState') || 'null'); }
+  try { gameData = JSON.parse(sessionStorage.getItem('ontdekBingoSpel') || 'null'); }
   catch { gameData = null; }
   if (!gameData?.ontdekGebruikId) {
     alert('Activeer het bingospel opnieuw voordat je het bewaart.');
