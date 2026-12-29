@@ -117,3 +117,19 @@ body[data-mab] #toolbar button:hover{background:#def3eb;color:#145445;box-shadow
   .collega-qr h2,.collega-qr-code>:not(#mab-qr-box){display:none!important}
   .mab-kaart{width:130mm;max-width:100%;height:auto}
 }
+
+@media screen {
+  body[data-mab] :is(.mab-tegel,.mab-kop .menu-btn,.mab-kop .btn-terug) {
+    transition: none !important;
+  }
+}
+/* Ook bij een later geladen module of een browser zonder blocking=render
+   blijft de oude opmaak uit beeld. Bij een scriptfout blijft de basispagina bruikbaar. */
+@media screen and (scripting: enabled) {
+  html:has(> body:not([data-mab])) { background: #f8f8fc; }
+  body:not([data-mab]) { animation: mab-wacht-op-opmaak 2s step-end; }
+  @keyframes mab-wacht-op-opmaak {
+    from { opacity: 0; visibility: hidden; }
+    to { opacity: 1; visibility: visible; }
+  }
+}
