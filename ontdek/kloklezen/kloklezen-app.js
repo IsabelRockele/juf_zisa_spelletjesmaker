@@ -120,13 +120,13 @@ const KlokLezen = (() => {
     return tijden;
   }
 
-  function tekenKlokBasis(ctx, centerX, centerY, radius, toonHulpminuten, toon24Uur, voorOverHulpType) {
-    const klokRadius = radius * 0.9;
+  function tekenKlokBasis(ctx, centerX, centerY, radius, toonHulpminuten, toon24Uur, voorOverHulpType, rand) {
+    const klokRadius = radius * (rand==='fijn'?.967:.9);
 
     // Buitenring
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-    ctx.fillStyle = "#A9D8E8";
+    ctx.fillStyle = rand==='fijn'?'#226e77':'#A9D8E8';
     ctx.fill();
 
     // Wijzerplaat
@@ -192,7 +192,7 @@ const KlokLezen = (() => {
     }
 
     // Uurcijfers
-    ctx.font = `bold ${klokRadius * 0.15}px Arial`; ctx.fillStyle = "#448866";
+    ctx.font = `bold ${klokRadius * (rand==="fijn" ? .18 : .16)}px Arial`; ctx.fillStyle = rand==="fijn"?"#193b54":"#448866";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (let u = 1; u <= 12; u++) {
       const hoek = (u - 3) * (Math.PI / 6);
@@ -234,12 +234,12 @@ const KlokLezen = (() => {
     ctx.stroke();
   }
 
-  function tekenWijzers(ctx, centerX, centerY, radius, uur, minuut) {
-    const klokRadius = radius * 0.9;
+  function tekenWijzers(ctx, centerX, centerY, radius, uur, minuut,rand,kleur) {
+    const klokRadius = radius * (rand==='fijn'?.967:.9);
     const uurHoek = ((uur % 12) + minuut / 60 - 3) * (Math.PI / 6);
-    tekenWijzer(ctx, centerX, centerY, uurHoek, klokRadius * 0.6, 2.5, "#333");
+    tekenWijzer(ctx, centerX, centerY, uurHoek, klokRadius * 0.6, rand==="fijn"?4:2.5, kleur?.uur||(rand==="fijn"?"#193b54":"#333"));
     const minuutHoek = (minuut - 15) * (Math.PI / 30);
-    tekenWijzer(ctx, centerX, centerY, minuutHoek, klokRadius * 0.85, 2, "#333");
+    tekenWijzer(ctx, centerX, centerY, minuutHoek, klokRadius * 0.85, 2, kleur?.minuut||(rand==="fijn"?"#193b54":"#333"));
   }
 
   // ── Canvas opbouwen ───────────────────────────────────────────
@@ -319,8 +319,8 @@ const KlokLezen = (() => {
       const centerY = clockY + radius;
       const { uur, minuut } = tijden[i];
 
-      tekenKlokBasis(ctx, centerX, centerY, radius, toonHulpminuten, toon24Uur, voorOverHulpType);
-      tekenWijzers(ctx, centerX, centerY, radius, uur, minuut);
+      tekenKlokBasis(ctx, centerX, centerY, radius, toonHulpminuten, toon24Uur, voorOverHulpType,instellingen.rand);
+      tekenWijzers(ctx, centerX, centerY, radius, uur, minuut,instellingen.rand);
 
       // Antwoordzone
       const yAntwoord = clockY + actualClockDiameter + spaceBelowClock;
@@ -408,8 +408,9 @@ const KlokLezen = (() => {
 
       return {
         type:           'kloklezen',
-        gekleurdeHulpklok: !isDigitaal && document.getElementById('gekleurdeHulpklok').checked,
+        rand:KlokStijl.lees().stijl, klokHulp:isDigitaal&&!isStopwatch?KlokHulp.lees('dig'):null, gekleurdeHulpklok: !isDigitaal && KlokStijl.lees().stijl==='boog' && KlokStijl.lees(),
         klokType,
+        rechtstreeks: document.getElementById('ks-manier')?.value==='recht' && !isStopwatch && !moeilijkheden.some(m=>['bijna','netover'].includes(m)),
         leerjaar,
         numClocks,
         toonHulpminuten: isDigitaal ? false : document.getElementById('hulpminuten').checked,
@@ -501,10 +502,10 @@ const KlokLezen = (() => {
     },
 
     tekenEnkeleKlok(ctx, x, y, radius, t, inst) {
-      tekenKlokBasis(ctx, x, y, radius, inst.toonHulpminuten, inst.toon24Uur, inst.voorOverHulpType);
-      tekenWijzers(ctx, x, y, radius, t.uur, t.minuut);
+      tekenKlokBasis(ctx, x, y, radius, inst.toonHulpminuten, inst.toon24Uur, inst.voorOverHulpType,inst.rand);
+      tekenWijzers(ctx, x, y, radius, t.uur, t.minuut,inst.rand,inst.kleur);
     },
-    vernieuwTijden(inst, aantal) {
+    vernieuwTijden(inst, aantal, oud=[]) { if(inst.start)return KlokStart.maak(inst,aantal,oud);
       if (inst.digitaalNotatie === 'stopwatch') return genereerStopwatchTijden(inst.moeilijkheden, aantal);
       const tijden = genereerTijdenSlim(inst.moeilijkheden, aantal);
       return inst.klokType === 'digitaal' && inst.digitaalNotatie === '24u' ? tijden.map(t => ({...t, uur:t.uur < 12 ? t.uur + 12 : t.uur})) : tijden;
@@ -564,7 +565,7 @@ const Maateenheden = (() => {
   // ── PDF tekenen ───────────────────────────────────────────────
   function tekenInPdf(doc, instellingen, yStart, margin) {
     const vragen     = instellingen.vragen;
-    const metSleutel = instellingen.metSleutel;
+    const metSleutel = instellingen.oplossingen || instellingen.metSleutel;
     const pageW      = doc.internal.pageSize.getWidth();
     const kolommen   = instellingen.kolommen || 2;
     const kolBreedte = (pageW - 2 * margin) / kolommen;
@@ -579,6 +580,9 @@ const Maateenheden = (() => {
       const x      = margin + kolom * kolBreedte;
       const yVraag = yStart + rij * regelH;
 
+      doc.setFontSize(13);
+      const nodig = doc.getTextWidth(vraag.zin.replace('{_}','')) + Math.max(14,doc.getTextWidth(vraag.antwoord)+5);
+      if(nodig>kolBreedte-8)doc.setFontSize(13*(kolBreedte-22)/(nodig-14));
       doc.text('•', x, yVraag);
 
       const delen = vraag.zin.split('{_}');
@@ -587,10 +591,10 @@ const Maateenheden = (() => {
         doc.text(deel, curX, yVraag);
         curX += doc.getTextWidth(deel);
         if (di < delen.length - 1) {
-          const vakB = Math.max(12, doc.getTextWidth('000') + 4);
+          const vakB = Math.max(14,doc.getTextWidth(vraag.antwoord)+5);
           if (metSleutel) {
             doc.setFont(undefined, 'bold');
-            doc.setTextColor(180, 0, 0);
+            doc.setTextColor(0, 104, 170);
             doc.text(vraag.antwoord, curX + vakB / 2, yVraag, { align: 'center' });
             doc.setTextColor(0, 0, 0);
             doc.setFont(undefined, 'normal');
@@ -657,12 +661,13 @@ const Maateenheden = (() => {
       }
       document.getElementById('meldingMaateenheden').textContent = '';
 
-      const kolommen   = parseInt(document.getElementById('maatKolommen').value) || 2;
+      let kolommen = parseInt(document.getElementById('maatKolommen').value) || 2;
       const metSleutel = false;
 
       // Vragen = geselecteerde zinnen in volgorde van ALLE_ZINNEN
       const vragen = ALLE_ZINNEN.filter(z => geselecteerd.includes(z.id));
 
+      if(vragen.some(v=>v.antwoord.includes(' ')))kolommen=Math.min(kolommen,2);
       return { type: 'maateenheden', vragen, kolommen, metSleutel };
     },
 
@@ -690,7 +695,7 @@ const KlokVerbinden = (() => {
 
   function tijdNaarDigitaal24(uur, minuut) {
     // Geef namiddag/avonduren: voeg willekeurig 12 toe voor uren 1-11
-    const u24 = uur + 12;
+    const u24 = uur % 12 + 12;
     const m = minuut.toString().padStart(2, '0');
     return `${u24}:${m}`;
   }
@@ -798,14 +803,14 @@ const KlokVerbinden = (() => {
   }
 
   // ── PDF tekenen ───────────────────────────────────────────────
-  const RIJ_H      = 72;  // mm per rij inclusief kader en 4mm tussenruimte
+  const RIJ_H      = 82;  // mm per rij inclusief kader en 4mm tussenruimte
   const KLOK_D_PDF = 36;  // mm klokdiameter op PDF
   const PUNT_R     = 1.0; // mm straal verbindpunt (klein)
 
   function tekenKlokPdf(doc, cx, cy, r, uur, minuut, toonHulpminuten, gekleurdeHulpklok = false) {
     if (gekleurdeHulpklok) {
       const canvas = document.createElement('canvas'); canvas.width = 180; canvas.height = 180;
-      HulpKlok.tekenKlok(canvas.getContext('2d'), 90, 90, 68, {uur, minuut}, true);
+      HulpKlok.tekenKlok(canvas.getContext('2d'), 90, 90, 68, {uur, minuut}, gekleurdeHulpklok);
       doc.addImage(canvas.toDataURL('image/png'), 'PNG', cx - r, cy - r, r * 2, r * 2);
       return;
     }
@@ -879,18 +884,22 @@ const KlokVerbinden = (() => {
     const klokX = margin + 23, labelX = pageW - margin - 32;
     rij.tijden.forEach((t, i) => {
       const cy = y + i * stap + stap / 2;
-      tekenKlokPdf(doc, klokX, cy, 14, t.uur, t.minuut, inst.toonHulpminuten, inst.gekleurdeHulpklok);
+      KlokHulp.klokPdf(doc,klokX,cy,14,t.uur,t.minuut,inst.klokHulp);
       doc.setFillColor(50,50,50); doc.circle(klokX + 20, cy, 1, 'F'); doc.circle(labelX - 26, cy, 1, 'F');
       const rechts = rij.tijden[rij.volgorde[i]];
+      if(inst.oplossingen){
+        doc.setDrawColor(21,101,158);doc.setLineWidth(.5);
+        doc.line(klokX+20,y+(rij.volgorde[i]+.5)*stap,labelX-26,cy);
+      }
       const label = formateerTijd(rechts.uur, rechts.minuut, inst.notatie);
       doc.setFontSize(12); doc.setFont(undefined,'normal');
       if (inst.notatie.startsWith('digitaal')) {
-        doc.setFillColor(240,241,243); doc.setDrawColor(190,195,201); doc.setLineWidth(.3);
+        doc.setFillColor(255,255,255); doc.setDrawColor(190,195,201); doc.setLineWidth(.3);
         doc.roundedRect(labelX - 16, cy - 5, 32, 10, 1.5, 1.5, 'FD');
         const [u,m] = label.split(':');
-        doc.setTextColor(...(inst.gekleurdeHulpklok ? [245,31,53] : [30,30,30])); doc.text(u.padStart(2,'0'), labelX - 2, cy + 1.5, {align:'right'});
+        doc.setTextColor(...(inst.gekleurdeHulpklok ? [inst.gekleurdeHulpklok.uur] : [30,30,30])); doc.text(u.padStart(2,'0'), labelX - 2, cy + 1.5, {align:'right'});
         doc.setTextColor(30,30,30); doc.text(':',labelX,cy+1.5,{align:'center'});
-        doc.setTextColor(...(inst.gekleurdeHulpklok ? [0,175,224] : [30,30,30])); doc.text(m,labelX+2,cy+1.5);
+        doc.setTextColor(...(inst.gekleurdeHulpklok ? [inst.gekleurdeHulpklok.minuut] : [30,30,30])); doc.text(m,labelX+2,cy+1.5);
       } else {
         doc.setTextColor(30,30,30); doc.setFontSize(11);
         const regels = doc.splitTextToSize(label,44);
@@ -906,20 +915,20 @@ const KlokVerbinden = (() => {
     rij.tijden.forEach((t,i) => {
       const regel = document.createElement('div'); regel.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;';
       const canvas = document.createElement('canvas'); canvas.width=180; canvas.height=180; canvas.style.cssText='width:70px;height:70px;flex-shrink:0;';
-      if (inst.gekleurdeHulpklok) HulpKlok.tekenKlok(canvas.getContext('2d'),90,90,68,t,true);
-      else KlokLezen.tekenEnkeleKlok(canvas.getContext('2d'),90,90,74,t,{voorOverHulpType:'geen',toonHulpminuten:inst.toonHulpminuten});
+      KlokHulp.analoog(canvas.getContext('2d'),90,90,84,t.uur,t.minuut,inst.klokHulp);
+
       const links = document.createElement('span'); links.textContent='•';
       const rechts = document.createElement('span'); rechts.textContent='•'; rechts.style.marginLeft='auto';
       const tijd = rij.tijden[rij.volgorde[i]], label=document.createElement('span');
       label.style.cssText='width:95px;text-align:center;font-size:12px;'; label.textContent=formateerTijd(tijd.uur,tijd.minuut,inst.notatie);
       if(inst.gekleurdeHulpklok && inst.notatie.startsWith('digitaal')) {
-        const [u,m]=label.textContent.split(':'); label.innerHTML='<span style="color:#f51f35">'+u.padStart(2,'0')+'</span> : <span style="color:#00afe0">'+m+'</span>';
+        const [u,m]=label.textContent.split(':'); label.innerHTML='<span style="color:'+inst.gekleurdeHulpklok.uur+'">'+u.padStart(2,'0')+'</span> : <span style="color:'+inst.gekleurdeHulpklok.minuut+'">'+m+'</span>';
       }
       regel.append(canvas,links,rechts,label);container.append(regel);
     });
   }
 
-  function tekenRijPdf(doc, rijTijden, volgorde, notatie, toonHulpminuten, x0, y, breedte, rijNr, gekleurdeHulpklok = false) {
+  function tekenRijPdf(doc, rijTijden, volgorde, notatie, toonHulpminuten, x0, y, breedte, rijNr, gekleurdeHulpklok = false, oplossingen=false,klokHulp) {
     const n       = 4;
     const colW    = breedte / n;
     const klokR   = KLOK_D_PDF / 2;
@@ -932,7 +941,7 @@ const KlokVerbinden = (() => {
     const kaderH      = labelY + 6 - y;        // kader sluit 6mm onder label
 
     // Kader rondom de rij
-    doc.setFillColor(250, 252, 255);
+    doc.setFillColor(255, 255, 255);
     doc.setDrawColor(180, 200, 230);
     doc.setLineWidth(0.4);
     doc.roundedRect(x0, y, breedte, kaderH, 2, 2, 'FD');
@@ -940,7 +949,7 @@ const KlokVerbinden = (() => {
     // Klokken + verbindpunten onder
     rijTijden.forEach((t, i) => {
       const cx = x0 + colW * i + colW / 2;
-      tekenKlokPdf(doc, cx, klokCY, klokR, t.uur, t.minuut, toonHulpminuten, gekleurdeHulpklok);
+      KlokHulp.klokPdf(doc,cx,klokCY,klokR,t.uur,t.minuut,klokHulp);
       doc.setFillColor(60, 60, 60);
       doc.circle(cx, puntY_onder, PUNT_R, 'F');
     });
@@ -955,13 +964,17 @@ const KlokVerbinden = (() => {
       const label = formateerTijd(t.uur, t.minuut, notatie);
       doc.setFillColor(60, 60, 60);
       doc.circle(cx, puntY_boven, PUNT_R, 'F');
+      if(oplossingen){
+        doc.setDrawColor(21,101,158);doc.setLineWidth(.5);
+        doc.line(x0+colW*(idx+.5),puntY_onder,cx,puntY_boven);
+      }
       doc.setTextColor(30, 30, 30);
       if (gekleurdeHulpklok && notatie.startsWith('digitaal')) {
         const [uren, minuten] = label.split(':');
-        doc.setFillColor(240,241,243); doc.setDrawColor(190,195,201); doc.roundedRect(cx - 14, labelY - 5, 28, 7, 1, 1, 'FD');
-        doc.setTextColor(245,31,53); doc.text(uren.padStart(2,'0'), cx - 2, labelY, {align:'right'});
+        doc.setFillColor(255,255,255); doc.setDrawColor(190,195,201); doc.roundedRect(cx - 14, labelY - 5, 28, 7, 1, 1, 'FD');
+        doc.setTextColor(gekleurdeHulpklok.uur); doc.text(uren.padStart(2,'0'), cx - 2, labelY, {align:'right'});
         doc.setTextColor(30,30,30); doc.text(':', cx, labelY, {align:'center'});
-        doc.setTextColor(0,175,224); doc.text(minuten, cx + 2, labelY);
+        doc.setTextColor(gekleurdeHulpklok.minuut); doc.text(minuten, cx + 2, labelY);
       } else doc.text(label, cx, labelY, { align: 'center' });
     });
 
@@ -981,7 +994,7 @@ const KlokVerbinden = (() => {
 
     rijen.forEach((rij, ri) => {
       const rijDiv = document.createElement('div');
-      rijDiv.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin-bottom:12px;border:1px solid #e8eef8;border-radius:6px;padding:8px;background:#fafcff;';
+      rijDiv.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin-bottom:12px;border:1px solid #e8eef8;border-radius:6px;padding:8px;background:#fff;';
 
       // Klok-rij (placeholder cirkels)
       const klokRij = document.createElement('div');
@@ -996,8 +1009,8 @@ const KlokVerbinden = (() => {
           <div style="width:6px;height:6px;border-radius:50%;background:#444;margin-top:2px;"></div>`;
         const klokCanvas = document.createElement('canvas'); klokCanvas.width = 180; klokCanvas.height = 180;
         klokCanvas.style.cssText = 'width:70px;max-width:100%;height:auto;';
-        if (instellingen.gekleurdeHulpklok) HulpKlok.tekenKlok(klokCanvas.getContext('2d'), 90, 90, 68, t, true);
-        else KlokLezen.tekenEnkeleKlok(klokCanvas.getContext('2d'), 90, 90, 74, t, {voorOverHulpType:'geen', toonHulpminuten:instellingen.toonHulpminuten});
+        KlokHulp.analoog(klokCanvas.getContext('2d'),90,90,84,t.uur,t.minuut,instellingen.klokHulp);
+
         cel.firstElementChild.replaceWith(klokCanvas);
         klokRij.appendChild(cel);
       });
@@ -1015,7 +1028,7 @@ const KlokVerbinden = (() => {
           <div style="font-size:12px;font-weight:bold;color:#1A3A5C;text-align:center;">${formateerTijd(t.uur, t.minuut, notatie)}</div>`;
         if (instellingen.gekleurdeHulpklok && notatie.startsWith('digitaal')) {
           const [u,m] = formateerTijd(t.uur, t.minuut, notatie).split(':');
-          cel.lastElementChild.innerHTML = '<span style="color:#f51f35">' + u.padStart(2,'0') + '</span> : <span style="color:#00afe0">' + m + '</span>';
+          cel.lastElementChild.innerHTML = '<span style="color:'+instellingen.gekleurdeHulpklok.uur+'">' + u.padStart(2,'0') + '</span> : <span style="color:'+instellingen.gekleurdeHulpklok.minuut+'">' + m + '</span>';
         }
         labelRij.appendChild(cel);
       });
@@ -1053,7 +1066,7 @@ const KlokVerbinden = (() => {
         rijen.push({ tijden, volgorde });
       }
 
-      return { type: 'verbinden', indeling, aantalParen, moeilijkheden, notatie, toonHulpminuten: toonHulp, gekleurdeHulpklok:document.getElementById('verbGekleurdeHulpklok').checked, aantalRijen, rijen };
+      return { type: 'verbinden', indeling, aantalParen, moeilijkheden, notatie, toonHulpminuten: toonHulp, klokHulp:{...KlokStijl.lees(),minuten:toonHulp},gekleurdeHulpklok:KlokStijl.lees().uur&&KlokStijl.lees(), aantalRijen, rijen };
     },
 
     tekenPreviewHtml,
@@ -1088,8 +1101,8 @@ const KlokVerbinden = (() => {
         };
       });
 
-      const volgordeRechts = shuffleInPlace([...Array(aantalParen).keys()]);
-      return { type: 'verbinden24u', aantalParen, metDagdeel, paren, volgordeRechts };
+      const volgordeRechts = shuffleInPlace([...paren.keys()]);
+      return { type: 'verbinden24u', klokHulp:KlokHulp.lees('verb24'),aantalParen, metDagdeel, paren, volgordeRechts };
     },
 
     tekenPreview24uHtml(container, inst) {
@@ -1106,9 +1119,9 @@ const KlokVerbinden = (() => {
       paren.forEach(p => {
         const item = document.createElement('div');
         item.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:13px;font-weight:bold;color:#1a3a6c;';
-        item.innerHTML = `<span style="background:#e8f0fe;border:1.5px solid #4A90D9;border-radius:6px;padding:3px 10px;">${p.label24}</span>
+        item.innerHTML = `<span style="background:#fff;border:1.5px solid #4A90D9;border-radius:6px;padding:3px 10px;">${p.label24}</span>
           <span style="width:8px;height:8px;border-radius:50%;background:#444;display:inline-block;"></span>`;
-        links.appendChild(item);
+        KlokHulp.scherm(item.firstElementChild,inst.klokHulp);        links.appendChild(item);
       });
 
       // Rechts: 12u geschud
@@ -1119,8 +1132,8 @@ const KlokVerbinden = (() => {
         const item = document.createElement('div');
         item.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:13px;font-weight:bold;color:#1a3a6c;';
         item.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:#444;display:inline-block;"></span>
-          <span style="background:#e8f5e9;border:1.5px solid #27AE60;border-radius:6px;padding:3px 10px;">${p.label12}</span>`;
-        rechts.appendChild(item);
+          <span style="background:#fff;border:1.5px solid #27AE60;border-radius:6px;padding:3px 10px;">${p.label12}</span>`;
+        KlokHulp.scherm(item.lastElementChild,inst.klokHulp);        rechts.appendChild(item);
       });
 
       wrap.appendChild(links);
@@ -1146,12 +1159,12 @@ const KlokVerbinden = (() => {
         const y = yStart + i * regelH;
 
         // Links: 24u vakje
-        doc.setFillColor(232, 240, 254);
+        doc.setFillColor(255,255,255);
         doc.setDrawColor(74, 144, 217);
         doc.setLineWidth(0.4);
         doc.roundedRect(margin, y, kolW, regelH - 2, 1, 1, 'FD');
         doc.setTextColor(20, 50, 120);
-        doc.text(p.label24, margin + kolW / 2, y + (regelH - 2) * 0.65, { align: 'center' });
+        KlokHulp.tekst(doc,p.label24, margin + kolW / 2, y + (regelH - 2) * 0.65, inst.klokHulp);
 
         // Verbindpunt rechts van links-vakje
         doc.setFillColor(60, 60, 60);
@@ -1166,14 +1179,18 @@ const KlokVerbinden = (() => {
         // Verbindpunt links van rechts-vakje
         doc.setFillColor(60, 60, 60);
         doc.circle(xR - middenW * 0.2, y + (regelH - 2) / 2, punt, 'F');
+        if(inst.oplossingen){
+          doc.setDrawColor(0,104,170);doc.setLineWidth(.5);
+          doc.line(margin+kolW+middenW*.2,yStart+idx*regelH+(regelH-2)/2,xR-middenW*.2,y+(regelH-2)/2);
+        }
 
         // Rechts: 12u vakje
-        doc.setFillColor(232, 245, 233);
+        doc.setFillColor(255,255,255);
         doc.setDrawColor(39, 174, 96);
         doc.setLineWidth(0.4);
         doc.roundedRect(xR, y, kolW, regelH - 2, 1, 1, 'FD');
         doc.setTextColor(20, 100, 50);
-        doc.text(p.label12, xR + kolW / 2, y + (regelH - 2) * 0.65, { align: 'center' });
+        KlokHulp.tekst(doc,p.label12, xR + kolW / 2, y + (regelH - 2) * 0.65, inst.klokHulp);
       });
 
       doc.setFont(undefined, 'normal');
@@ -1209,7 +1226,7 @@ const KlokVerbinden = (() => {
         rijen.push({ tijden, volgorde });
       }
 
-      return { type: 'verbinden', indeling, aantalParen, moeilijkheden, notatie, toonHulpminuten: toonHulp, gekleurdeHulpklok:document.getElementById('verbGekleurdeHulpklok').checked, aantalRijen, rijen };
+      return { type: 'verbinden', indeling, aantalParen, moeilijkheden, notatie, toonHulpminuten: toonHulp, klokHulp:{...KlokStijl.lees(),minuten:toonHulp},gekleurdeHulpklok:KlokStijl.lees().uur&&KlokStijl.lees(), aantalRijen, rijen };
     },
 
     tekenInPdf(doc, instellingen, yStart, margin, nieuweOpdrachtzinPagina) {
@@ -1221,13 +1238,12 @@ const KlokVerbinden = (() => {
 
       instellingen.rijen.forEach((rij, ri) => {
         // Check: past deze rij nog op de pagina?
-        const passtNog = y + RIJ_H + margin <= pageH;
+        const passtNog = y + RIJ_H + margin + 5 <= pageH;
         if (!passtNog) {
-          doc.addPage();
           y = nieuweOpdrachtzinPagina(doc);
         }
         const kaderH = tekenRijPdf(doc, rij.tijden, rij.volgorde, instellingen.notatie,
-                    instellingen.toonHulpminuten, margin, y, breedte, ri, instellingen.gekleurdeHulpklok);
+                    instellingen.toonHulpminuten, margin, y, breedte, ri, instellingen.gekleurdeHulpklok, instellingen.oplossingen,instellingen.klokHulp);
         y += kaderH + 4; // 4mm witruimte tussen rijen
       });
 
@@ -1254,13 +1270,13 @@ const KlokTijdverschil = (() => {
 
     if (metStopwatch) {
       const uur = Math.floor(Math.random() * 12) + 1;
-      const minBegin = Math.floor(Math.random() * 55);
+      const minBegin = metOverschrijding ? 59 : Math.floor(Math.random()*59);
       const secBegin = Math.floor(Math.random() * 55);
-      if (!metOverschrijdingMin) {
+      if (!metOverschrijdingMin && !metOverschrijding) {
         const sv = Math.max(1, Math.floor(Math.random() * (58 - secBegin)));
         return { type: 'stopwatch', uur, minBegin, secBegin, uurEind: uur, minEind: minBegin, secEind: secBegin + sv, metHulplijn };
       }
-      const verschilSec = Math.floor(Math.random() * 55) + 5;
+      const verschilSec = 60-secBegin+Math.floor(Math.random()*55)+1;
       const totaalSec = secBegin + verschilSec;
       const extraMin = Math.floor(totaalSec / 60);
       const secEind = totaalSec % 60;
@@ -1279,7 +1295,7 @@ const KlokTijdverschil = (() => {
       const minuten = minPool.length > 0 ? minPool : [0];
       const uur1 = Math.floor(Math.random() * 10) + 1;
       const min1 = minuten[Math.floor(Math.random() * minuten.length)];
-      return { type: 'uren', klokType: klokType || 'analoog', uur1, min1, uur2: uur1 + Math.floor(Math.random() * 6) + 1, min2: min1, metHulplijn };
+      return { type: 'uren', klokType: klokType || 'analoog', uur1, min1, uur2: uur1 + Math.floor(Math.random() * Math.min(6,12-uur1)) + 1, min2: min1, metHulplijn };
     }
 
     const uur = Math.floor(Math.random() * 12) + 1;
@@ -1301,7 +1317,7 @@ const KlokTijdverschil = (() => {
   }
 
   // ── Hulpgetallenlijn tekenen ──────────────────────────────────
-  function tekenHulplijnPdf(doc, x, y, breedte, beginMin, eindMin, uur) {
+  function tekenHulplijnPdf(doc, x, y, breedte, beginMin, eindMin, uur, eindUur=uur) {
     const lijnH = 8;
     const pijlY = y + lijnH / 2;
 
@@ -1324,7 +1340,7 @@ const KlokTijdverschil = (() => {
 
     // Eindpunt
     doc.circle(x + breedte - 8, pijlY, 1, 'F');
-    doc.text(`${uur}:${eindMin.toString().padStart(2,'0')}`, x + breedte - 8, pijlY + 4, { align: 'center' });
+    doc.text(`${eindUur}:${eindMin.toString().padStart(2,'0')}`, x + breedte - 8, pijlY + 4, { align: 'center' });
 
     doc.setTextColor(0, 0, 0);
     return lijnH + 6;
@@ -1394,7 +1410,7 @@ const KlokTijdverschil = (() => {
 
     oefeningen.forEach((oef, i) => {
       const cel = document.createElement('div');
-      cel.style.cssText = 'border:1px solid #dde8f5;border-radius:8px;padding:8px;background:#fafcff;';
+      cel.style.cssText = 'border:1px solid #dde8f5;border-radius:8px;padding:8px;background:#fff;';
 
       const klokRij = document.createElement('div');
       klokRij.style.cssText = 'display:flex;align-items:center;gap:6px;justify-content:center;';
@@ -1405,7 +1421,7 @@ const KlokTijdverschil = (() => {
           `${u.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
 
         const d1 = document.createElement('div');
-        d1.style.cssText = 'background:#d8e8fe;border:1.5px solid #4A90D9;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:bold;color:#1a3a8c;';
+        d1.style.cssText = 'background:#fff;border:1.5px solid #4A90D9;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:bold;color:#1a3a8c;';
         d1.textContent = fmt(oef.uur, oef.minBegin, oef.secBegin);
 
         const pijl = document.createElement('div');
@@ -1413,7 +1429,7 @@ const KlokTijdverschil = (() => {
         pijl.textContent = '▶';
 
         const d2 = document.createElement('div');
-        d2.style.cssText = 'background:#d8e8fe;border:1.5px solid #4A90D9;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:bold;color:#1a3a8c;';
+        d2.style.cssText = 'background:#fff;border:1.5px solid #4A90D9;border-radius:6px;padding:6px 10px;font-size:13px;font-weight:bold;color:#1a3a8c;';
         d2.textContent = fmt(oef.uurEind, oef.minEind, oef.secEind);
 
         klokRij.appendChild(d1);
@@ -1431,12 +1447,12 @@ const KlokTijdverschil = (() => {
         const maakDisplay = (uur, min) => {
           const el = document.createElement('div');
           if (oef.klokType === 'digitaal') {
-            el.style.cssText = 'background:#d8e8fe;border:1.5px solid #4A90D9;border-radius:6px;padding:8px 12px;font-size:15px;font-weight:bold;color:#1a3a8c;';
-            el.textContent = `${uur.toString().padStart(2,'0')}:${min.toString().padStart(2,'0')}`;
+            el.style.cssText = 'background:#fff;border:1.5px solid #4A90D9;border-radius:6px;padding:8px 12px;font-size:15px;font-weight:bold;color:#1a3a8c;';
+            el.textContent = `${uur.toString().padStart(2,'0')}:${min.toString().padStart(2,'0')}`; KlokHulp.scherm(el,instellingen.klokHulp);
           } else {
             const cvs = document.createElement('canvas');
             cvs.width = cvs.height = 70;
-            setTimeout(() => tekenKlokCanvas(cvs, uur, min), 10);
+            KlokHulp.analoog(cvs.getContext('2d'),cvs.width/2,cvs.width/2,cvs.width*.47,uur,min,instellingen.klokHulp);
             el.appendChild(cvs);
           }
           return el;
@@ -1460,8 +1476,8 @@ const KlokTijdverschil = (() => {
         const maakKlokEl = (uur, min) => {
           if (isDigitaal) {
             const d = document.createElement('div');
-            d.style.cssText = 'background:#d8e8fe;border:1.5px solid #4A90D9;border-radius:6px;padding:8px 12px;font-size:15px;font-weight:bold;color:#1a3a8c;white-space:nowrap;';
-            d.textContent = `${uur.toString().padStart(2,'0')}:${min.toString().padStart(2,'0')}`;
+            d.style.cssText = 'background:#fff;border:1.5px solid #4A90D9;border-radius:6px;padding:8px 12px;font-size:15px;font-weight:bold;color:#1a3a8c;white-space:nowrap;';
+            d.textContent = `${uur.toString().padStart(2,'0')}:${min.toString().padStart(2,'0')}`; KlokHulp.scherm(d,instellingen.klokHulp);
             return d;
           } else {
             const wrap = document.createElement('div');
@@ -1475,7 +1491,7 @@ const KlokTijdverschil = (() => {
               n.textContent = '__ : __';
               wrap.appendChild(n);
             }
-            setTimeout(() => tekenKlokCanvas(cvs, uur, min), 10);
+            KlokHulp.analoog(cvs.getContext('2d'),cvs.width/2,cvs.width/2,cvs.width*.47,uur,min,instellingen.klokHulp);
             return wrap;
           }
         };
@@ -1514,7 +1530,7 @@ const KlokTijdverschil = (() => {
     const cols    = 2;
     const colW    = (breedte - 8) / cols;
     const klokD   = 34;
-    const notatieH = metNotatie ? 10 : 0;
+    const notatieH = metNotatie && !instellingen.metStopwatch && instellingen.klokType!=='digitaal' ? 10 : 0;
     const oefH    = instellingen.metStopwatch
       ? 42 + notatieH   // stopwatch: meer ruimte voor displays + invulvak
       : klokD + 20 + notatieH;
@@ -1522,7 +1538,7 @@ const KlokTijdverschil = (() => {
 
     for (let i = 0; i < oefeningen.length; i += cols) {
       const benodigdH = oefH + (oefeningen[i]?.metHulplijn ? 18 : 0);
-      if (y + benodigdH + margin > pageH) break;
+      if (y + benodigdH + margin + 6 > pageH) y=instellingen.volgende();
 
       for (let k = 0; k < cols; k++) {
         const oef = oefeningen[i + k];
@@ -1533,7 +1549,7 @@ const KlokTijdverschil = (() => {
         const klokY = y + klokR + 4;
 
         // Kader
-        doc.setFillColor(250, 252, 255);
+        doc.setFillColor(255, 255, 255);
         doc.setDrawColor(180, 200, 230);
         doc.setLineWidth(0.3);
         doc.roundedRect(x0, y, colW, oefH, 2, 2, 'FD');
@@ -1550,7 +1566,7 @@ const KlokTijdverschil = (() => {
           const swH  = 14;
 
           // Display 1 — beginwekker
-          doc.setFillColor(220, 235, 250);
+          doc.setFillColor(255,255,255);
           doc.setDrawColor(80, 130, 200); doc.setLineWidth(0.4);
           doc.roundedRect(sw1X - swW/2, swY, swW, swH, 2, 2, 'FD');
           doc.setFontSize(10); doc.setFont(undefined, 'bold'); doc.setTextColor(20, 50, 140);
@@ -1564,7 +1580,7 @@ const KlokTijdverschil = (() => {
           doc.line(sw2X - swW/2 - 3, pijlMid + 1.2, sw2X - swW/2 - 1, pijlMid);
 
           // Display 2 — eindwekker
-          doc.setFillColor(220, 235, 250);
+          doc.setFillColor(255,255,255);
           doc.setDrawColor(80, 130, 200);
           doc.roundedRect(sw2X - swW/2, swY, swW, swH, 2, 2, 'FD');
           doc.setTextColor(20, 50, 140);
@@ -1577,27 +1593,27 @@ const KlokTijdverschil = (() => {
           const klok2X = x0 + colW * 0.78;
           if (oef.klokType === 'digitaal') {
             const swW = colW * 0.38; const swH = 12; const swY = y + 6;
-            doc.setFillColor(220, 235, 250); doc.setDrawColor(80, 130, 200); doc.setLineWidth(0.4);
+            doc.setFillColor(255,255,255); doc.setDrawColor(80, 130, 200); doc.setLineWidth(0.4);
             doc.roundedRect(klok1X - swW/2, swY, swW, swH, 2, 2, 'FD');
             doc.setFontSize(10); doc.setFont(undefined, 'bold'); doc.setTextColor(20, 50, 140);
-            doc.text(`${oef.uur1.toString().padStart(2,'0')}:${oef.min1.toString().padStart(2,'0')}`, klok1X, swY + 8.5, { align: 'center' });
+            KlokHulp.tekst(doc,`${oef.uur1.toString().padStart(2,'0')}:${oef.min1.toString().padStart(2,'0')}`, klok1X, swY + 8.5, instellingen.klokHulp);
             const pijlM = swY + swH/2;
             doc.setDrawColor(74, 144, 217); doc.setLineWidth(0.7);
             doc.line(klok1X + swW/2 + 1, pijlM, klok2X - swW/2 - 1, pijlM);
             doc.line(klok2X - swW/2 - 3, pijlM - 1.2, klok2X - swW/2 - 1, pijlM);
             doc.line(klok2X - swW/2 - 3, pijlM + 1.2, klok2X - swW/2 - 1, pijlM);
-            doc.setFillColor(220, 235, 250); doc.setDrawColor(80, 130, 200);
+            doc.setFillColor(255,255,255); doc.setDrawColor(80, 130, 200);
             doc.roundedRect(klok2X - swW/2, swY, swW, swH, 2, 2, 'FD');
-            doc.text(`${oef.uur2.toString().padStart(2,'0')}:${oef.min2.toString().padStart(2,'0')}`, klok2X, swY + 8.5, { align: 'center' });
+            KlokHulp.tekst(doc,`${oef.uur2.toString().padStart(2,'0')}:${oef.min2.toString().padStart(2,'0')}`, klok2X, swY + 8.5, instellingen.klokHulp);
             doc.setFont(undefined, 'normal'); doc.setTextColor(0, 0, 0);
           } else {
-            tekenKlokPdfIntern(doc, klok1X, klokY, klokR, oef.uur1, oef.min1);
+            KlokHulp.klokPdf(doc, klok1X, klokY, klokR, oef.uur1, oef.min1,instellingen.klokHulp);
             const pijlMid = klokY;
             doc.setDrawColor(74, 144, 217); doc.setLineWidth(0.7);
             doc.line(klok1X + klokR + 2, pijlMid, klok2X - klokR - 2, pijlMid);
             doc.line(klok2X - klokR - 4, pijlMid - 1.2, klok2X - klokR - 2, pijlMid);
             doc.line(klok2X - klokR - 4, pijlMid + 1.2, klok2X - klokR - 2, pijlMid);
-            tekenKlokPdfIntern(doc, klok2X, klokY, klokR, oef.uur2, oef.min2);
+            KlokHulp.klokPdf(doc, klok2X, klokY, klokR, oef.uur2, oef.min2,instellingen.klokHulp);
           }
 
         } else {
@@ -1608,21 +1624,21 @@ const KlokTijdverschil = (() => {
           if (oef.klokType === 'digitaal') {
             const swW = colW * 0.38; const swH = 12; const swY = y + (oefH - swH) / 2 - 6;
             const fmt2 = (u, m) => `${u.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
-            doc.setFillColor(220, 235, 250); doc.setDrawColor(80, 130, 200); doc.setLineWidth(0.4);
+            doc.setFillColor(255,255,255); doc.setDrawColor(80, 130, 200); doc.setLineWidth(0.4);
             doc.roundedRect(klok1X - swW/2, swY, swW, swH, 2, 2, 'FD');
             doc.setFontSize(10); doc.setFont(undefined, 'bold'); doc.setTextColor(20, 50, 140);
-            doc.text(fmt2(oef.uur, oef.beginMin), klok1X, swY + 8.5, { align: 'center' });
+            KlokHulp.tekst(doc,fmt2(oef.uur, oef.beginMin), klok1X, swY + 8.5, instellingen.klokHulp);
             const pijlM = swY + swH/2;
             doc.setDrawColor(74, 144, 217); doc.setLineWidth(0.7);
             doc.line(klok1X + swW/2 + 1, pijlM, klok2X - swW/2 - 1, pijlM);
             doc.line(klok2X - swW/2 - 3, pijlM - 1.2, klok2X - swW/2 - 1, pijlM);
             doc.line(klok2X - swW/2 - 3, pijlM + 1.2, klok2X - swW/2 - 1, pijlM);
-            doc.setFillColor(220, 235, 250); doc.setDrawColor(80, 130, 200);
+            doc.setFillColor(255,255,255); doc.setDrawColor(80, 130, 200);
             doc.roundedRect(klok2X - swW/2, swY, swW, swH, 2, 2, 'FD');
-            doc.text(fmt2(oef.eindUur || oef.uur, oef.eindMin), klok2X, swY + 8.5, { align: 'center' });
+            KlokHulp.tekst(doc,fmt2(oef.eindUur || oef.uur, oef.eindMin), klok2X, swY + 8.5, instellingen.klokHulp);
             doc.setFont(undefined, 'normal'); doc.setTextColor(0, 0, 0);
           } else {
-            tekenKlokPdfIntern(doc, klok1X, klokY, klokR, oef.uur, oef.beginMin);
+            KlokHulp.klokPdf(doc, klok1X, klokY, klokR, oef.uur, oef.beginMin,instellingen.klokHulp);
 
             // Pijl
             const pijlMid = klokY;
@@ -1635,7 +1651,7 @@ const KlokTijdverschil = (() => {
 
             // Eind klok
             const eindUur = oef.eindUur || oef.uur;
-            tekenKlokPdfIntern(doc, klok2X, klokY, klokR, eindUur, oef.eindMin);
+            KlokHulp.klokPdf(doc, klok2X, klokY, klokR, eindUur, oef.eindMin,instellingen.klokHulp);
 
             // Bij overschrijding: uuraanduiding boven klokken
             if (oef.metOverschrijding) {
@@ -1645,23 +1661,34 @@ const KlokTijdverschil = (() => {
               doc.setTextColor(0, 0, 0);
             }
 
-            // Tijdnotatie
-            if (metNotatie) {
-              const notY = klokY + klokR + 6;
-              doc.setFontSize(8); doc.setFont(undefined, 'normal'); doc.setTextColor(80, 80, 80);
-              doc.setDrawColor(80, 80, 80); doc.setLineWidth(0.5);
-              doc.line(klok1X - 10, notY + 1.5, klok1X - 3, notY + 1.5);
-              doc.text(':', klok1X, notY + 0.5, { align: 'center' });
-              doc.line(klok1X + 3, notY + 1.5, klok1X + 10, notY + 1.5);
-              doc.line(klok2X - 10, notY + 1.5, klok2X - 3, notY + 1.5);
-              doc.text(':', klok2X, notY + 0.5, { align: 'center' });
-              doc.line(klok2X + 3, notY + 1.5, klok2X + 10, notY + 1.5);
-              doc.setTextColor(0, 0, 0);
-            }
           }
+        }
+        if (metNotatie && oef.type !== 'stopwatch' && oef.klokType !== 'digitaal') {
+          const notY = klokY + klokR + 6;
+          const waarden = oef.type==='uren' ? [[oef.uur1,oef.min1],[oef.uur2,oef.min2]] : [[oef.uur,oef.beginMin],[oef.eindUur,oef.eindMin]];
+          waarden.forEach(([u,m],index)=>{
+            const cx=x0+colW*(index?.78:.22);
+            doc.setFontSize(10); doc.setFont(undefined,'normal');doc.setTextColor(80,80,80);
+            doc.setDrawColor(80,80,80);doc.setLineWidth(.5);
+            doc.line(cx-10,notY+1.5,cx-3,notY+1.5);doc.line(cx+3,notY+1.5,cx+10,notY+1.5);
+            doc.text(':',cx,notY+.5,{align:'center'});
+            if(instellingen.oplossingen){
+              doc.setTextColor(0,104,170);
+              [u,m].forEach((v,j)=>doc.text(String(v).padStart(2,'0'),cx+(j?6.5:-6.5),notY+.5,{align:'center'}));
+            }
+          });
+          doc.setTextColor(0,0,0);
         }
 
         const invulY = y + oefH - 7;
+        if(instellingen.oplossingen){
+          doc.setTextColor(0,104,170);doc.setFontSize(12);
+          const vul=(v,x,yy)=>doc.text(String(v),x,yy,{align:'center'});
+          if(oef.type==='stopwatch'){
+            const sec=(oef.uurEind-oef.uur)*3600+(oef.minEind-oef.minBegin)*60+oef.secEind-oef.secBegin;
+            [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].forEach((v,j)=>vul(v,x0+[29,49,72][j],invulY-.5));
+          }else vul(oef.type==='uren'?oef.uur2-oef.uur1:oef.verschil,x0+colW/2,invulY-.5);
+        }
         doc.setFontSize(11); doc.setFont(undefined, 'normal'); doc.setTextColor(60, 60, 60);
         if (oef.type === 'stopwatch') {
           doc.text('Verschil:', x0 + 2, invulY);
@@ -1695,7 +1722,7 @@ const KlokTijdverschil = (() => {
           const oef = oefeningen[i + k];
           if (!oef || oef.type === 'stopwatch') break;
           const x0 = margin + k * (colW + 8);
-          tekenHulplijnPdf(doc, x0, y, colW, oef.beginMin, oef.eindMin, oef.uur);
+          tekenHulplijnPdf(doc,x0,y,colW,oef.beginMin??oef.min1,oef.eindMin??oef.min2,oef.uur??oef.uur1,oef.eindUur??oef.uur2);
         }
         y += 18;
       }
@@ -1771,7 +1798,7 @@ const KlokTijdverschil = (() => {
         for (let i = 0; i < aantalOef; i++) {
           oefeningen.push(genereerOefening(moeilijkheden, metHulp, false, false, type23, klokType));
         }
-        return { type: 'tijdverschil', leerjaar, type23, klokType, moeilijkheden, aantalOef, metHulplijn: metHulp, metNotatie, oefeningen };
+        return { klokHulp:KlokHulp.lees('tv'),type: 'tijdverschil', leerjaar, type23, klokType, moeilijkheden, aantalOef, metHulplijn: metHulp, metNotatie, oefeningen };
 
       } else if (leerjaar === '4') {
         const moeilijkheden = Array.from(
@@ -1786,7 +1813,7 @@ const KlokTijdverschil = (() => {
         for (let i = 0; i < aantalOef; i++) {
           oefeningen.push(genereerOefening(moeilijkheden, metHulp, metOverschrijding, false, 'minuten', 'analoog'));
         }
-        return { type: 'tijdverschil', leerjaar, moeilijkheden, metOverschrijding, aantalOef, metHulplijn: metHulp, metNotatie, oefeningen };
+        return { klokHulp:KlokHulp.lees('tv'),type: 'tijdverschil', leerjaar, moeilijkheden, metOverschrijding, aantalOef, metHulplijn: metHulp, metNotatie, oefeningen };
 
       } else {
         // 5de/6de: altijd HH:MM:SS
@@ -1796,7 +1823,7 @@ const KlokTijdverschil = (() => {
         for (let i = 0; i < aantalOef; i++) {
           oefeningen.push(genereerOefening([], metHulp, metOverschrijdingUur, true, 'seconden', 'digitaal', metOverschrijdingMin));
         }
-        return { type: 'tijdverschil', leerjaar, metOverschrijdingMin, metOverschrijdingUur, metStopwatch: true, aantalOef, metHulplijn: metHulp, metNotatie, oefeningen };
+        return { klokHulp:KlokHulp.lees('tv'),type: 'tijdverschil', leerjaar, metOverschrijdingMin, metOverschrijdingUur, metStopwatch: true, aantalOef, metHulplijn: metHulp, metNotatie, oefeningen };
       }
     },
 
@@ -1898,7 +1925,7 @@ const KlokBegrippen = (() => {
     kaartjes.forEach(k => {
       const card = document.createElement('div');
       card.style.cssText = `border:2px solid #c8d8f0;border-radius:8px;padding:8px 10px;
-        font-size:12px;font-weight:600;color:#1a3a6c;background:#f8fbff;text-align:center;
+        font-size:12px;font-weight:600;color:#1a3a6c;background:#fff;text-align:center;
         min-height:36px;display:flex;align-items:center;justify-content:center;`;
       card.textContent = k.tekst;
       raster.appendChild(card);
@@ -1939,14 +1966,14 @@ const KlokBegrippen = (() => {
       const ky = y + rij * (kaartH + 4);
 
       // Leeg kader (leerling kleurt zelf in)
-      doc.setFillColor(255, 255, 255);
+      doc.setFillColor(...(instellingen.oplossingen&&krt.juist?k.fill:[255,255,255]));
       doc.setDrawColor(150, 180, 220);
       doc.setLineWidth(0.5);
       doc.roundedRect(x, ky, colW, kaartH, 2, 2, 'FD');
 
       // Tekst
       doc.setFontSize(14); doc.setFont(undefined, 'bold');
-      doc.setTextColor(30, 50, 100);
+      doc.setTextColor(...(instellingen.oplossingen&&krt.juist?k.text:[30,50,100]));
       doc.text(krt.tekst, x + colW / 2, ky + kaartH / 2 + 1, {
         align: 'center', maxWidth: colW - 4,
       });
@@ -1984,7 +2011,7 @@ const KlokOrdenen = (() => {
     { id: 'middaguur',  label: 'Middaguur',  van: 720,  tot: 780,  kleur: [220,  60,  60] }, // rood
     { id: 'namiddag',   label: 'Namiddag',   van: 780,  tot: 1080, kleur: [ 60, 180,  80] }, // groen
     { id: 'avond',      label: 'Avond',      van: 1080, tot: 1440, kleur: [ 60, 120, 210] }, // blauw (18u-24u)
-    { id: 'nacht',      label: 'Nacht',      van: 1440, tot: 1800, kleur: [ 90,  60, 160] }, // paars (0u-6u = 1440-1800 over middernacht)
+    { id: 'nacht',      label: 'Nacht',      van: 0,    tot: 360, kleur: [ 90,  60, 160] }, // paars (0u-6u = 1440-1800 over middernacht)
   ];
 
   function minNaarDagdeel(grenzen, totaalMinuten) {
@@ -2017,8 +2044,8 @@ const KlokOrdenen = (() => {
         let pogingen = 0;
         do {
           // Genereer een tijd binnen dit dagdeel
-          let vanMin = dd.id === 'nacht' ? 1320 : dd.van;
-          let totMin = dd.id === 'nacht' ? 1440 : dd.tot;
+          let vanMin = dd.van;
+          let totMin = dd.tot+(dd.tot<dd.van?1440:0);
           const bereik = totMin - vanMin;
           const stap = per5min ? 5 : 60;
           const aantalStappen = Math.floor(bereik / stap);
@@ -2045,52 +2072,9 @@ const KlokOrdenen = (() => {
 
   // ── PDF tekenen ───────────────────────────────────────────────
 
-  // Teken wekker-silhouet op PDF (vereenvoudigd zonder afbeelding)
-  function tekenWekkerPdf(doc, x, y, breedte, hoogte, uur24, minuut, rotatie) {
-    doc.saveGraphicsState();
-
-    const cx = x + breedte / 2;
-
-    // Wekker-body — WIT van binnen zodat kinderen kunnen inkleuren
-    doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(100, 160, 200);
-    doc.setLineWidth(0.5);
-    doc.roundedRect(x, y, breedte, hoogte * 0.75, 2, 2, 'FD');
-
-    // Scherm (display) — ook wit
-    const schermX = x + breedte * 0.1;
-    const schermY = y + hoogte * 0.12;
-    const schermW = breedte * 0.8;
-    const schermH = hoogte * 0.38;
-    doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(120, 160, 200);
-    doc.setLineWidth(0.4);
-    doc.roundedRect(schermX, schermY, schermW, schermH, 1, 1, 'FD');
-
-    // Tijd op het scherm — font 14pt
-    const tijdTekst = `${uur24.toString().padStart(2,'0')}:${minuut.toString().padStart(2,'0')}`;
-    doc.setFontSize(14);
-    doc.setFont(undefined, 'bold');
-    doc.setTextColor(30, 60, 120);
-    doc.text(tijdTekst, schermX + schermW / 2, schermY + schermH * 0.72, { align: 'center' });
-    doc.setFont(undefined, 'normal');
-
-    // Pootjes
-    doc.setFillColor(100, 140, 180);
-    doc.setDrawColor(100, 140, 180);
-    const pootW = breedte * 0.12;
-    const pootH = hoogte * 0.15;
-    const pootY = y + hoogte * 0.75 - 0.5;
-    doc.roundedRect(x + breedte * 0.12, pootY, pootW, pootH, 1, 1, 'F');
-    doc.roundedRect(x + breedte * 0.76, pootY, pootW, pootH, 1, 1, 'F');
-
-    // Belletje + knopje bovenop
-    doc.setFillColor(100, 140, 180);
-    doc.circle(cx, y - 1.5, 2, 'F');
-    doc.setFillColor(150, 180, 210);
-    doc.circle(cx, y - 1.5, 0.8, 'F');
-
-    doc.restoreGraphicsState();
+  function tekenWekkerPdf(doc,x,y,breedte,hoogte,uur24,minuut,rotatie,kleur=[255,255,255],hulp){
+    const tijd=String(uur24).padStart(2,'0')+':'+String(minuut).padStart(2,'0');
+    doc.addImage(Toestel.beeld(tijd,hulp,'rgb('+kleur.join(',')+')'),'PNG',x,y,breedte,breedte*.57,undefined,'FAST');
   }
 
   // Legenda tekenen
@@ -2114,13 +2098,13 @@ const KlokOrdenen = (() => {
       const licht = (r * 0.299 + g * 0.587 + b * 0.114) > 150;
       doc.setTextColor(licht ? 40 : 255, licht ? 40 : 255, licht ? 40 : 255);
 
-      const vanUur = dd.id === 'nacht' ? 0 : Math.floor(dd.van / 60);
-      const totUur = dd.id === 'nacht' ? 6 : Math.floor(dd.tot / 60);
+      const vanUur = Math.floor(dd.van / 60);
+      const totUur = Math.floor(dd.tot / 60);
 
       if (toonGrenzen) {
         doc.text(dd.label, x + (vakW - 1) / 2, y + vakH * 0.42, { align: 'center' });
         doc.setFontSize(7.5); doc.setFont(undefined, 'normal');
-        doc.text(`${vanUur}:00 t/m ${totUur-1}:59`, x + (vakW - 1) / 2, y + vakH * 0.82, { align: 'center' });
+        doc.text(`${vanUur}:00 t/m ${(totUur+23)%24}:59`, x + (vakW - 1) / 2, y + vakH * 0.82, { align: 'center' });
         doc.setFontSize(9); doc.setFont(undefined, 'bold');
       } else {
         doc.text(dd.label, x + (vakW - 1) / 2, y + vakH * 0.62, { align: 'center' });
@@ -2147,10 +2131,10 @@ const KlokOrdenen = (() => {
       const licht = (r * 0.299 + g * 0.587 + b * 0.114) > 150;
       const item = document.createElement('div');
       item.style.cssText = `background:rgb(${r},${g},${b});color:${licht?'#222':'#fff'};padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700;`;
-      const vanUur = dd.id === 'nacht' ? 0 : Math.floor(dd.van / 60);
-      const totUur = dd.id === 'nacht' ? 6 : Math.floor(dd.tot / 60);
+      const vanUur = Math.floor(dd.van / 60);
+      const totUur = Math.floor(dd.tot / 60);
       item.textContent = instellingen.toonGrenzen
-        ? `${dd.label} (${vanUur}:00 t/m ${totUur-1}:59)`
+        ? `${dd.label} (${vanUur}:00 t/m ${(totUur+23)%24}:59)`
         : dd.label;
       legenda.appendChild(item);
     });
@@ -2162,24 +2146,11 @@ const KlokOrdenen = (() => {
 
     wekkers.forEach(w => {
       const cel = document.createElement('div');
-      const rot = (Math.random() * 10 - 5).toFixed(1);
-      cel.style.cssText = `background:#fff;border:2px solid #90bce0;border-radius:8px;padding:6px 6px 4px;
-        text-align:center;transform:rotate(${rot}deg);box-shadow:1px 2px 4px rgba(0,0,0,0.1);`;
-
-      // Display scherm (wit, zoals PDF)
-      const display = document.createElement('div');
-      display.style.cssText = `background:#fff;border:1.5px solid #90bce0;border-radius:4px;
-        font-size:15px;font-weight:bold;color:#1a3a6c;padding:5px 6px;margin-bottom:4px;`;
-      display.textContent = `${w.uur24.toString().padStart(2,'0')}:${w.minuut.toString().padStart(2,'0')}`;
-
-      // Pootjes (decoratief)
-      const pootjes = document.createElement('div');
-      pootjes.style.cssText = 'display:flex;justify-content:space-between;padding:0 6px;';
-      pootjes.innerHTML = `<div style="width:10px;height:6px;background:#90bce0;border-radius:0 0 3px 3px;"></div>
-                           <div style="width:10px;height:6px;background:#90bce0;border-radius:0 0 3px 3px;"></div>`;
-
-      cel.appendChild(display);
-      cel.appendChild(pootjes);
+      const tijd=String(w.uur24).padStart(2,'0')+':'+String(w.minuut).padStart(2,'0');
+      const kleur=instellingen.oplossingen?'rgb('+w.dagdeel.kleur.join(',')+')':'white';
+      const beeld=Toestel.beeld(tijd,instellingen.klokHulp,kleur);
+      beeld.style.cssText='display:block;width:100%;margin:auto';
+      cel.append(beeld);
       raster.appendChild(cel);
     });
     container.appendChild(raster);
@@ -2204,10 +2175,15 @@ const KlokOrdenen = (() => {
         return { ...dd, van, tot };
       });
 
+      const uren=Array.from({length:24},(_,u)=>u*60);
+      if(grenzen.some(d=>!Number.isFinite(d.van+d.tot)||d.van<0||d.van>=1440||d.tot<0||d.tot>1440||d.van===d.tot)
+       ||uren.some(u=>grenzen.filter(d=>d.van<d.tot?u>=d.van&&u<d.tot:u>=d.van||u<d.tot).length!==1)){
+        document.getElementById('meldingOrdenen').textContent='Laat de dagdelen op elkaar aansluiten. Elk uur hoort bij precies één dagdeel.';return null;
+      }
       const wekkers = genereerWekkers(grenzen, aantalWekkers, per5min);
 
       document.getElementById('meldingOrdenen').textContent = '';
-      return { type: 'ordenen', aantalWekkers, per5min, toonGrenzen, grenzen, wekkers };
+      return { klokHulp:KlokHulp.lees('ord'),type: 'ordenen', aantalWekkers, per5min, toonGrenzen, grenzen, wekkers };
     },
 
     tekenPreviewHtml,
@@ -2250,7 +2226,7 @@ const KlokOrdenen = (() => {
 
         const rotaties = [-4, -2, 0, 2, 4, -3, 3, -1, 1];
         const rot = rotaties[i % rotaties.length];
-        tekenWekkerPdf(doc, wx, wy, wekkerW, wekkerH, w.uur24, w.minuut, rot);
+        tekenWekkerPdf(doc, wx, wy, wekkerW, wekkerH, w.uur24, w.minuut, rot, instellingen.oplossingen?w.dagdeel.kleur:undefined,instellingen.klokHulp);
       });
 
       return y + (rijOpPagina + 1) * rijH + 2;
@@ -2368,7 +2344,7 @@ const KlokSchrijven = (() => {
 
     // Voorbeeldrij
     const vb = document.createElement('div');
-    vb.style.cssText = 'background:#f0f8ff;border:1px solid #c8d8f0;border-radius:6px;padding:6px 10px;margin-bottom:8px;font-size:12px;color:#1a3a6c;';
+    vb.style.cssText = 'background:#fff;border:1px solid #c8d8f0;border-radius:6px;padding:6px 10px;margin-bottom:8px;font-size:12px;color:#1a3a6c;';
     if (leerjaar === '2') {
       vb.innerHTML = '<strong>Voorbeeld:</strong> 8:15 = 8 uur 15 minuten = 8u15';
     } else {
@@ -2391,7 +2367,7 @@ const KlokSchrijven = (() => {
       } else {
         tijd.textContent = `${t.uur24.toString().padStart(2,'0')}:${t.minuut.toString().padStart(2,'0')}`;
       }
-
+      KlokHulp.scherm(tijd,instellingen.klokHulp);
       const is = document.createElement('span');
       is.style.color = '#888';
       is.textContent = '=';
@@ -2438,7 +2414,7 @@ if (y + voorbeeldH + margin + 8 > pageH) {
     doc.setFont(undefined, 'normal');
     const vbTekst = leerjaar === '2'
       ? '8:15   =   8 uur 15 minuten   =   8u15'
-      : "17:30   =   17u30   =   half 6 's avonds";
+      : "17:30   =   17u30   =   half 6 in de namiddag";
     doc.text(vbTekst, margin + 28, y + 6);
     doc.setTextColor(0, 0, 0);
     y += 13;
@@ -2467,7 +2443,7 @@ tijden.forEach((t, i) => {
       const tijdStr = leerjaar === '2'
         ? `${t.uur12}:${t.minuut.toString().padStart(2,'0')}`
         : `${t.uur24.toString().padStart(2,'0')}:${t.minuut.toString().padStart(2,'0')}`;
-      doc.text(tijdStr, margin + 8, y + 8);
+      KlokHulp.tekst(doc,tijdStr,margin+8,y+8,instellingen.klokHulp,true);
       doc.setFont(undefined, 'normal');
       doc.setTextColor(100, 100, 100);
 
@@ -2482,6 +2458,11 @@ tijden.forEach((t, i) => {
         const x2 = x1 + 5 + lijn1 + 5;
         doc.text('=', x2, y + 8);
         doc.line(x2 + 5, y + 9, x2 + 5 + lijn2, y + 9);
+        if(instellingen.oplossingen){
+          doc.setTextColor(0,104,170);
+          doc.text(t.uur12+' uur'+(t.minuut?' '+t.minuut+(t.minuut===1?' minuut':' minuten'):''),x1+8,y+8);
+          doc.text(t.uur12+'u'+String(t.minuut).padStart(2,'0'),x2+8,y+8);
+        }
       } else {
         // ________ = ________
         const x1 = margin + 24;
@@ -2491,6 +2472,11 @@ tijden.forEach((t, i) => {
         const x2 = x1 + 42;
         doc.text('=', x2, y + 8);
         doc.line(x2 + 5, y + 9, pageW - margin - 2, y + 9);
+        if(instellingen.oplossingen){
+          doc.setTextColor(0,104,170);
+          doc.text(t.uur24+'u'+String(t.minuut).padStart(2,'0'),x1+8,y+8);
+          doc.text(naar12uSpreektaal(t.uur24,t.minuut),x2+8,y+8);
+        }
       }
 
       doc.setTextColor(0, 0, 0);
@@ -2516,7 +2502,7 @@ tijden.forEach((t, i) => {
         const aantal = parseInt(document.getElementById('schrijfAantalWaarde').value) || 6;
         const tijden = genereer2de(moeilijkheden, aantal);
         document.getElementById('meldingSchrijven').textContent = '';
-        return { type: 'schrijven', leerjaar, moeilijkheden, tijden };
+        return { klokHulp:KlokHulp.lees('schrijf'),type: 'schrijven', leerjaar, moeilijkheden, tijden };
       } else {
         const dagdelen = Array.from(
           document.querySelectorAll('input[name="schrijfDagdeel"]:checked')
@@ -2528,7 +2514,7 @@ tijden.forEach((t, i) => {
         const aantal = parseInt(document.getElementById('schrijfAantalWaarde3').value) || 6;
         const tijden = genereer3de(dagdelen, aantal);
         document.getElementById('meldingSchrijven').textContent = '';
-        return { type: 'schrijven', leerjaar, dagdelen, tijden };
+        return { klokHulp:KlokHulp.lees('schrijf'),type: 'schrijven', leerjaar, dagdelen, tijden };
       }
     },
     tekenPreviewHtml,
@@ -2577,13 +2563,12 @@ const KlokRangschikken = (() => {
 
     } else if (niveau === '2') {
       // Dicht bij elkaar: zelfde uur, 3 opeenvolgende stappen
-      const uur = Math.floor(Math.random() * 11) + 1;
+      const uur = Math.floor(Math.random() * (stap===60?10:11)) + 1;
       const maxStapIndex = Math.max(0, Math.floor(60 / stap) - 3);
       const startStap = Math.floor(Math.random() * (maxStapIndex + 1));
       tijden = [
         { uur, min: startStap * stap },
-        { uur, min: (startStap + 1) * stap },
-        { uur, min: (startStap + 2) * stap },
+        ...[1,2].map(n=>({uur:uur+Math.floor((startStap+n)*stap/60),min:(startStap+n)*stap%60})),
       ];
 
     } else {
@@ -2633,86 +2618,18 @@ const KlokRangschikken = (() => {
           : weergave;
 
         if (toonType === 'digitaal') {
-          const wekkerWrap = document.createElement('div');
-          wekkerWrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;';
-
-          // Knopje
-          const knopje = document.createElement('div');
-          knopje.style.cssText = 'width:28px;height:9px;background:#5bbfba;border-radius:3px 3px 0 0;margin-bottom:-1px;z-index:1;';
-          wekkerWrap.appendChild(knopje);
-
-          // Body
-          const body = document.createElement('div');
-          body.style.cssText = 'background:#82d2d2;border:2px solid #5aafaa;border-radius:8px;padding:3px;width:80px;box-sizing:border-box;';
-
-          // Grijs frame
-          const frame = document.createElement('div');
-          frame.style.cssText = 'background:#a0afb4;border-radius:5px;padding:3px;';
-
-          // Wit scherm met tijd
-          const scherm = document.createElement('div');
-          scherm.style.cssText = 'background:#fff;border-radius:3px;padding:5px 6px;font-size:15px;font-weight:bold;color:#3c5060;text-align:center;letter-spacing:1px;';
-          scherm.textContent = `${t.uur.toString().padStart(2,'0')}:${t.min.toString().padStart(2,'0')}`;
-
-          frame.appendChild(scherm);
-          body.appendChild(frame);
-          wekkerWrap.appendChild(body);
-
-          // Pootjes
-          const pootjes = document.createElement('div');
-          pootjes.style.cssText = 'display:flex;justify-content:space-between;width:64px;margin-top:-1px;';
-          pootjes.innerHTML = '<div style="width:10px;height:6px;background:#646e73;border-radius:0 0 3px 3px;"></div><div style="width:10px;height:6px;background:#646e73;border-radius:0 0 3px 3px;"></div>';
-          wekkerWrap.appendChild(pootjes);
-
-          cel.appendChild(wekkerWrap);
+          const tijd=String(t.uur).padStart(2,'0')+':'+String(t.min).padStart(2,'0');
+          const wekker=Toestel.beeld(tijd,instellingen.klokHulp);
+          wekker.style.cssText='width:100%;max-width:118px;margin:auto';
+          cel.append(wekker);
         } else {
           // Analoge klok — volledig met cijfers en streepjes
           const cvs = document.createElement('canvas');
           const sz = 100;
           cvs.width = cvs.height = sz;
           cvs.style.cssText = 'width:66px;height:66px;';
-          setTimeout(() => {
-            const ctx = cvs.getContext('2d');
-            const cx = sz/2, cy = sz/2, r = sz/2 - 3;
-            // Buitenring
-            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2*Math.PI);
-            ctx.fillStyle = '#A9D8E8'; ctx.fill();
-            // Wijzerplaat
-            ctx.beginPath(); ctx.arc(cx, cy, r*0.88, 0, 2*Math.PI);
-            ctx.fillStyle = '#fff'; ctx.fill();
-            // 60 streepjes
-            for (let i = 0; i < 60; i++) {
-              const hoek = (i - 15) * Math.PI / 30;
-              const buit = r * 0.88;
-              const binn = i % 5 === 0 ? buit * 0.83 : buit * 0.92;
-              ctx.beginPath();
-              ctx.moveTo(cx + buit*Math.cos(hoek), cy + buit*Math.sin(hoek));
-              ctx.lineTo(cx + binn*Math.cos(hoek), cy + binn*Math.sin(hoek));
-              ctx.strokeStyle = '#555'; ctx.lineWidth = i % 5 === 0 ? 1.5 : 0.8;
-              ctx.stroke();
-            }
-            // Cijfers
-            ctx.font = `bold ${Math.round(r * 0.22)}px Arial`;
-            ctx.fillStyle = '#448866';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            for (let u = 1; u <= 12; u++) {
-              const hoek = (u - 3) * Math.PI / 6;
-              ctx.fillText(u, cx + r*0.68*Math.cos(hoek), cy + r*0.68*Math.sin(hoek));
-            }
-            // Uurwijzer
-            const uurH = ((t.uur % 12) + t.min/60 - 3) * Math.PI/6;
-            ctx.strokeStyle = '#333'; ctx.lineWidth = r * 0.07; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(cx, cy);
-            ctx.lineTo(cx + r*0.52*Math.cos(uurH), cy + r*0.52*Math.sin(uurH)); ctx.stroke();
-            // Minuutwijzer
-            const minH = (t.min - 15) * Math.PI/30;
-            ctx.lineWidth = r * 0.05;
-            ctx.beginPath(); ctx.moveTo(cx, cy);
-            ctx.lineTo(cx + r*0.78*Math.cos(minH), cy + r*0.78*Math.sin(minH)); ctx.stroke();
-            // Middelpunt
-            ctx.beginPath(); ctx.arc(cx, cy, r*0.06, 0, 2*Math.PI);
-            ctx.fillStyle = '#333'; ctx.fill();
-          }, 10);
+          KlokHulp.analoog(cvs.getContext('2d'),50,50,48,t.uur,t.min,instellingen.klokHulp);
+
           cel.appendChild(cvs);
         }
 
@@ -2770,9 +2687,9 @@ const KlokRangschikken = (() => {
           const wX = cx - wW / 2;
           const wY = y + kaderPad + 2;
           const tijdStr = `${t.uur.toString().padStart(2,'0')}:${t.min.toString().padStart(2,'0')}`;
-          tekenWekkerSilhouet(doc, wX, wY, wW, wH, tijdStr);
+          tekenWekkerSilhouet(doc, wX, wY, wW, wH, tijdStr,instellingen.klokHulp);
         } else {
-          tekenKlokMiniPdf(doc, cx, cy, klokR, t.uur, t.min);
+          KlokHulp.klokPdf(doc,cx,cy,klokR,t.uur,t.min,instellingen.klokHulp);
         }
 
         // Invulhokje: digitaal dichter, analoog meer ruimte, gemengd op analoog-niveau
@@ -2785,6 +2702,10 @@ const KlokRangschikken = (() => {
         doc.setDrawColor(74, 144, 217);
         doc.setLineWidth(0.6);
         doc.roundedRect(hokjeX, hokjeY, hokjeW, hokjeH, 2, 2, 'FD');
+        if(instellingen.oplossingen){
+          doc.setTextColor(0,104,170);doc.setFontSize(14);
+          doc.text(String(t.rang),cx,hokjeY+6.8,{align:'center'});doc.setTextColor(0);
+        }
       });
 
       y += rijH + kaderPad * 2 + 1;
@@ -2794,57 +2715,8 @@ const KlokRangschikken = (() => {
   }
 
   // Teken een wekker die lijkt op wekker.png: knopje boven, afgeronde body, wit scherm, pootjes
-  function tekenWekkerSilhouet(doc, x, y, breedte, hoogte, tijdStr) {
-    const cx = x + breedte / 2;
-    const bodyH = hoogte * 0.72;
-    const bodyY = y + hoogte * 0.14; // ruimte voor knopje
-
-    // Knopje bovenop (afgerond rechthoekje)
-    doc.setFillColor(80, 185, 180);
-    doc.setDrawColor(60, 160, 155);
-    doc.setLineWidth(0.3);
-    doc.roundedRect(cx - breedte * 0.18, y, breedte * 0.36, hoogte * 0.18, 2, 2, 'FD');
-
-    // Buitenste body — lichtblauw/teal
-    doc.setFillColor(130, 210, 210);
-    doc.setDrawColor(80, 170, 165);
-    doc.setLineWidth(0.5);
-    doc.roundedRect(x, bodyY, breedte, bodyH, 4, 4, 'FD');
-
-    // Binnenkader — grijs
-    const kader1Pad = breedte * 0.05;
-    doc.setFillColor(160, 175, 180);
-    doc.roundedRect(x + kader1Pad, bodyY + kader1Pad * 0.6, breedte - kader1Pad * 2, bodyH - kader1Pad * 1.2, 3, 3, 'FD');
-
-    // Wit scherm
-    const schermPad = breedte * 0.09;
-    const schermX = x + schermPad;
-    const schermY = bodyY + schermPad * 0.7;
-    const schermW = breedte - schermPad * 2;
-    const schermH = bodyH - schermPad * 1.4;
-    doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(200, 215, 218);
-    doc.setLineWidth(0.2);
-    doc.roundedRect(schermX, schermY, schermW, schermH, 2, 2, 'FD');
-
-    // Tijd in het scherm
-    doc.setFontSize(breedte * 0.28);
-    doc.setFont(undefined, 'bold');
-    doc.setTextColor(60, 80, 90);
-    doc.text(tijdStr, cx, schermY + schermH * 0.68, { align: 'center' });
-    doc.setFont(undefined, 'normal');
-
-    // Pootjes
-    const pootW = breedte * 0.1;
-    const pootH = hoogte * 0.1;
-    const pootY = bodyY + bodyH - 0.5;
-    doc.setFillColor(100, 110, 115);
-    doc.setDrawColor(80, 90, 95);
-    doc.setLineWidth(0.2);
-    doc.roundedRect(x + breedte * 0.15, pootY, pootW, pootH, 1, 1, 'FD');
-    doc.roundedRect(x + breedte * 0.75, pootY, pootW, pootH, 1, 1, 'FD');
-
-    doc.setTextColor(0, 0, 0);
+  function tekenWekkerSilhouet(doc,x,y,breedte,hoogte,s,hulp){
+    doc.addImage(Toestel.beeld(s,hulp),'PNG',x,y,breedte,hoogte,undefined,'FAST')
   }
 
   // Mini analoge klok in PDF
@@ -2893,7 +2765,7 @@ const KlokRangschikken = (() => {
         groepjes.push(genereerGroepje(niveau, nauwkeurigheid));
       }
 
-      return { type: 'rangschikken', niveau, nauwkeurigheid, weergave, aantalRijen, groepjes };
+      return { klokHulp:KlokHulp.lees('rang'),type: 'rangschikken', niveau, nauwkeurigheid, weergave, aantalRijen, groepjes };
     },
 
     tekenPreviewHtml,
@@ -2961,10 +2833,10 @@ const Bundel = (() => {
     const items = oefeningen.filter(o => o.groepId === groepId), eerste = items[0];
     if (!eerste) return;
     if (eerste.type === 'tijdsduur') {
-      eerste.instellingen = Tijdsduur.maak(eerste.instellingen.vragen.length);
+      eerste.instellingen = Tijdsduur.maak(eerste.instellingen.vragen.length,[],eerste.instellingen.vragen[0]?.foto);
     } else if (eerste.type === 'kloklezen') {
       const inst = eerste.basisInstellingen || eerste.instellingen;
-      const tijden = KlokLezen.vernieuwTijden(inst, items.length);
+      const tijden = KlokLezen.vernieuwTijden(inst, items.length,items.map(o=>o.instellingen.tijden[0]));
       items.forEach((o, i) => { o.instellingen = {...o.instellingen, tijden:[tijden[i]]}; });
     } else {
       const gekozen = bronKeuzes.get(groepId);
@@ -2978,7 +2850,7 @@ const Bundel = (() => {
         inst = eerste.type === 'kleurparen' ? HulpKlok.kleurInstellingen() : modules[eerste.type].leesInstellingen(eerste.type === 'verbinden24u' ? '24u' : undefined);
       } finally { zet(huidig); }
       if (!inst) return;
-      eerste.instellingen = inst;
+      inst.klokHulp=eerste.instellingen.klokHulp;inst.gekleurdeHulpklok=eerste.instellingen.gekleurdeHulpklok;      eerste.instellingen = inst;
     }
     renderAlles();
     toonMelding('Oefening vernieuwd met dezelfde instellingen');
@@ -3042,15 +2914,16 @@ const Bundel = (() => {
     }
 
     renderAlles();
+    const meervoud=instellingen.start?'oefeningen':'klokken';
     const aantalKlokken = instellingen.type === 'kloklezen' ? instellingen.tijden.length : '';
-    toonMelding(`✓ ${aantalKlokken ? aantalKlokken + ' klokken' : 'Oefening'} toegevoegd`);
+    toonMelding(`✓ ${aantalKlokken ? aantalKlokken + ' ' + (aantalKlokken===1?(instellingen.start?'oefening':'klok'):meervoud) : 'Oefening'} toegevoegd`);
   }
 
   function vernieuwKlok(id) {
     const item = oefeningen.find(o => o.id === id && o.type === 'kloklezen');
     if (!item) return;
     const inst = item.basisInstellingen || item.instellingen;
-    item.instellingen = {...item.instellingen, tijden:KlokLezen.vernieuwTijden(inst, 1)};
+    item.instellingen = {...item.instellingen, tijden:KlokLezen.vernieuwTijden(inst, 1,item.instellingen.tijden)};
     renderAlles();
   }
 
@@ -3081,7 +2954,7 @@ const Bundel = (() => {
       basisInstellingen: inst,
     });
     renderAlles();
-    toonMelding('✓ Extra klok toegevoegd');
+    toonMelding(inst.start?'✓ Extra oefening toegevoegd':'✓ Extra klok toegevoegd');
   }
 
   // ── Oefening/klok verwijderen ─────────────────────────────────
@@ -3182,7 +3055,21 @@ const Bundel = (() => {
         const basisInst     = groep.items[0].basisInstellingen || groep.items[0].instellingen;
         const groepeerdInst = { ...basisInst, numClocks: alleTijden.length, tijden: alleTijden };
 
-        if (basisInst.klokType === 'digitaal') {
+        if (basisInst.start) {
+          const rij=document.createElement('div');
+          rij.style.cssText='display:grid;grid-template-columns:repeat('+KlokStart.kol(basisInst.start)+',1fr)';
+          groep.items.forEach((item,i)=>{
+            const cel=document.createElement('div'), acties=document.createElement('div');
+            cel.style.position='relative';
+            const beeld=KlokStart.beeld(basisInst.start,alleTijden[i],false);
+            beeld.style.width='100%';
+            renderKlokBewerkingen(acties,item.id);
+            cel.append(beeld,acties);rij.append(cel);
+          });
+          const meer=document.createElement('button');meer.textContent='+ Oefening';meer.className='toolbar-knop';
+          meer.onclick=()=>voegKlokToe(groep.groepId);
+          blok.append(rij,meer);container.append(blok);
+        } else if (basisInst.klokType === 'digitaal') {
           const isStopwatch = basisInst.digitaalNotatie === 'stopwatch';
           const inhoud = document.createElement('div');
           inhoud.className = 'preview-inhoud';
@@ -3191,15 +3078,15 @@ const Bundel = (() => {
           alleTijden.forEach((t, i) => {
             if (!t) return;
             const cel = document.createElement('div');
-            cel.style.cssText = 'border:2px solid #90bce0;border-radius:8px;overflow:hidden;background:#f0f8ff;';
+            cel.style.cssText = 'border:2px solid #90bce0;border-radius:8px;overflow:hidden;background:#fff;';
 
             // Digitale display — HH:MM:SS bij stopwatch, HH:MM anders
             const display = document.createElement('div');
-            display.style.cssText = `background:#e8f0fe;padding:10px;text-align:center;font-size:${isStopwatch ? 15 : 20}px;font-weight:bold;color:#1a3a8c;letter-spacing:1px;border-bottom:1px solid #90bce0;`;
+            display.style.cssText = `background:#fff;padding:10px;text-align:center;font-size:${isStopwatch ? 15 : 20}px;font-weight:bold;color:#1a3a8c;letter-spacing:1px;border-bottom:1px solid #90bce0;`;
             if (isStopwatch) {
               display.textContent = `${(t.uur||0).toString().padStart(2,'0')}:${(t.min||0).toString().padStart(2,'0')}:${(t.sec||0).toString().padStart(2,'0')}`;
             } else {
-              display.textContent = `${(t.uur||0).toString().padStart(2,'0')}:${(t.minuut||0).toString().padStart(2,'0')}`;
+              display.textContent = `${(t.uur||0).toString().padStart(2,'0')}:${(t.minuut||0).toString().padStart(2,'0')}`; KlokHulp.scherm(display,basisInst.klokHulp);
             }
 
             // Schrijflijn
@@ -3212,7 +3099,7 @@ const Bundel = (() => {
             cel.style.position='relative';
             const acties=document.createElement('div');
             renderKlokBewerkingen(acties,groep.items[i].id);cel.append(acties);
-            cel.appendChild(display);
+            cel.appendChild(Toestel.beeld(display.textContent,basisInst.klokHulp));
             cel.appendChild(lijn);
             inhoud.appendChild(cel);
           });
@@ -3293,33 +3180,9 @@ const Bundel = (() => {
         // Teken elke rij apart met eigen verwijderknop
         groep.items[0].instellingen.rijen.forEach((rij, ri) => {
           const rijWrap = document.createElement('div');
-          rijWrap.style.cssText = 'position:relative;border:1px solid #dde8f5;border-radius:6px;padding:8px;margin-bottom:8px;background:#fafcff;';
+          rijWrap.style.cssText = 'position:relative;border:1px solid #dde8f5;border-radius:6px;padding:8px;margin-bottom:8px;background:#fff;';
 
-          // Mini-preview van de rij
-          const rijPreview = document.createElement('div');
-          rijPreview.style.cssText = 'display:flex;gap:6px;';
-          rij.tijden.forEach(t => {
-            const cel = document.createElement('div');
-            cel.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;';
-            cel.innerHTML = `
-              <div style="width:40px;height:40px;border-radius:50%;border:2.5px solid #A9D8E8;background:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;color:#448866;font-weight:bold;">${t.uur}:${t.minuut.toString().padStart(2,'0')}</div>
-              <div style="width:5px;height:5px;border-radius:50%;background:#555;"></div>`;
-            rijPreview.appendChild(cel);
-          });
-
-          // Labels geschud
-          const labelRij = document.createElement('div');
-          labelRij.style.cssText = 'display:flex;gap:6px;margin-top:4px;';
-          rij.volgorde.forEach(idx => {
-            const t = rij.tijden[idx];
-            const cel = document.createElement('div');
-            cel.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;';
-            cel.innerHTML = `
-              <div style="width:5px;height:5px;border-radius:50%;background:#555;"></div>
-              <div style="font-size:11px;font-weight:bold;color:#1A3A5C;text-align:center;">${KlokVerbinden.formateerTijd(t.uur, t.minuut, groep.items[0].instellingen.notatie)}</div>`;
-            labelRij.appendChild(cel);
-          });
-
+          KlokVerbinden.tekenPreviewHtml(rijWrap,{...groep.items[0].instellingen,rijen:[rij]});
           // Verwijderknop voor deze rij
           const verwijderBtn = document.createElement('button');
           verwijderBtn.title = 'Verwijder deze rij';
@@ -3338,8 +3201,7 @@ const Bundel = (() => {
           rijWrap.addEventListener('mouseenter', () => { verwijderBtn.style.opacity = '1'; });
           rijWrap.addEventListener('mouseleave', () => { verwijderBtn.style.opacity = '0'; });
 
-          rijWrap.appendChild(rijPreview);
-          rijWrap.appendChild(labelRij);
+
           rijWrap.appendChild(verwijderBtn);
           inhoud.appendChild(rijWrap);
         });
@@ -3389,7 +3251,7 @@ const Bundel = (() => {
     if (type === 'tijdsduur') return 'Besef tijdsduur: kort of lang';
     if (type === 'kleurparen') return 'Dezelfde kleur geven';
     if (type === 'kloklezen') {
-      const notatie = inst.tijdnotatie === '24uur' ? '24u' : '12u';
+      if(inst.start)return KlokStart.naam(inst.start); const notatie = inst.tijdnotatie === '24uur' ? '24u' : '12u';
       const methode = inst.invulmethode === 'beide' ? 'zin en wekker' : inst.invulmethode === 'analoog' ? 'zin' : 'wekker';
       return `🕐 Kloklezen — ${notatie}, ${methode}`;
     }
@@ -3434,7 +3296,7 @@ const Bundel = (() => {
   }
 
   // ── Digitale wekkers tekenen in PDF ──────────────────────────
-  function tekenDigitaleWekkersPdf(doc, tijden, inst, yStart, margin, pageW, pageH, volgendePagina, onKlok) {
+  function tekenDigitaleWekkersPdf(doc, tijden, inst, yStart, margin, pageW, pageH, volgendePagina, onKlok, oplossingen=false) {
     const breedte  = pageW - 2 * margin;
     const cols     = 3;
     const colW     = (breedte - (cols - 1) * 8) / cols;
@@ -3458,54 +3320,29 @@ const Bundel = (() => {
       const wx   = cx - wekkerW / 2;
 
       // Lichtgrijs kader rond de hele oefening
-      doc.setFillColor(248, 250, 252);
+      doc.setFillColor(255, 255, 255);
       doc.setDrawColor(200, 210, 225);
       doc.setLineWidth(0.3);
       doc.roundedRect(x - 2, y - 1, colW + 4, celH + 1, 2, 2, 'FD');
 
-      // Belletje bovenop (gecentreerd op wekker)
-      const belY = y;
-      doc.setFillColor(100, 140, 200);
-      doc.circle(cx, belY + belR, belR, 'F');
-      doc.setFillColor(140, 170, 220);
-      doc.circle(cx, belY + belR, belR * 0.5, 'F');
-
-      // Wekker-body (smaller, gecentreerd)
-      const bodyY = belY + belR * 1.5;
-      doc.setFillColor(235, 244, 255);
-      doc.setDrawColor(80, 130, 200);
-      doc.setLineWidth(0.6);
-      doc.roundedRect(wx, bodyY, wekkerW, wekkerH, 3, 3, 'FD');
-
-      // Scherm
-      const schermPad = 3;
-      const schermX = wx + schermPad;
-      const schermY = bodyY + schermPad;
-      const schermW = wekkerW - schermPad * 2;
-      const schermH = wekkerH - schermPad * 2;
-      doc.setFillColor(210, 228, 255);
-      doc.setDrawColor(100, 150, 210);
-      doc.setLineWidth(0.3);
-      doc.roundedRect(schermX, schermY, schermW, schermH, 2, 2, 'FD');
-
-      // Tijd — stopwatch of gewone tijd
       const isStopwatch = t.isStopwatch;
       const tijdStr = isStopwatch
         ? `${(t.uur||0).toString().padStart(2,'0')}:${(t.min||0).toString().padStart(2,'0')}:${(t.sec||0).toString().padStart(2,'0')}`
         : `${(t.uur||0).toString().padStart(2,'0')}:${(t.minuut||0).toString().padStart(2,'0')}`;
-      doc.setFontSize(isStopwatch ? 13 : 12); doc.setFont(undefined, 'bold');
-      doc.setTextColor(15, 40, 130);
-      doc.text(tijdStr, cx, schermY + schermH * 0.68, { align: 'center' });
-      doc.setFont(undefined, 'normal');
-
-      // Pootjes
-      const pootY = bodyY + wekkerH;
-      const pootW = wekkerW * 0.14;
-      doc.setFillColor(80, 130, 200);
-      doc.roundedRect(wx + wekkerW * 0.13, pootY, pootW, pootH, 1, 1, 'F');
-      doc.roundedRect(wx + wekkerW * 0.73, pootY, pootW, pootH, 1, 1, 'F');
-
+      const pootY=y+24;
+      doc.addImage(Toestel.beeld(tijdStr,inst.klokHulp),'PNG',cx-21,y+1,42,24,undefined,'FAST');
+      doc.setFont(undefined,'normal');
       // Schrijflijn(en) — stopwatch krijgt 2 lijnen
+      if(oplossingen && isStopwatch){
+        doc.setFontSize(11);doc.setTextColor(0,104,170);
+        doc.text(t.uur+' uur, '+t.min+(t.min===1?' minuut':' minuten'),x+1,pootY+pootH+7+lijnOff-1);
+        doc.text('en '+t.sec+(t.sec===1?' seconde':' seconden'),x+1,pootY+pootH+16+lijnOff-1);
+      }
+      if(oplossingen && !isStopwatch) {
+        const antwoord=inst.rechtstreeks ? t.uur+' uur'+(t.minuut?' '+t.minuut:'') : HulpKlok.zin(t);
+        doc.setFontSize(13);doc.setTextColor(0,105,170);
+        doc.text(antwoord,cx,pootY+pootH+7+lijnOff-1,{align:'center'});
+      }
       if (isStopwatch) {
         const hetIsY = pootY + pootH + 7;
         doc.setFontSize(14); doc.setFont(undefined, 'normal');
@@ -3606,11 +3443,6 @@ const Bundel = (() => {
       groepen.find(g => g.groepId === oef.groepId).items.push(oef);
     });
 
-    if (oplossingen) {
-      const ondersteund = groepen.filter(g => g.type === 'tijdsduur' || g.type === 'kleurparen' || (g.type === 'begrippen' && g.items[0].instellingen.variant === 'halfuurvragen') || (g.type === 'kloklezen' && g.items[0].instellingen.klokType !== 'digitaal'));
-      groepen.splice(0, groepen.length, ...ondersteund);
-      if (!groepen.length) { toonMelding('Voeg eerst analoge klokken, kleurparen of halfuurvragen toe voor deze oplossingen.'); return; }
-    }
     let isEerstePagina = true;
     let y = tekenHeader(true);
     let eersteRangschikkenOpdracht = null; // bijhouden welke opdrachtzin al getoond werd
@@ -3634,7 +3466,7 @@ const Bundel = (() => {
       if (groep.type === 'kloklezen') {
         const inst=groep.items[0].basisInstellingen || groep.items[0].instellingen;
         const tijden=groep.items.map(o=>o.instellingen.tijden[0]);
-        if(inst.klokType==='digitaal') eersteBlokH=inst.digitaalNotatie==='stopwatch'?65:57;
+        if(inst.start)eersteBlokH=KlokStart.hoogte(inst.start,pageW-2*margin);else if(inst.klokType==='digitaal') eersteBlokH=inst.digitaalNotatie==='stopwatch'?65:57;
         else {
           const rij={...inst,tijden:tijden.slice(0,3),oplossingen};
           if(oplossingen || HulpKlok.gebruikt(rij)) {HulpKlok.teken(hulpCanvas,rij);eersteBlokH=(pageW-2*margin)*hulpCanvas.height/hulpCanvas.width;}
@@ -3643,19 +3475,21 @@ const Bundel = (() => {
       }
       if (groep.type === 'tijdsduur') eersteBlokH = (pageW - 2 * margin - 5) / 2 * .7;
       if (groep.type === 'kleurparen') eersteBlokH = Math.ceil(groep.items[0].instellingen.kaarten.length / 4) * (pageW - 2 * margin) * .85 / 4;  // één rij klokken
-      if (groep.type === 'maateenheden') eersteBlokH = 30;
+      if(groep.type==='maateenheden'){const a=groep.items[0].instellingen;eersteBlokH=4+12*Math.ceil(a.vragen.length/a.kolommen)}
       if (groep.type === 'verbinden') eersteBlokH = groep.items[0].instellingen.indeling === 'linksrechts' ? groep.items[0].instellingen.aantalParen * (groep.items[0].instellingen.aantalParen <= 5 ? 40 : 36) : KlokVerbinden.RIJ_H;
       if (groep.type === 'schrijven')     eersteBlokH = 40;
       if (groep.type === 'begrippen')     eersteBlokH = 50;
       if (groep.type === 'rangschikken')  eersteBlokH = 65;  // klokD(30) + hokje(10) + padding(12) + kader(8) + marge
-      if (groep.type === 'tijdverschil') eersteBlokH = 50;
+      if (groep.type === 'tijdverschil') eersteBlokH = 88;
+      if(groep.type==='verbinden24u') eersteBlokH=groep.items[0].instellingen.paren.length*13+6;
       if (groep.type === 'ordenen')      eersteBlokH = 90;  // legenda + eerste rij wekkers
 
       const benodigdVoorStart = 12 + opdrachtzinH + eersteBlokH;
 
       // Pas op nieuwe pagina als opdrachtzin + eerste blok er niet meer bij passen,
       // OF als dit niet de eerste groep is
-      // Reserveer dezelfde onderruimte als de oefenrenderer.
+      // Reserveer ook de 5 mm onderruimte die de oefenrenderer bewaakt.
+      // Anders past de titel nét wel, maar verhuist het rooster alsnog.
       const passtNogOpHuidigePagina = y + benodigdVoorStart + margin + 5 <= pageH;
 
       if (!isEerstePagina && !passtNogOpHuidigePagina) {
@@ -3688,10 +3522,10 @@ const Bundel = (() => {
         const rijAnker=(start,aantal,x,y,breedte,hoogte)=>{
           for(let i=0;i<aantal;i++)klokAnker(start+i,x+i*breedte/3,y,breedte/3,hoogte);
         };
-        if (basisInst.klokType !== 'digitaal' && (oplossingen || HulpKlok.gebruikt({...basisInst, tijden:alleTijden}))) {
+        if(basisInst.start)y=KlokStart.pdf(doc,basisInst,alleTijden,oplossingen,y,margin,nieuweVervolgpagina,klokAnker);else if (basisInst.klokType !== 'digitaal' && (oplossingen || HulpKlok.gebruikt({...basisInst, tijden:alleTijden}))) {
           y = HulpKlok.pdf(doc, {...basisInst, tijden:alleTijden, oplossingen}, hulpCanvas, y, margin, nieuweVervolgpagina, rijAnker);
         } else if (basisInst.klokType === 'digitaal') {
-          y = tekenDigitaleWekkersPdf(doc, alleTijden, basisInst, y, margin, pageW, pageH, nieuweVervolgpagina, klokAnker);
+          y = tekenDigitaleWekkersPdf(doc, alleTijden, basisInst, y, margin, pageW, pageH, nieuweVervolgpagina, klokAnker, oplossingen);
         } else {
           y = KlokLezen.tekenInPdf(doc, {...basisInst,numClocks:alleTijden.length,tijden:alleTijden}, hulpCanvas, y, margin, nieuweVervolgpagina, rijAnker);
         }
@@ -3701,29 +3535,29 @@ const Bundel = (() => {
       } else if (groep.type === 'kleurparen') {
         y = HulpKlok.pdf(doc, {...groep.items[0].instellingen, oplossingen}, hulpCanvas, y, margin, nieuweVervolgpagina);
       } else if (groep.type === 'maateenheden') {
-        Maateenheden.tekenInPdf(doc, groep.items[0].instellingen, y + 4, margin);
+        Maateenheden.tekenInPdf(doc, {...groep.items[0].instellingen,oplossingen,volgende:nieuweVervolgpagina}, y + 4, margin);
         y += 4 + Math.ceil(groep.items[0].instellingen.vragen.length / (groep.items[0].instellingen.kolommen || 2)) * 12;
 
       } else if (groep.type === 'schrijven') {
-        y = KlokSchrijven.tekenInPdf(doc, groep.items[0].instellingen, y, margin);
+        y = KlokSchrijven.tekenInPdf(doc, {...groep.items[0].instellingen,oplossingen,volgende:nieuweVervolgpagina}, y, margin);
 
       } else if (groep.type === 'begrippen') {
         y = KlokBegrippen.tekenInPdf(doc, {...groep.items[0].instellingen, oplossingen}, y, margin, nieuweVervolgpagina);
 
       } else if (groep.type === 'rangschikken') {
-        y = KlokRangschikken.tekenInPdf(doc, groep.items[0].instellingen, y, margin, hulpCanvas);
+        y = KlokRangschikken.tekenInPdf(doc, {...groep.items[0].instellingen,oplossingen,volgende:nieuweVervolgpagina}, y, margin, hulpCanvas);
 
       } else if (groep.type === 'tijdverschil') {
-        y = KlokTijdverschil.tekenInPdf(doc, groep.items[0].instellingen, y, margin, hulpCanvas);
+        y = KlokTijdverschil.tekenInPdf(doc, {...groep.items[0].instellingen,oplossingen,volgende:nieuweVervolgpagina}, y, margin, hulpCanvas);
 
       } else if (groep.type === 'ordenen') {
-        y = KlokOrdenen.tekenInPdf(doc, groep.items[0].instellingen, y, margin);
+        y = KlokOrdenen.tekenInPdf(doc, {...groep.items[0].instellingen,oplossingen,volgende:nieuweVervolgpagina}, y, margin);
 
       } else if (groep.type === 'verbinden24u') {
-        y = KlokVerbinden.tekenInPdf24u(doc, groep.items[0].instellingen, y, margin);
+        y = KlokVerbinden.tekenInPdf24u(doc, {...groep.items[0].instellingen,oplossingen,volgende:nieuweVervolgpagina}, y, margin);
 
       } else if (groep.type === 'verbinden') {
-        y = KlokVerbinden.tekenInPdf(doc, groep.items[0].instellingen, y, margin,
+        y = KlokVerbinden.tekenInPdf(doc, {...groep.items[0].instellingen,oplossingen}, y, margin,
           () => {
             doc.addPage();
             const ny = tekenHeader(false);
@@ -3826,12 +3660,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!ta) return;
     const nabij = document.querySelector('input[name="moeilijkheid"][value="bijna"]:checked, input[name="moeilijkheid"][value="netover"]:checked');
     if (nabij) { ta.value = 'Vul in hoe laat het is. Let op: bijna of net over het uur.'; return; }
+    const digitaal=document.querySelector('[name=klokType]:checked').value==='digitaal';
+    if(digitaal && document.querySelector('[name=digitaalNotatie]:checked').value==='stopwatch')return;
+    if(document.getElementById('ks-manier')?.value==='recht'&&(digitaal||methode!=='digitaal')){
+      ta.value='Schrijf de tijd zoals in het voorbeeld (3 uur 30).'+(!digitaal&&methode==='beide'?' Vul ook de wekker in.':'');return;
+    }
+    if(digitaal){ta.value='Schrijf hoe laat het is. Bijvoorbeeld: Het is 5 voor 12.';return}
     if (methode === 'beide') { ta.value = 'Schrijf hoe laat het is in een zin en op de digitale wekker.'; return; }
     ta.value = methode === 'analoog'
       ? "Schrijf de tijd op als een zin."
       : "Schrijf de tijd op zoals op een digitale klok.";
   }
 
+  document.getElementById('tab-klok').addEventListener('change',e=>{
+    if(e.target.matches('#ks-manier,[name=klokType],[name=digitaalNotatie]'))updateOpdrachtzin();
+  });
   // ── Voeg kloklezen toe aan bundel ─────────────────────────────
   document.getElementById('voegToeBtn')?.addEventListener('click', () => {
     const inst = KlokLezen.leesInstellingen();
@@ -4066,7 +3909,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ta && !ta._aangepast) {
       ta.value = inst.metStopwatch
         ? 'Hoeveel uur, minuten en seconden liggen er tussen de twee tijden?'
-        : 'Hoeveel minuten liggen er tussen de twee klokken?';
+        : inst.type23 === 'uren' ? 'Hoeveel uur verschil zit er tussen de twee klokken?' : 'Hoeveel minuten liggen er tussen de twee klokken?';
     }
   }
 
@@ -4083,7 +3926,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const opdrachtzin = document.getElementById('opdrachtzinTijdverschil').value.trim()
       || (inst.metStopwatch
         ? 'Hoeveel uur, minuten en seconden liggen er tussen de twee tijden?'
-        : 'Hoeveel minuten liggen er tussen de twee klokken?');
+        : inst.type23 === 'uren' ? 'Hoeveel uur verschil zit er tussen de twee klokken?' : 'Hoeveel minuten liggen er tussen de twee klokken?');
     Bundel.voegToe(inst, opdrachtzin);
     genereerTvPreview();
   });
@@ -4144,7 +3987,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('verbIndelingKaart').style.display = kleuren ? 'none' : '';
     const verticaal = document.getElementById('verbIndeling').value === 'linksrechts';
     document.getElementById('kleurOpties').style.display = kleuren ? '' : 'none';
-    for (const selector of ['input[name="verbNotatie"]', '#verbAantalRijen', '#verbHulpminuten']) {
+    for (const selector of ['input[name="verbNotatie"]', '#verbAantalRijen']) {
       document.querySelector(selector).closest('.config-kaart').style.display = kleuren || (selector === '#verbAantalRijen' && verticaal) ? 'none' : '';
     }
     document.getElementById('opdrachtzinVerbinden').value = kleuren ? 'Geef de klokken waarop het even laat is dezelfde kleur.' : 'Trek een lijn van de klok naar de juiste tijd.';
@@ -4206,7 +4049,7 @@ document.addEventListener('DOMContentLoaded', () => {
     KlokOrdenen.DAGDELEN.forEach(dd => {
       const [r, g, b] = dd.kleur;
       const vanUur = Math.floor(dd.van / 60);
-      const totUur = dd.id === 'nacht' ? 6 : Math.floor(dd.tot / 60);
+      const totUur = Math.floor(dd.tot / 60);
       const rij = document.createElement('div');
       rij.style.cssText = 'display:flex;align-items:center;gap:6px;';
       rij.innerHTML = `
@@ -4215,7 +4058,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <input type="number" id="ord_van_${dd.id}" value="${vanUur}" min="0" max="23"
           style="width:44px;border:1px solid var(--border);border-radius:5px;padding:3px 5px;font-size:12px;text-align:center;"/>
         <span style="color:var(--muted);">u →</span>
-        <input type="number" id="ord_tot_${dd.id}" value="${totUur}" min="0" max="23"
+        <input type="number" id="ord_tot_${dd.id}" value="${totUur}" min="0" max="24"
           style="width:44px;border:1px solid var(--border);border-radius:5px;padding:3px 5px;font-size:12px;text-align:center;"/>
         <span style="color:var(--muted);">u</span>`;
       grenzenContainer.appendChild(rij);

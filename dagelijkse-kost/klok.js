@@ -2,7 +2,8 @@
 const Klok=(()=>{
   const el=id=>document.getElementById(id);
   const frame=el('klokEditor'),menu=el('klokOnderdeel'),ok=el('klokKlaar'),tip=el('klokTip');
-  const tabs={klok:'Kloklezen',tijdsduur:'Tijdsduur',tijdverschil:'Tijdverschil',verbinden:'Verbinden',ordenen:'Ordenen',rangschikken:'Rangschikken',maateenheden:'Maateenheden',schrijven:'Schrijven',begrippen:'Begrippen'};
+  menu.parentElement.style.setProperty('display','none','important');
+  const tabs={start:'Klok ontdekken',duurplus:'Tijd en duur',klok:'Kloklezen',tijdsduur:'Tijdsduur',tijdverschil:'Tijdverschil',verbinden:'Verbinden',ordenen:'Ordenen',rangschikken:'Rangschikken',maateenheden:'Maateenheden',schrijven:'Schrijven',begrippen:'Begrippen'};
   for(const [key,name] of Object.entries(tabs))menu.add(new Option(name,key));
   const canvas=document.createElement('canvas'),meet=document.createElement('canvas').getContext('2d');
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -10,7 +11,7 @@ const Klok=(()=>{
     let lo=Infinity,hi=-Infinity,svg='',font=4,bold=false,line=.25,fill='white',stroke='black',ink='black';
     const stack=[],images=[];
     function extent(y,h){lo=Math.min(lo,y);hi=Math.max(hi,y+h)}
-    const rgb=(r,g=r,b=r)=>'rgb('+[r,g,b].join(',')+')';
+    const rgb=(r,g=r,b=r)=>typeof r==='string'?r:'rgb('+[r,g,b].join(',')+')';
     const paint=(style='S')=>' fill="'+(style.includes('F')?fill:'none')+'" stroke="'+(style==='F'?'none':stroke)+'" stroke-width="'+line+'"';
     return {
       internal:{pageSize:{getWidth:()=>210,getHeight:()=>10000}},
@@ -19,6 +20,7 @@ const Klok=(()=>{
       setLineWidth(n){line=n;return this},
       setFillColor(...v){fill=rgb(...v);return this},
       setDrawColor(...v){stroke=rgb(...v);return this},
+      getTextColor(){return ink},
       setTextColor(...v){ink=rgb(...v);return this},
       setFontSize(n){font=n*25.4/72;return this},
       setFont(name,style){bold=style==='bold';return this},
@@ -70,6 +72,7 @@ const Klok=(()=>{
         d=frame.contentDocument;m=frame.contentWindow.klokMix;
           q('#numKlokken').value='2';
           q('label[for=numKlokken]').textContent='Aantal klokken';
+        d.addEventListener('click',()=>{menu.value=q('#sidebarTabs .active')?.getAttribute('aria-controls')?.slice(4)||menu.value;tip.textContent=''});
         m.Bundel.voegToe=(data,task)=>{captured={data,task}};
         const data=m.KlokLezen.leesInstellingen();
         data.numClocks=2;data.tijden=data.tijden.slice(0,2);
@@ -79,7 +82,10 @@ const Klok=(()=>{
         resolve();
       };
       frame.srcdoc=klokSjabloon.replace('</head>',`<style>
-        header,.content,.sidebar-tabs,.tabs-scroll-hint,#genereerBtn,.voeg-toe-knop,#duurToevoegen{display:none!important}
+        header,.content,#genereerBtn,.voeg-toe-knop,#duurToevoegen,.btn-toevoegen{display:none!important}
+        html body.zt-editor .sidebar{width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 100%!important;display:flex!important;flex-direction:column!important}
+        html body.zt-editor .sidebar .sidebar-content{overflow-y:auto!important;flex:1 1 auto!important}
+        #g-keuze{padding:5px 6px}#g-keuze p{margin:4px 0}
         html,body,.main,.sidebar{height:100%!important;width:100%!important;min-width:0!important;margin:0!important}
         .sidebar{max-height:none!important;border:none!important;max-width:none!important}
         .sidebar-content{overflow:auto;min-height:0;padding:12px}
@@ -103,10 +109,12 @@ const Klok=(()=>{
       if(notify&&changed&&(e.type!=='radio'||c))e.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
     });
   }
-  function read(tab,second){
+  async function read(tab,second){
     captured=null;
-    const btn=tab==='verbinden'?q(second?'#voegVerb24ToeBtn':'#voegVerbToeBtn'):q('#tab-'+tab+' :is(.voeg-toe-knop,#duurToevoegen)');
-    btn.click();
+    const btn=['start','duurplus'].includes(tab)?q('#tab-'+tab+' .btn-toevoegen'):tab==='verbinden'?q(second?'#voegVerb24ToeBtn':'#voegVerbToeBtn'):q('#tab-'+tab+' :is(.voeg-toe-knop,#duurToevoegen)');
+    if(btn.disabled)throw Error('Wacht tot de afbeeldingen geladen zijn.');
+    if(tab==='tijdsduur'||tab==='start')await btn.onclick();
+    else btn.click();
     return captured;
   }
   function close(){current=null;el('klokPaneel').hidden=true}
@@ -114,34 +122,52 @@ const Klok=(()=>{
     const session=current={b,index};
     el('library').hidden=true;document.querySelector('.intro').hidden=true;
     el('klokPaneel').hidden=false;document.body.classList.add('editing');fit();
-    ok.disabled=true;ok.textContent=index<0?'＋ Voeg toe aan werkblad':'✓ Wijzigingen toepassen';
+    frame.style.visibility='hidden';ok.disabled=true;ok.textContent=index<0?'＋ Voeg toe aan werkblad':'✓ Wijzigingen toepassen';
     el('klokPagina').checked=!!b.newPage;
     await init();if(session!==current)return;
+    frame.style.visibility='visible';
     const s=b.source;
-    selectTab(s?.tab||'klok');DagKeuzes.clear(d,'klok');
+    if(s){
+      q('[data-g="'+(s.graad??0)+'"]').click();
+      if(s.stijl){
+        const {stijl,uur,minuut}=s.stijl;
+        if(uur){const kleuren=d.querySelectorAll('#kleuren-samen input');kleuren[0].value=uur;kleuren[1].value=minuut}
+        q('[data-stijl="'+stijl+'"]').click();
+      }
+    }
+    if(s)selectTab(s.tab);DagKeuzes.clear(d,'klok');
     if(s){
       if(s.tab==='verbinden')frame.contentWindow.toonVerbSubTab(s.second?2:1);
       restoreFields(s.tab,s.fields,true);restoreFields(s.tab,s.fields,false);
+      if(s.data.start){
+        const id=s.tab==='start'?'ks':'td';
+        q('#'+id+'-op').dispatchEvent(new frame.contentWindow.Event('change'));
+        q('#'+id+'-zin').value=b.task;
+      }
     }
     ok.disabled=false;
     if(refresh)apply(true);
   }
   async function apply(refresh){
-    const session=current,{b,index}=session,tab=menu.value;
+    const session=current,{b,index}=session,tab=q('#sidebarTabs .active')?.getAttribute('aria-controls')?.slice(4)||menu.value;
     const second=tab==='verbinden'&&q('#verbSectie2').style.display!=='none';
     ok.disabled=true;
     try{
-      if(tab==='tijdsduur')await m.Tijdsduur.laad();
+
       if(session!==current)return;
       const values=snapshot(tab);
-      read(tab,second);
-      await Promise.resolve();
-      if(!captured)throw Error('Controleer je keuzes bij dit onderdeel.');
+      await read(tab,second);
+      if(session!==current)return;
+      if(!captured){
+        const msg=q('#tab-'+tab+' [id^="melding"]:not(:empty), #tab-'+tab+' [role="status"]:not(:empty)');
+        throw Error(msg?.textContent||'Controleer je keuzes bij dit onderdeel.');
+      }
       const {task,data}=captured;
       const controls=fields(tab);
-      const same=b.source?.tab===tab&&second===b.source.second&&values.every(([v,c],i)=>
+      const graad=Number(d.body.dataset.graad),stijl=m.KlokStijl.lees();
+      const same=b.source?.tab===tab&&graad===b.source.graad&&JSON.stringify(stijl)===JSON.stringify(b.source.stijl)&&second===b.source.second&&values.every(([v,c],i)=>
         controls[i].tagName==='TEXTAREA'||(b.source.fields[i]?.[0]===v&&b.source.fields[i]?.[1]===c));
-      const source={tab,second,fields:values,data:same&&!refresh?b.source.data:structuredClone(data)};
+      const source={tab,second,graad,stijl,fields:values,data:same&&!refresh?b.source.data:structuredClone(data)};
       if(same&&refresh)resize(source,b.count);
       save({...b,task,source,newPage:el('klokPagina').checked},index,!refresh);
       if(!refresh)volgendeOpdracht('klok',session);
@@ -153,6 +179,7 @@ const Klok=(()=>{
 
 
   function layout(a){
+    if(a.start)return ['tijden',m.KlokStart.kol(a.start)];
     return ({
       kloklezen:['tijden',3],tijdverschil:['oefeningen',2],tijdsduur:['vragen',2],
       maateenheden:['vragen',a.kolommen],rangschikken:['groepjes',1],
@@ -160,15 +187,16 @@ const Klok=(()=>{
       begrippen:a.vragen?['vragen',2]:a.kaartjes?['kaartjes',a.kaartjes.length]:[null,1]
     })[a.type]||[null,1];
   }
-  function fresh(s){
+  function fresh(s,oud){
     const a=s.data;
+    if(a.start)return {tijden:m.KlokStart.maak(a,1,oud?[oud]:[])};
     if(a.type==='kloklezen'){
-          const levels=a.moeilijkheden;
+          const levels=a.moeilijkheden||[];
           const mixed=levels.length>1 && levels.every(v=>['uur','halfuur','kwartier','bijna','netover'].includes(v));
           const settings=mixed?{...a,moeilijkheden:[levels[Math.floor(Math.random()*levels.length)]]}:a;
           return {...a,tijden:m.KlokLezen.vernieuwTijden(settings,1)};
         }
-    if(a.type==='tijdsduur')return m.Tijdsduur.maak(4);
+    if(a.type==='tijdsduur')return m.Tijdsduur.maak(4,[],a.vragen[0]?.foto);
     const prev=snapshot(s.tab);
     try{
       restoreFields(s.tab,s.fields,false);
@@ -176,7 +204,7 @@ const Klok=(()=>{
         ordenen:m.KlokOrdenen,maateenheden:m.Maateenheden,schrijven:m.KlokSchrijven,begrippen:m.KlokBegrippen})[a.type].leesInstellingen();
     }finally{restoreFields(s.tab,prev,false)}
   }
-  function resize(s,n){
+  function resize(s,n,oud){
     const [key]=layout(s.data);
     if(!key)return;
     const items=s.data[key];
@@ -185,7 +213,7 @@ const Klok=(()=>{
     while(items.length<n){
       let next;
       for(let j=0;j<20;j++){
-        const pool=fresh(s)?.[key];
+        const pool=fresh(s,oud)?.[key];
         if(!pool?.length)throw Error('Geen nieuwe oefening gevonden.');
         next=DagKeuzes.pick(pool,x=>!used.has(JSON.stringify(x)));
         if(next)break;
@@ -199,7 +227,7 @@ const Klok=(()=>{
     try{
       if(id==null)resize(s,b.count+1);
       else if(renew){
-        resize(s,b.count+1);
+        resize(s,b.count+1,s.data[key][id]);
         s.data[key][id]=s.data[key].pop();
       }
       else if(b.count===1)return change(()=>state.blocks.splice(i,1));
@@ -212,41 +240,17 @@ const Klok=(()=>{
     b.count=key?a[key].length:1;
     const countField={kloklezen:'numClocks',tijdverschil:'aantalOef',ordenen:'aantalWekkers',rangschikken:'aantalRijen',verbinden:'aantalRijen'}[a.type];
     if(countField)a[countField]=b.count;
-    if(a.type==='kloklezen')b.source.fields[fields('klok').indexOf(q('#numKlokken'))][0]=String(b.count);
+    if(a.start){
+      const idx=fields(b.source.tab).indexOf(q(a.type==='kloklezen'&&b.source.tab==='start'?'#ks-n':'#td-n'));
+      if(b.source.fields[idx])b.source.fields[idx][0]=String(b.count);
+    }else if(a.type==='kloklezen')b.source.fields[fields('klok').indexOf(q('#numKlokken'))][0]=String(b.count);
     if(i<0)i=state.blocks.length;
     change(()=>state.blocks[i]=b,i,stay);
   }
-  const pad=n=>String(n).padStart(2,'0');
-  function difference(t){
-    if(t.type==='uren')return (t.uur2-t.uur1)+' uur';
-    if(t.type!=='stopwatch')return t.verschil+' min';
-    const sec=(t.uurEind-t.uur)*3600+(t.minEind-t.minBegin)*60+t.secEind-t.secBegin;
-    return Math.floor(sec/3600)+' u '+Math.floor(sec%3600/60)+' min '+sec%60+' sec';
-  }
-  function links(order){return order.map((_,i)=>(i+1)+' → '+(order.indexOf(i)+1)).join('     ')}
-  function solution(a){
-    switch(a.type){
-      case 'kloklezen':return a.klokType==='digitaal'?a.tijden.map(t=>t.isStopwatch?t.uur+' u '+t.min+' min '+t.sec+' sec':m.HulpKlok.zin(t)):[];
-      case 'tijdverschil':return a.oefeningen.map(difference);
-      case 'verbinden':return [links(a.rijen[0].volgorde)];
-      case 'verbinden24u':return [links(a.volgordeRechts)];
-      case 'ordenen':return a.wekkers.map(w=>w.dagdeel.label);
-      case 'rangschikken':return a.groepjes[0].map(t=>t.rang);
-      case 'begrippen':return a.kaartjes?.filter(k=>k.juist).map(k=>k.tekst)||[];
-      case 'schrijven':return a.tijden.map((t,i)=>(i+1)+'. '+(a.leerjaar==='2'?t.uur12+' uur '+t.minuut+' minuten = '+t.uur12+'u'+pad(t.minuut):t.uur24+'u'+pad(t.minuut)+' = '+m.KlokSchrijven.naar12uSpreektaal(t.uur24,t.minuut)));
-      default:return [];
-    }
-  }
   function draw(a){
     const doc=papier(),y=10,margin=10,next=()=>y;
-    a.oplossingen=answers;
+    a.oplossingen=answers;a.volgende=next;
     switch(a.type){
-      case 'kloklezen':
-        a.numClocks=a.tijden.length;
-        if(a.klokType==='digitaal')m.tekenDigitaleWekkersPdf(doc,a.tijden,a,y,margin,210,10000,next);
-        else if(!answers&&!m.HulpKlok.gebruikt(a))m.KlokLezen.tekenInPdf(doc,a,canvas,y,margin,next);
-        else m.HulpKlok.pdf(doc,a,canvas,y,margin,next);
-        break;
       case 'kleurparen':m.HulpKlok.pdf(doc,a,canvas,y,margin,next);break;
       case 'tijdsduur':m.Tijdsduur.pdf(doc,a,y,margin,next,answers);break;
       case 'tijdverschil':m.KlokTijdverschil.tekenInPdf(doc,a,y,margin,canvas);break;
@@ -258,9 +262,7 @@ const Klok=(()=>{
       case 'schrijven':m.KlokSchrijven.tekenInPdf(doc,a,y,margin);break;
       case 'begrippen':m.KlokBegrippen.tekenInPdf(doc,a,y,margin,next);break;
     }
-    const key=answers?solution(a):[];
-    const box=document.createElement('div');box.append(doc.finish());
-    box.insertAdjacentHTML('beforeend',key.length?'<div class="klokAntwoord">'+key.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'');
+    const box=document.createElement("div");box.append(doc.finish());
     return box;
   }
   function place(b,i,page){
@@ -284,7 +286,34 @@ const Klok=(()=>{
       const row=document.createElement('div');row.className='klokRij';
       const sub=key?{...a,[key]:a[key].slice(off,off+size)}:{...a};
 
-        if(a.type==='tijdsduur'){
+        if(a.start||a.type==='kloklezen'&&a.klokType==='digitaal'){
+          const cards=document.createElement('div');
+          cards.className='daily-clock-cards';
+          if(a.start){
+            cards.dataset.kolommen=size;
+          }
+          for(const t of sub.tijden){
+            const card=document.createElement('div');card.style.cssText='min-width:0;position:relative;padding:0;background:white';
+            if(a.start){
+              const image=m.KlokStart.beeld(a.start,t,answers,el('somkaders')?.checked!==false);
+              image.style.cssText='display:block;width:100%;height:auto;max-width:100%';
+              card.append(image);
+            }else{
+              const tijd=[t.uur,t.minuut??t.min,...(t.isStopwatch?[t.sec]:[])].map(v=>String(v).padStart(2,'0')).join(':');
+              card.append(m.Toestel.beeld(tijd,a.klokHulp));
+              const label=document.createElement('div');label.textContent='Het is';card.append(label);
+              const regels=t.isStopwatch?[t.uur+' uur, '+t.min+(t.min===1?' minuut':' minuten'),'en '+t.sec+(t.sec===1?' seconde':' seconden')]:
+                [a.rechtstreeks?t.uur+' uur'+(t.minuut?' '+t.minuut:''):m.HulpKlok.zin(t)];
+              for(const tekst of regels){
+                const lijn=document.createElement('div');lijn.style.cssText='min-height:1.55em;border-bottom:1px solid #536a7c;color:#0066a8;text-align:center';
+                if(answers)lijn.textContent=tekst;
+                card.append(lijn);
+              }
+            }
+            cards.append(card);
+          }
+          row.append(cards);
+        }else if(a.type==='tijdsduur'){
           const cards=document.createElement('div');
           cards.className='daily-clock-cards daily-duration';
           for(const v of sub.vragen){
@@ -303,18 +332,6 @@ const Klok=(()=>{
             card.append(image,description,choices);cards.append(card);
           }
           row.append(cards);
-        }else if(a.type==='kloklezen' && a.klokType==='digitaal' && !sub.tijden.some(t=>t.isStopwatch)){
-          const cards=document.createElement('div');cards.className='daily-clock-cards';
-          for(const time of sub.tijden){
-            const card=draw({...sub,tijden:[time]});
-            const svg=card.querySelector('svg');
-            svg.setAttribute('viewBox','8 8 62 60');
-            svg.style.maxWidth='220px';svg.style.margin='auto';
-            const answer=card.querySelector('.klokAntwoord');
-            if(answer)answer.style.display='block';
-            cards.append(card);
-          }
-          row.append(cards);
         }else if(a.type==='kloklezen' && a.klokType!=='digitaal'){
           const cards=document.createElement('div');cards.className='daily-clock-cards';
           for(const time of sub.tijden){
@@ -328,10 +345,9 @@ const Klok=(()=>{
             face.style.width='min(100%,'+(color?202:174)+'px)';
             const ctx=face.getContext('2d');ctx.scale(3,3);
             face.style.width='min(100%,220px)';
-            window.dagCanvas(ctx,()=>{
-            if(color)m.HulpKlok.tekenKlok(ctx,110,h/2,70,time,true);
+            if(color)m.HulpKlok.tekenKlok(ctx,110,h/2,70,time,color);
             else m.KlokLezen.tekenEnkeleKlok(ctx,110,h/2,radius,time,a);
-            });
+
             card.append(face);
             const add=(cls,text)=>{
               const el=document.createElement('div');el.className=cls;el.textContent=text;card.append(el);
@@ -342,7 +358,7 @@ const Klok=(()=>{
               const prefix=near?(time.soort==='bijna'?'bijna ':'net over '):
                 !hint?'':time.minuut===30?'half ':[15,45].includes(time.minuut)?'kwart ':'';
               add('daily-clock-start',('Het is '+prefix).trim());
-              const phrase=m.HulpKlok.zin(time);
+              const phrase=a.rechtstreeks?time.uur+' uur'+(time.minuut?' '+time.minuut:''):m.HulpKlok.zin(time);
               const blank=hint&&time.minuut===0?'___ uur':prefix==='kwart '?'voor / over ___':'';
               add('daily-clock-line',answers?(prefix&&phrase.startsWith(prefix)?phrase.slice(prefix.length):phrase):blank);
             }
@@ -367,8 +383,8 @@ const Klok=(()=>{
           const rows=Math.ceil(sub[key].length/cols);
           del.style.top=100*(1+Math.floor(j/cols))/(rows+1)+'%';
         }
-        if(a.type==='kloklezen'){
-          const renew=del.cloneNode();renew.textContent='↻';renew.title='Vernieuw klok '+(id+1);
+        {
+          const renew=del.cloneNode();renew.textContent='↻';renew.title='Vernieuw oefening '+(id+1);
           renew.setAttribute('aria-label',renew.title);renew.style.transform='translateX(-26px)';renew.style.color='var(--teal)';renew.style.background='white';
           renew.onclick=e=>{e.stopPropagation();adjust(b,i,id,true)};row.append(renew);
         }
@@ -381,7 +397,7 @@ const Klok=(()=>{
           const buttons=row.querySelectorAll('.quickDel');
           buttons.forEach((button,j)=>{
             button.style.right='0';
-            groep.children[a.type==='tijdsduur'?j:Math.floor(j/2)].append(button);
+            groep.children[Math.floor(j/2)].append(button);
           });
         }
         host.append(row);

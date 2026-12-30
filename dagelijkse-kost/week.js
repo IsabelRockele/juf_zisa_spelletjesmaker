@@ -66,7 +66,7 @@ const DagVoorraad=(()=>{
   function prepare(el,b){
     if(!checks.has(b)){
       const d=b.source?.data;
-      if(d?.type==='kloklezen'&&d.digitaalNotatie!=='stopwatch'){
+      if(d?.type==='kloklezen'&&!d.start&&d.digitaalNotatie!=='stopwatch'){
         const levels=d.moeilijkheden;
         const minutes=levels.includes('minuut')?60:levels.includes('5minuten')?12:
           (levels.includes('uur')?1:0)+(levels.includes('halfuur')?1:0)+(levels.includes('kwartier')?2:0);
@@ -1173,7 +1173,8 @@ function heartControls(el,b,index){
     el.style.width=width+'px';
     const b=state.blocks[el.dataset.block];
     if(el.classList.contains('daily-clocks')){
-      const max=el.querySelector('.daily-duration')?(width<400?1:2):width<400?(el.querySelector('.daily-clock-cards canvas')?1:2):3;
+      const soort=Number(el.querySelector('.daily-clock-cards')?.dataset.kolommen);
+      const max=soort?Math.min(soort,width<400?1:width<580?2:3):el.querySelector('.daily-duration')?(width<400?1:2):width<400?(el.querySelector('.daily-clock-cards canvas')?1:2):3;
       el.style.setProperty('--clock-columns',Math.min(b.dailyExercisesPerRow||max,max));
     }
     if(!el.dayFont){

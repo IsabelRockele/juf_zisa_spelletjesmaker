@@ -11,7 +11,7 @@ const HulpKlok = (() => {
   };
   const uur12 = uur => ((uur % 12) + 12) % 12 || 12;
   const nabij = t => t.soort === 'bijna' || t.soort === 'netover';
-  const gebruikt = inst => inst.gekleurdeHulpklok || inst.invulmethode === 'beide' || inst.tijden.some(nabij) || inst.oplossingen;
+  const gebruikt = inst => inst.rechtstreeks || inst.gekleurdeHulpklok || inst.invulmethode === 'beide' || inst.tijden.some(nabij) || inst.oplossingen;
 
   function klok(ctx, x, y, r, t, gekleurd) {
     ctx.save();
@@ -20,14 +20,14 @@ const HulpKlok = (() => {
     const uren = uur12(t.uur) + t.minuut / 60;
     if (gekleurd) {
       const boog = (radius, deel, kleur) => {
-        if (deel <= 0) return;
+        if (gekleurd.stijl==='kleur'||deel <= 0) return;
         ctx.beginPath(); ctx.strokeStyle = kleur; ctx.lineWidth = 6;
         ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + deel * Math.PI * 2);
         ctx.stroke();
       };
       // Om 12 uur is de urenboog volledig rond; daarna begint hij opnieuw.
-      boog(r + 5, (uren > 12 ? uren - 12 : uren) / 12, ROOD);
-      boog(r + 13, t.minuut / 60, BLAUW);
+      boog(r + 5, (uren > 12 ? uren - 12 : uren) / 12, gekleurd.uur||ROOD);
+      boog(r + 13, t.minuut / 60, gekleurd.minuut||BLAUW);
     }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '13px Arial';
     for (let i = 0; i < 60; i++) {
@@ -46,8 +46,8 @@ const HulpKlok = (() => {
       ctx.beginPath(); ctx.moveTo(lengte, 0); ctx.lineTo(lengte - 11, -4); ctx.lineTo(lengte - 11, 4); ctx.closePath(); ctx.fill();
       ctx.restore();
     };
-    wijzer((uren / 6 - .5) * Math.PI, r * .51, gekleurd ? ROOD : '#333');
-    wijzer((t.minuut / 30 - .5) * Math.PI, r * .69, gekleurd ? BLAUW : '#333');
+    wijzer((uren / 6 - .5) * Math.PI, r * .51, gekleurd ? gekleurd.uur||ROOD : '#333');
+    wijzer((t.minuut / 30 - .5) * Math.PI, r * .69, gekleurd ? gekleurd.minuut||BLAUW : '#333');
     ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
@@ -62,13 +62,13 @@ const HulpKlok = (() => {
   }
 
   function wekker(ctx, x, y, t, ingevuld, gekleurd, oplossing, uur = uur12(t.uur)) {
-    ctx.fillStyle = '#f0f1f3'; ctx.strokeStyle = '#babec4'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#babec4'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect(x - 59, y, 118, 36, 5); ctx.fill(); ctx.stroke();
     ctx.font = '22px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#333'; ctx.fillText(':', x, y + 18);
-    ctx.fillStyle = oplossing ? ANTWOORD : gekleurd ? ROOD : '#333';
+    ctx.fillStyle = oplossing ? ANTWOORD : gekleurd ? gekleurd.uur||ROOD : '#333';
     ctx.fillText(ingevuld ? String(uur).padStart(2, '0') : '__', x - 28, y + 18);
-    ctx.fillStyle = oplossing ? ANTWOORD : gekleurd ? BLAUW : '#333';
+    ctx.fillStyle = oplossing ? ANTWOORD : gekleurd ? gekleurd.minuut||BLAUW : '#333';
     ctx.fillText(ingevuld ? String(t.minuut).padStart(2, '0') : '__', x + 28, y + 18);
   }
 
@@ -80,17 +80,20 @@ const HulpKlok = (() => {
     inst.tijden.forEach((t, i) => {
       const x = (i % cols) * w, y = Math.floor(i / cols) * h;
       ctx.strokeStyle = '#cad8e0'; ctx.lineWidth = 1; ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
-      if (inst.gekleurdeHulpklok) klok(ctx, x + w / 2, y + 94, 66, t, true);
+      if (inst.gekleurdeHulpklok) klok(ctx, x + w / 2, y + 94, 66, t, inst.gekleurdeHulpklok);
       else KlokLezen.tekenEnkeleKlok(ctx, x + w / 2, y + 94 + extraRuimte / 2, 73, t, inst);
       ctx.save(); ctx.translate(0, extraRuimte);
       const isNabij = nabij(t), beide = inst.invulmethode === 'beide';
       if (isNabij || beide || inst.invulmethode === 'analoog') {
         ctx.font = '17px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#222';
         const zinHulp = inst.toonHulpAnaloog && !inst.gekleurdeHulpklok && !isNabij;
-        const begin = zinHulp && t.minuut === 30 ? 'Het is half' : zinHulp && [15,45].includes(t.minuut) ? 'Het is kwart' : 'Het is';
+        const begin = inst.rechtstreeks ? 'Het is' : zinHulp && t.minuut === 30 ? 'Het is half' : zinHulp && [15,45].includes(t.minuut) ? 'Het is kwart' : 'Het is';
         ctx.fillText(t.soort === 'bijna' ? 'Het is bijna' : t.soort === 'netover' ? 'Het is net over' : begin, x + w / 2, y + 193);
         ctx.strokeStyle = '#000'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(x + 23, y + 240); ctx.lineTo(x + w - 23, y + 240); ctx.stroke();
-        if (inst.oplossingen) { ctx.fillStyle = ANTWOORD; ctx.fillText(zinHulp ? zin(t).replace(begin === 'Het is half' ? /^half / : begin === 'Het is kwart' ? /^kwart / : /^$/, '') : zin(t), x + w / 2, y + 227); }
+        if (inst.rechtstreeks && inst.oplossingen) {ctx.fillStyle=ANTWOORD;ctx.fillText(uur12(t.uur)+' uur'+(t.minuut?' '+t.minuut:''),x+w/2,y+227);}
+        else if(inst.rechtstreeks && zinHulp)ctx.fillText(t.minuut?'___ uur ___':'___ uur',x+w/2,y+227);
+        else if(inst.rechtstreeks) {}
+        else if (inst.oplossingen) { ctx.fillStyle = ANTWOORD; ctx.fillText(zinHulp ? zin(t).replace(begin === 'Het is half' ? /^half / : begin === 'Het is kwart' ? /^kwart / : /^$/, '') : zin(t), x + w / 2, y + 227); }
         else if (zinHulp && t.minuut === 0) ctx.fillText('___ uur', x + w / 2, y + 227);
         else if (zinHulp && [15,45].includes(t.minuut)) ctx.fillText('voor / over ___', x + w / 2, y + 227);
       }
@@ -116,7 +119,7 @@ const HulpKlok = (() => {
     const aantal = Number(document.getElementById('kleurAantalParen').value);
     const tijden = verdeelTijden(minuten, aantal);
     const kaarten = shuffle(tijden.flatMap((t, paar) => [{...t, paar, analoog:true}, {...t, paar, analoog:false}]));
-    return {type:'kleurparen', kaarten, gekleurdeHulpklok:document.getElementById('verbGekleurdeHulpklok').checked};
+    return {type:'kleurparen', kaarten,klokHulp:{...KlokStijl.lees(),minuten:document.getElementById('verbHulpminuten').checked},gekleurdeHulpklok:KlokStijl.lees().uur&&KlokStijl.lees()};
   }
 
   // Verdeel over de gekozen minuutstanden, zodat uur + halfuur altijd een mix is.
@@ -134,7 +137,7 @@ const HulpKlok = (() => {
       const x = i % 4 * w, y = Math.floor(i / 4) * h;
       ctx.fillStyle = inst.oplossingen ? kleuren[t.paar] : '#fff'; ctx.fillRect(x, y, w, h);
       ctx.strokeStyle = '#9eb8c8'; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, w - 1, h - 1);
-      if (t.analoog) klok(ctx, x + w / 2, y + h / 2, 61, t, inst.gekleurdeHulpklok);
+      if (t.analoog) KlokHulp.analoog(ctx,x+w/2,y+h/2,76,t.uur,t.minuut,inst.klokHulp);
       else wekker(ctx, x + w / 2, y + h / 2 - 18, t, true, inst.gekleurdeHulpklok, false);
     });
   }

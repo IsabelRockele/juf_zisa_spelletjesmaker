@@ -12,6 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const vink = document.createElement('b'); vink.className = 'voorbeeld-vink'; vink.textContent = '✓'; vink.setAttribute('aria-hidden', 'true');
     button.append(canvas, label, vink); container.append(button);
     button.addEventListener('click', () => { actie(); sync(); });
+    if(container.closest('#kaart-hulpmiddelen')) document.addEventListener('klokstijl',()=>{
+      const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);teken(ctx);
+    });
     kaarten.push({button, gekozen});
     return button;
   }
@@ -31,12 +34,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const hulpmiddelen = bereidVoor('kaart-hulpmiddelen');
   const klok = opties => ctx => {
     if (opties.gekleurd) HulpKlok.tekenKlok(ctx, 100, 89, 66, {uur:7,minuut:30}, true);
-    else KlokLezen.tekenEnkeleKlok(ctx, 100, 89, 72, {uur:7,minuut:30}, {voorOverHulpType:'geen', ...opties});
+    else KlokLezen.tekenEnkeleKlok(ctx, 100, 89, 72, {uur:7,minuut:30}, {rand:KlokStijl.lees().stijl,voorOverHulpType:'geen', ...opties});
   };
   const normaleHulp = () => {
     if (el('gekleurdeHulpklok').checked) { el('gekleurdeHulpklok').checked = false; wijzig(el('gekleurdeHulpklok')); }
   };
-  kaart(hulpmiddelen, 'Gewone klok', klok({}), () => !el('gekleurdeHulpklok').checked && el('voorOverHulp').value === 'geen' && !['hulpminuten','hulp24uur','hulpAnaloog'].some(id => el(id).checked), () => {
+  kaart(hulpmiddelen, 'Zonder extra hulp', klok({}), () => !el('gekleurdeHulpklok').checked && el('voorOverHulp').value === 'geen' && !['hulpminuten','hulp24uur','hulpAnaloog'].some(id => el(id).checked), () => {
     normaleHulp();
     ['hulpminuten','hulp24uur','hulpAnaloog'].forEach(id => { el(id).checked = false; wijzig(el(id)); });
     el('voorOverHulp').value = 'geen'; wijzig(el('voorOverHulp'));
@@ -131,10 +134,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   el('verbIndeling').addEventListener('change',sync);
   const verbindStijlen = el('verbStijlKeuzes');
-  for (const [gekleurd, naam] of [[false, 'Zonder kleurhulp'], [true, 'Rode uren, blauwe minuten']]) {
-    kaart(verbindStijlen, naam, klok(gekleurd ? {gekleurd:true} : {}), () => el('verbGekleurdeHulpklok').checked === gekleurd, () => {
+  for (const [gekleurd, naam] of [[false, 'Zonder kleurhulp'], [true, 'Kleurhulp voor uren en minuten']]) {
+    const stijl=kaart(verbindStijlen, naam, klok(gekleurd ? {gekleurd:true} : {}), () => el('verbGekleurdeHulpklok').checked === gekleurd, () => {
       el('verbGekleurdeHulpklok').checked = gekleurd; wijzig(el('verbGekleurdeHulpklok'));
     });
+    const tijd=document.createElement('strong');
+    tijd.innerHTML=gekleurd?'<span style="color:#f51f35">07</span> : <span style="color:#0084ae">30</span>':'07 : 30';
+    tijd.style.fontSize='19px';
+    stijl.querySelector('canvas').after(tijd);
   }
   el('verbGekleurdeHulpklok').addEventListener('change', sync);
   updateZin();

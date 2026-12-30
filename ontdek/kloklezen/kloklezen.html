@@ -40,7 +40,7 @@
   html:root > body { display: none !important; }
   html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
 </style>
-<script src="/ontdek/alleen-pro.js" defer></script></head>
+<script src="/ontdek/alleen-pro.js" defer></script><link rel="stylesheet" href="graden.css?v=klok-graden-3012c"><script defer src="bovenbouw.js?v=klok-graden-3012c"></script><script defer src="tijd-en-duur.js?v=klok-graden-3012c"></script><script defer src="ontdek.js?v=klok-graden-3012c"></script><script defer src="graden.js?v=klok-graden-3012c"></script></head>
 <body>
 
 <!-- PRO BANNER -->
@@ -63,7 +63,7 @@
   <!-- KOLOM 1: SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-tabs" id="sidebarTabs">
-      <div class="sidebar-tab tab-klok active" onclick="toonTab('klok',this)" title="Analoge klokken of digitale wekkers aflezen. Kies moeilijkheid en invulmethode.">🕐 Klok<br>lezen</div>
+      <div class="sidebar-tab tab-klok active" onclick="toonTab('klok',this)" title="Kies een graad en een klokstijl. Lees wijzerklokken of digitale wekkers af. Kies Stopwatch om een gemeten duur af te lezen.<br>lezen</div>
       <div class="sidebar-tab tab-tijdverschil" onclick="toonTab('tijdverschil',this)" title="Bereken hoeveel minuten, uren of seconden er tussen twee tijden liggen. Kies leerjaar 1ste/2de/3de, 4de of 5de/6de.">⏱️ Tijd<br>verschil</div>
       <div class="sidebar-tab tab-verbinden" onclick="toonTab('verbinden',this)" title="Trek lijnen van analoge klokken naar de juiste tijdnotatie, of verbind 24u met 12u.">🔗 Verbinden</div>
       <div class="sidebar-tab tab-ordenen" onclick="toonTab('ordenen',this)" title="Kleur digitale wekkers in de kleur van het juiste dagdeel (ochtend, voormiddag, ...).">📅 Ordenen</div>
@@ -515,7 +515,7 @@
         </div>
         <div class="checkbox-groep" style="margin-top:6px;">
           <div class="checkbox-chip" id="chip-maatMetSleutel">
-            <input type="checkbox" id="maatMetSleutel"/> Met antwoordsleutel
+            <input type="checkbox" id="maatMetSleutel"/> Antwoorden ook op het werkblad
           </div>
         </div>
       </div>
@@ -663,7 +663,7 @@
         Titel op elke pagina
       </label>
       <button class="toolbar-knop primair" id="downloadPdfBtn">📄 Download PDF</button>
-      <button class="toolbar-knop" id="downloadOplossingenBtn" title="Oplossingen voor analoge klokleesoefeningen, kleurparen en halfuurvragen in deze bundel">Oplossingen</button>
+      <button class="toolbar-knop" id="downloadOplossingenBtn" title="Oplossingen voor de hele bundel">Oplossingen</button>
     </div>
 
     <!-- INFO MODAAL -->
@@ -681,7 +681,7 @@
         <table style="width:100%;border-collapse:collapse;font-size:13px;">
           <tr style="background:#f5f8ff;">
             <td style="padding:8px 10px;font-weight:700;white-space:nowrap;border-bottom:1px solid #e8eef8;">🕐 Kloklezen</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e8eef8;">Analoge klokken of digitale wekkers aflezen. Kies de moeilijkheidsgraad (hele uren t.e.m. per minuut) en de invulmethode. Bij digitale wekker: kies 12u, 24u of stopwatch (HH:MM:SS voor 5de lj).</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #e8eef8;">Kies een graad en een klokstijl. Lees wijzerklokken of digitale wekkers af. Kies Stopwatch om een gemeten duur af te lezen.</td>
           </tr>
           <tr>
             <td style="padding:8px 10px;font-weight:700;white-space:nowrap;border-bottom:1px solid #e8eef8;">⏱️ Tijdverschil</td>
@@ -739,12 +739,12 @@
 <!-- Scripts: jsPDF eerst, dan app (alles in één bestand) -->
 <canvas id="mainCanvas" width="552" height="552" style="display:none;"></canvas>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
-<script src="hulpklok.js?v=20261005"></script>
+<script src="toestellen.js?v=klok-graden-3012c"></script><script src="klokhulp.js?v=klok-graden-3012c"></script><script src="klokstijl.js?v=klok-graden-3012c"></script><script src="klokkleuren.js?v=klok-graden-3012c"></script><script src="hulpklok.js?v=klok-graden-3012c"></script>
 <script src="halfuur-vragen.js"></script>
 <script src="pdf-voorbeeld.js?v=20261005"></script>
-<script src="kloklezen-app.js?v=ontdek-sleutels"></script>
-<script src="tijdsduur.js?v=20260920-tijdsduur"></script>
-<script src="visuele-keuzes.js"></script>
+<script src="kloklezen-app.js?v=klok-graden-3012c"></script>
+<script src="tijdsduur.js?v=klok-graden-3012c"></script>
+<script src="visuele-keuzes.js?v=klok-graden-3012c"></script>
 <script>window.ONTDEK_TIJD={toolId:'kloklezenbundel',bundle:true,previewSelectors:['#bundelPreview'],proSelectors:['#downloadOplossingenBtn','#chip-maatMetSleutel','#maatMetSleutel']};</script>
 <script type="module" src="../tijd-ontdek.js"></script>
 

@@ -33,7 +33,8 @@ const eersteKeuzes={
 const eRand=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
 const eKies=l=>l[eRand(0,l.length-1)];
 const eReeks=(n,v=1)=>Array.from({length:n},(_,i)=>v+i);
-function eVraag(c,i){
+const eNamen=['Sam','Noor','Mo','Mia','Pim','Lien','Fien','Bo','Lou','Tess','Jan','Els','Tim','Lies','Tom','Kim','Lars','Sien','Ben','Mila','Max','Eva','Sep','Isa','Roos','Sem','Luk','Saar','Ali','Jos','An','Vic'];
+function eVraag(c,i,lijst=[]){
   if(c.groep==='bovenbouw')return Bovenbouw.vraag(c,i);
   if(c.groep==='tweede')return Tweede.vraag(c,i);
   const {type,max,groep}=c;
@@ -66,7 +67,10 @@ function eVraag(c,i){
     return {a,b,n,wissel,op:wissel||eRand(0,1)?'+':'−',key:[a,b,wissel].join(',')};
   }
   if(type==='familie'&&a===b)return null;
-  const [naam,ander]=eKies([['Sam','Noor'],['Lina','Mo'],['Mats','Ella'],['Pim','Lio'],['Fien','Bo'],['Lou','Tess']]);
+  const gebruikt=new Set(lijst.flatMap(o=>[o.naam,o.ander]));
+  const vrij=eNamen.filter(n=>!gebruikt.has(n));
+  const pool=vrij.length>=2?vrij:eNamen;
+  const naam=eKies(pool),ander=eKies(pool.filter(n=>n!==naam));
   const [ding,een]=eKies([['knikkers','knikker'],['stickers','sticker'],['blokjes','blokje'],['kaarten','kaart'],['schelpen','schelp']]);
   const aantal=x=>x+' '+(x===1?een:ding);
   const plus=op==='+',x=plus?a:n,y=plus?n:a;
@@ -83,12 +87,12 @@ function eVraag(c,i){
     regels=[naam+' heeft '+aantal(x)+'. '+naam+(plus?' krijgt ':' geeft ')+aantal(b)+(plus?' erbij.':' weg.'),'Hoeveel '+ding+' heeft '+naam+' nu?'];
     antwoord=naam+' heeft nu '+aantal(y)+'.';
   }
-  return {a,b,n,x,y,op,regels,antwoord,vergelijk:vorm==='vergelijk',key:type==='familie'?[a,b].join(','):[x,b,op,naam,ding].join(',')};
+  return {a,b,n,x,y,op,naam,ander:vorm==='vergelijk'?ander:undefined,regels,antwoord,vergelijk:vorm==='vergelijk',key:type==='familie'?[a,b].join(','):[x,b,op,naam,ding].join(',')};
 }
 function eVoeg(blok,index=blok.oefeningen.length){
   const {oefeningen:lijst,config:c}=blok;
   for(let i=0;i<350;i++){
-    const o=eVraag(c,index);
+    const o=eVraag(c,index,lijst);
     if(o&&!lijst.some(v=>v.key===o.key)){lijst.push(o);return true;}
   }
   return false;
@@ -183,7 +187,7 @@ function eTekening(c,o,oplossing,voorbeeld=false){
       formule(x,y,o.x,op,b,o.y);
       // Bij gelijkmaken mag je ook het verschil berekenen. Eén bewerking volstaat.
       if(!oplossing)return;
-      const ook=o.vergelijk ? (plus||a!==b?n+' − '+a+' = '+b:a+' + '+b+' = '+n)
+      const ook=o.vergelijk ? (plus?n+' − '+a+' = '+b:a+' + '+b+' = '+n)
         : plus ? (a!==b?b+' + '+a+' = '+n:'')
         : b+' + '+a+' = '+n;
       if(ook){
@@ -196,8 +200,10 @@ function eTekening(c,o,oplossing,voorbeeld=false){
       if(o.vergelijk){
         for(let j=0;j<2;j++){
           const getal=j?o.y:o.x;
+          const naam=j?o.ander:o.naam;
+          if(naam)tekst(17,87+j*28,naam,17);
           for(let i=0;i<10;i++){
-            const x=34+i*24,y=69+j*28;
+            const x=76+i*24,y=69+j*28;
             kader(x,y,24,24);
             if(i<getal)stip(x+12,y+12,7,'#23475f');
             if(!j&&oplossing&&i>=a&&i<n){
@@ -206,7 +212,7 @@ function eTekening(c,o,oplossing,voorbeeld=false){
             }
           }
         }
-        tekst(306,90,plus?'Hoeveel erbij?':'Hoeveel eraf?',16);invul(432,95,76,b);
+        tekst(350,100,plus?'Hoeveel erbij?':'Hoeveel eraf?',16);invul(478,105,76,b);
       }else if(type==='delen'){
         kader(18,70,200,58);lijn(18,99,218,99);lijn(118,99,118,128);
         if(plus)ant(118,92,n);else tekst(118,92,n,17,true);
