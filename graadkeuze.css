@@ -1,0 +1,26 @@
+@media screen {
+.mix-graden {margin:6px 12px 8px;flex:none;color:#193954;font:800 14px/1.3 ZisaMenu,'Segoe UI',sans-serif}
+.mix-graden [role=group]{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;container-type:inline-size}
+.mix-graden button[data-graad]{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font:800 clamp(11px,3.55cqw,13px)/1.2 ZisaMenu,'Segoe UI',sans-serif;padding:8px 0;min-width:0;white-space:normal}
+.mix-graden button[hidden]{display:none!important}
+.mix-graden small{font:500 clamp(9px,2.95cqw,11px)/1.2 ZisaMenu,'Segoe UI',sans-serif}
+.mix-graden button:disabled{opacity:.5;cursor:not-allowed}
+:is(.mix-graden,.graad-tabs) [data-graad="1"]{--actief:#166453;--licht:#dff4e9}
+:is(.mix-graden,.graad-tabs) [data-graad="2"]{--actief:#205f94;--licht:#dfefff}
+:is(.mix-graden,.graad-tabs) [data-graad="3"]{--actief:#65429a;--licht:#eee4fb}
+.mix-graden [data-graad="0"]{--actief:#374f67;--licht:#f0f3f6}
+.graad-tabs:has(>.graad-tab){padding-top:8px}
+html body :is(.mix-graden,.graad-tabs) button[data-graad]{
+ position:relative;background:var(--licht,#f0f3f6)!important;color:var(--actief,#374f67)!important;
+ border:1px solid transparent!important;box-shadow:none!important;border-radius:10px!important
+}
+html body :is(.mix-graden,.graad-tabs) button[data-graad] small{color:inherit!important}
+html body :is(.mix-graden,.graad-tabs) button[data-graad]:is(.actief,[aria-pressed=true]){
+ border-color:currentColor!important;box-shadow:inset 0 0 0 1px currentColor!important
+}
+html body :is(.mix-graden,.graad-tabs) button[data-graad]:is(.actief,[aria-pressed=true])::after{
+ content:"✓";position:absolute;top:-8px;right:-2px;box-sizing:border-box;width:18px;height:18px;
+ border:2px solid white;border-radius:50%;background:var(--actief,#374f67);color:white;font:bold 12px/14px 'Segoe UI',sans-serif;text-align:center
+}
+}
+@media print{.mix-graden{display:none!important}}

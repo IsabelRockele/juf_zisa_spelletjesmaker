@@ -24,7 +24,7 @@
 <script defer src="getalinzicht.js?v=gi-graden1"></script>
 <script defer src="../rekenmix/geld-sjabloon.js"></script>
 <script defer src="geld.js"></script>
-<script defer src="../rekenmix/klok-sjabloon.js?v=klok-graden-3012c"></script>
+<script defer src="../rekenmix/klok-sjabloon.js?v=graad3012d"></script>
 <script defer src="klok.js?v=klok-graden-3012c"></script>
 <script defer src="driehoek-generator.js"></script>
 <script defer src="driehoek-preview.js"></script>
@@ -87,7 +87,8 @@
  :is(#chapter,#mixGraad,#getalOnderdeel) option:is(:hover,:focus-visible){outline:2px solid currentColor;outline-offset:-2px;filter:brightness(.96)}
  :is(#chapter,#mixGraad,#getalOnderdeel) option::checkmark{order:1;margin-left:auto}
 }
-</style><style>#getalDeel:has([value="g1"]:checked),#getalDeel option[value="g1"]{background:#dff4e9;color:#155443}#getalDeel:has([value="g2"]:checked),#getalDeel option[value="g2"]{background:#dfefff;color:#275d85}#getalDeel:has([value="g3"]:checked),#getalDeel option[value="g3"]{background:#eee4fb;color:#5b3685}#getalDeel:has([value="g0"]:checked),#getalDeel option[value="g0"]{background:#eef2f6;color:#193553}</style></head>
+</style><style>#getalDeel:has([value="g1"]:checked),#getalDeel option[value="g1"]{background:#dff4e9;color:#155443}#getalDeel:has([value="g2"]:checked),#getalDeel option[value="g2"]{background:#dfefff;color:#275d85}#getalDeel:has([value="g3"]:checked),#getalDeel option[value="g3"]{background:#eee4fb;color:#5b3685}#getalDeel:has([value="g0"]:checked),#getalDeel option[value="g0"]{background:#eef2f6;color:#193553}</style><script defer src="/rekenhulp.js?v=3012d" data-rekenhulp="dag"></script>
+<link rel="stylesheet" href="/graadkeuze.css?v=3012d"><script defer src="/graadkeuze.js?v=3012d"></script></head>
 <body>
 <header>
   <div class="brand"><a id="naarTools" data-icon="back" href="../index.html#vakover">Vakoverschrijdend</a><img src="https://dagelijkse-kost.zisa-startprenten.pages.dev/zebra-kok.png" alt=""><h1>Zisa’s <span>Dagelijkse Kost</span></h1></div>
@@ -128,7 +129,7 @@
       <strong id="cijferTitel" hidden>🧮 Cijferen</strong>
       <button id="quick">Snelle keuze</button>
     </div>
-    <label class="bundle-label">Graad<select id="mixGraad"><option value="1">1ste graad · leerjaar 1 en 2</option><option value="2">2de graad · leerjaar 3 en 4</option><option value="3">3de graad · leerjaar 5 en 6</option><option value="0">Alle graden</option></select></label><label class="bundle-label">Onderdeel<select id="chapter"></select></label>
+    <label class="bundle-label">Kies je graad<select id="mixGraad"><option value="1">1ste graad · leerjaar 1 en 2</option><option value="2">2de graad · leerjaar 3 en 4</option><option value="3">3de graad · leerjaar 5 en 6</option><option value="0">Alle graden</option></select></label><label class="bundle-label">Onderdeel<select id="chapter"></select></label>
     <label class="page-choice"><input type="checkbox" id="startPage"> Begin op een nieuwe pagina</label>
     <div id="bundleError" role="alert"></div>
     <div id="editor"></div>

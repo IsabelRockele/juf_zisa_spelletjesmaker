@@ -132,3 +132,25 @@ html body.zt-editor[data-klokstijl="boog"] .sidebar #kaart-hulpmiddelen .voorbee
 #td-schrijf input{grid-row:1/3;accent-color:#126b67;width:16px;height:16px;margin:0}
 #td-schrijf small{color:#425d72;font-size:14px}
 html body.zt-editor .sidebar #td-schrijf[hidden],#td-schrijf label[hidden]{display:none!important}
+
+/* De graadkeuze blijft zichtbaar bij het wisselen van onderwerp. */
+#g-keuze:has(.g-rij:not([hidden]))::before{
+ content:"Kies je graad";display:block;margin:0 0 7px;text-align:left;
+ color:#193954;font:800 14px/1.3 ZisaMenu,'Segoe UI',sans-serif
+}
+#g-keuze .g-rij button[data-g]{position:relative}
+#g-keuze .g-rij button[data-g="1"]{--actief:#166453}
+#g-keuze .g-rij button[data-g="2"]{--actief:#205f94}
+#g-keuze .g-rij button[data-g="3"]{--actief:#65429a}
+#g-keuze .g-rij button[data-g="0"]{--actief:#374f67}
+html body #g-keuze .g-rij button[data-g][aria-pressed=true]{
+ color:var(--actief)!important;border-color:var(--actief)!important;
+ box-shadow:inset 0 0 0 1px var(--actief)!important
+}
+#g-keuze .g-rij button[data-g][aria-pressed=true] :is(span,small){color:inherit!important}
+#g-keuze .g-rij button[data-g][aria-pressed=true]::after{
+ content:"✓";position:absolute;top:-8px;right:-2px;box-sizing:border-box;
+ width:18px;height:18px;border:2px solid white;border-radius:50%;
+ background:var(--actief);color:white;font:bold 12px/14px 'Segoe UI',sans-serif;text-align:center
+}
+#g-keuze .g-rij button[data-g]:focus-visible{outline:2px solid #142e4b;outline-offset:1px}
