@@ -9,6 +9,7 @@ export type ReadingPayment = {
 };
 export type LedgerEntry = { paymentId: string; period: ReadingPeriod; paid: boolean; reversed: boolean; failed?:boolean };
 export type ReadingOrder = {
+  withdrawal?:{state:'accepted'|'review';receivedAt:number;statement:string;refund:string;firstPaymentId:string};
   environment?: 'test' | 'live'; id: string; owner: ReadingIdentity; customerId: string; subscriptionId?: string;
   quantity?:number; firstPaymentId: string; entries: Record<string, LedgerEntry>; cancelRequested: boolean; renewalCanceled: boolean;
 };
@@ -52,7 +53,7 @@ export function applyReadingPayment(order: ReadingOrder, payment: ReadingPayment
   return { ...order, entries: { ...order.entries, [payment.id]: { paymentId: payment.id, period: { ...period }, paid, reversed, failed:!paid && ['failed','canceled','expired'].includes(payment.status) } } };
 }
 export function readingPaidUntil(order: ReadingOrder, now: number): number {
-  if (!Number.isFinite(now)) return 0;
+  if (order.withdrawal?.state==='accepted'||!Number.isFinite(now)) return 0;
   // Gaps and future payments cannot grant access to an unpaid current period.
   const paid = Object.values(order.entries).filter(x => x.paid && !x.reversed).map(x => x.period);
   let end = now;

@@ -1,12 +1,13 @@
 import { printClassPoster } from '../assets/klasposter.js?v=20261111-playmedia1';
 import { renderClassQr } from './klas-qr.js?v=1';
-import { createAccountLayout } from './account-layout.js?v=3';
+import { createAccountLayout } from './account-layout.js?v=withdraw1';
 import { readingConfig } from './config.js?v=live-1';
 import { createReadingAuth } from './reading-auth.js?v=verificatie-2';
 const el=id=>document.getElementById(id),show=(id,visible)=>{el(id).hidden=!visible;};
 const message=text=>{el('message').textContent=text;el('message').classList.toggle('empty',!text);if(!el('invitation').hidden)el('invitationStatus').textContent=text;};
 const testQuery=new URLSearchParams(location.search).get('test')==='1';
 document.querySelector('header .badge').hidden=!testQuery;
+if(testQuery)el('newPurchase').href='koop.html?test=1';
 if(testQuery)el('openBooks').href='bibliotheek.html?account=1&test=1';
 const date=n=>new Date(n).toLocaleDateString('nl-BE');
 const ordering=new URLSearchParams(location.search).get('bestellen')==='1';
@@ -76,6 +77,43 @@ async function task(fn){
  finally{busy=false;document.querySelector('main').removeAttribute('aria-busy');}
 }
 function friendly(error){const code=error?.code||'';if(code==='auth/popup-closed-by-user')return 'Google-aanmelding werd gesloten. Klik opnieuw op Aanmelden met Google om verder te gaan.';if(code==='auth/popup-blocked')return 'Sta het Google-aanmeldvenster toe in je browser en probeer opnieuw.';if(code==='auth/unauthorized-domain')return 'Google-aanmelding is op dit webadres nog niet toegestaan. Geef deze melding door zodat het testadres gecontroleerd kan worden.';if(code.startsWith('auth/'))return code==='auth/email-already-in-use'?'Dit e-mailadres heeft al een account. Meld je aan of herstel je wachtwoord.':code==='auth/weak-password'?'Kies een sterker wachtwoord.':'Aanmelden is niet gelukt. Controleer je gegevens of herstel je wachtwoord.';return error?.message||'Probeer later opnieuw.';}
+function renderWithdrawal(data){
+ const w=data.withdrawal
+ const info=el('withdrawInfo')
+ show('withdrawal',!!w)
+ show('withdrawCheck',false)
+ if(!w)return
+ const when=t=>new Date(t).toLocaleDateString('nl-BE',{timeZone:'Europe/Brussels'})
+ const first=w.startedAt?'Eerste aankoop op '+when(w.startedAt)+'. ':''
+ show('withdrawStart',!w.receivedAt)
+ show('confirmCancel',false)
+ if(w.receivedAt){
+   info.textContent='Herroeping ontvangen op '+when(w.receivedAt)+'. '+(w.state==='accepted'?'Je losse leestoegang is gestopt. '+(w.renewalStopped?'Er volgt geen verlenging meer.':'We verwerken de stopzetting van de verlenging.'):'We kijken je melding na. Er is nog niets automatisch stopgezet.')
+   if(w.state==='accepted'){
+     show('cancel',false)
+     el('subscriptionText').textContent='Je afzonderlijke leesabonnement is herroepen.'
+   }
+   return
+ }
+ info.textContent=first+'Als consument heb je bij het afsluiten 14 kalenderdagen bedenktijd. Die begint niet opnieuw bij de automatische maandelijkse verlenging. Wil je alleen de volgende betaling stoppen? Kies dan ‘Abonnement opzeggen’.'
+ const revision=accountRevision
+ el('withdrawStart').onclick=()=>{
+   show('confirmCancel',false)
+   el('withdrawStatement').textContent='Ik herroep mijn afzonderlijke abonnement op Zisa Lezen. '+first+'Aantal plaatsen — '+w.quantity+'. Je ontvangt een bevestiging op '+w.email+'.'
+   show('withdrawStart',false);show('withdrawCheck',true);el('withdrawConfirm').focus()
+ }
+ el('withdrawBack').onclick=()=>{show('withdrawStart',true);show('withdrawCheck',false);el('withdrawStart').focus()}
+ el('withdrawConfirm').onclick=()=>task(async()=>{
+   if(revision!==accountRevision||lastStatus?.withdrawal?.orderId!==w.orderId||el('withdrawCheck').hidden)return
+   try{await (await api('withdraw',{orderId:w.orderId,confirm:true})).json()}
+   catch(e){if(revision===accountRevision)info.textContent='Controleer je status of probeer opnieuw. Je kunt je herroeping ook naar zebrapost@jufzisa.be mailen.';throw e}
+   if(revision!==accountRevision)return
+   show('withdrawCheck',false);info.textContent='Je herroeping is ontvangen. Je hoeft niets meer te bevestigen.'
+   message(info.textContent)
+   try{await refresh()}catch{message('Je herroeping is ontvangen. Vernieuw de pagina om je status te bekijken.')}
+ })
+}
+
 async function refresh(){
   const revision=accountRevision;const data=await (await api('account')).json();if(revision!==accountRevision)return;lastStatus=data;show('verification',false);show('dashboard',true);show('invitation',!!invitationToken()&&!data.schoolMember);show('acceptInvitation',!!invitationToken()&&!data.schoolMember);renderSchool(data);accountLayout.update(data,accountEmail);
   el('accessText').textContent=data.schoolMember?'Je leerkrachtplaats is actief. Je hebt via je school toegang tot Zisa Lezen.':data.pro?'Zisa Lezen zit al in je Pro-abonnement. Je hoeft geen apart leesabonnement te kopen.':data.allowed?'Je hebt toegang tot Zisa Lezen.':'Er is nog geen actieve leestoegang.';
@@ -83,6 +121,12 @@ async function refresh(){
   el('subscriptionText').textContent=data.school?`${data.quantity} leerkrachtplaatsen. ${data.renewalCanceled?'Verlenging gestopt.':'Automatische verlenging: '+money(Number(data.amountEUR))+' per maand.'} ${data.paidUntil?'Betaalde toegang tot '+date(data.paidUntil)+'.':'Er is geen actieve betaalde periode.'}`:data.schoolMember?'Je school betaalt je leerkrachtplaats.':data.pro?'Zisa Lezen zit al in je Pro-abonnement. Je hoeft geen apart leesabonnement te kopen.':data.renewalCanceled?`Verlenging gestopt. ${data.paidUntil?'Betaalde toegang tot '+date(data.paidUntil)+'.':'De betaalde leesperiode is afgelopen.'}`:data.cancelRequested?'Je opzegging wordt verwerkt.':data.paidUntil?`Betaalde toegang tot ${date(data.paidUntil)}. Automatische verlenging: €3,99 per maand.`:'Nog geen actieve betaalde leesperiode.';
   const hasOwnPaid=data.paidUntil>Date.now();if(ordering){show('orderSteps',!hasOwnPaid&&!data.schoolMember);show('dashboard',hasOwnPaid||data.pro||data.schoolMember);el('pageTitle').textContent=hasOwnPaid?'Je abonnement is actief':'Zisa Lezen bestellen';}show('purchase',!(data.pro&&!ordering)&&!hasOwnPaid&&(!data.cancelRequested||data.renewalCanceled)&&!invitationToken()&&!data.schoolMember&&!data.hasSubscription&&data.checkoutAvailable!==false);show('cancel',!data.renewalCanceled&&(data.hasSubscription||data.paidUntil>0||data.paymentStatus==='paid'));
   applyOrderType();
+  renderWithdrawal(data)
+  if(location.hash==='#herroepen'){
+    show('dashboard',true);accountLayout.billing()
+    if(data.withdrawal)el('withdrawal').scrollIntoView({block:'center'})
+
+  }
   el('invoices').replaceChildren();
   for(const invoice of data.invoices||[]){const button=document.createElement('button');button.textContent=invoice.ready?`Download ${invoice.number}`:'Factuur wordt aangemaakt';button.disabled=!invoice.ready;button.onclick=()=>task(async()=>{const response=await api('invoice',{id:invoice.id});const url=URL.createObjectURL(await response.blob());const link=document.createElement('a');link.href=url;link.download=`factuur-zisa-lezen-${invoice.number}.pdf`;link.click();message('De download van je factuur is gestart. Je vindt het bestand bij je downloads.');setTimeout(()=>URL.revokeObjectURL(url),60000);});el('invoices').append(button);}
   if(!data.invoices?.length)el('invoices').textContent='Na je eerste bevestigde betaling verschijnt hier je factuur.';
@@ -105,7 +149,11 @@ async function refresh(){
    else message('De bevestiging duurt langer dan verwacht. Vernieuw deze pagina later om opnieuw te controleren. Betaal niet opnieuw.');
   }else{paymentChecks=0;message(data.renewalFailed?'De maandelijkse betaling is niet gelukt. '+(data.paidUntil>Date.now()?'Je betaalde toegang blijft geldig tot '+date(data.paidUntil)+'.':'Je betaalde leesperiode is afgelopen. Je leestoegang en klas-QR zijn tijdelijk niet actief.')+' Neem contact op met zebrapost@jufzisa.be voor hulp. Start geen tweede abonnement.':'');}
   // Checkout and account tools are separate screens, including for Pro buyers.
+  const keepAccount=location.hash==='#herroepen'||(!ordering&&!!data.withdrawal?.receivedAt);
+  show('newPurchase',keepAccount&&!el('purchase').hidden&&!!data.withdrawal?.receivedAt);
+  if(keepAccount)show('purchase',false);
   show('dashboard',el('purchase').hidden);
+  if(keepAccount&&!data.withdrawal)message('Geen losse leesbestelling gevonden. Controleer je account of mail naar zebrapost@jufzisa.be.');
 
 }
 function clearFieldError(field){
@@ -149,8 +197,19 @@ else{
   el('verified').onclick=()=>task(refresh);el('resend').onclick=()=>task(async()=>{await auth.resendVerification();message('Een nieuwe bevestigingsmail is aangevraagd. De bezorging kan enkele minuten duren. Kijk ook in je spammap of ongewenste e-mail.');});el('logout').onclick=()=>task(async()=>{await auth.signOut();message('Meld je aan of maak een account.');});el('refresh').onclick=()=>task(refresh);
   el('acceptInvitation').onclick=()=>task(async()=>{await api('school-accept',{token:invitationToken()});sessionStorage.removeItem('zisa-reading-invitation-'+readingConfig.environment);show('acceptInvitation',false);show('invitation',false);await refresh();accountLayout.reading();message('Je leerkrachtplaats is actief. Open hieronder Zisa Lezen of maak een klas-QR voor je leerlingen.');el('accessText').scrollIntoView({block:'center',behavior:'auto'});el('newLink').focus({preventScroll:true});});
   el('purchaseForm').onsubmit=e=>{e.preventDefault();if(!validatePurchase())return;task(async()=>{const body={quantity:Number(el('quantity').value),consent:el('consent').checked,consentVersion:'reading-monthly-v1',peppolRequested:el('peppolRequested').checked};for(const key of ['name','address','organization','vatNumber','billingEmail','peppolId','gln','purchaseReference'])body[key]=el(key).value;const result=await(await api('checkout',body)).json();const url=new URL(result.checkoutUrl);if(url.protocol!=='https:'||!['www.mollie.com','checkout.mollie.com'].includes(url.hostname))throw new Error('Ongeldige betaallink.');location.assign(url.href);});};
-  el('cancel').onclick=()=>{el('cancelText').textContent=`Wil je de automatische verlenging stoppen? Je behoudt je betaalde toegang${lastStatus.paidUntil?' tot '+date(lastStatus.paidUntil):''}.`;show('confirmCancel',true);};el('cancelNo').onclick=()=>show('confirmCancel',false);el('cancelYes').onclick=()=>task(async()=>{await api('cancel');show('confirmCancel',false);await refresh();});
+  el('cancel').onclick=()=>{if(!el('withdrawCheck').hidden)el('withdrawBack').click();el('cancelText').textContent=`Wil je de automatische verlenging stoppen? Je behoudt je betaalde toegang${lastStatus.paidUntil?' tot '+date(lastStatus.paidUntil):''}.`;show('confirmCancel',true);};el('cancelNo').onclick=()=>show('confirmCancel',false);el('cancelYes').onclick=()=>task(async()=>{await api('cancel');show('confirmCancel',false);await refresh();});
   el('printClassPoster').onclick=()=>printClassPoster(el('studentLink').value,'lezen');
   el('newLink').onclick=()=>task(async()=>{const result=await(await api('link')).json();const url=new URL('bibliotheek.html',location.href);if(testQuery)url.searchParams.set('test','1');url.hash=result.token;el('studentLink').value=url.href;show('share',true);renderClassQr(el('qr'),url.href);message('Je klas-QR en leeslink staan klaar. De vorige QR is vervangen.');});
   el('copyLink').onclick=()=>task(async()=>{await navigator.clipboard.writeText(el('studentLink').value);message('Leeslink gekopieerd.');});
+}
+
+const herroepLink=el('leesHerroepLink')
+if(testQuery)herroepLink.href='mijn-account.html?test=1#herroepen'
+herroepLink.onclick=e=>{
+ if(!lastStatus)return
+ e.preventDefault()
+ history.replaceState(null,'',herroepLink.href)
+ show('purchase',false);show('dashboard',true);accountLayout.billing()
+ if(lastStatus.withdrawal)el('withdrawal').scrollIntoView({block:'center'})
+ else message('Geen losse leesbestelling gevonden. Controleer je account of mail naar zebrapost@jufzisa.be.')
 }

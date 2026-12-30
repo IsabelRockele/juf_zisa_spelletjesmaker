@@ -199,7 +199,7 @@
       sync();
     } else {
       move(help,'.sidebar .suggest-btn');
-      for (const selector of ['#user-pill','#admin-link','a[href="./facturen.html"]','a[href="./privacy.html"]','#logout']) move(account,selector);
+      for (const selector of ['#user-pill','#admin-link','a[href="./facturen.html"]','.juridische-link, a[href="./privacy.html"]','#logout']) move(account,selector);
     }
     for (const b of document.querySelectorAll('.nav-btn,.category-back')) {
       b.addEventListener('click',()=>{

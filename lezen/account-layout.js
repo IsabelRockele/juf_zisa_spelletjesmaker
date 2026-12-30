@@ -20,14 +20,15 @@ export function createAccountLayout(){
  return {
   reset(){selected=null;identity.textContent='';},
   update(data,email){
-   available=[...(data.school?['school']:[]),...(data.allowed?['reading']:[]),...(!data.schoolMember||data.school||data.paidUntil?['billing']:[])];
+   available=[...(data.school?['school']:[]),...(data.allowed?['reading']:[]),...(!data.schoolMember||data.school||data.paidUntil||data.withdrawal||data.invoices?.length?['billing']:[])];
    if(!available.length)available=['billing'];
    for(const key of Object.keys(buttons))buttons[key].hidden=!available.includes(key);
    identity.textContent=`${data.school?'Schoolbeheer':data.schoolMember?'Leerkrachtaccount':'Mijn account'}${email?' · '+email:''}`;
    if(!available.includes(selected))select(available[0]);
-   invoices.hidden=!!data.schoolMember&&!data.school&&!data.paidUntil;
+   invoices.hidden=!!data.schoolMember&&!data.school&&!data.paidUntil&&!data.invoices?.length;
    reading.querySelector('h2').textContent='Lezen met je klas';
   },
+  billing(){if(available.includes('billing'))select('billing');},
   reading(){if(available.includes('reading'))select('reading');}
  };
 }

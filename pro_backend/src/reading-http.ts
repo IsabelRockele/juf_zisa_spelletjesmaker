@@ -82,6 +82,10 @@ export function createReadingFunctions(hasPro:(uid:string)=>Promise<boolean>,sel
       if(action==='school-invite'){res.json(await api.invite(owner.uid,req.body?.index,req.body?.email,false,req.body?.resend===true));return;}
       if(action==='school-remove'){res.json(await api.invite(owner.uid,req.body?.index,'',true));return;}
       if(action==='school-accept'){res.json(await api.accept({uid:owner.uid,email:user.email!},req.body?.token));return;}
+      if(action==='withdraw'){
+        if(setting('MAIL_ENABLED')!=='true')throw Error('Dit formulier is tijdelijk niet beschikbaar. Mail je herroeping naar zebrapost@jufzisa.be.');
+        res.json(await api.withdraw(owner.uid,req.body));return;
+      }
       if(action==='cancel'){res.json(await api.cancel(owner.uid));return;}
       if(action==='link'){res.json(await api.link(owner.uid));return;}
       if(action==='catalog'){
@@ -137,7 +141,14 @@ export function createReadingFunctions(hasPro:(uid:string)=>Promise<boolean>,sel
       let html:string|undefined;
       let text='Je automatische verlenging voor Zisa Lezen is gestopt.';
       const attachments:any[]=[];
-      if(data.kind==='invitation'){
+      if(data.kind==='cancellation' && job.id.endsWith('-canceled')){
+        const purchase=await db.collection(collections.orders).doc(job.id.slice(0,-9)).get();
+        if(purchase.data()?.withdrawal?.state==='accepted'){await job.ref.update({sent:true,skipped:true,reason:'withdrawn'});continue;}
+      }
+      if(data.kind==='withdrawal'||data.kind==='withdrawal-admin'){
+        if(!data.text||!data.subject)throw Error('Incomplete withdrawal notice');
+        text=data.text;
+      }else if(data.kind==='invitation'){
         const inv=(await db.collection(collections.invitations).doc(data.invitationHash).get()).data();
         const order=inv?(await db.collection(collections.orders).doc(inv.orderId).get()).data():null;
         const seat=order?.seats?.[String(inv?.index)];

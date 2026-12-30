@@ -356,7 +356,7 @@ document.querySelector('.sidebar').appendChild(sidebarActions);
 
 const status = document.getElementById('status');
 status.className = 'status ontdek-status';
-status.innerHTML = '<span><strong>Ontdek-versie</strong> · dezelfde werkwijze als PRO</span><span class="ontdek-status-actions"><button type="button" aria-haspopup="dialog" aria-controls="ontdek-contact" class="ontdek-feedback-top">💡 Foutje of idee melden</button><a class="ontdek-privacy-link" href="./privacy.html" target="_blank" rel="noopener" style="font-weight:800;text-decoration:underline;color:#154e48;background:#fff;padding:6px 10px;border-radius:9px">Privacyverklaring</a><span class="ontdek-account-zone"><button type="button" data-auth="registreren">Gratis account maken</button><button type="button" data-auth="aanmelden">Aanmelden</button></span></span>';
+status.innerHTML = '<span><strong>Ontdek-versie</strong> · dezelfde werkwijze als PRO</span><span class="ontdek-status-actions"><button type="button" aria-haspopup="dialog" aria-controls="ontdek-contact" class="ontdek-feedback-top">💡 Foutje of idee melden</button><a class="ontdek-privacy-link" href="../juridisch.html" target="_blank" rel="noopener" style="font-weight:800;text-decoration:underline;color:#154e48;background:#fff;padding:6px 10px;border-radius:9px">Juridisch &amp; privacy</a><span class="ontdek-account-zone"><button type="button" data-auth="registreren">Gratis account maken</button><button type="button" data-auth="aanmelden">Aanmelden</button></span></span>';
 status.querySelectorAll('[data-auth]').forEach(button => button.addEventListener('click', () => window.openOntdekAuth?.(button.dataset.auth)));
 main.style.display = 'flex';
 lastCategory === 'overview' ? overview(false) : category(lastCategory, false);

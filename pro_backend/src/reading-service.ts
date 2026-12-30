@@ -1,4 +1,5 @@
 /** Durable reading billing integration, isolated per explicitly enabled environment. */
+import {registerWithdrawal,withdrawalView} from './reading-withdrawal';
 import {readingCollections,ReadingEnvironment,assertReadingKey} from './reading-environment';
 import { randomUUID, createHash } from 'crypto';
 import type { Firestore } from 'firebase-admin/firestore';
@@ -39,12 +40,13 @@ export function createReadingService(db:Firestore, config:ReadingServiceConfig, 
   }
   /** Provider operations are outside transactions. Stable keys make short retries safe.
    * After 50 minutes an uncertain result needs reconciliation, not another POST. */
-  async function operation<T>(key:string, run:(id:string)=>Promise<T>):Promise<T> {
+  async function operation<T>(key:string, run:(id:string)=>Promise<T>,renewing?:string):Promise<T> {
     const ref=db.collection(collections.operations).doc(key);
     const saved=await db.runTransaction(async tx=>{
       const snap=await tx.get(ref);const data=snap.data();
       if(data?.done)return {done:true,value:data.value};
       if(data && now()-data.startedAt>50*60*1000)throw new Error('Betaling wordt gecontroleerd; start geen tweede betaling.');
+      if(renewing && (await tx.get(orders.doc(renewing))).data()?.cancelRequested)return {done:true,value:null};
       if(!snap.exists)tx.create(ref,{startedAt:now(),done:false});
       return {done:false,value:null};
     });
@@ -61,7 +63,7 @@ export function createReadingService(db:Firestore, config:ReadingServiceConfig, 
     const failedPeriods=order?Object.values(order.entries).filter(e=>e.paymentId!==order.firstPaymentId&&e.failed&&!e.paid&&!Object.values(order.entries).some(p=>p.paid&&!p.reversed&&p.period.start===e.period.start)):[];
     const renewalFailed=failedPeriods.some(e=>e.period.end>now());
     const invoices=await db.collection(collections.invoices).where('ownerKey','==',readingOwnerKey(identity(uid))).get();
-    return {renewalFailed,hasSubscription:!!order?.subscriptionId&&!order.renewalCanceled,pro,allowed:pro||personal||member.allowed,school:school.overview(order),schoolMember:member.allowed,quantity:order?.quantity||1,amountEUR:readingAmount(order?.quantity).value,accessUntil:Math.max(personal?paidUntil:0,member.paidUntil),paidUntil,renewalCanceled:order?.renewalCanceled||false,cancelRequested:order?.cancelRequested||false,paymentStatus:order?.paymentStatus||(order?.firstPaymentId?'open':'none'),
+    return {withdrawal:withdrawalView(order),renewalFailed,hasSubscription:!!order?.subscriptionId&&!order.renewalCanceled,pro,allowed:pro||personal||member.allowed,school:school.overview(order),schoolMember:member.allowed,quantity:order?.quantity||1,amountEUR:readingAmount(order?.quantity).value,accessUntil:Math.max(personal?paidUntil:0,member.paidUntil),paidUntil,renewalCanceled:order?.renewalCanceled||false,cancelRequested:order?.cancelRequested||false,paymentStatus:order?.paymentStatus||(order?.firstPaymentId?'open':'none'),
       invoices:invoices.docs.map(d=>({id:d.id,number:d.data().number,date:d.data().snapshot?.issuedAt,ready:d.data().ready===true})).sort((a,b)=>(b.date||'').localeCompare(a.date||''))};
   }
   async function checkout(buyer:Buyer, input:any) {
@@ -97,6 +99,22 @@ export function createReadingService(db:Firestore, config:ReadingServiceConfig, 
     await orders.doc(id).update({firstPaymentId:result.id,checkoutUrl:url.href});
     return {checkoutUrl:url.href};
   }
+  async function withdraw(uid:string,input:any){
+    const receipt=await registerWithdrawal(db,config.mode,ownerId(uid),uid,input,now());
+    if(receipt.state==='accepted'&&receipt.fresh){
+      try{await settleCancellation(input.orderId);}
+      catch{
+        // Already recorded. Reconciliation retries even if the caller disconnects.
+        const alert=db.collection(collections.outbox).doc(input.orderId+'-withdrawal-retry');
+        await db.runTransaction(async tx=>{
+          if(!(await tx.get(alert)).exists)tx.create(alert,{kind:'withdrawal-admin',to:'zebrapost@jufzisa.be',createdAt:now(),sent:false,
+            subject:(config.mode==='test'?'TEST — ':'')+'Zisa Lezen — controleer stopzetting',
+            text:'Controleer de automatische verlenging bij Mollie voor leesbestelling '+input.orderId+'. De stopzetting is nog niet bevestigd. Het systeem probeert opnieuw.'});
+        });
+      }
+    }
+    return {state:receipt.state,receivedAt:receipt.receivedAt};
+  }
   async function cancel(uid:string,expectedOrderId?:string) {
     const order=await orderFor(uid);if(!order)throw new Error('Geen leesabonnement gevonden.');
     if(expectedOrderId&&order.id!==expectedOrderId)throw new Error('Deze bestelling is gewijzigd. Zoek het abonnement opnieuw op.');
@@ -106,11 +124,26 @@ export function createReadingService(db:Firestore, config:ReadingServiceConfig, 
   }
   async function settleCancellation(id:string) {
     const order=(await orders.doc(id).get()).data() as Order;
-    if(!order.cancelRequested)return;
+    if(!order.cancelRequested || (order.renewalCanceled&&order.withdrawal?.state==='accepted'))return;
+    if(order.withdrawal?.state==='accepted'&&!order.subscriptionId){
+      // Check the durable provider operation before allowing a new purchase.
+      await db.runTransaction(async tx=>{
+        const current=(await tx.get(orders.doc(id))).data() as Order;
+        const op=await tx.get(db.collection(collections.operations).doc(id+'-subscription'));
+        if(!current.subscriptionId&&!op.exists)tx.update(orders.doc(id),{renewalCanceled:true});
+        else if(!current.subscriptionId&&op.data()?.done&&/^sub_[A-Za-z0-9]+$/.test(op.data()?.value?.id))
+          tx.update(orders.doc(id),{subscriptionId:op.data()!.value.id});
+        else if(!current.subscriptionId)throw Error('Pending subscription');
+      });
+      const fresh=(await orders.doc(id).get()).data() as Order;
+      if(fresh.subscriptionId)return settleCancellation(id);
+      return;
+    }
     if(!order.subscriptionId)return; // Reconciliation handles an in-flight creation.
     const remote=await provider.cancelSubscription(order.customerId,order.subscriptionId);
     const next=confirmReadingCancellation(order,remote);
     await orders.doc(id).update({renewalCanceled:next.renewalCanceled});
+    if(order.withdrawal?.state==='accepted')return;
     const ref=db.collection(collections.outbox).doc(`${id}-canceled`);
     await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists)tx.create(ref,{kind:'cancellation',to:order.email,ownerKey:readingOwnerKey(order.owner),paidUntil:readingPaidUntil(order,now()),createdAt:now(),sent:false});});
   }
@@ -172,7 +205,8 @@ export function createReadingService(db:Firestore, config:ReadingServiceConfig, 
     const mandate=await provider.getMandate(order.customerId,mandateId);
     if(mandate.id!==mandateId || mandate.status!=='valid')throw new Error('Waiting for a valid mandate');
     const payload=recurringReadingSubscription(config,{firstPaymentPaid:true,quantity:order.quantity,mandateStatus:mandate.status,mandateId,paidUntil:new Date(readingPeriod(order.anchor!,0).end)},new Date(now()));
-    const remote=await operation(`${order.id}-subscription`,()=>provider.createSubscription(order.customerId,payload,`${order.id}:subscription`));
+    const remote=await operation(`${order.id}-subscription`,()=>provider.createSubscription(order.customerId,payload,`${order.id}:subscription`),order.id);
+    if(!remote)return;
     if(!/^sub_[A-Za-z0-9]+$/.test(remote.id))throw new Error('Invalid subscription');
     await orders.doc(order.id).update({subscriptionId:remote.id});
     await settleCancellation(order.id); // A concurrent cancellation must win.
@@ -195,6 +229,7 @@ export function createReadingService(db:Firestore, config:ReadingServiceConfig, 
   async function reconcile(id:string) {
     const snap=await orders.doc(id).get();if(!snap.exists)return;
     const order=snap.data() as Order;
+    if(order.withdrawal?.state==='accepted')await settleCancellation(id);
     if(order.firstPaymentId)await payment(order.firstPaymentId);
     const fresh=(await orders.doc(id).get()).data() as Order;
     if(fresh.subscriptionId){
@@ -203,5 +238,5 @@ export function createReadingService(db:Firestore, config:ReadingServiceConfig, 
     }
     await settleCancellation(id);
   }
-  return {status,checkout,cancel,payment,link,student,reconcile,invite:school.assign,accept:school.accept};
+  return {status,checkout,withdraw,cancel,payment,link,student,reconcile,invite:school.assign,accept:school.accept};
 }

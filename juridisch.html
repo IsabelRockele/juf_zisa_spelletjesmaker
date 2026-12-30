@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="nl-BE">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juridisch &amp; privacy · Juf Zisa</title>
+<style>
+@font-face{font-family:Nunito;src:url(assets/fonts/Nunito-Variable.ttf) format("truetype");font-weight:200 1000}
+@font-face{font-family:Rond;src:url(comfortaa-bold.woff2) format("woff2");font-weight:700}
+*{box-sizing:border-box}
+:root{--ink:#163e4a;--sub:#415d69;--gold:#ffdf91;--line:#e4e6ea}
+body{margin:0;color:var(--ink);font:500 17px/1.48 Nunito,sans-serif;background:linear-gradient(140deg,#fcf8fb,#f5f8fe 46%,#fff8f1 85%);min-height:100vh}
+button,a,input{font:inherit;color:inherit}button,a{cursor:pointer}button{border:none;background:none;padding:0;font-weight:800}a{font-weight:800;text-underline-offset:3px}a:hover{color:#694199}
+:focus-visible{outline:3px solid #156680;outline-offset:4px}button:active{translate:0 2px}
+.wrap{width:min(1210px,93%);margin:auto}
+header{background:#fffe;border-bottom:1px solid var(--line)}
+nav,.brand,.act,.links,footer,.title{display:flex;align-items:center;gap:12px}
+nav{min-height:76px;justify-content:space-between}
+.brand{gap:1px;filter:drop-shadow(0 1px 1px #84502b40)}
+.brand img{height:25px;max-width:29px;object-fit:contain;transform:rotate(-4deg)}
+.brand img:nth-child(even){transform:rotate(3deg)}.brand img:nth-child(6){margin-left:7px}
+.brand img:first-child{height:63px;max-width:68px;margin-right:8px}
+.act,.links a,.links button{gap:8px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:10px 16px;font-weight:800;border-radius:14px;background:#fff;border:1px solid #d5e0e5;font-size:16px}
+.act:hover,.links a:hover,.links button:hover{border-color:#538598;background:#f3faff}
+.badge{font-size:13px;font-weight:900;letter-spacing:.045em;background:#f2e8ff;color:#60408b;padding:6px 12px;border-radius:22px}
+.hero{display:flex;align-items:center;justify-content:center;gap:26px;margin:17px auto 21px}
+.hero img{height:145px;width:132px;object-fit:contain}
+h1,h2{font:700 clamp(30px,3vw,43px)/1.2 Rond,sans-serif;letter-spacing:-.035em;margin:0}
+.hero p{margin:6px 0 0;color:var(--sub)}
+.hero a{color:#285969}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:19px}
+.card{--edge:color-mix(in srgb,var(--c),#734436 16%);position:relative;text-align:left;background:white;border-radius:21px;border:1px solid var(--edge);box-shadow:0 4px var(--edge),0 8px 15px #39335d08;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .16s}
+.card:hover{box-shadow:0 4px var(--edge),0 0 0 2px #4c8590,0 8px 18px #3d476218}
+.plate{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;width:100%;height:69px;position:relative;isolation:isolate;background:linear-gradient(145deg,#fff3,transparent),var(--c);box-shadow:inset 0 2px 2px #fff9}
+.plate:before{content:'';position:absolute;inset:0;z-index:-1;background:url(https://zisa-startprenten.pages.dev/eik.webp) center/cover;mix-blend-mode:multiply;opacity:.29}
+.icon{width:53px;height:53px;filter:drop-shadow(0 3px 1px #59412c2e);transform:rotate(-5deg);flex:none}
+.card:nth-child(even) .icon{transform:rotate(4deg)}
+.arrow{background:#ffffffbf;border:1px solid #fff;display:grid;place-items:center;border-radius:50%;width:32px;height:32px;font-size:21px}
+.caption{padding:14px 17px 16px;display:block;width:100%}
+.caption b{display:block;font:700 19px/1.24 Rond,sans-serif;letter-spacing:-.03em}
+.caption small{display:block;color:var(--sub);font-size:15px;line-height:1.32;margin-top:6px;font-weight:600}
+footer{justify-content:space-between;flex-wrap:wrap;font-size:15px;margin-top:28px;padding:17px 0 22px;border-top:1px solid #dae2eb}
+footer button{text-decoration:underline;text-underline-offset:3px}
+dialog{background:white;color:inherit;border:none;border-radius:25px;padding:0;width:min(720px,94vw);max-height:90dvh;box-shadow:0 18px 80px #133a5240}
+dialog::backdrop{background:#183c505c;backdrop-filter:blur(3px)}
+body:has(dialog[open]){overflow:hidden}
+.title{padding:14px 22px;background:var(--c);position:sticky;top:0;z-index:1}
+h2{font-size:26px;margin-right:auto}
+#close{background:white;border-radius:50%;width:40px;height:40px;flex:none;font-size:25px}
+article{padding:22px 30px 12px}h3{font-size:19px;margin:18px 0 4px}article p{margin:0 0 11px}article p:first-child{font-size:18px;font-weight:750}
+.links{padding:12px 30px 24px;flex-wrap:wrap;gap:8px}.links a:first-child{background:var(--c);border-color:transparent}
+article a{overflow-wrap:anywhere}#copy{border:1px solid #dce5ed;padding:12px 15px;border-radius:12px;background:#f7faff}
+@media(max-width:1120px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:830px){.grid{grid-template-columns:repeat(2,1fr)}.hero{gap:14px}.hero img{width:100px;height:120px}.brand img{height:18px;max-width:20px}.brand img:first-child{width:50px;height:50px}}
+@media(max-width:580px){.grid{grid-template-columns:1fr;gap:13px}.card{flex-direction:row;align-items:stretch;border-radius:16px}.plate{width:72px;height:auto;flex:none;padding:7px;justify-content:center}.arrow{display:none}.caption{padding:13px}.caption b{font-size:17px}.caption small{font-size:14px}.hero img{width:70px;height:86px}.hero p{font-size:15px}.hero{gap:8px;margin:18px auto}.hero h1{font-size:24px}.brand img:first-child{display:none}.brand img:nth-child(2){margin-left:0}.act{font-size:14px;padding:7px 10px}.badge{font-size:11px;padding:4px 7px}.brand img{height:15px;max-width:16px}nav{min-height:60px;gap:4px}.title{padding:12px;gap:8px}.title .icon{width:37px;height:37px}h2{font-size:19px}article,.links{padding:15px 18px}.links a,.links button{font-size:15px}.links{padding-top:0}footer{justify-content:center;text-align:center}}
+@media(max-width:370px){nav .badge{display:none}}
+@media print{body{background:white;font-size:11pt}body:has(dialog[open]){overflow:visible}body:has(dialog[open])>:not(dialog){display:none}dialog[open]{position:static;overflow:visible;max-height:none;width:100%;box-shadow:none}.title{position:static}#close,button.act,.links button,.arrow{display:none}dialog::backdrop{background:none}.links a{display:block;width:100%;padding:0;border:0;font-size:10pt}.links a:after{content:" (" attr(href) ")";overflow-wrap:anywhere}h3{break-after:avoid}.grid{grid-template-columns:repeat(3,1fr)}.card{break-inside:avoid}.hero img{height:80px}}
+details{background:#f4faf9;border-radius:15px;padding:12px 15px;border:1px solid #bfddd5}summary{cursor:pointer;font-weight:850}details label{display:block;font-weight:750;margin:12px 0}details input,textarea{width:100%;border:1px solid #b1ced1;color:inherit;padding:9px;font:500 16px Nunito,sans-serif;border-radius:10px;background:white}details p{margin:10px 0}#sym{display:flex}
+@media print{details{display:none}dialog[open]{margin:0;max-width:none;max-height:none;overflow:visible}}
+body{background:#fffcf6;color:#153e46}
+header{background:#fffdf8;border:0}
+nav{border-bottom:1px solid #e8dfd1}
+.hero{margin:12px auto 20px;gap:15px}
+.hero img{height:142px}
+h1{color:#14535a}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 24px}
+:root{--plank:url(https://zisa-startprenten.pages.dev/eik.webp)}
+.plate:before{display:none}
+.card,.title,.act{
+ background-color:var(--c,#d5eee8);
+ background-image:linear-gradient(180deg,#fff5 0,#ffffff0d 18%,#ffffff15 73%,#9f59271f 100%),var(--plank);
+ background-size:100% 100%,113% 154%;
+ background-blend-mode:normal,luminosity;
+ background-position:center,var(--x,50%) var(--y,50%)
+}
+.card{
+ --edge:color-mix(in srgb,var(--c),#743f19 36%);
+ border-radius:21px;overflow:visible;isolation:isolate;
+ display:grid;grid-template-columns:94px minmax(0,1fr) 21px;align-items:center;gap:10px;
+ padding:11px 16px 12px 12px;min-height:132px;
+ border:1px solid var(--edge);
+ box-shadow:inset 0 2px 1px #fffd,inset 2px 0 1px #fff9,inset -2px -3px 4px #76422127,0 4px 0 -1px var(--edge),0 6px 0 -1px #ad7548,0 10px 12px -5px #7f552e48;
+}
+.card:before,.title:before{content:'';position:absolute;inset:5px;border-radius:16px;border:1px solid #fff9;box-shadow:0 1px 1px #69402124,inset 0 1px 2px #71402825;pointer-events:none}
+.card:nth-child(3n){--y:100%}.card:nth-child(3n+1){--y:0%}.card:nth-child(even){--x:100%}
+.card:hover{outline:2px solid #327580;outline-offset:3px}
+.card:active{translate:0 3px}
+.card .plate{display:contents}
+img.icon,.card:nth-child(even) img.icon{width:100%;height:auto;max-height:102px;filter:none;transform:none;mix-blend-mode:normal;object-fit:contain}
+.card .arrow{display:flex;grid-area:1/3;background:none;border:0;font-size:23px;width:auto;color:#204e51}
+.caption{grid-area:1/2;padding:0}
+.caption b{font-size:clamp(17px,1.42vw,21px);line-height:1.28;text-wrap:balance;color:#123e44}
+.caption small{color:#254751;font-size:16px;line-height:1.29;margin-top:6px;max-width:23ch}
+.title{isolation:isolate;padding:12px 22px;gap:16px}
+#sym{width:72px;flex:none;mix-blend-mode:normal}
+.title img.icon{max-height:70px}
+.act{box-shadow:inset 0 2px #fffc,inset 0 -3px #fff5,0 3px #b58b61;border-color:#94b6ae}
+footer{border-color:#e8dfd1;margin-top:34px}
+@media(min-width:1041px) and (max-width:1250px){.card{grid-template-columns:76px 1fr 16px;gap:7px}.caption small{font-size:15px}.grid{gap:20px 16px}}
+@media(max-width:1040px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}.card{grid-template-columns:79px 1fr 18px;gap:8px;min-height:122px}.caption small{font-size:15px}}
+@media(max-width:710px){.grid{grid-template-columns:100%;gap:16px}.card{grid-template-columns:74px 1fr 20px;min-height:104px;gap:11px;padding:8px 16px 8px 10px}.caption small{max-width:none}.hero img{height:106px}.hero{gap:6px}#sym{width:40px}.title{padding:10px 14px;gap:10px}.card .arrow{font-size:19px}}
+@media(max-width:370px){.card{grid-template-columns:62px 1fr 13px;gap:6px}.caption small{font-size:14px}}
+@media print{.card{background:white;box-shadow:none}.grid{grid-template-columns:1fr 1fr}.card .arrow{display:none}}
+
+
+.actie{display:inline-block;background:#beeae1;color:#133e46;font-weight:850;border-radius:14px;padding:10px 16px;margin:6px 6px 14px 0;text-decoration:none;border:1px solid #78c7b9}
+
+.actie:hover{background:#d0f4eb}article{overflow-wrap:anywhere}
+@media print{
+ @page{size:A4;margin:13mm}
+ dialog[open] .title{padding:5px 16px}
+ dialog[open] article{padding:10px 16px 0}
+ dialog[open] article p,dialog[open] article a{font-size:10.8pt!important;line-height:1.32;margin-bottom:5px}
+ dialog[open] h3{margin:8px 0 3px;font-size:12pt}
+ dialog[open] #copy{padding:6px 9px}
+ dialog[open] .links{padding:4px 16px 0}
+ dialog[open] .links a{margin:0;line-height:1.25;font-size:9pt}
+ dialog[open] .links a[href^="./lezen/"]{display:none}
+ dialog[open] .links a[href^="./pro/"]::after{content:" (https://tools.jufzisa.be/pro/privacy.html)"}
+}
+@media print{.links a[href^="#"]{display:none}.links a[href^="mailto:"]::after{content:" (zebrapost@jufzisa.be)"}dialog[open] .links{display:block}article .actie{padding:0;margin:0;border:0}}
+</style>
+<header><nav class="wrap"><div class="brand" role="img" aria-label="Zisa Tools"><img alt="" src="start_afbeeldingen/zisa.png"><img alt="" src="https://zisa-startprenten.pages.dev/1-Z-voor.webp"><img alt="" src="https://zisa-startprenten.pages.dev/2-i-voor.webp"><img alt="" src="https://zisa-startprenten.pages.dev/3-s-voor.webp"><img alt="" src="https://zisa-startprenten.pages.dev/4-a-voor.webp"><img alt="" src="https://zisa-startprenten.pages.dev/5-T-voor.webp"><img alt="" src="https://zisa-startprenten.pages.dev/6-o-voor.webp"><img alt="" src="https://zisa-startprenten.pages.dev/7-o-voor.webp"><img alt="" src="https://zisa-startprenten.pages.dev/8-l-voor.webp"><img alt="" src="https://zisa-startprenten.pages.dev/9-s-voor.webp"></div><button class="act" data-go="contact">✉ &nbsp; Contact</button></nav></header>
+<main class="wrap"><div class="hero"><img src="pro/zisa-welkom-modern.png" alt=""><div><h1>Juridisch &amp; privacy</h1><p>Wat mag je delen? Hoe zit het met je abonnement?<br>Kies een onderwerp of <a href="#herroepen">herroep je aankoop</a>.</p></div></div>
+<div class="grid"></div>
+<footer><span>Juf Zisa · Isabel Rockelé &nbsp; · &nbsp; KBO 1026.769.348</span><button data-go="privacy">Privacy</button><button data-go="cookies">Cookies</button><a href="https://www.jufzisa.be/algemene-voorwaarden" target="_blank" rel="noopener">Voorwaarden van de webshop ↗</a><a href="mailto:zebrapost@jufzisa.be">zebrapost@jufzisa.be</a></footer></main>
+<dialog aria-labelledby="kop"><div class="title"><span id="sym"></span><h2 id="kop"></h2><button id="close" aria-label="Sluiten">×</button></div><article></article><div class="links"></div></dialog>
+<script>
+const prenten=[
+  "https://juridisch.zisa-startprenten.pages.dev/01-gebruik.png",
+  "https://juridisch.zisa-startprenten.pages.dev/02-maken-delen.png",
+  "https://juridisch.zisa-startprenten.pages.dev/03-ontdek.png",
+  "https://juridisch.zisa-startprenten.pages.dev/04-pro.png",
+  "https://juridisch.zisa-startprenten.pages.dev/05-lezen.png",
+  "https://juridisch.zisa-startprenten.pages.dev/06-school.png",
+  "https://juridisch.zisa-startprenten.pages.dev/07-privacy.png",
+  "https://juridisch.zisa-startprenten.pages.dev/08-cookies.png",
+  "https://juridisch.zisa-startprenten.pages.dev/09-uploads.png",
+  "https://juridisch.zisa-startprenten.pages.dev/10-herroepen.png",
+  "https://juridisch.zisa-startprenten.pages.dev/11-juf-zisa.png",
+  "https://juridisch.zisa-startprenten.pages.dev/12-contact.png"
+];
+const root='https://tools.jufzisa.be/',shop='https://www.jufzisa.be/',pro=root+'pro/privacy.html#p',lez='./lezen/',mail='mailto:zebrapost@jufzisa.be',D=[]
+function add(id,color,title,desc,body,links){D.push({id,color,title,desc,body,links})}
+add('gebruik','#c9ece2','Zisa Tools gebruiken','Accounts, oefeningen en eigen uploads',`
+<p>Je kiest de oefeningen zelf. Kijk je werkblad, de oplossingen en het niveau even na voor je het met je leerlingen gebruikt.</p>
+<h3>Controleer ook de voorbeelden</h3><p>Een generator of AI kan een verkeerd antwoord geven, een dubbelzinnige vraag stellen of een woord kiezen dat je klas nog niet kent. Pas de opdracht aan waar nodig. Meld een fout met de naam van de tool en een voorbeeld zonder leerlinggegevens.</p>
+<h3>Je eigen foto’s en teksten</h3><p>Lees de afspraken over <a href="#uploads">eigen foto’s en uploads</a>. Gebruik verzonnen namen als je iets uitprobeert. Voer geen leerlinggegevens in een AI-opdracht in.</p>
+<h3>Een persoonlijk account</h3><p>Hou je wachtwoord voor jezelf. Geef kinderen de leerlinglink of klas-QR die de tool daarvoor aanbiedt. Download geen volledige beeldbanken en gebruik geen automatische programma’s om materiaal op grote schaal te verzamelen of limieten te omzeilen.</p>
+<h3>Als een tool verandert</h3><p>Nieuwe functies kunnen de bediening veranderen. Tijdens onderhoud kan een tool even onbereikbaar zijn. Over wijzigingen met belangrijke gevolgen voor betaald gebruik informeren we je volgens de toepasselijke regels. Je wettelijke rechten blijven gelden.</p>`,[['Wat mag ik delen?','#rechten'],['Een fout melden','#contact']])
+add('rechten','#f8d7e3','Maken & delen','Werkbladen, prenten en auteursrecht',`
+<p>Je mag je eigen werkbladen uit Zisa Tools bewaren, afdrukken en meegeven aan je leerlingen. Ook thuis mag je ze met je gezin gebruiken.</p>
+<h3>Mag ik een pdf als huiswerk sturen?</h3><p>Ja. Je mag een werkblad rechtstreeks naar je eigen leerlingen of hun ouders sturen. Je mag het ook in een afgeschermde klasgroep op bijvoorbeeld Smartschool zetten. Zorg dat alleen de betrokken leerlingen en hun ouders erbij kunnen. Controleer ook de rechten op je eigen afbeeldingen en teksten.</p>
+<h3>Mag ik delen met collega’s?</h3><p>Je account geeft daar geen toestemming voor. Zet je werkbladen dus ook niet op een schooldrive waar collega’s ze kunnen downloaden. Je mag wel een link naar de tool doorsturen.</p>
+<h3>Wat mag niet?</h3><p>Zet het materiaal niet op KlasCement, Facebook of een openbare website. Verkoop het niet door en neem geen losse Zisa-prenten over in je eigen producten. Laat de auteursvermelding en watermerken intact. Vraag voor ander gebruik vooraf schriftelijke toestemming. Wettelijke uitzonderingen blijven gelden.</p>
+<h3>En als PRO afloopt?</h3><p>Je mag de gedownloade werkbladen op dezelfde manier blijven gebruiken. Je toegang tot de online tools en tijdelijke klaslinks loopt daarmee niet door.</p>
+`,[['Toestemming vragen',mail+'?subject=Vraag%20over%20gebruik']])
+add('ontdek','#ffe4a8','Gratis & Ontdek','Je account en je gratis downloads',`
+<p><strong>Gratis</strong> en <strong>Ontdek</strong> zijn twee aparte onderdelen. De downloadteller hieronder hoort bij Ontdek.</p>
+<h3>Hoe werkt Ontdek?</h3><p>Je kunt de tools uitproberen zonder account. Meld je aan om te downloaden of af te drukken. Voor de tools met een teller heb je samen 15 gratis downloads, maximaal 3 per tool. Heb je drie keer gedownload in dezelfde tool? Dan kun je je resterende downloads bij andere tools gebruiken. Zijn je downloads op? Je kunt de voorbeelden blijven bekijken.</p>
+<h3>Wat zie je op papier?</h3><p>Het watermerk hoort bij het voorbeeld. Binnen je limiet krijg je een pdf zonder watermerk. Bij sommige bundels is het aantal pagina’s beperkt. Zie je ‘Alleen PRO’ bij een oplossing of antwoordsleutel? Dan heb je daarvoor PRO nodig.</p>
+<h3>Eerlijk uitproberen</h3><p>De limieten gelden voor Ontdek. Maak geen extra accounts aan om opnieuw te beginnen en omzeil de teller of beveiliging niet. Denk je dat de teller niet klopt? Mail ons.</p>`,[['Privacy bij Ontdek',root+'ontdek/privacy.html'],['Wat biedt PRO?','#pro']])
+add('pro','#e5dcfa','Zisa Tools PRO','Prijzen, toestellen en verlengen',`
+<p>Je betaalt per gebruiker € 6 voor één maand of € 40 voor twaalf maanden. Zisa Lezen is inbegrepen.</p>
+<h3>Stopt PRO vanzelf?</h3><p>Ja. Er is geen automatische verlenging. Verleng je vóór de einddatum met hetzelfde e-mailadres, dan komt de nieuwe periode bij de tijd die je nog had.</p>
+<h3>In de klas</h3><p>Je account is persoonlijk, ook als je school betaalt. Je kunt twee toestellen registreren. Leerlingen gebruiken de klaslinks of QR-codes. Voor AI-vraagstukken heb je tien aanvragen per dag.</p>
+<h3>Werkt iets niet zoals afgesproken?</h3><p>Neem contact op. Als consument heb je bij een gebrek recht op kosteloos herstel en in de wettelijk bepaalde gevallen op een prijsvermindering of beëindiging.</p>`,[['Volledige PRO-voorwaarden',pro+'11'],['Bedenktijd','#herroepen']])
+add('lezen','#d3eafd','Zisa Lezen','Los leesabonnement of via PRO',`
+<p>Heb je actief PRO? Dan zit Zisa Lezen erbij. Je hoeft geen extra leesabonnement te kopen.</p>
+<h3>Een los leesabonnement</h3><p>Je betaalt € 3,99 per leerkracht per maand. Dit abonnement verlengt automatisch per maand. Op school heeft iedere leerkracht een eigen plaats en account.</p>
+<h3>Volgende betaling stoppen</h3><p>Kies ‘Abonnement opzeggen’ in je leesaccount en bevestig je keuze. Je kunt blijven lezen tot het einde van de betaalde periode. Daarna stopt ook de toegang met je klas-QR, tenzij je nog op een andere manier toegang hebt.</p>
+<h3>Pas gekocht en van gedachten veranderd?</h3><p>Als consument kun je je losse leesabonnement binnen 14 kalenderdagen na het afsluiten zonder reden herroepen. De termijn begint de dag na het afsluiten. Bij een automatische maandelijkse verlenging tegen dezelfde voorwaarden begint er geen nieuwe bedenktijd. Sluit je later een nieuw abonnement af, dan heb je als consument opnieuw bedenktijd. Ook als je al gelezen hebt, krijg je bij een geldige herroeping het volledige bedrag terug. Het losse abonnement en de automatische verlenging stoppen. Je eventuele PRO-abonnement blijft behouden.</p>`,[['Voorwaarden Zisa Lezen',lez+'voorwaarden.html'],['Mijn leesaccount',lez+'mijn-account.html'],['Leesabonnement herroepen',lez+'mijn-account.html#herroepen']])
+add('school','#ffddc6','Op school','Leerlinggegevens, klaslinks en QR',`
+<p>Werk je met echte leerlinggegevens? Vraag eerst aan je schoolbestuur of privacyverantwoordelijke welke tools je mag gebruiken en welke afspraken er gelden.</p>
+<h3>Wie beslist?</h3><p>Bij verwerking in opdracht van de school bepaalt het schoolbestuur het doel en de middelen. Juf Zisa verwerkt de gegevens volgens de afgesproken instructies. Dat geldt ook als je PRO zelf betaalt. Zorg dat de vereiste verwerkersovereenkomst geregeld is voordat je leerlinggegevens invoert. Een klik op ‘Gezien en verder’ sluit die overeenkomst niet.</p>
+<h3>Deel een QR alleen met je klas</h3><p>Wie de link van het Takenbord heeft, kan het tijdelijke scherm zien. Die link werkt tot zeven uur na aanmaak. Andere klaslinks kunnen een andere looptijd hebben. Zet ze niet op een openbare pagina.</p>
+<h3>Gegevens terugvragen of laten wissen</h3><p>Laat je school contact opnemen zonder namen of klaslijsten mee te sturen. Controleer vóór het einde van PRO de termijnen voor teruggave. Is een klaslink onbedoeld gedeeld? Stop het delen, verwittig je school en meld het meteen.</p>`,[['Afspraken leerlinggegevens',pro+'10'],['Klaslinks',pro+'5'],['Schoolafspraken opvragen',mail+'?subject=Verwerkersovereenkomst%20school']])
+add('privacy','#e3eec5','Privacy','Wat bewaren we en wat kun je vragen?',`
+<p>Kies hieronder de toepassing die je gebruikt. Elke privacyverklaring legt uit welke gegevens nodig zijn, met wie ze worden gedeeld en hoelang ze bewaard blijven.</p>
+<h3>Je gegevens bekijken of aanpassen</h3><p>Je kunt inzage, verbetering of verwijdering vragen. Afhankelijk van de verwerking kun je ook bezwaar maken, de verwerking laten beperken of je gegevens laten overdragen. Toestemming kun je voor de toekomst intrekken.</p>
+<h3>Je account verwijderen</h3><p>Mail vanaf je accountadres en vermeld welke toepassing je bedoelt. Ontdek en PRO gebruiken hetzelfde account. We gaan na of de aanvraag van jou komt. Voor sommige gegevens, zoals facturen, geldt een wettelijke bewaarplicht.</p>
+<h3>Gaat het over een leerling?</h3><p>Neem eerst contact op met de school. Deel geen klaslijsten, wachtwoorden of QR-codes in je bericht. Je kunt ook een klacht indienen bij de Belgische Gegevensbeschermingsautoriteit.</p>`,[['PRO',pro+'1'],['Ontdek',root+'ontdek/privacy.html'],['Zisa Lezen',lez+'privacy.html'],['Privacyvraag stellen',mail+'?subject=Privacyvraag'],['Klacht bij de GBA','https://www.gegevensbeschermingsautoriteit.be/burger/acties/klacht-indienen']])
+add('cookies','#ffebc1','Cookies & opslag','Aanmelden, voorkeuren en bezoekcijfers',`
+<p>Je browser onthoudt bijvoorbeeld dat je aangemeld bent of welke rubriek je het laatst opende. Elke toepassing heeft eigen instellingen.</p>
+<h3>Wat is nodig voor de werking?</h3><p>Bij PRO en Ontdek helpt technische opslag bij het aanmelden en beveiligen. Als je deze opslag blokkeert of wist, moet je mogelijk opnieuw aanmelden. Je kunt ook lokale voorkeuren verliezen.</p>
+<h3>Wat wordt geteld?</h3><p>De startschermen van PRO en Ontdek tellen het gebruik van tools zonder meetcookie of bezoekerscode. De teller van gratis downloads werkt anders. Die is gekoppeld aan je account om je resterende downloads te bepalen.</p>
+<h3>Je keuze wijzigen</h3><p>Voor cookies die toestemming vragen, kun je je keuze achteraf wijzigen op de betrokken website. In je browser kun je ook opgeslagen websitegegevens verwijderen.</p>`,[['Bezoekcijfers PRO',pro+'8'],['Opslag bij Ontdek',root+'ontdek/privacy.html#gebruik']])
+add('uploads','#fad7d1','Eigen foto’s & uploads','Wat mag je zelf toevoegen?',`
+<p>Een eigen tekening, een foto van een voorwerp of een prent uit de bibliotheek? Kies wat bij je les past en kijk wie het resultaat mag zien.</p>
+<h3>Mag ik een afbeelding van het internet gebruiken?</h3><p>Een afbeelding die je online vindt, mag je niet altijd vrij gebruiken. Kijk of je toestemming hebt voor wat je ermee wilt doen, ook als je de prent bewerkt. Vermeld de maker als de licentie dat vraagt.</p>
+<h3>Een leerling herkenbaar in beeld?</h3><p>Controleer eerst de afspraken met je school. Kijk ook naar namen op werkbladen en naar de achtergrond van een foto. Kies bij twijfel een voorwerp, een tekening of een klasicoontje.</p>
+<h3>Voor je deelt of afdrukt</h3><p>Bekijk het hele voorbeeld. Controleer wie via de klaslink toegang heeft. De opslag en bewaartijd verschillen per tool. Lees de privacyverklaring van de toepassing die je gebruikt.</p>`,[['Privacy per toepassing','#privacy'],['Maken & delen','#rechten']])
+add('herroepen','#d0ecea','Aankoop herroepen','Bedenktijd en terugbetaling',`
+<p>Als consument heb je bij een online aankoop in principe 14 kalenderdagen bedenktijd. Je hoeft geen reden te geven. Bij een zuiver beroepsmatige aankoop geldt dit consumentenrecht niet.</p>
+<h3>Zisa Tools PRO</h3><p>De termijn loopt vanaf het sluiten van de overeenkomst. Gebruik het <a href="${root}pro/herroepen.html">online PRO-formulier</a> of stuur op tijd een duidelijke verklaring per mail of post. Geen factuurnummer bij de hand? Gebruik dan e-mail of post.</p>
+<p>Lees je via PRO? Dan hoort Zisa Lezen bij je PRO-aankoop. Alleen bij PRO kan een bedrag voor de al geleverde dienst worden ingehouden als je uitdrukkelijk vroeg om meteen te starten en vooraf de vereiste informatie kreeg.</p>
+<h3>Los abonnement op Zisa Lezen</h3><p>Als consument kun je je losse leesabonnement binnen 14 kalenderdagen na het afsluiten zonder reden herroepen. De termijn begint de dag na het afsluiten. Bij een automatische maandelijkse verlenging tegen dezelfde voorwaarden begint er geen nieuwe bedenktijd. Sluit je later een nieuw abonnement af, dan heb je als consument opnieuw bedenktijd. Ook als je al gelezen hebt, krijg je bij een geldige herroeping het volledige bedrag terug. Het losse abonnement en de automatische verlenging stoppen. Je eventuele PRO-abonnement blijft behouden.</p><a class="actie" href="${lez}mijn-account.html#herroepen">Leesabonnement herroepen</a>
+<p>Lukt aanmelden niet? Je kunt ook mailen of een brief sturen.</p><p>Wil je alleen de volgende betaling stoppen? Kies dan ‘Abonnement opzeggen’ in <a href="${lez}mijn-account.html">Mijn leesaccount</a>. Je kunt blijven lezen tot het einde van de betaalde periode.</p>
+<h3>Hoe krijg ik mijn geld terug?</h3><p>Na een online melding ontvang je een bevestiging per mail. Bij een geldige herroeping betalen we je binnen 14 dagen na je melding terug via dezelfde betaalwijze, zonder extra kosten. Je kunt ook tijdig mailen of een brief sturen.</p>
+<h3>Voorbeeld voor e-mail of brief</h3><p id="copy">Aan Juf Zisa, Isabel Rockelé, Maasfortbaan 108, 2500 Lier, België · zebrapost@jufzisa.be<br><br>Ik herroep hierbij mijn overeenkomst voor [naam van het abonnement], besteld op [datum] en ontvangen op [indien van toepassing].<br>Naam en adres · e-mailadres van de bestelling · datum · handtekening bij een brief op papier.</p><p>Verstuur je verklaring vóór de termijn afloopt. Bewaar een kopie en het ontvangstbewijs.</p>`,[['PRO-aankoop herroepen',root+'pro/herroepen.html'],['Uitleg PRO',pro+'12'],['Herroeping mailen',mail+'?subject=Herroeping']])
+add('bedrijf','#e1dcfa','Over Juf Zisa','Wie zit er achter Zisa Tools?',`
+<p>Ik ben Isabel Rockelé. Onder de naam Juf Zisa bied ik Zisa Tools en Zisa Lezen aan.</p>
+<h3>Bedrijfsgegevens</h3><p>Juf Zisa · Isabel Rockelé<br>Maasfortbaan 108<br>2500 Lier, België</p><p>Ondernemingsnummer 1026.769.348<br>Btw-nummer BE1026.769.348<br>Vrijstellingsregeling voor kleine ondernemingen. Er wordt geen btw aangerekend.</p><h3>Contact</h3><p><a href="${mail}">zebrapost@jufzisa.be</a></p>`,[['Contact opnemen','#contact']])
+add('contact','#cfe6fa','Contact & klachten','Een vraag, foutje of probleem melden',`
+<p>Mail me op <a href="${mail}">zebrapost@jufzisa.be</a>. Vermeld de tool of het product waarover je vraag gaat.</p>
+<h3>Fout in een oefening of oplossing?</h3><p>Vertel welke instellingen je koos, wat er gebeurde en wat je verwachtte. Met een voorbeeld zonder namen of foto’s van leerlingen kan ik het probleem beter onderzoeken.</p>
+<h3>Aankoop, betaling of toegang</h3><p>Gebruik het e-mailadres waarmee je bestelde. Vermeld indien mogelijk je bestelnummer of factuurnummer. Stuur geen wachtwoorden, betaalkaartgegevens of klaslinks mee.</p>
+<h3>Privacyprobleem</h3><p>Vermoed je dat iemand leerlinggegevens kon zien? Meld het meteen aan je school en aan mij. Geef aan wanneer en in welke tool het gebeurde. Stuur de gegevens zelf niet mee.</p>`,[['Mail Juf Zisa',mail],['Aankoop herroepen','#herroepen']])
+const $=s=>document.querySelector(s),dlg=$('dialog')
+function icon(d){return '<img class="icon" alt="" src="'+prenten[D.indexOf(d)]+'">'}
+$('.grid').innerHTML=D.map(d=>`<button class="card" data-go="${d.id}" style="--c:${d.color}" aria-haspopup="dialog"><span class="plate">${icon(d)}<span class="arrow" aria-hidden="true">→</span></span><span class="caption"><b>${d.title}</b><small>${d.desc}</small></span></button>`).join('')
+
+dlg.addEventListener('close',()=>{if(!dlg.open)$('article').replaceChildren()})
+function leesRoute(url){
+ if(!url.startsWith('./lezen/')||new URLSearchParams(location.search).get('test')!=='1')return url
+ return url.replace('.html','.html?test=1')
+}
+function toon(){
+ const d=D.find(d=>d.id===location.hash.slice(1))
+ if(!d){if(dlg.open)dlg.close();return}
+ dlg.style.setProperty('--c',d.color)
+ $('#kop').textContent=d.title;$('#sym').innerHTML=icon(d)
+ $('article').innerHTML=d.body;
+ $('.links').innerHTML=d.links.map(([txt,url])=>`<a href="${leesRoute(url)}">${txt}</a>`).join('')+'<button onclick="window.print()">Afdrukken</button>'
+ for(const a of document.querySelectorAll('article a[href^="./lezen/"]'))a.setAttribute('href',leesRoute(a.getAttribute('href')))
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0;$('#close').focus({preventScroll:true})
+}
+function terug(){history.replaceState(null,'',location.href.split('#')[0]);dlg.close()}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go
+let a=e.target.closest('a');if(a&&a.href.startsWith('http')&&!a.getAttribute('href').startsWith('#')){a.target='_blank';a.rel='noopener noreferrer'}})
+$('#close').onclick=terug;dlg.oncancel=e=>{e.preventDefault();terug()}
+dlg.onclick=e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)terug()}}
+addEventListener('hashchange',toon);toon()
+</script></html>
