@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  extra.className='kaart-titel kg-extra';
  extra.textContent='Welke extra hulp wil je geven?';
  voorbeelden.children[1].after(extra);
- hulp.querySelector('.voorbeeld-uitleg').textContent='Kies de rand en de kleuren bovenaan bij Klokstijl. Bij de kleurbogen vervallen de extra cijfers en de voor/over-hulp.';
+ hulp.querySelector('.voorbeeld-uitleg').textContent='Kies de rand en de kleuren bij Kies je klokstijl. Bij de kleurbogen vervallen de extra cijfers en de voor/over-hulp.';
  const toonWekkers=()=>weg(tijd,veld('invulmethode','analoog').checked);
  groep('invulmethode').forEach(e=>e.addEventListener('change',toonWekkers));
  benoem('tvLeerjaar','Hoe wil je de tijdsduur oefenen?',[

@@ -100,7 +100,7 @@ const Klok=(()=>{
     menu.value=key;q('.tab-'+key).click();tip.textContent='';
     q('#tab-'+key).scrollTop=0;
   }
-  const fields=key=>[...q('#tab-'+key).querySelectorAll('input,select,textarea')];
+  const fields=key=>[...q('#tab-'+key).querySelectorAll('input:not(#kleuren-samen input),select,textarea')];
   const snapshot=key=>fields(key).map(e=>[e.value,e.checked??null]);
   function restoreFields(key,saved,notify){
     fields(key).forEach((e,i)=>{

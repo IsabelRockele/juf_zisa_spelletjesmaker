@@ -133,11 +133,16 @@ const KlokStart=(()=>{
    [a,b].forEach((s,j)=>{const x=83+134*j; if(op&&j===idx)vak(x-62,y-18,124,36,18,blauw,'#eaf6ff');txt(s,x,y,17,op&&j===idx?blauw:inkt,120)})
   }
   function klok(x=150,y=105,r=80,u=h,min=m,modus=''){
+   if(modus==='teken'&&op&&t.rand?.stijl==='boog'){KlokHulp.analoog(c,x,y,r,u,min,t.rand);return}
    if(!modus&&t.rand){KlokHulp.analoog(c,x,y,r,u,min,t.rand);return}
    c.save();c.translate(x,y);c.scale(r/80,r/80);
    const punt=(a,l)=>[Math.sin(Math.PI*a/6)*l,-Math.cos(Math.PI*a/6)*l];
    const cirkel=(r,fill)=>{c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fillStyle=fill;c.fill()};
    cirkel(81,t.rand?.stijl==='breed'?'#a9d8e8':'#226e77');cirkel(t.rand?.stijl==='breed'?72:76,'white');
+   // Een onvolledige klok mag geen antwoord verklappen via de lengte van een boog.
+   if(t.rand?.stijl==='boog'&&modus!=='kort'){
+    cirkel(81,kleuren.minuut);cirkel(78,'white');cirkel(76,kleuren.uur);cirkel(73,'white');
+   }
    if(modus==='kort'){
     c.beginPath();c.arc(0,0,86,-Math.PI/2,Math.PI*u/6-Math.PI/2);c.strokeStyle=kleuren.uur;c.lineWidth=5;c.stroke();
    }
