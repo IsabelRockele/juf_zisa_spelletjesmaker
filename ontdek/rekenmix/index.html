@@ -18,10 +18,11 @@
 <script defer src="rekenen.js"></script>
 <script defer src="voorbeelden.js"></script>
 <script defer src="keuzeblad.js?v=1"></script>
-<script defer src="bundel.js?v=los-1"></script>
+<script defer src="bundel.js?v=gi-graden1"></script>
+<script defer src="../rekenmix/graden-sjabloon.js?v=gi-graden1"></script>
 <script defer src="getallen-sjabloon.js"></script>
-<script defer src="getalmenu.js?v=gi1"></script>
-<script defer src="getalinzicht.js?v=gi1"></script>
+<script defer src="getalmenu.js?v=gi-graden1"></script>
+<script defer src="getalinzicht.js?v=gi-graden1"></script>
 <script defer src="geld-sjabloon.js"></script>
 <script defer src="geld.js?v=los-1"></script>
 <script defer src="klok-sjabloon.js"></script>
@@ -55,7 +56,7 @@
 
 <link rel="stylesheet" href="../ontdek/rekenmix/proef.css">
 <script type="module" src="../ontdek/rekenmix/proef.js?v=pdf1"></script>
-<link rel="stylesheet" href="../../zisa-pastel.css?v=9"><script defer src="../../zisa-pastel.js?v=9" data-tool="rekenmix"></script><style media="print">
+<link rel="stylesheet" href="../../zisa-pastel.css?v=gi-graden1"><script defer src="../../zisa-pastel.js?v=gi-graden1" data-tool="rekenmix"></script><style media="print">
   html:root > body { display: none !important; }
   html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
 </style>
@@ -93,7 +94,7 @@
  :is(#chapter,#mixGraad,#getalOnderdeel) option:is(:hover,:focus-visible){outline:2px solid currentColor;outline-offset:-2px;filter:brightness(.96)}
  :is(#chapter,#mixGraad,#getalOnderdeel) option::checkmark{order:1;margin-left:auto}
 }
-</style><script src="/ontdek/alleen-pro.js" defer></script></head>
+</style><script src="/ontdek/alleen-pro.js" defer></script><style>#getalDeel:has([value="g1"]:checked),#getalDeel option[value="g1"]{background:#dff4e9;color:#155443}#getalDeel:has([value="g2"]:checked),#getalDeel option[value="g2"]{background:#dfefff;color:#275d85}#getalDeel:has([value="g3"]:checked),#getalDeel option[value="g3"]{background:#eee4fb;color:#5b3685}#getalDeel:has([value="g0"]:checked),#getalDeel option[value="g0"]{background:#eef2f6;color:#193553}</style></head>
 <body>
 <header>
   <div class="brand"><a id="naarTools" data-icon="back" href="../ontdek/app.html#reken">Rekenoefeningen</a><img src="../start_afbeeldingen/zisa.png" alt=""><h1>Zisa’s <span>Rekenmix</span></h1></div>
@@ -120,8 +121,8 @@
       <button id="getalTerug" data-icon="back">Alle onderdelen</button>
       <strong>Getalinzicht</strong>
     </div>
-    <label class="bundle-label">Leerjaren
-      <select id="getalDeel"><option value="onder">1e t.e.m. 3e leerjaar</option><option value="boven">4e t.e.m. 6e leerjaar</option></select>
+    <label class="bundle-label">Graad
+      <select id="getalDeel"><option value="g1">1ste graad · leerjaar 1 en 2</option><option value="g2">2de graad · leerjaar 3 en 4</option><option value="g3">3de graad · leerjaar 5 en 6</option><option value="g0">Alle graden</option></select>
     </label>
     <label class="bundle-label">Onderdeel<select id="getalOnderdeel" disabled></select></label>
     <label class="page-choice"><input id="getalPagina" type="checkbox"> Begin op een nieuwe pagina</label>

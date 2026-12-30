@@ -1,0 +1,73 @@
+.d-oefening{gap:10px;overflow-wrap:anywhere}
+.d-zin{width:100%;text-align:left;text-wrap:pretty}
+.d-regel{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(100%,260px);text-align:left}
+.d-regel .j-box{flex:none}
+.d-tabel{border-collapse:collapse;max-width:100%;width:100%;table-layout:fixed;font-size:16px}
+.d-tabel td{padding:3px 1px;border:1px solid #5b778a;text-align:center}
+.d-tabel tr:first-child{background:#edf7f6;font-weight:bold}
+.d-tabel .j-box{border:none!important;background:transparent!important;min-height:36px}
+.d-streep{border-bottom:2px solid transparent}
+:is(.j-example,.solutions-mode) .d-streep{border-color:#0465ac}
+.d-oefening .j-box{white-space:normal;overflow-wrap:normal}
+.d-oefening>.j-box{padding:6px;min-height:46px}
+.d-oefening svg{max-width:100%;height:auto}
+.d-oefening .j-row>div:has(svg){display:grid;justify-items:center;gap:5px}
+#j-sample .d-tabel:has(td:nth-child(11)),.j-dialog .d-tabel:has(td:nth-child(11)){font-size:11px}
+#j-sample .d-oefening,.j-dialog .d-oefening{font-size:15px}
+@container(max-width:500px){.d-tabel:has(td:nth-child(11)){font-size:12px}}
+.j-grid:is([data-vormtype="schrijfG"],[data-vormtype="ontleed"],[data-vormtype="ordenG"],[data-vormtype="schatG"],[data-vormtype="gemid"]) .d-oefening>.j-box{min-height:72px}
+
+.d-rang{width:100%}
+.d-rang .d-tabel tr,.d-rang .d-tabel td{background:white;color:#19354c;border-color:#516b81}
+.j-grid[data-vormtype="ontleed"] .d-oefening>.j-box{min-height:84px}
+
+.d-voluit{width:100%;display:flex;align-items:flex-start;gap:14px;text-align:left;line-height:39px}
+.d-voluit>span:first-child{flex:none;white-space:nowrap}
+.d-lijnen{flex:1;position:relative;min-height:78px;border-bottom:1px solid #536e84;overflow-wrap:normal}
+.d-lijnen::before{content:'';position:absolute;inset:38px 0 auto;height:1px;background:#536e84}
+#j-sample .d-voluit,.j-dialog .d-voluit{display:block;line-height:30px}
+#j-sample .d-lijnen,.j-dialog .d-lijnen{display:block;line-height:39px}
+#sheet .score-vak,#sheet .score-vak .score-max,#sheet .score-vak .score-slash,#sheet .score-vak .punten-input{color:#19354c;background:white}
+#sheet .score-vak .punten-input{border:1px solid #52758d}
+#sheet .score-vak{padding:3px 6px}
+#sheet .totaal-score-wrap::before{content:'';width:65px;border-bottom:1px solid #19354c;align-self:flex-end;margin-bottom:4px}
+#sheet .totaal-score-wrap:has(#gi-score-in:not(:placeholder-shown))::before{display:none}
+
+.d-volgorde{box-sizing:border-box;width:100%;border-bottom:1.2px solid #536e84;min-height:44px;display:flex;align-items:flex-end;text-align:left;padding-bottom:3px}
+.d-volgorde .j-sol{overflow-wrap:normal}
+
+.toets-tarief{font:600 13px Arial,sans-serif;color:#173b57;border:1px solid #97c2d7;border-radius:7px;background:#eff8ff;padding:6px;max-width:100%;margin-right:5px}
+body.modus-toets #sheet .title-row-inner:has(.toets-tarief){flex-wrap:wrap}
+.exporting .toets-tarief{display:none!important}
+@media print{.toets-tarief{display:none!important}}
+
+.punt-info{cursor:pointer;border:1px solid #729db5;background:#edf7ff;color:#154569;font:bold 15px Georgia;border-radius:50%;width:24px;height:24px;padding:0}
+.exporting .punt-info{display:none!important}
+@media print{.punt-info{display:none!important}}
+
+.d-verhouding{display:grid;align-items:center;width:100%;min-height:84px;border-bottom:1px solid #536e84}
+.d-verhouding .t-breuk>span+span{border-color:currentColor}
+.d-oefening:has(.d-verhouding)>.d-volgorde{min-height:35px}
+#j-sample .d-verhouding,.j-dialog .d-verhouding{font-size:14px}
+
+#sheet .punt-info{border-radius:7px;width:auto;height:auto;font:600 13px Arial;padding:6px;color:#17526d}
+.punten-keuze form,.punt-delen{display:grid;gap:12px}
+.punten-keuze label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.punt-delen,.eigen-aantal{margin-left:24px;padding:12px;border-radius:10px;background:#edf7f6}
+.punten-keuze input{accent-color:#147565}
+.punten-keuze input[type=number]{width:75px;border:1px solid #91adc6;padding:6px;border-radius:6px}
+.punten-keuze footer{display:flex;justify-content:flex-end;gap:12px}
+.punten-keuze output{font-weight:bold;color:#17576c}
+.punten-keuze button[type=submit]{background:#176555;color:white}
+.punten-keuze button:disabled{opacity:.5}
+
+.d-oefening:has(.d-kaarten){height:100%;gap:16px}
+.d-kaarten{flex:auto;display:flex;align-items:center;justify-content:center;width:100%}
+.d-tellen,.d-kans{display:flex;align-items:center;justify-content:center;gap:14px;max-width:100%;flex-wrap:wrap}
+.d-tellen>span{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.d-invul{display:inline-flex;align-items:end;justify-content:center;min-width:42px;min-height:32px;border-bottom:1.2px solid #3c6179;padding-bottom:2px}
+.d-pct{min-width:64px}
+.d-fractie{display:inline-grid;width:48px;line-height:35px;font-size:18px;text-align:center}
+.d-fractie>span+span{border-top:2px solid #21465e}
+.d-kans{gap:9px;min-height:76px}
+@container(max-width:290px){.d-tellen,.d-kans{gap:7px}.d-fractie{width:39px}}

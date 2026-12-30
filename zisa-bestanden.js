@@ -79,7 +79,17 @@ export function setup(header,sheet,key,edition,tool) {
     parent.append(b);
     return b;
   }
-  const download = button(group,'Downloaden', () => dialog.showModal());
+  const toets=()=>tool==='bundel_getallen'&&window._giModus==='toets'&&typeof window.GI_Toets?.correctieblad==='function';
+  const download = button(group,'Downloaden', () => {
+    if(correctie){
+      if(toets())archive.before(correctie);
+      else correctie.remove();
+      correctie.disabled=key.disabled;
+      worksheet.textContent=toets()?'Toets (PDF)':'Werkblad (PDF)';
+      archive.textContent=toets()?'Toets + oplossingen + correctieblad (ZIP)':'Werkblad + oplossingen (ZIP)';
+    }
+    dialog.showModal();
+  });
   download.setAttribute('aria-haspopup','dialog');
   const nativePrint = tool === 'taalsystematiek' && document.getElementById('print');
   const print = button(group,'Afdrukken',() => nativePrint ? nativePrint.click() : run(false));
@@ -90,6 +100,15 @@ export function setup(header,sheet,key,edition,tool) {
     else sheet.click();
   });
   const answers = button(dialog,'Oplossingen (PDF)',() => {dialog.close(); key.click();});
+  const correctie=tool==='bundel_getallen'?button(dialog,'Correctieblad met puntenverdeling (PDF)',()=>{
+    dialog.close();
+    try{
+      const a=make('a');
+      a.href=URL.createObjectURL(window.GI_Toets.correctieblad());
+      a.download='Correctieblad.pdf';a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    }catch(error){alert(error.message)}
+  }):null;
   const archive = button(dialog,'Werkblad + oplossingen (ZIP)',() => {dialog.close(); run(true);});
   const png = document.getElementById('downloadPngBtn');
   if (png) {
@@ -126,6 +145,7 @@ export function setup(header,sheet,key,edition,tool) {
     busy.textContent = 'Werkblad voorbereiden…';
     busy.showModal();
     try {
+      const rubric=mode===true&&toets()?window.GI_Toets.correctieblad():null;
       const showing = [...document.querySelectorAll('#toonOplossing,#toggleSolutionBtn,#oplossingBtn,#btn-toggle-oplossingen,#btnToggleSolutions,#toggleSolutionsBtn')]
         .some(b=>b.getAttribute('aria-pressed')==='true' || /verberg|toon werkblad/i.test(b.textContent));
       const pdf = await window.zisaBladPdf(mode === false && (showing || /oplossing/i.test(sheet.textContent)));
@@ -140,12 +160,14 @@ export function setup(header,sheet,key,edition,tool) {
         busy.textContent = 'Oplossingen voorbereiden…';
         const second = await window.zisaBladPdf(true);
         if (!second) throw Error('De oplossingen konden niet worden gemaakt.');
-        file = zip([{name:'Werkblad.pdf',bytes:new Uint8Array(await pdf.arrayBuffer())},
-                    {name:'Oplossingen.pdf',bytes:new Uint8Array(await second.arrayBuffer())}]);
+        const files=[{name:rubric?'Toets.pdf':'Werkblad.pdf',bytes:new Uint8Array(await pdf.arrayBuffer())},
+                    {name:'Oplossingen.pdf',bytes:new Uint8Array(await second.arrayBuffer())}];
+        if(rubric)files.push({name:'Correctieblad.pdf',bytes:new Uint8Array(await rubric.arrayBuffer())});
+        file=zip(files);
       }
       const a = make('a');
       a.href = URL.createObjectURL(file);
-      a.download = mode === true ? tool+' - Werkblad en oplossingen.zip' : 'Werkblad.pdf';
+      a.download = rubric?'Getalinzicht - toets, oplossingen en correctieblad.zip':mode === true ? tool+' - Werkblad en oplossingen.zip' : 'Werkblad.pdf';
       document.body.append(a);
       a.click();
       a.remove();

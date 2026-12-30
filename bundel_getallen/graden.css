@@ -1,0 +1,45 @@
+#sidebarTabs,#bovenTabs,#boven[hidden],.sidebar.hoger>.sidebar-content,#pijlen[hidden],.sidebar .radio-chip[hidden],#boven .gi4-show-all-levels,#boven .gi4-level-note,#boven .kaart-titel:first-child:is(.gi4-level-panel>*),#boven .gi4-level-panel label:first-child{display:none!important}
+#boven:not([hidden]){display:contents}
+#boven .gi4-level-panel{margin:0;padding:6px 14px;flex:none;border:none}
+#boven .gi4-level-panel .veld-rij{justify-content:center}
+#onderwerpen{background:white;border-bottom:1px solid #dfe6f2;flex:none;min-width:0}
+#vakken{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}
+#vakken::-webkit-scrollbar{display:none}
+#vakken button,#pijlen button{border:0;border-radius:12px;padding:8px 12px;background:#dff4e9;color:#155443;font:800 13px ZisaMenu,'Segoe UI',sans-serif;cursor:pointer;line-height:1.2}
+#vakken button{flex:none;min-height:36px;min-width:104px}
+#vakken button:nth-child(6n+2){background:#f3dfec;color:#873660}
+#vakken button:nth-child(6n+3){background:#fce4d0;color:#89400c}
+#vakken button:nth-child(6n+4),#pijlen button{background:#eee4fb;color:#5b3685}
+#vakken button:nth-child(6n+5){background:#fff0c4;color:#835008}
+#vakken button:nth-child(6n){background:#dfefff;color:#275d85}
+#vakken button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor,inset 0 -4px currentColor}
+#vakken small{display:block;font-weight:500;margin-top:3px}
+#pijlen{display:flex;align-items:center;justify-content:space-between;font:600 12px ZisaMenu,sans-serif;color:#506078;padding:5px 16px 7px;background:#faf9fd}
+#pijlen button{padding:1px 12px;font-size:17px;border-radius:6px}
+#pijlen button:disabled{opacity:.35}
+.rooster #vakken{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-height:clamp(115px,29vh,300px);overflow-y:auto;scrollbar-width:thin}
+.rooster #vakken button{min-width:0;padding:6px 3px;overflow-wrap:anywhere;font-size:12px}
+.sidebar .modus-schakelaar{flex:none;margin:6px 12px}
+.sidebar .sidebar-content{min-height:0}
+@media(max-height:700px){.sidebar{overflow-y:auto!important}.sidebar .sidebar-content{flex:none!important;overflow:visible!important}}
+.sidebar .tabs-scroll-hint,.sidebar .tab-scroll-hint{display:none!important}.sidebar #modusSwitcher{margin:4px 12px!important;padding:0!important}
+html body #sheet{background:#fff!important}#boven .gi4-level-panel label:first-child:not([hidden]){display:flex!important}.sidebar #tab-verdelen [hidden]{display:none!important}.sidebar #boven .sidebar-content[hidden]{display:none!important}.sidebar #boven .gi4-level-panel .veld-rij{gap:4px;flex-wrap:wrap}.sidebar #boven .gi4-level-panel select{width:auto!important}
+
+html body .sidebar .sidebar-content .vorm-uit,.vorm-keuze[hidden]{display:none!important}
+.vorm-keuze{display:grid;gap:7px;margin:10px 0 15px;font-weight:800;color:#183852}
+.vorm-keuze select{font:inherit;font-size:15px;width:100%;min-width:0;background:#e8f5f0;padding:11px 8px;border:1px solid #92c8bd;border-radius:12px;color:#114e46}
+
+.gi-voorbeeldknop,.gi-monster button{border:1px solid #c9b8e3;border-radius:12px;background:#f3ecff;color:#583781;font:700 14px inherit;padding:9px 13px;cursor:pointer;margin:0 0 12px}
+.gi-monster{padding:14px;box-sizing:border-box;width:min(760px,96vw);max-height:90vh;border:none;border-radius:15px;color:#19354c}
+.gi-monster::backdrop{background:#19354c66}
+.gi-monster>header{display:flex!important;align-items:center;justify-content:space-between;gap:8px;position:static!important;height:auto!important;padding:5px!important}
+.gi-monster>div{max-height:70vh;overflow:auto}
+.gi-monster iframe{border:0;width:704px;pointer-events:none}
+
+html body .sidebar .sidebar-content .btn-toevoegen:not(.zt-relay),html body .sidebar button.zt-dock:not([hidden]){
+ background:#ffe19e!important;border:1px solid #ffc254!important;border-bottom:3px solid #edb552!important;border-radius:14px!important;
+ color:#663c09!important;font-family:inherit!important;font-size:15px!important;font-weight:800!important;min-height:44px!important;padding:10px!important;cursor:pointer!important}
+html body .sidebar .sidebar-content .btn-toevoegen:not(.zt-relay){width:100%;margin:12px 0}
+html body dialog.gi-monster{margin:auto!important;inset:0!important;position:fixed!important}
+.gi-monster>header{display:flex!important}
+.gi-voorbeeldknop,.gi-monster button{font-family:inherit;font-weight:700;font-size:14px}

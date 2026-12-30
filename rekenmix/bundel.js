@@ -76,7 +76,7 @@ const Bundel = (() => {
   }
   function record(doc,session){
     for(const event of ['click','input','change'])doc.addEventListener(event,e=>{
-      if(session.replaying||session.busy)return;
+      if(session.replaying||session.busy||e.target.closest('.gi-voorbeeldknop,.gi-monster'))return;
       const el=e.target;
       if(!el.closest(session.getal?'.sidebar,#sheet':'.sidebar-content'))return;
       if(session.getal&&el.closest('.sidebar-footer,#sheet .sheetHeader')&&!el.closest('#btnClearSheet'))return;

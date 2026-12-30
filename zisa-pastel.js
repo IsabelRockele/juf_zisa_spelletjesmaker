@@ -912,7 +912,7 @@
       if(text) text.textContent='Terug naar overzicht';
     }
   }
-  const moduleURL = new URL(tool==='reken-doolhof-generator' ? 'zisa-bestanden.js?v=10' : 'zisa-bestanden.js?v=9',script.src);
+  const moduleURL = new URL(tool==='bundel_getallen'?'zisa-bestanden.js?v=gi-graden1':tool==='reken-doolhof-generator' ? 'zisa-bestanden.js?v=10' : 'zisa-bestanden.js?v=9',script.src);
   if (!visual || ['tekenwereld','weerbord','pentomino_studio_volledige_tool','zisa-lezen','zisa-spelen','keuze-hulpschema'].includes(tool)) {
     import(moduleURL).then(m=>m.special(tool,edition,header)).catch(console.error);
     // Bereken de ruimte onder de knoppen ook bij een omgeslagen kopregel.
@@ -1268,7 +1268,7 @@
       .filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden');
     function refresh() {
       const buttons = candidates();
-      const text = buttons.length === 1 ? buttons[0].textContent.trim() : '＋ Toevoegen aan bundel…';
+      const text = tool==='bundel_getallen'&&buttons.length===1 ? (window._giModus==='toets'?'＋ Voeg toe aan de toets':'＋ Voeg toe aan de bundel') : buttons.length === 1 ? buttons[0].textContent.trim() : '＋ Toevoegen aan bundel…';
       for(const button of buttons)if(!button.classList.contains('zt-relay'))relay(button);
       if (dock.textContent !== text) dock.textContent = text;
       dock.hidden = !buttons.length;

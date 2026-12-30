@@ -17,10 +17,11 @@
 <script defer src="rekenen.js"></script>
 <script defer src="../rekenmix/voorbeelden.js"></script>
 <script defer src="../rekenmix/keuzeblad.js?v=1"></script>
-<script defer src="bundel.js?v=graden-1"></script>
+<script defer src="bundel.js?v=gi-graden1"></script>
+<script defer src="../rekenmix/graden-sjabloon.js?v=gi-graden1"></script>
 <script defer src="getallen-sjabloon.js"></script>
-<script defer src="../rekenmix/getalmenu.js?v=gi1"></script>
-<script defer src="getalinzicht.js?v=gi1"></script>
+<script defer src="../rekenmix/getalmenu.js?v=gi-graden1"></script>
+<script defer src="getalinzicht.js?v=gi-graden1"></script>
 <script defer src="../rekenmix/geld-sjabloon.js"></script>
 <script defer src="geld.js"></script>
 <script defer src="../rekenmix/klok-sjabloon.js"></script>
@@ -52,7 +53,7 @@
 <script defer src="../leesbooster/vendor/jspdf.umd.min.js"></script>
 
 <script type="module" src="download.js?v=dagtitel-1"></script>
-<link rel="stylesheet" href="../zisa-pastel.css?v=9"><script defer src="../zisa-pastel.js?v=9" data-tool="rekenmix"></script><link rel="stylesheet" href="week.css?v=dagtitel-1"><script defer src="taal.js?v=los1"></script><script defer src="week.js?v=los1"></script><style>#chapter option[value="optellen"],#chapter:has(option[value="optellen"]:checked){background-color:#dff4e9!important;color:#155443!important}
+<link rel="stylesheet" href="../zisa-pastel.css?v=gi-graden1"><script defer src="../zisa-pastel.js?v=gi-graden1" data-tool="rekenmix"></script><link rel="stylesheet" href="week.css?v=dagtitel-1"><script defer src="taal.js?v=los1"></script><script defer src="week.js?v=los1"></script><style>#chapter option[value="optellen"],#chapter:has(option[value="optellen"]:checked){background-color:#dff4e9!important;color:#155443!important}
 #chapter option[value="aftrekken"],#chapter:has(option[value="aftrekken"]:checked){background-color:#f3dfeb!important;color:#7a3b63!important}
 #chapter option[value="gemengd"],#chapter:has(option[value="gemengd"]:checked){background-color:#fce4d2!important;color:#804220!important}
 #chapter option[value="maal"],#chapter:has(option[value="maal"]:checked){background-color:#eee4fb!important;color:#5b3685!important}
@@ -86,7 +87,7 @@
  :is(#chapter,#mixGraad,#getalOnderdeel) option:is(:hover,:focus-visible){outline:2px solid currentColor;outline-offset:-2px;filter:brightness(.96)}
  :is(#chapter,#mixGraad,#getalOnderdeel) option::checkmark{order:1;margin-left:auto}
 }
-</style></head>
+</style><style>#getalDeel:has([value="g1"]:checked),#getalDeel option[value="g1"]{background:#dff4e9;color:#155443}#getalDeel:has([value="g2"]:checked),#getalDeel option[value="g2"]{background:#dfefff;color:#275d85}#getalDeel:has([value="g3"]:checked),#getalDeel option[value="g3"]{background:#eee4fb;color:#5b3685}#getalDeel:has([value="g0"]:checked),#getalDeel option[value="g0"]{background:#eef2f6;color:#193553}</style></head>
 <body>
 <header>
   <div class="brand"><a id="naarTools" data-icon="back" href="../index.html#vakover">Vakoverschrijdend</a><img src="https://dagelijkse-kost.zisa-startprenten.pages.dev/zebra-kok.png" alt=""><h1>Zisa’s <span>Dagelijkse Kost</span></h1></div>
@@ -113,8 +114,8 @@
       <button id="getalTerug" data-icon="back">Alle onderdelen</button>
       <strong>Getalinzicht</strong>
     </div>
-    <label class="bundle-label">Leerjaren
-      <select id="getalDeel"><option value="onder">1e t.e.m. 3e leerjaar</option><option value="boven">4e t.e.m. 6e leerjaar</option></select>
+    <label class="bundle-label">Graad
+      <select id="getalDeel"><option value="g1">1ste graad · leerjaar 1 en 2</option><option value="g2">2de graad · leerjaar 3 en 4</option><option value="g3">3de graad · leerjaar 5 en 6</option><option value="g0">Alle graden</option></select>
     </label>
     <label class="bundle-label">Onderdeel<select id="getalOnderdeel" disabled></select></label>
     <label class="page-choice"><input id="getalPagina" type="checkbox"> Begin op een nieuwe pagina</label>

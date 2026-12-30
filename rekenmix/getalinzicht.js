@@ -3,7 +3,7 @@ const Getalinzicht=(()=>{
   let current;
   const tick=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const editorStyle=`
-    #modusSwitcher,.modus-schakelaar,#btnModusToets,#sidebarTabs{display:none!important}
+    #g-keuze,#onderwerpen,#j-terug,#btnModusWerkbundel,#modusSwitcher,.modus-schakelaar,#btnModusToets,#sidebarTabs{display:none!important}
     header,#btnDownloadPdf,#btnDownloadSolutions{display:none!important}
     #sheet{width:684px!important;max-width:none!important;margin:auto!important;padding:0!important}
     .main,.sidebar{width:100%!important;height:100%!important;min-height:0}
@@ -22,7 +22,7 @@ const Getalinzicht=(()=>{
     .werkblad-zone{position:fixed!important;left:-2000px!important;top:0;width:800px!important;overflow:visible!important;pointer-events:none}
   `;
   const omit='.gi4-block-controls,.sheetHeader,.title-add-btn,.title-delete-btn,.delete-btn,.row-delete-btn,.sheet-title-hint,.basis-tools,.ruler-warning,.edit-hint-btn,button,script';
-  const actions='.title-add-btn,.row-delete-btn,.delete-btn';
+  const actions='.j-tools button:last-child,.title-add-btn,.row-delete-btn,.delete-btn';
   function snapshot(doc){
     const sheet=doc.getElementById('sheet').cloneNode(true);
     const main=sheet.querySelector('.exercise-title')?.closest('.title-row');
@@ -53,7 +53,7 @@ const Getalinzicht=(()=>{
     if(first&&!doc.body.classList.contains('modus-toets'))(first.closest('.title-row')||first).remove();
     return {classes:doc.body.className,html:sheet.outerHTML,task:doc.body.classList.contains('modus-toets')?'Getalinzicht · Toets':task};
   }
-  const keuzes=steps=>steps.filter(step=>!step.addBlock&&step.id!=='sheet'&&step.id!=='btnClearSheet'&&!step.id.startsWith('btnAdd'));
+  const keuzes=steps=>steps.filter(step=>!step.addBlock&&step.id!=='j-add'&&step.id!=='sheet'&&step.id!=='btnClearSheet'&&!step.id.startsWith('btnAdd'));
   function tip(s){
     $('getalTip').textContent=s.index<0?'':'Je past een blok aan. Kies je oefeningen om dit blok te vervangen.';
   }
@@ -120,6 +120,7 @@ const Getalinzicht=(()=>{
     frame.onload=async()=>{
       if(s!==current)return;
       const doc=frame.contentDocument,win=frame.contentWindow;
+      if(part.startsWith('g'))doc.querySelector('[data-g="'+part.slice(1)+'"]').click();
       doc.querySelector('.sidebar').id||='getalSidebar';
       // Bewaar dezelfde getallen bij opnieuw openen. Vernieuwen krijgt een nieuw startgetal.
       s.random=seed;
@@ -129,17 +130,30 @@ const Getalinzicht=(()=>{
       try{
         for(const step of s.steps){
           if(s!==current)return;
+          if(step.addBlock&&part.startsWith('g')){
+            if(refresh)step.startGetal=s.random;
+            else if(step.startGetal)s.random=step.startGetal;
+          }
           if(step.dailyMove)dayMove(doc.getElementById('sheet'),step);
           else Bundel.replay(doc,step);
           // De onderbouwtool blokkeert dubbelklikken 350 ms na toevoegen.
-          if(part==='onder'&&step.id.startsWith('btnAdd'))await new Promise(resolve=>setTimeout(resolve,360));
+          if(part!=='boven'&&step.id.startsWith('btnAdd'))await new Promise(resolve=>setTimeout(resolve,360));
           else if(step.event==='click')await tick();
         }
         s.restored=true;
       }catch(err){$('getalTip').textContent=err.message;refresh=false}
       if(s!==current)return;
-      s.replaying=false;toonGetalmenu(doc,s);frame.dataset.ready='true';
-      if(index>=0&&!refresh&&!action){
+      s.replaying=false;toonGetalmenu(doc,s);
+      if(part.startsWith('g')){
+        const setLabels=()=>{
+          for(const b of doc.querySelectorAll('.btn-toevoegen')){
+            const label=s.index>=0?'Wijzigingen toepassen':'＋ Voeg toe aan Rekenmix';
+            if(b.textContent!==label)b.textContent=label;
+          }
+        };
+        setLabels();new MutationObserver(setLabels).observe(doc.querySelector('.sidebar'),{childList:true,subtree:true});
+      }frame.dataset.ready='true';
+      if(!part.startsWith('g')&&index>=0&&!refresh&&!action){
         for(const btn of doc.querySelectorAll('.btn-toevoegen')){
           btn.dataset.mixLabel=btn.textContent;
           btn.textContent='Wijzigingen toepassen · '+btn.textContent.replace(/^[^a-zA-Z]*Voeg\s+|\s+toe$/gi,'');
@@ -149,7 +163,10 @@ const Getalinzicht=(()=>{
       doc.addEventListener('click',async e=>{
         if(!e.isTrusted||s!==current||s.busy||!e.target.closest('.sidebar .btn-toevoegen'))return;
         const step=s.steps.at(-1);
-        if(step)step.addBlock=true;
+        if(step){
+          step.addBlock=true;
+          if(part.startsWith('g'))step.startGetal=s.random;
+        }
         frame.inert=true;
         await tick();
         if(s!==current)return;
@@ -166,6 +183,11 @@ const Getalinzicht=(()=>{
           const original=controls()[action.id];
           if(!original||original.matches('.title-add-btn'))return;
           const cardOf=button=>button.closest('.row-delete-wrap,.exercise')||button.parentElement;
+          if(original.closest('.j-tools')){
+            const renew=original.previousElementSibling,path=[];
+            for(let n=renew;n!==sheet;n=n.parentElement)path.unshift([...n.parentElement.children].indexOf(n));
+            s.steps.push({id:'sheet',path,event:'click'});renew.click();await tick();await save(s);return;
+          }
           const group=cardOf(original).parentElement;
           const addButton=controls()[action.plus];
           if(!addButton?.matches('.title-add-btn')){
@@ -233,7 +255,7 @@ const Getalinzicht=(()=>{
         await save(s);
       }else if(refresh)save(s);
     };
-    frame.srcdoc=getalSjablonen[part].replace('</head>','<style data-editor>'+editorStyle+'</style></head>');
+    frame.srcdoc=(part.startsWith('g')?gradenBron:getalSjablonen[part]).replace('</head>','<style data-editor>'+editorStyle+'</style></head>');
     $('getalEditor').replaceChildren(frame);
   }
   function close(){
@@ -251,7 +273,8 @@ const Getalinzicht=(()=>{
     document.querySelector('.intro').hidden=true;
     $('getallen').hidden=false;
     document.body.classList.add('editing');
-    part.value=b.source?.part||'onder';
+    if(['onder','boven'].includes(b.source?.part)&&!part.querySelector('[value="'+b.source.part+'"]'))part.add(new Option('Eerder oefenblok',b.source.part));
+    part.value=b.source?.part||'g1';
     $('getalPagina').checked=!!b.newPage;
     $('getalTerug').onclick=library;
     const drafts={};
@@ -266,7 +289,7 @@ const Getalinzicht=(()=>{
     const key=source.part+source.extra;
     if(!styles.has(key)){
       const css=new CSSStyleSheet();
-      const base=[...getalSjablonen[source.part].matchAll(/<style data-base>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
+      const base=[...(source.part.startsWith('g')?gradenBron:getalSjablonen[source.part]).matchAll(/<style data-base>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
       css.replaceSync((base+'\n'+source.extra).replaceAll(':root',':host').replaceAll('body.','.')+`
         :host{display:block;color:#193553;font:16px "Segoe UI",sans-serif;print-color-adjust:exact}
         #sheet{width:684px!important;max-width:none!important;padding:0!important;margin:0!important;display:flow-root}
@@ -306,6 +329,11 @@ const Getalinzicht=(()=>{
         #sheet .gi4-decimal-thousand-material-text{margin-block:4px;line-height:1.2}
         #sheet .gi4-decimal-thousand-model .model-plates svg.compact{width:100px;height:44px}
         #sheet .gi4-g5-connect-rule.dot-right i{right:-2px}
+        #sheet .d-kans,#sheet .d-tellen{flex-wrap:nowrap;gap:7px;white-space:nowrap;overflow-wrap:normal;width:100%}
+        #sheet .d-kans .d-fractie{width:44px;min-width:36px}
+        #sheet .d-oefening:has(.d-kaarten){width:100%;height:auto;flex:1}
+        #sheet .d-tellen>span{gap:4px}
+        #sheet .j-card .d-pct{min-width:60px}
         .mixControl{display:block!important;pointer-events:auto;background:white;border-radius:20px;padding:3px 7px;border:1px solid #cad7de;color:#087971;cursor:pointer;font:bold 14px "Segoe UI";position:absolute;right:2px;top:2px;z-index:10}
         .mixControl.del{background:#fff5f5;color:#ad2834;font-size:17px;padding:0;width:23px;height:23px}
         @media (hover:hover){.mixControl.del{opacity:0}:host(:hover) .mixControl.del,.mixControl.del:focus{opacity:1}}

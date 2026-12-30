@@ -63,7 +63,7 @@ function blokkeerOplossingen() {
 function voegOntdekUiToe() {
   const uitleg = document.createElement('div');
   uitleg.className = 'ontdek-uitleg';
-  uitleg.innerHTML = '<strong>Ontdek-versie.</strong> Het watermerk beschermt de voorbeeldweergave. Toegestane gratis PDF’s zijn zonder watermerk; in PRO zijn preview en PDF’s altijd zonder watermerk. <a href="getalkeuze.html">Wissel onderbouw/bovenbouw</a> · <a href="https://demo.jufzisa.be/#zg-prijzen" target="_blank" rel="noopener">Bekijk en koop PRO</a>';
+  uitleg.innerHTML = '<strong>Ontdek-versie.</strong> Het watermerk beschermt de voorbeeldweergave. Toegestane gratis PDF’s zijn zonder watermerk; in PRO zijn preview en PDF’s altijd zonder watermerk. <a href="https://demo.jufzisa.be/#zg-prijzen" target="_blank" rel="noopener">Bekijk en koop PRO</a>';
   document.body.insertAdjacentElement('afterbegin', uitleg);
   const download = document.getElementById('btnDownloadPdf'); if (!download) return;
   const zone = document.querySelector('.werkblad-zone');
