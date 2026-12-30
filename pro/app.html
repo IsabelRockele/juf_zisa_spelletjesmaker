@@ -1292,7 +1292,7 @@ window.startProTeller = function(){
     }
 
     contentEl.style.display = 'flex';
-    import('./consent.js?v=3.0')
+    import('./consent.js?v=3.0-uitstel1')
       .then(module => module.toonPrivacyBijStart(user))
       .catch(() => console.warn('Privacybericht tijdelijk niet beschikbaar.'));
   };
@@ -1300,7 +1300,7 @@ window.startProTeller = function(){
   onAuthStateChanged(auth, (u) => {
     if (window._zisaUser && window._zisaUser.uid !== u?.uid) {
       window._zisaUser = null;
-      import('./consent.js?v=3.0').then(m => m.sluitBijAccountwissel(u?.uid)).catch(() => {});
+      import('./consent.js?v=3.0-uitstel1').then(m => m.sluitBijAccountwissel(u?.uid)).catch(() => {});
     }
     if (!u && isLocalPreview) {
       toonProOverzicht();
