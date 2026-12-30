@@ -72,7 +72,7 @@ function bouwDialoog() {
       <button type="button" class="ontdek-auth-close" aria-label="Sluiten">×</button>
       <span class="ontdek-auth-kicker">ÉÉN ACCOUNT VOOR ONTDEK EN PRO</span>
       <h2 id="ontdekAuthTitle">Gratis account maken</h2>
-      <p class="ontdek-auth-intro">Ditzelfde account wordt automatisch PRO wanneer jij of je school een abonnement activeert. <a href="${new URL('./privacy.html',import.meta.url).href}" target="_blank" rel="noopener" style="color:#155955;font-weight:700;text-decoration:underline">Privacyverklaring</a></p>
+      <p class="ontdek-auth-intro">Ditzelfde account wordt automatisch PRO wanneer jij of je school een abonnement activeert. <a href="${new URL('../juridisch.html?van=ontdek#privacy',import.meta.url).href}" target="_blank" rel="noopener" style="color:#155955;font-weight:700;text-decoration:underline">Privacyverklaring</a></p>
       <button type="button" class="ontdek-google" id="ontdekGoogle">Doorgaan met Google</button>
       <div class="ontdek-auth-of"><span>of met e-mail</span></div>
       <label>E-mailadres<input id="ontdekEmail" type="email" autocomplete="email" required></label>
