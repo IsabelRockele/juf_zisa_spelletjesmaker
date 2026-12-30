@@ -584,6 +584,7 @@
         </div>
         <div class="beheer-knoppen">
           <button type="button" class="beheer-knop" id="kopers-vernieuw">Vernieuwen</button>
+          <button type="button" class="beheer-knop" id="kopers-register">Leerlinggegevens</button>
           <button type="button" class="beheer-knop" id="kopers-kopieer" disabled>Kopieer e-mailadressen voor BCC</button>
           <p id="kopers-status" role="status"></p>
         </div>
@@ -673,6 +674,7 @@
     import { getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
+    import { setupRegister } from "./pro-klasregister.js?v=1";
     import { setupBuyers } from "./admin-kopers.js?v=10";
 
     let alleSchoolData = []; // bewaar volledige dataset voor zoeken
@@ -685,6 +687,7 @@
       if (!app) { showToast('Fout: Firebase niet geïnitialiseerd.', 'error'); return; }
 
       const fns = getFunctions(app, "europe-west1");
+      setupRegister(httpsCallable(fns, "adminListBuyers"));
       setupBuyers(httpsCallable(fns, "adminListBuyers"), httpsCallable(fns, "adminProInvoice"));
       const adminListSchoolOrders = httpsCallable(fns, "adminListSchoolOrders");
       const adminResendPasswordReset = httpsCallable(fns, "adminResendPasswordReset");

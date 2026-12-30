@@ -2637,6 +2637,13 @@ export const adminListBuyers = onCall(
       throw new HttpsError("permission-denied", "Geen toegang tot het kopersoverzicht.");
     }
 
+    if (req.data?.proRegister) {
+      try {
+        return await require("../pro-register.cjs").handle(db, auth, req, canOpenProInvoice);
+      } catch {
+        throw new HttpsError("failed-precondition", "Controleer je beheerderstoegang en vernieuw het overzicht voordat je opnieuw probeert.");
+      }
+    }
     const [orders, reading, readingOrders, licenses] = await Promise.all([
       Promise.all(ORDER_COLLECTIONS.map(col => db.collection(col).where("status", "==", "betaald").get())),
       db.collection("readingLiveInvoices").get(),
