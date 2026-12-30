@@ -6,40 +6,51 @@
 <meta name="theme-color" content="#ffcf56">
 <title>Welkom bij Zisa’s Tools</title>
 <link rel="icon" href="/start_afbeeldingen/Zisa_spelgenerator-v2-32.png">
+<link rel="stylesheet" href="/startstijl.css?v=inlogmerk1">
 <style>
-@font-face{font-family:Nunito;src:url('/assets/fonts/Nunito-Variable.ttf');font-display:swap}
+@font-face{font-family:"Nunito Zisa";src:url("/assets/fonts/Nunito-Variable.ttf");font-weight:200 1000}
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 2% 5%,#ffedbc,transparent 46%),radial-gradient(ellipse at 98% 95%,#d1f1ea,transparent 45%),#fffcf4;color:#193e4d;font:18px/1.45 Nunito,system-ui,sans-serif}
-main{width:min(850px,92%);text-align:center;padding:36px 0}
-img{width:clamp(110px,20vh,188px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 8px #18394a16)}
-h1{font-size:clamp(32px,5vw,49px);letter-spacing:-.04em;margin:8px 0 0;line-height:1.15;font-weight:950}
-p{margin:12px auto 28px}
+body{margin:0;display:grid;place-items:center;min-height:100svh;background:#fffcf6;color:#123f40;font:17px/1.5 "Nunito Zisa",sans-serif;text-align:center}
+main{width:min(820px,91vw);padding:32px 0}
+main .zisa-plank{width:min(100%,630px);aspect-ratio:3;margin:0 auto 38px;position:relative;display:flex;flex-direction:column;justify-content:center;background-color:#ffdfa7}
+.zebra{position:absolute;width:29%;left:5%;top:50%;transform:translateY(-50%);filter:drop-shadow(1px 3px 2px #67331145)}
+main .zisa-plank span{display:flex;justify-content:center;margin-left:20%;height:39%;gap:1%}
+.zisa-plank span img{height:100%;width:auto;min-width:0;object-fit:contain}
+h1,h2,b{font-family:Comfortaa,"Nunito Zisa",sans-serif;font-weight:700}
+h1{font-size:clamp(22px,4vw,31px);margin:0}
+p{margin:6px auto 26px}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-a{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border-radius:26px;padding:30px;text-decoration:none;color:inherit;box-shadow:0 10px 24px #26445310;border:2px solid #e8e4d9}
-a:hover,a:focus-visible{border-color:#177665;box-shadow:0 10px 30px #25445720}
-a:focus-visible{outline:3px solid #164955;outline-offset:3px}
-svg{background:#ffefbe;color:#925305;border-radius:16px;padding:10px;width:54px;height:54px}
-a+a svg{background:#ddf6f1;color:#076652}
-h2{font-size:27px;font-weight:900;margin:14px 0 4px}
-span{margin-bottom:24px;color:#405966}
-b{background:#ffcf56;color:#3e320a;border-radius:16px;padding:13px 10px;margin-top:auto;text-align:center;width:100%;font-weight:900}
-a+a b{background:#106758;color:white}
-@media(max-width:650px){nav{grid-template-columns:1fr;gap:14px}main{padding:18px 0}a{display:block;padding:18px}svg{float:left;width:42px;height:42px;margin-right:12px}h2{margin:0 0 10px}span,b{display:block;clear:both}span{margin-bottom:12px}p{margin:10px auto 18px}body{font-size:16px}img{width:100px}}
+a{display:flex;flex-direction:column;padding:25px 26px 28px;background:white;border:1px solid #ead4b6;border-radius:26px;box-shadow:0 4px #f7e4c9,0 6px #d8a465,0 12px 24px #90611b0c;color:inherit;text-decoration:none}
+h2{font-size:22px;margin:0 0 8px}
+a span{margin:0 auto 21px;max-width:31ch}
+b{position:relative;isolation:isolate;margin-top:auto;padding:12px 6px;border-radius:15px;border:1px solid #9a6a3545;background:linear-gradient(#fff5,#fff0),#ffda8b;box-shadow:inset 0 2px 2px #fffd,inset 0 -3px 4px #68390018,0 2px #edcfa2,0 4px #b78a5f,0 6px 9px #67331118}
+a+a b{background-color:#c3e7d8}
+b:before{content:"";position:absolute;inset:2px;border-radius:13px;border:1px solid #fffa;background:url("https://zisa-startprenten.pages.dev/eik.webp") center/cover;mix-blend-mode:multiply;filter:grayscale(1);opacity:.43;z-index:-1}
+a:hover b{transform:translateY(-2px);filter:brightness(1.035)}
+a:focus-visible{outline:3px solid #217572;outline-offset:5px}
+@media(max-width:680px){
+body{font-size:16px}nav{grid-template-columns:1fr;gap:20px}a{padding:16px 16px 21px}a span{margin-bottom:13px}h2{font-size:19px;margin-bottom:4px}main{padding:22px 0 30px}main .zisa-plank{margin-bottom:27px}p{margin-bottom:17px}}
 </style>
 </head>
 <body>
 <main>
-<img src="/start_afbeeldingen/zisa.png" alt="">
-<h1>Welkom bij Zisa’s Tools</h1>
+<div class="zisa-plank" aria-hidden="true">
+<img class="zebra" src="/start_afbeeldingen/zisa.png" alt="">
+<span><img alt="" src="https://zisa-startprenten.pages.dev/1-Z-voor.webp" style="transform:rotate(-8deg)"><img alt="" src="https://zisa-startprenten.pages.dev/2-i-voor.webp" style="transform:rotate(3deg)"><img alt="" src="https://zisa-startprenten.pages.dev/3-s-voor.webp" style="transform:rotate(7deg)"><img alt="" src="https://zisa-startprenten.pages.dev/4-a-voor.webp" style="transform:rotate(-4deg)"></span>
+<span><img alt="" src="https://zisa-startprenten.pages.dev/5-T-voor.webp" style="transform:rotate(-7deg)"><img alt="" src="https://zisa-startprenten.pages.dev/6-o-voor.webp" style="transform:rotate(4deg)"><img alt="" src="https://zisa-startprenten.pages.dev/7-o-voor.webp" style="transform:rotate(-3deg)"><img alt="" src="https://zisa-startprenten.pages.dev/8-l-voor.webp" style="transform:rotate(1deg)"><img alt="" src="https://zisa-startprenten.pages.dev/9-s-voor.webp" style="transform:rotate(7deg)"></span>
+</div>
+<h1>Welkom bij Zisa’s Tools!</h1>
 <p>Maak werkbladen, puzzels en leerspellen voor je klas.</p>
 <nav aria-label="Kies je versie">
 <a href="/ontdek/app.html">
-<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="13" cy="13" r="10"/><path d="M21 21l8 8M9 13h8m-4-4v8"/></svg>
-<h2>Ontdek</h2><span>Benieuwd wat je kunt maken? Probeer gratis een aantal tools uit.</span><b>Gratis ontdekken →</b>
+<h2>Ontdek</h2>
+<span>Benieuwd wat je kunt maken? Probeer gratis een aantal tools uit.</span>
+<b>Gratis ontdekken →</b>
 </a>
 <a href="/pro/index.html">
-<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l4 9 10 1-7.5 7 2 10-8.5-5-8.5 5 2-10L2 13l10-1Z"/></svg>
-<h2>Zisa’s Tools Pro</h2><span>Heb je al een abonnement? Meld je aan en ga verder met je eigen materiaal.</span><b>Aanmelden bij Pro →</b>
+<h2>Zisa’s Tools Pro</h2>
+<span>Heb je al een abonnement? Meld je aan en ga meteen aan de slag.</span>
+<b>Aanmelden bij Pro →</b>
 </a>
 </nav>
 </main>
