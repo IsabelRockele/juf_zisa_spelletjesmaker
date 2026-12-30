@@ -22,7 +22,7 @@ const Tijdsbesef = (() => {
   function laad() {
     return laden ||= Promise.all([...prenten,...activiteiten.map(a=>a.prent)].map(naam => new Promise((resolve,reject) => {
       const img = new Image(); img.onload=()=>{images[naam]=img;resolve();};
-      img.onerror=()=>reject(new Error('Prent kon niet laden: '+naam)); img.src='afbeeldingen/tijdsbesef/'+naam+'.png';
+      img.onerror=()=>reject(new Error('Prent kon niet laden: '+naam)); img.crossOrigin='anonymous'; img.src='https://zisa-klokprenten.pages.dev/kalender/afbeeldingen/tijdsbesef/'+naam+'.png';
     }))).catch(e=>{laden=null;throw e;});
   }
   const mod = n => (n%7+7)%7;
@@ -123,7 +123,7 @@ const Tijdsbesef = (() => {
     document.querySelector('.sidebar').append(panel);
     let variant='cirkel';
     function kies(k){variant=k;panel.querySelectorAll('[data-variant]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.variant===k));document.getElementById('tijdOpdracht').value=opdrachten[k];}
-    for(const [k,label] of Object.entries(namen)){const b=document.createElement('button');b.type='button';b.dataset.variant=k;b.innerHTML=`<img src="afbeeldingen/tijdsbesef/${k==='duur'?'schoenveter':k==='verhalen'?'slapen':k==='nachten'?'dino':'maan'}.png" alt=""><span>${label}</span><small>${k==='cirkel'?'Dagen in een kring, teken de sprongen':k==='nachten'?'Van de ene weekdag naar de andere':k==='verhalen'?'Vooruit, terug en volgende week':'Activiteiten vergelijken'}</small>`;b.onclick=()=>kies(k);panel.querySelector('.tijdsbesef-keuzes').append(b);}
+    for(const [k,label] of Object.entries(namen)){const b=document.createElement('button');b.type='button';b.dataset.variant=k;b.innerHTML=`<img crossorigin="anonymous" src="https://zisa-klokprenten.pages.dev/kalender/afbeeldingen/tijdsbesef/${k==='duur'?'schoenveter':k==='verhalen'?'slapen':k==='nachten'?'dino':'maan'}.png" alt=""><span>${label}</span><small>${k==='cirkel'?'Dagen in een kring, teken de sprongen':k==='nachten'?'Van de ene weekdag naar de andere':k==='verhalen'?'Vooruit, terug en volgende week':'Activiteiten vergelijken'}</small>`;b.onclick=()=>kies(k);panel.querySelector('.tijdsbesef-keuzes').append(b);}
     kies(variant);
     document.getElementById('tijdToevoegen').onclick=async()=>{const b=document.getElementById('tijdToevoegen'),s=document.getElementById('tijdStatus');b.disabled=true;s.textContent='Prenten laden…';try{await laad();Bundel.voegToe(maak(variant,+document.getElementById('tijdAantal').value),document.getElementById('tijdOpdracht').value);s.textContent='Toegevoegd aan de bundel.';}catch(e){s.textContent=e.message+' Probeer opnieuw.';}finally{b.disabled=false;}};
   });

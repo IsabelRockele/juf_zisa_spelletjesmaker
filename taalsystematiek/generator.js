@@ -34,7 +34,7 @@ function balancedSortItems(items,count,groups,wordsFor,maxSpread=Infinity){
 }
 function scenePool(theme){
  if(!D.themedActions(theme).length)return D.scenes;
- return TaalPunctuation.picturePool(theme).map(p=>({...p,id:p.image,words:[p]}));
+ return TaalPunctuation.picturePool(theme).map(p=>({...p,id:p.image.replace('https://zisa-taalprenten.pages.dev/taalsystematiek/', ''),words:[p]}));
 }
 function model(item,s,solutions){if(/^(adj|classes|proper)-/.test(item.type))return TaalWordClasses.model(item,s,solutions);if(/^(dimin|syntax|syn|subject|verb|alphabet)-/.test(item.type))return TaalGrammar.model(item,s,solutions);if(/^(tell|rhyme)-/.test(item.type))return TaalLanguageExtra.model(item,s,solutions);if(item.type.startsWith('punct-'))return TaalPunctuation.model(item,s,solutions);const r=rng(item.seed),support=item.level==='support',hard=item.level==='challenge',count=item.count;const nounPool=D.themedNouns(item.articleTheme),actions=D.themedActions(item.articleTheme);
 const themedSentences=actions.map(({text})=>({t:text,n:nounPool.filter(n=>text.toLowerCase().split(/[^\p{L}]+/u).includes(n.word)).map(n=>n.word)}));

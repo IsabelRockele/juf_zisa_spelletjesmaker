@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const leesPrent = pad => String(pad).replace(/^(?:\.\/)?lees-afbeeldingen\//, 'https://zisa-leesbundels.pages.dev/lees-afbeeldingen/');
     const bewegingen = {
         'spook': { tekst: 'Rechtstaan en BOE!', afbeelding: 'lees-afbeeldingen/spook.png' },
         'mijter': { tekst: 'Mijter uitbeelden', afbeelding: 'lees-afbeeldingen/mijter.png' },
@@ -56,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
             optie.classList.add('beweging-optie');
             optie.dataset.key = key;
             const data = bewegingen[key];
-            optie.innerHTML = `<img src="${data.afbeelding}" alt="${data.tekst}"> <span>${data.tekst}</span>`;
+            optie.innerHTML = `<img src="${leesPrent(data.afbeelding)}" alt="${data.tekst}"> <span>${data.tekst}</span>`;
             optie.addEventListener('click', () => {
                 addBewegingItem(key);
                 hideModal();
@@ -100,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = bewegingen[key];
         li.innerHTML = `
             <div class="beweging-item-weergave">
-                <img src="${data.afbeelding}" alt="${data.tekst}">
+                <img src="${leesPrent(data.afbeelding)}" alt="${data.tekst}">
                 <span>${data.tekst}</span>
             </div>
         `;
@@ -179,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
             displayElement.textContent = item.value;
             duration = tijdWoord;
         } else {
-            displayElement.innerHTML = `<img src="${item.value}" alt="Beweging">`;
+            displayElement.innerHTML = `<img src="${leesPrent(item.value)}" alt="Beweging">`;
             duration = tijdAfbeelding;
         }
 

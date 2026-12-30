@@ -33,7 +33,7 @@ const Tijdsduur = (() => {
     return laden ||= Promise.all(activiteiten.map(({prent})=>new Promise((resolve,reject)=>{
       const img=new Image();img.onload=()=>{images[prent]=img;resolve();};
       img.onerror=()=>reject(new Error('Prent kon niet laden. Probeer opnieuw.'));
-      img.src='../kalender/afbeeldingen/tijdsbesef/'+prent+'.png';
+      img.crossOrigin='anonymous'; img.src='https://zisa-klokprenten.pages.dev/kalender/afbeeldingen/tijdsbesef/'+prent+'.png';
     }))).catch(e=>{laden=null;throw e;});
   }
   function maak(aantal=4,bestaande=[],foto=bestaande[0]?.foto??(document.getElementById('duurStijl')?.value!=='tekening')) {
@@ -79,7 +79,7 @@ const Tijdsduur = (() => {
     const tab=document.createElement('div');tab.className='sidebar-tab tab-tijdsduur';tab.textContent='Besef tijdsduur';tab.title='Schat in of een activiteit kort of lang duurt.';tab.onclick=()=>toonTab('tijdsduur',tab);
     document.querySelector('#sidebarTabs .tab-klok').after(tab);
     const panel=document.createElement('div');panel.id='tab-tijdsduur';panel.className='sidebar-content';
-    panel.innerHTML='<div class="config-kaart"><div class="kaart-titel">Kort of lang?</div><p>De leerling bekijkt de prent en kruist aan of de activiteit kort of lang duurt.</p><img src="../kalender/afbeeldingen/tijdsbesef/jas.png" alt="Een jas aandoen: een korte activiteit" style="width:45%"><img src="../kalender/afbeeldingen/tijdsbesef/boswandeling.png" alt="Een boswandeling maken: een lange activiteit" style="width:45%"></div><div class="config-kaart"><label>Aantal oefeningen <select id="duurAantal"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></label></div><div class="config-kaart"><label>Opdrachtzin<textarea id="duurOpdracht" rows="3"></textarea></label></div><p id="duurStatus" role="status"></p><button id="duurToevoegen" class="genereer-knop">+ Voeg toe aan bundel</button>';
+    panel.innerHTML='<div class="config-kaart"><div class="kaart-titel">Kort of lang?</div><p>De leerling bekijkt de prent en kruist aan of de activiteit kort of lang duurt.</p><img crossorigin="anonymous" src="https://zisa-klokprenten.pages.dev/kalender/afbeeldingen/tijdsbesef/jas.png" alt="Een jas aandoen: een korte activiteit" style="width:45%"><img crossorigin="anonymous" src="https://zisa-klokprenten.pages.dev/kalender/afbeeldingen/tijdsbesef/boswandeling.png" alt="Een boswandeling maken: een lange activiteit" style="width:45%"></div><div class="config-kaart"><label>Aantal oefeningen <select id="duurAantal"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></label></div><div class="config-kaart"><label>Opdrachtzin<textarea id="duurOpdracht" rows="3"></textarea></label></div><p id="duurStatus" role="status"></p><button id="duurToevoegen" class="genereer-knop">+ Voeg toe aan bundel</button>';
     document.querySelector('.sidebar').append(panel);document.getElementById('duurOpdracht').value=opdracht;
     const afbeeldingen=panel.querySelectorAll('img');
     afbeeldingen[0].insertAdjacentHTML('beforebegin','<label>Afbeeldingen<select id="duurStijl"><option value="foto">Levensechte afbeeldingen</option><option value="tekening">Tekeningen</option></select></label>');

@@ -42,7 +42,7 @@ function picturePool(theme){
   statement:pictureStatements[key][index],
   word:pictureWords[key][index],
   article:hetWords.has(pictureWords[key][index])?'het':'de',
-  image:'assets/leestekens-'+key+(index?'-'+(index+1):'')+'.png'
+  image:'https://zisa-taalprenten.pages.dev/taalsystematiek/assets/leestekens-'+key+(index?'-'+(index+1):'')+'.png'
  })));
 }
 const exclamationExamples={

@@ -359,7 +359,7 @@ const DagelijkseTaal = (() => {
         <select id="spellingAantal">${Array.from({length:16},(_,i)=>`<option ${i===3?'selected':''}>${i+1}</option>`).join('')}<option value="0">Alles</option></select>
       </label>` : ''}
       ${spelling ? '<input type="checkbox" class="daily-full-spelling" hidden checked>' : ''}
-      <iframe title="Bron voor ${kind}" src="./${kind}.html?dagelijkse-kost&v=los1"></iframe>
+      <iframe title="Bron voor ${kind}" src="./${kind}.html?dagelijkse-kost&v=${kind==='taalsystematiek'?'prenten3012':'los1'}"></iframe>
       <p role="status"></p><button type="button" class="daily-language-add primary">＋ Voeg toe aan werkblad</button>`;
     const frame = dialog.querySelector('iframe');
     const fullSpelling = dialog.querySelector('.daily-full-spelling');
@@ -714,7 +714,7 @@ const DagelijkseTaal = (() => {
     if(!remaining.size)return dropTask(block,index);
     const frame=document.createElement('iframe');
     frame.style.cssText='position:fixed;left:-10000px;width:1100px;height:1100px';
-    frame.src='./taalsystematiek.html?dagelijkse-kost&v=los1';
+    frame.src='./taalsystematiek.html?dagelijkse-kost&v=prenten3012';
     try{
       await new Promise(resolve=>{frame.onload=resolve;document.body.append(frame)});
       const win=frame.contentWindow;
@@ -804,7 +804,7 @@ const DagelijkseTaal = (() => {
     const frame = document.createElement('iframe');
     try {
       if (action !== 'remove') {
-        frame.src = './taalsystematiek.html?dagelijkse-kost&v=los1';
+        frame.src = './taalsystematiek.html?dagelijkse-kost&v=prenten3012';
         frame.style.cssText = 'position:fixed;left:-10000px;width:1100px;height:1100px';
         await new Promise(resolve => {
           frame.onload = resolve;
