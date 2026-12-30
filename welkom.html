@@ -20,7 +20,7 @@ h1,h2,b{font-family:Comfortaa,"Nunito Zisa",sans-serif;font-weight:700}
 h1{font-size:clamp(22px,4vw,31px);margin:0}
 p{margin:6px auto 26px}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-a{display:flex;flex-direction:column;padding:25px 26px 28px;background:white;border:1px solid #ead4b6;border-radius:26px;box-shadow:0 4px #f7e4c9,0 6px #d8a465,0 12px 24px #90611b0c;color:inherit;text-decoration:none}
+nav a{display:flex;flex-direction:column;padding:25px 26px 28px;background:white;border:1px solid #ead4b6;border-radius:26px;box-shadow:0 4px #f7e4c9,0 6px #d8a465,0 12px 24px #90611b0c;color:inherit;text-decoration:none}
 h2{font-size:22px;margin:0 0 8px}
 a span{margin:0 auto 21px;max-width:31ch}
 b{position:relative;isolation:isolate;margin-top:auto;padding:12px 6px;border-radius:15px;border:1px solid #9a6a3545;background:linear-gradient(#fff5,#fff0),#ffda8b;box-shadow:inset 0 2px 2px #fffd,inset 0 -3px 4px #68390018,0 2px #edcfa2,0 4px #b78a5f,0 6px 9px #67331118}
@@ -28,8 +28,12 @@ a+a b{background-color:#c3e7d8}
 b:before{content:"";position:absolute;inset:2px;border-radius:13px;border:1px solid #fffa;background:url("https://zisa-startprenten.pages.dev/eik.webp") center/cover;mix-blend-mode:multiply;filter:grayscale(1);opacity:.43;z-index:-1}
 a:hover b{transform:translateY(-2px);filter:brightness(1.035)}
 a:focus-visible{outline:3px solid #217572;outline-offset:5px}
+footer{margin-top:32px;color:#465f5c;font-size:15px}
+footer a{display:inline-block;color:#145c56;font-weight:800;text-underline-offset:3px;padding:10px 6px}
+footer a:hover{color:#123f40}
+footer small{display:block;font-size:14px}
 @media(max-width:680px){
-body{font-size:16px}nav{grid-template-columns:1fr;gap:20px}a{padding:16px 16px 21px}a span{margin-bottom:13px}h2{font-size:19px;margin-bottom:4px}main{padding:22px 0 30px}main .zisa-plank{margin-bottom:27px}p{margin-bottom:17px}}
+body{font-size:16px}nav{grid-template-columns:1fr;gap:20px}nav a{padding:16px 16px 21px}a span{margin-bottom:13px}h2{font-size:19px;margin-bottom:4px}main{padding:22px 0 30px}main .zisa-plank{margin-bottom:27px}p{margin-bottom:17px}}
 </style>
 </head>
 <body>
@@ -53,5 +57,10 @@ body{font-size:16px}nav{grid-template-columns:1fr;gap:20px}a{padding:16px 16px 2
 <b>Aanmelden bij Pro →</b>
 </a>
 </nav>
+<footer>
+<strong>Personeel van GO! Basisschool De Linde</strong><br>
+<a href="/school-start.html#start" target="_blank" rel="noopener noreferrer" aria-describedby="nieuw">Verder via Schooltools ↗</a>
+<small id="nieuw">Opent in een nieuw tabblad. Per ongeluk geklikt? Sluit dat tabblad om hier terug te komen.</small>
+</footer>
 </main>
 </body></html>
