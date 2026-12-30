@@ -411,7 +411,7 @@ function bewaarmelding(jaren, vervalt, nu = Date.now()) {
   if (Number.isFinite(vervalt) && vervalt > nu && vervalt - nu <= 30*86400000) {
     const datum = new Intl.DateTimeFormat("nl-BE",{timeZone:"Europe/Brussels",dateStyle:"long"}).format(vervalt);
     berichten.push(["Je PRO-abonnement loopt af op "+datum+".",
-      "Je verlengt zelf door te betalen. Gebruik hetzelfde account. Na de einddatum kun je Huistaken pas weer openen als je verlenging verwerkt is. De controle wist niets."]);
+      "Je verlengt zelf door te betalen. Gebruik hetzelfde account. Na de einddatum kun je Huistaken pas weer openen als je verlenging verwerkt is. Je leerlinggegevens blijven de eerste 60 dagen na afloop bewaard. Verleng je niet, dan is het plan om ze binnen de 30 dagen daarna te wissen. PRO wist nu nog geen leerlinggegevens automatisch."]);
   }
   return berichten;
 }
