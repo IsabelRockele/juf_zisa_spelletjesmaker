@@ -50,7 +50,11 @@ const BlokKeuzes=(()=>{
     }
    }
    const target=el.querySelector('.bk-voorbeeld');
-   target?.querySelectorAll('[data-antwoord]').forEach(a=>{a.textContent=a.dataset.antwoord;a.removeAttribute('data-antwoord');a.style.color='#0066b2'});
+   target?.querySelectorAll('[data-antwoord]').forEach(a=>{
+    if(a.dataset.gestapeld)a.querySelectorAll('span').forEach(x=>x.style.display='block');
+    else a.textContent=a.dataset.antwoord;
+    if(a.classList.contains('cij-getal')&&!a.dataset.geenStreep)a.classList.add('cij-heeft-doorstreep');
+    a.removeAttribute('data-antwoord');a.style.color='#0066b2'});
   }
   if(!eigen(b))return;
   function wissel(i){

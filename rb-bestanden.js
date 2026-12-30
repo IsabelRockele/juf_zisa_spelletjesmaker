@@ -142,13 +142,15 @@ export function setup(header,sheet,key,edition,tool) {
   return true;
   async function run(mode){
     if (busy.open || sheet.disabled || (mode === true && key.disabled)) return;
+    const v=mode==='sheet'?'behoud':await CijferNotatie.vraag(window.rbBlokken?.()||[],mode===false);
+    if(!v)return;
     busy.textContent = 'Werkblad voorbereiden…';
     busy.showModal();
     try {
       const rubric=mode===true&&toets()?window.RBToets.correctieblad():null;
       const showing = [...document.querySelectorAll('#toonOplossing,#toggleSolutionBtn,#oplossingBtn,#btn-toggle-oplossingen,#btnToggleSolutions,#toggleSolutionsBtn')]
         .some(b=>b.getAttribute('aria-pressed')==='true' || /verberg|toon werkblad/i.test(b.textContent));
-      const pdf = await window.zisaBladPdf(mode === false && (showing || /oplossing/i.test(sheet.textContent)));
+      const pdf = await window.zisaBladPdf(mode === false && (v==="behoud"?(showing || /oplossing/i.test(sheet.textContent)):v!=="blad"),v);
       if (!pdf) throw Error('Maak eerst een werkblad met oefeningen.');
       if (mode === false) {
         busy.textContent = 'Afdrukvoorbeeld openen…';
@@ -158,7 +160,7 @@ export function setup(header,sheet,key,edition,tool) {
       let file = pdf;
       if (mode === true) {
         busy.textContent = 'Oplossingen voorbereiden…';
-        const second = await window.zisaBladPdf(true);
+        const second = await window.zisaBladPdf(true,v);
         if (!second) throw Error('De oplossingen konden niet worden gemaakt.');
         const files=[{name:rubric?'Toets.pdf':'Werkblad.pdf',bytes:new Uint8Array(await pdf.arrayBuffer())},
                     {name:'Oplossingen.pdf',bytes:new Uint8Array(await second.arrayBuffer())}];

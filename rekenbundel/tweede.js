@@ -190,9 +190,11 @@ function teken(c,o,show,voorbeeld){
     const mid=left+l/2;
     if(sign==='+'){
      if((plaats===1&&o.E)||(plaats===2&&o.T))ans(mid,h+79,1,16);
-    }else if(plaats<=2){
-     const delta=(plaats===0&&o.E?10:0)+(plaats===1?(o.T?10:0)-(o.E?1:0):0)-(plaats===2&&o.T?1:0);
-     if(delta)ans(mid,h+79,Number(get(vv,j))+delta,16);
+    }else{
+     const r=CijferNotatie.rangen(vv,ww,c.notatie)[plaats];
+     if(r?.boven)ans(mid,h+(r.onder?70:79),r.boven,r.onder?12:16);
+     if(r?.onder)ans(mid,h+84,r.onder,12);
+     if(r?.streep&&show)items.push(['l',mid-8,h+97,mid+8,h+112,ink,2]);
     }
     [vv,ww,rr].forEach((v,i)=>{
      const yy=h+112+i*32;
@@ -399,7 +401,7 @@ function toon(tab,g,p){
    veld('vb').disabled=!aantal;
    const zin=keus==='Verdeelschema'?'Teken het verdeelschema. Omring de gevraagde of gegeven delen. Schrijf je berekening op.':val('stappen')==='Alleen de uitkomst'?'Reken uit.':type==='tafel'&&+keus?'Reken eerst met 1. Schrijf daarna de bewerking met '+keus+'.':variant==='breuk'&&keus==='Getal'?'Bereken eerst één deel en daarna de gevraagde breuk.':instructies[variant];
    if(reset)veld('zin').value=zin;
-   c={tab,type:variant,max,keus,kort:val('stappen')==='Alleen de uitkomst',wissel:['E','T','ET'][veld('wissel')?.selectedIndex],rooster:val('rooster'),uitzicht:veld('uitzicht')?.selectedIndex,deler:val('deler'),hulp:val('hulp'),reeks,groep:'tweede',titel:opties[i]+(keus?' · '+keus:''),bereik:bereiken.length||type==='brug'};
+   c={notatie:CijferNotatie.kies(),tab,type:variant,max,keus,kort:val('stappen')==='Alleen de uitkomst',wissel:['E','T','ET'][veld('wissel')?.selectedIndex],rooster:val('rooster'),uitzicht:veld('uitzicht')?.selectedIndex,deler:val('deler'),hulp:val('hulp'),reeks,groep:'tweede',titel:opties[i]+(keus?' · '+keus:''),bereik:bereiken.length||type==='brug'};
    form.querySelector('.btn-toevoegen').disabled=!aantal;
    const demo=aantal&&eBlok(c,1).oefeningen[0];
    const vak=form.querySelector('.e-demo');

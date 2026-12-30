@@ -1201,14 +1201,14 @@ doc.setTextColor(30, 30, 30);
         const ox   = ML + k * kolB + 2;
         const oy   = y;
         const kadW = kolB - 4;
-        _tekenCijferKaart(oef, ox, oy, kadW, kadH, ingevuld, metPijl, metSchat, onthouden);
+        _tekenCijferKaart(oef, ox, oy, kadW, kadH, ingevuld, metPijl, metSchat, onthouden, cfg.notatie);
       }
       y += rijH;
     }
     lijn(ML, y - 4, ML + CW, y - 4, [210, 220, 230], 0.4);
   }
 
-  function _tekenCijferKaart(oef, ox, oy, kadW, kadH, ingevuld, metPijl, metSchat, onthouden) {
+  function _tekenCijferKaart(oef, ox, oy, kadW, kadH, ingevuld, metPijl, metSchat, onthouden, notatie) {
     const showD   = oef.showD;
     const showH   = oef.showH || showD;
     const op      = oef.operator;
@@ -1249,10 +1249,10 @@ doc.setTextColor(30, 30, 30);
     doc.setFontSize(12); doc.setFont('helvetica', 'bold'); doc.setTextColor(30, 30, 30);
     doc.text(opTekst, opX, schemaY + (onthouden?3:2) * c + c / 2 + 3, { align: 'right' });
 
-    _tekenCijferSchema(oef, schemaX, schemaY, showD, showH, ingevuld, metPijl, onthouden);
+    _tekenCijferSchema(oef, schemaX, schemaY, showD, showH, ingevuld, metPijl, onthouden, notatie);
   }
 
-  function _tekenCijferSchema(oef, sx, sy, showD, showH, ingevuld, metPijl, onthouden) {
+  function _tekenCijferSchema(oef, sx, sy, showD, showH, ingevuld, metPijl, onthouden, notatie) {
     const c    = CIJ_CEL;
     const cols = showD ? ['D','H','T','E'] : showH ? ['H','T','E'] : ['T','E'];
 
@@ -1282,13 +1282,6 @@ doc.setTextColor(30, 30, 30);
     const _onthoudH_opt = _isOptellen && (_t1 + _t2 + _onthoudT_opt >= 10) ? 1 : 0;
     const _onthoudD_opt = _isOptellen && (_h1 + _h2 + _onthoudH_opt >= 10) ? 1 : 0;
 
-    // AFTREKKEN: lenen
-    const _leenE = _isAftrekken && (_e1 < _e2) ? 1 : 0;
-    const _t1eff = _t1 - _leenE;
-    const _leenT = _isAftrekken && (_t1eff < _t2) ? 1 : 0;
-    const _h1eff = _h1 - _leenT;
-    const _leenH = _isAftrekken && (_h1eff < _h2) ? 1 : 0;
-
     // VERMENIGVULDIGEN (enkel als g2 1-cijferig en g1 ≥ 10)
     let _onthoudT_mul = 0, _onthoudH_mul = 0, _onthoudD_mul = 0;
     if (_isVermenig && _g2 >= 1 && _g2 <= 9 && _g1 >= 10) {
@@ -1304,7 +1297,9 @@ doc.setTextColor(30, 30, 30);
     // Retourneert { boven, onder } — bij optellen/vermenigvuldigen is alleen
     // 'boven' gevuld. Bij aftrekken kan er een "10" boven en een verminderd
     // cijfer onder staan.
+    const rrMin=CijferNotatie.rangen(oef.g1,oef.g2,notatie);
     function _getOnthoud(kol) {
+      if(_isAftrekken)return rrMin['ETHD'.indexOf(kol)]||{boven:'',onder:''};
       if (_isOptellen) {
         if (kol === 'T') return { boven: _onthoudT_opt ? '1' : '', onder: '' };
         if (kol === 'H') return { boven: _onthoudH_opt ? '1' : '', onder: '' };
@@ -1313,25 +1308,6 @@ doc.setTextColor(30, 30, 30);
         if (kol === 'T') return { boven: _onthoudT_mul ? String(_onthoudT_mul) : '', onder: '' };
         if (kol === 'H') return { boven: _onthoudH_mul ? String(_onthoudH_mul) : '', onder: '' };
         if (kol === 'D') return { boven: _onthoudD_mul ? String(_onthoudD_mul) : '', onder: '' };
-      } else if (_isAftrekken) {
-        // Lenen-systeem: "10" erboven als deze kolom leent van hogere,
-        // en (cijfer−1) eronder als volgende kolom van deze kolom leende.
-        if (kol === 'E') {
-          return { boven: _leenE ? '10' : '', onder: '' };
-        }
-        if (kol === 'T') {
-          const boven = _leenT ? '10' : '';
-          const onder = (_leenE && (_t1 - 1) !== 0) ? String(_t1 - 1) : '';
-          return { boven, onder };
-        }
-        if (kol === 'H') {
-          const boven = _leenH ? '10' : '';
-          const onder = (_leenT && (_h1 - 1) !== 0) ? String(_h1 - 1) : '';
-          return { boven, onder };
-        }
-        if (kol === 'D') {
-          return { boven: _leenH ? String(_d1 - 1) : '', onder: '' };
-        }
       }
       return { boven: '', onder: '' };
     }
@@ -1460,12 +1436,7 @@ doc.setTextColor(30, 30, 30);
             // bij aftrekken + antwoordenmodus, en alleen als de kolom eronder leende)
             let doorstreept = false;
             if (ri === 2 && _isAftrekken && _metAntwoorden) {
-              // T1 doorstreept als E leende van T
-              if (col === 'T' && _leenE) doorstreept = true;
-              // H1 doorstreept als T leende van H
-              if (col === 'H' && _leenT) doorstreept = true;
-              // D1 doorstreept als H leende van D
-              if (col === 'D' && _leenH) doorstreept = true;
+              doorstreept=!!rrMin['ETHD'.indexOf(col)]?.streep;
             }
             if (ingevuld) {
               // Zwart (voorgedrukt getal)
@@ -1519,14 +1490,14 @@ doc.setTextColor(30, 30, 30);
       const rijOef = blok.oefeningen.slice(rij * aantalKol, (rij + 1) * aantalKol);
       for (let k = 0; k < rijOef.length; k++) {
         const ox = ML + k * kolB + 2;
-        _tekenKommaKaart(rijOef[k], ox, y, kolB - 4, kadH, ingevuld, startpijl, onthouden);
+        _tekenKommaKaart(rijOef[k], ox, y, kolB - 4, kadH, ingevuld, startpijl, onthouden, cfg.notatie);
       }
       y += rijH;
     }
     lijn(ML, y - 4, ML + CW, y - 4, [210, 220, 230], 0.4);
   }
 
-  function _tekenKommaKaart(oef, ox, oy, kadW, kadH, ingevuld, startpijl, onthouden) {
+  function _tekenKommaKaart(oef, ox, oy, kadW, kadH, ingevuld, startpijl, onthouden, notatie) {
     const c = CIJ_CEL;
     // Kolombreedte: T=c, E=c, komma=4, t=c
     const kW = 4;  // kommakolom breedte in mm
@@ -1655,7 +1626,7 @@ const onthoudH = onthouden?c:0;
         doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(0,100,0);
         doc.text('1', schemaX + c/2, sy + c + c - 2.5, { align: 'center' });
       }
-      // (Aftrekken-lenen in PDF laten we voorlopig leeg voor de komma-variant)
+
     }
 
     // g1 rij (start na onthoud-rij)
@@ -1684,6 +1655,16 @@ const onthoudH = onthouden?c:0;
     }
 
     // g2 rij
+    if(onthouden&&_metAntwoorden&&!_isPlus){
+      const rr=CijferNotatie.rangen(oef.g1,oef.g2,notatie);
+      [schemaX+2.5*c+kW,schemaX+1.5*c,schemaX+c/2].forEach((x,i)=>{
+        const r=rr[i];if(!r?.boven)return;
+        doc.setTextColor(0,102,178);doc.setFontSize(r.onder?7:10);
+        doc.text(r.boven,x,r1y-(r.onder?4.6:2),{align:'center'});
+        if(r.onder)doc.text(r.onder,x,r1y-1,{align:'center'});
+        if(r.streep){doc.setDrawColor(0,102,178);doc.line(x-2,r1y+2,x+2,r1y+c-1)}
+      });
+    }
     const r2y = r1y + c;
     const _g2T = oef.g2E >= 10 ? String(Math.floor(oef.g2E/10)) : '';
     const _g2Etekst = String(oef.g2E % 10);

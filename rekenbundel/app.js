@@ -1737,6 +1737,7 @@ function _getSplitsConfig() {
     overlay.setAttribute('aria-hidden', 'true');
   }
   async function _maakPdf(metAntwoorden) {
+    const v=metAntwoorden?await CijferNotatie.vraag(bundelData):'behoud';if(!v)return;
     if (bundelData.length === 0) return;
     const titel = document.getElementById('bundel-titel').value.trim() || 'Rekenbundel';
     const btnPdf = document.getElementById('btn-pdf');
@@ -1745,7 +1746,7 @@ function _getSplitsConfig() {
     _toonPdfVoortgang(metAntwoorden ? 'Oplossingssleutel maken' : 'PDF maken');
     try {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      await PdfEngine.genereer(bundelData, titel, metAntwoorden, _updatePdfVoortgang);
+      await PdfEngine.genereer(CijferNotatie.met(bundelData,v), titel, metAntwoorden, _updatePdfVoortgang);
       _updatePdfVoortgang(100, 'Klaar! De download wordt geopend.');
       await new Promise(resolve => setTimeout(resolve, 450));
       toonToast(metAntwoorden ? '🔑 Oplossingssleutel gedownload!' : '📄 PDF gedownload!', '#27AE60');
@@ -2051,7 +2052,7 @@ function _getSplitsConfig() {
         invulling:             _cijferInvulling,
         startpijl:             _cijferStartpijl,
         schatting:             _cijferSchatting,
-        uitzicht: CijferKeuze.uitzicht,
+        uitzicht: CijferKeuze.uitzicht, notatie:CijferNotatie.kies(),
 
     };
   }

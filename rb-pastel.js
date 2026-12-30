@@ -912,7 +912,7 @@
       if(text) text.textContent='Terug naar overzicht';
     }
   }
-  const moduleURL = new URL(tool==='reken-doolhof-generator' ? 'rb-bestanden.js?v=bw-cijfer-3012b' : 'rb-bestanden.js?v=bw-cijfer-3012b',script.src);
+  const moduleURL = new URL(tool==='reken-doolhof-generator' ? 'rb-bestanden.js?v=cij-notatie1' : 'rb-bestanden.js?v=cij-notatie1',script.src);
   if (!visual || ['tekenwereld','weerbord','pentomino_studio_volledige_tool','zisa-lezen','zisa-spelen','keuze-hulpschema'].includes(tool)) {
     import(moduleURL).then(m=>m.special(tool,edition,header)).catch(console.error);
     // Bereken de ruimte onder de knoppen ook bij een omgeslagen kopregel.

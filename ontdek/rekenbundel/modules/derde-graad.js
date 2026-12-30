@@ -77,7 +77,7 @@ const DerdeGraad = (() => {
         gestart=true;
       }
       rijen.push(rechts(r,5));
-      return [`${term(a,op,b)} = ${vak(q)} rest ${vak(r)}`,`Schatting   ${vak(`${term(s*b,op,b)} = ${s}`)}`,{rijen},`Controle   ${vak(`${b} × ${q} + ${r} = ${fmt(a)}`)}`];
+      return [`${term(a,op,b)} = ${vak(q)} rest ${vak(r)}`,`Schatting   ${vak(`${term(s*b,op,b)} = ${s}`)}`,{rijen,cijfer:op==='−'?[a,b]:null},`Controle   ${vak(`${b} × ${q} + ${r} = ${fmt(a)}`)}`];
     }
     if(op==='×'){
       b=v==='TE'?rand(12,39):rand(2,8);
@@ -94,7 +94,7 @@ const DerdeGraad = (() => {
     rijen.push('',rechts(a),op+rechts(b,6),'-------');
     if(op==='×'&&b>=10) rijen.push(rechts(a*(b%10)),'+'+rechts(a*(b-b%10),6),'-------');
     rijen.push(rechts(uit));
-    return [`${term(a,op,b)} = ${vak(uit)}`,`Schatting   ${vak(`${term(x,op,z)} = ${fmt(reken(x,op,z))}`)}`,{rijen},`Controle   ${vak(`${controle} = ${fmt(a)}`)}`];
+    return [`${term(a,op,b)} = ${vak(uit)}`,`Schatting   ${vak(`${term(x,op,z)} = ${fmt(reken(x,op,z))}`)}`,{rijen,cijfer:op==='−'?[a,b]:null},`Controle   ${vak(`${controle} = ${fmt(a)}`)}`];
   }
   const cijferzin='Schat, cijfer en controleer met de omgekeerde bewerking.';
   for(const [op,v,naam] of [['+','','Optellen'],['−','','Aftrekken'],['×','zonder','× zonder inwisselen'],['×','eens','× één keer inwisselen'],['×','meer','× met één cijfer'],['×','TE','× met twee cijfers']])
@@ -289,7 +289,10 @@ const DerdeGraad = (() => {
     keuze.onchange=()=>{
       const l=lessen[keuze.value];
       stap.hidden=!(l.max||l.naam.startsWith('Compenseren')||l.naam.includes('met 5, 25 of 50'));zetZin();
-      veld('voorbeeld').innerHTML=html(l.maak(),true);
+      const oef=l.maak();
+      const voorbeeld=()=>veld('voorbeeld').innerHTML=html(oef,true,{notatie:CijferNotatie.kies()});
+      if(l.tab==='cijferen')box.verversVoorbeeld=voorbeeld;
+      voorbeeld();
     };
     keuze.onchange();
     const vb=document.createElement('label');
@@ -297,7 +300,7 @@ const DerdeGraad = (() => {
     veld('toe').before(vb);
     veld('toe').onclick=()=>{
       const blok=maakBlok(Number(keuze.value),Number(veld('aantal').value));
-      blok.config.kort=kort();blok.config.voorbeeld=vb.firstChild.checked;blok.opdrachtzin=veld('zin').value.trim()||blok.opdrachtzin;
+      blok.config.notatie=CijferNotatie.kies();blok.config.cijferMin=blok.oefeningen.some(o=>o.regels.some(r=>r.cijfer));blok.config.kort=kort();blok.config.voorbeeld=vb.firstChild.checked;blok.opdrachtzin=veld('zin').value.trim()||blok.opdrachtzin;
       App.voegDerdeToe(blok);
     };
     return box;
@@ -355,9 +358,12 @@ const DerdeGraad = (() => {
       return {invul,tekst,stukken:tekst.split(/(\d+\/\d+)/).filter(Boolean)};
     });
   }
-  function html(regels,sleutel=false){
+  function html(regels,sleutel=false,cfg={}){
     return regels.map(r=>{
-      if(r.rijen)return `<div class="dg-raster">${r.rijen.map(s=>`<div>${[...s.padEnd(12)].map(c=>`<i>${sleutel?c:''}</i>`).join('')}</div>`).join('')}</div>`;
+      if(r.rijen)return `<div class="dg-raster">${r.rijen.map((s,ri)=>`<div>${[...s.padEnd(12)].map((c,j)=>{
+       const v=sleutel&&r.cijfer&&CijferNotatie.rangen(...r.cijfer,cfg.notatie)[6-j];
+       return '<i style="'+(ri===1&&v?.streep?'text-decoration:line-through;':'')+(ri===0&&v?.onder?'font:10px/11px Arial;':'')+'">'+(sleutel?ri===0&&v?v.boven+(v.onder?'<br>'+v.onder:''):c:'')+'</i>'
+      }).join('')}</div>`).join('')}</div>`;
       return `<div class="dg-regel">${delen(r).map(({invul,stukken})=>{
         const inhoud=stukken.map(s=>s.includes('/')?`<span class="dg-breuk">${s.replace('/','<br>')}</span>`:s).join('');
         return invul?`<span class="dg-vak"><span style="visibility:${sleutel?'visible':'hidden'}">${inhoud}</span></span>`:`<span>${inhoud}</span>`;
@@ -379,7 +385,7 @@ const DerdeGraad = (() => {
     div.className='preview-blok';div.dataset.id=blok.id;
     div.innerHTML=`<div class="preview-blok-header dg-kop"><span class="blok-type-badge">${l.max?'Tot '+fmt(l.max):l.graad===2?'2de graad':'5de · Blok '+l.blok}</span><span>${l.soort?l.soort+' · ':''}${l.naam}</span><div class="spacer"></div><button class="btn-blok-actie verwijder" aria-label="Verwijder blok" onclick="App.verwijderBlok('${blok.id}')">✕</button></div>
       <div class="preview-blok-body"><div class="opdrachtzin-wrapper" id="zin-wrapper-${blok.id}">${zin}</div>
-      <div class="bk-grid" style="--kol:${kolommen(blok)}">${blok.oefeningen.map((o,i)=>`<div class="dg-som"><button aria-label="Verwijder oefening" onclick="App.verwijderOefening('${blok.id}',${i})">×</button>${html(o.regels,sleutel||blok.config.voorbeeld&&i===0)}</div>`).join('')}</div></div>
+      <div class="bk-grid" style="--kol:${kolommen(blok)}">${blok.oefeningen.map((o,i)=>`<div class="dg-som"><button aria-label="Verwijder oefening" onclick="App.verwijderOefening('${blok.id}',${i})">×</button>${html(o.regels,sleutel||blok.config.voorbeeld&&i===0,blok.config)}</div>`).join('')}</div></div>
       <div class="preview-blok-footer"><span>${blok.oefeningen.length} oefeningen</span><button class="btn-add-oef" onclick="App.voegOefeningToe('${blok.id}')">+ Oefening</button></div>`;
     return div;
   }
@@ -401,12 +407,16 @@ const DerdeGraad = (() => {
       }
       if(r.rijen){
         font();
-        r.rijen.forEach(s=>{
+        const rr=r.cijfer?CijferNotatie.rangen(...r.cijfer,blok.config.notatie):[];r.rijen.forEach((s,ri)=>{
           doc.setDrawColor(157,181,198);doc.setTextColor(...blauw);
           [...s.padEnd(12)].forEach((c,j)=>{
             const x=linksCel+7*j;
             doc.rect(x,y,7,7);
-            if(los)doc.text(tekst(c),x+3.5,y+5,{align:'center'});
+            if(los&&ri===1&&rr[6-j]?.streep)doc.line(x+1,y+1,x+6,y+6);
+            if(los&&ri===0&&rr[6-j]?.boven){
+              const v=rr[6-j];doc.setFontSize(v.onder?8:11);doc.text(v.boven,x+3.5,y+(v.onder?3:5),{align:'center'});
+              if(v.onder)doc.text(v.onder,x+3.5,y+6,{align:'center'});font();
+            }else if(los)doc.text(tekst(c),x+3.5,y+5,{align:'center'});
           });
           y+=7;
         });

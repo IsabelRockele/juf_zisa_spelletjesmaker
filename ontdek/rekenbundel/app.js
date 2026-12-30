@@ -2062,7 +2062,7 @@ async function _maakPdf(metAntwoorden){
         invulling:             _cijferInvulling,
         startpijl:             _cijferStartpijl,
         schatting:             _cijferSchatting,
-        uitzicht: CijferKeuze.uitzicht,
+        uitzicht: CijferKeuze.uitzicht, notatie:CijferNotatie.kies(),
 
     };
   }

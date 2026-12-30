@@ -166,10 +166,18 @@ const Bundel = (() => {
         });
         const solution=cleanSnapshot(doc);
         preview.toggleOplossingen();
+        let alternatief;
+        if(CijferNotatie.relevant(block)){
+          const notatie=block.config.notatie==='ijsberg'?'gewoon':'ijsberg';
+          renderOriginal([{...block,config:{...block.config,invulling:'ingevuld',notatie}}]);
+          preview.toggleOplossingen();
+          alternatief=cleanSnapshot(doc);
+          preview.toggleOplossingen();
+        }
         return {
           type:old.type,grade:old.grade,
           count:block.oefeningen.length,task:block.opdrachtzin||'Los op.',
-          source:{graad:session.graad??old.source?.graad,chapter:session.chapter,steps:session.steps.slice(),sheet,solution,data:block,adjusted:!!session.adjust}
+          source:{graad:session.graad??old.source?.graad,chapter:session.chapter,steps:session.steps.slice(),sheet,solution,alternatief,data:block,adjusted:!!session.adjust}
         };
       });
 
@@ -473,7 +481,9 @@ const Bundel = (() => {
     const wrap=document.createElement('div');
     if(solution)wrap.className='toont-oplossingen';
     if(document.getElementById('somkaders')?.checked===false)wrap.classList.add('zonder-somkaders');
-    wrap.innerHTML=solution?b.source.solution:b.source.sheet;
+    const keuze=CijferNotatie.uitvoer;
+    const wissel=b.source.alternatief&&keuze&&keuze!=='behoud'&&keuze!=='blok'&&keuze!==(b.source.data.config.notatie||'gewoon');
+    wrap.innerHTML=solution?(wissel?b.source.alternatief:b.source.solution):b.source.sheet;
     root.append(wrap);
     return root;
   }

@@ -63,7 +63,7 @@ window.RBToets=(()=>{
    doc.setFont('helvetica','normal');doc.text(regels,16,y);y+=regels.length*6+6
   });return doc.output('blob')
  }
- if(!location.pathname.includes('/ontdek/'))window.zisaBladPdf=answers=>PdfEngine.genereer(blokken(),$('#bundel-titel').value.trim()||'Rekenbundel',answers,null,true);
+ if(!location.pathname.includes('/ontdek/'))window.zisaBladPdf=(answers,v)=>PdfEngine.genereer(answers?CijferNotatie.met(blokken(),v):blokken(),$('#bundel-titel').value.trim()||'Rekenbundel',answers,null,true);
  document.addEventListener('DOMContentLoaded',()=>{
   if(new URLSearchParams(location.search).get('blad')==='cijferen')return; const menu=document.createElement('div');menu.className='rb-modus';menu.innerHTML='<button aria-pressed="true">Werkbundel</button><button aria-pressed="false">Toets</button>';
   $('.sidebar').prepend(menu);

@@ -431,14 +431,24 @@ function teken(c,o,show,voorbeeld){
      overdracht=Math.floor((een+twee+overdracht)/10);
     }
    }
+   const rr=f&&c.brug!=='Zonder brug'?CijferNotatie.rangen(+a.replace(',',''),+b.replace(',',''),c.notatie):[];
+   const rang=i=>i===2?null:rr[j-1-i-(i<2?1:0)];
    [...'TE,thd'.slice(0,j)].forEach((v,i)=>{
     cel(plaats(i),h,maat(i),28,v,true,'#e9f4f9');
-    if(c.brug!=='Zonder brug')cel(plaats(i),h+28,maat(i),25,onthoud[i]??'',false,'#ffffff');
+    if(c.brug!=='Zonder brug'){
+     const r=rang(i);
+     cel(plaats(i),h+28,maat(i),25,r?.onder?'':r?.boven??onthoud[i]??'',false,'#ffffff');
+     if(r?.onder){ant(plaats(i)+18,h+39,'10',11);ant(plaats(i)+18,h+51,r.onder,11)}
+    }
    });
    h+=c.brug==='Zonder brug'?28:53;
    [boven,onder,d.padStart(j)].forEach((v,i)=>{
     if(i===1)tekst(x-20,h+23,f?'−':'+');
     [...v].forEach((z,r)=>cel(plaats(r),h,maat(r),34,z,z===','));
+    if(!i&&show)for(let k=0;k<j;k++){
+     const r=rang(k),mx=plaats(k)+maat(k)/2;
+     if(r?.streep)items.push(['l',mx-8,h+8,mx+8,h+25,inkt,2]);
+    }
     h+=34;
    });
    items.push(['l',x-4,h-34,x+breedte+4,h-34,inkt,3.2]);h+=12;
@@ -633,6 +643,7 @@ function formulier(form,tab,t,titel,indices,maal='vlak'){
   lijst('brug','Brug',['Beide','Zonder brug','Met brug']);
   vink('verschil','Verschillend aantal cijfers na de komma');
   vink('rooster','Met een rangrooster',true);
+  form.append(CijferNotatie.paneel('bb'));
   veld('precisie').value='3';
  }
  if(t==='factor')lijst('factor',tab==='komma'?'Kommagetal':'Factor',[10,100,1000,5,2].map(n=>[n,fmt(1/n)]));
@@ -696,6 +707,11 @@ function formulier(form,tab,t,titel,indices,maal='vlak'){
    if(c.controle)zin+=' Controleer met een vermenigvuldiging.';
   }
   if(c.compenseer)zin='Schat door te compenseren. '+(t==='schat'?'Kies de beste schatting. ':'')+'Leg uit hoe je rekent.';
+  if(t==='komma'){
+   c.cijferMin=!!(k&&c.rooster&&c.brug!=='Zonder brug');
+   form.querySelector('#bb-sleutel').style.setProperty('display',c.cijferMin?'block':'none','important');
+   c.notatie=form.querySelector('#bb-notatie').value;
+  }
   if(t==='komma'&&!c.rooster)zin='Schrijf met evenveel cijfers na de komma. Reken uit.';
   if(t==='product'){
    veld('stijl').options[0].textContent=c.wissel===0?'Rooster zonder onthoudrij':'Onthoudcijfers bovenaan';

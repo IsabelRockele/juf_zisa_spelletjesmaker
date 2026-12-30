@@ -340,7 +340,7 @@ const Preview = (() => {
 
         } else if (el.classList.contains('cij-getal')) {
           // Cijferen getalrij: bij aftrekken met lenen → doorstreep via klasse
-          el.classList.add('cij-heeft-doorstreep');
+          if(!el.dataset.geenStreep)el.classList.add('cij-heeft-doorstreep');
           return; // niet overschrijven met textContent
         } else if (el.classList.contains('cij-oplossing')) {
           // Cijferen oplossingsrij
@@ -391,7 +391,7 @@ const Preview = (() => {
         // Verberg doorgestreepte originelen bij reset
         el.classList.remove('cij-heeft-doorstreep');
         el.querySelectorAll('.cij-onth-boven, .cij-onth-onder').forEach(s => s.style.display = 'none');
-        if (!el.classList.contains('cij-getal')) el.textContent = '';
+        if (el.dataset.leeg||!el.classList.contains('cij-getal')&&!el.dataset.gestapeld) el.textContent = '';
         el.style.background     = '';
         el.style.color          = '';
         el.style.fontWeight     = '';
@@ -706,8 +706,8 @@ const Preview = (() => {
     if (blok.bewerking === 'cijferen') {
       if(CijferKeuze.actief(blok))return CijferKeuze.kaart(blok,oef,idx,_toonOplossingen);
       if (blok.config?.bewerking === 'delen') return _deelOefHTML(blok, oef, idx);
-      if (blok.config?.bewerking === 'komma') return _kommaOefHTML(blok, oef, idx);
-      return _cijferenOefHTML(blok, oef, idx);
+      if (blok.config?.bewerking === 'komma') return CijferNotatie.schema(_kommaOefHTML(blok, oef, idx),blok,oef);
+      return CijferNotatie.schema(_cijferenOefHTML(blok, oef, idx),blok,oef);
     }
 
     /* ── Tafels ──────────────────────────────────────────── */

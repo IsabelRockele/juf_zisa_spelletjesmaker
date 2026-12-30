@@ -1,4 +1,10 @@
-import { RekenmixPDF } from './pdf.js';
+import {printPdf} from '../zisa-bestanden.js';
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('.zt-print')||document.documentElement.hasAttribute('data-ontdek')||!state.blocks.some(b=>CijferNotatie.relevant(b.source?.data)))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ try{await RekenmixPDF.download('print',null,printPdf)}catch(err){alert(err.message)}
+},true);
+import { RekenmixPDF } from './pdf.js?v=cij-notatie1';
 (()=>{
   // ZIP zonder extra compressie. De PDF's bevatten al gecomprimeerde beelden.
   function zip(files){

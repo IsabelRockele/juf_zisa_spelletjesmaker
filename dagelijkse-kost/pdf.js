@@ -104,6 +104,10 @@ export const RekenmixPDF=(()=>{
     if(busy||$('print').disabled)return;
     const trial=document.documentElement.hasAttribute('data-ontdek');
     if(trial&&mode!=='sheet')return;
+    const v=mode==='sheet'?'behoud':await CijferNotatie.vraag(state.blocks.map(b=>b.source?.data),mode==='print');
+    if(!v||busy)return;
+    if(mode==='print')mode=v==='blad'||v==='behoud'&&!answers?'sheet':'answers';
+    CijferNotatie.uitvoer=v;
     busy=true;
     const original=answers,desk=$('desk'),scroll=[desk.scrollLeft,desk.scrollTop];
     const dialog=document.createElement('dialog');
@@ -144,7 +148,7 @@ export const RekenmixPDF=(()=>{
       assets.clear();busy=false;
       $('pages').style.removeProperty('zoom');
       dialog.close();dialog.remove();
-      answers=original;render();desk.scrollTo(...scroll);
+      CijferNotatie.uitvoer=null;answers=original;render();desk.scrollTo(...scroll);
     }
   }
   return {download};
