@@ -13,7 +13,7 @@ const GemengdHulp = (() => {
   }
   const opties = [
     ...Object.entries(weergaven),
-    ['','Zonder rekenhulp'], ['splitsbeen','Splitsbeen'], ['schrijflijnen','Schrijflijnen'],
+    ['','Invulhokje'], ['splitsbeen','Splitsbeen'], ['schrijflijnen','Schrijflijnen'],
     ['splitsbeen+schrijflijnen','Splitsbeen en schrijflijnen'],
     ['aanvullen','Aanvullen'], ['compenseren','Compenseren'], ['transformeren','Transformeren'],
     ...Object.entries(Tot20Hulp.soorten).map(([k,v])=>[k,v[0]])
@@ -33,6 +33,7 @@ const GemengdHulp = (() => {
     config.metVoorbeeld=!!kaart?.querySelector('.gem-hulp-voorbeeld').checked;
     config.splitspositie=document.querySelector('[name="gem-splitspositie"]:checked')?.value || 'aftrekker';
     config.schrijflijnenAantal=Number(document.querySelector('[name="gem-schrijflijnen-aantal"]:checked')?.value || 2);
+    if(niveau===20&&brug==='zonder')config.schrijflijnenAantal=3;
     return config;
   }
   function extra() { return Object.fromEntries(['optellen','aftrekken'].map(op=>[op,configuratie(op)])); }
@@ -40,7 +41,8 @@ const GemengdHulp = (() => {
     const details=kaart.querySelector('details'); if(!details.open)return;
     const cfg=configuratie(op), types=Generator.getTypes(op,niveau,brug,cfg.hulpmiddelen);
     cfg.tot100Voorbeeld = !!cfg.tot100Hulp && cfg.metVoorbeeld;
-    const type = types.find(t=>t!=='Gemengd' && pastBijTypes(cfg.tot100Hulp,[t]));
+    const gekozen=document.querySelector('#cg-gem-aft-types input[value="T-TE"]:checked');
+    const type=niveau===20&&brug==='zonder'&&op==='aftrekken'?(gekozen?'T-TE':'TE-TE'):types.find(t=>t!=='Gemengd' && pastBijTypes(cfg.tot100Hulp,[t]));
     const blok=Generator.maakBlok({...cfg,bewerking:op,niveau,brug,oefeningstypes:[type||'Gemengd'],aantalOefeningen:2});
     const host=kaart.querySelector('.hulp-voorbeeld-inhoud');host.replaceChildren();if(!blok)return;
     const vb=Preview.maakHulpmiddelVoorbeeld(blok);host.append(vb);
@@ -58,7 +60,7 @@ const GemengdHulp = (() => {
       for(const op of ['optellen','aftrekken']){
         const kaart=document.createElement('div');kaart.id='gem-hulp-'+op;kaart.className='form-rij';
         kaart.innerHTML=`<label for="gem-hulp-keuze-${op}">${op==='optellen'?'Bij optellen':'Bij aftrekken'}</label><select id="gem-hulp-keuze-${op}"></select><select class="gem-hulp-variant" aria-label="Variant bij ${op}" style="display:none;margin-top:8px"></select><label class="gem-tienraam-structuur" style="display:none;margin-top:8px">Structuur van de tienramen<select><option value="twee">Twee-structuur (per kolom)</option><option value="vijf">Vijf-structuur (eerst de bovenste rij)</option></select></label><label class="hulp-eerste-voorbeeld"><input type="checkbox" class="gem-hulp-voorbeeld"> Eerste ${op==='optellen'?'plussom':'minsom'} uitwerken</label><details class="gem-hulp-detail"><summary>Voorbeeld</summary><div class="hulp-voorbeeld-inhoud"></div></details>`;
-        kaart.addEventListener('change',()=>{vulVarianten(kaart);toonVoorbeeld(kaart,op);App.verversGemengdHulp();});
+        kaart.addEventListener('change',()=>{vulVarianten(kaart);toonVoorbeeld(kaart,op);if(niveau!==20||brug!=="zonder")App.verversGemengdHulp();});
         kaart.querySelector('details').addEventListener('toggle',()=>toonVoorbeeld(kaart,op));paneel.append(kaart);
       }
       hoofd.querySelector('.form-rij').style.display='none';
@@ -67,7 +69,8 @@ const GemengdHulp = (() => {
     for(const op of ['optellen','aftrekken']){
       const kaart=document.getElementById('gem-hulp-'+op),select=kaart.querySelector('select'),oud=select.value;
       const beschikbaar=opties.filter(([key])=>{
-        if(key==='invullijn')return false;
+        if(niveau===20&&brug==='zonder')return !key||key==='invullijn'||op==='aftrekken'&&key==='schrijflijnen';
+        if(key==='invullijn')return true;
         if(!key)return true;
         if(key==='cirkelrekenen')return [20,100,1000].includes(niveau);
         if(key.includes('duizend-splits'))return niveau===1000 && ['naar-tiental','naar-honderdtal','beide'].includes(brug);
@@ -77,11 +80,13 @@ const GemengdHulp = (() => {
         if(['aanvullen','compenseren','transformeren'].includes(key))return niveau>=100;
         return true;
       });
-      select.replaceChildren(...beschikbaar.map(([v,t])=>new Option(t,v)));
+      const volgorde=k=>!k?0:k==='invullijn'?1:2;
+      beschikbaar.sort(([a],[b])=>volgorde(a)-volgorde(b));
+      select.replaceChildren(...beschikbaar.map(([v,t])=>new Option(v==='invullijn'?'Invullijn':t,v)));
       select.value=beschikbaar.some(([v])=>v===oud)?oud:'';
       if(!aan)select.value='';
       hoofd.querySelector('.kaart-titel').lastChild.textContent='Rekenhulpmiddelen voor gewone sommen';
-      hoofd.style.display=niveau<=10?'none':'block';
+      hoofd.style.display='block';
       vulVarianten(kaart);toonVoorbeeld(kaart,op);
     }
     const configs=extra();
@@ -98,5 +103,17 @@ const GemengdHulp = (() => {
     voorbeeld.closest('label').style.setProperty('display',kanVoorbeeld?'flex':'none','important');
     if(!kanVoorbeeld)voorbeeld.checked=false;
   }
-  return {update,extra,pastBijTypes};
+  function filterTwintig(){
+    const hoofd=document.getElementById('kaart-gem-hulpmiddelen'),plus=document.getElementById('gem-hulp-optellen');
+    if(!plus)return;
+    const zonder=niveau===20&&brug==='zonder';
+    plus.style.display='';
+    if(!zonder)return;
+    const nodig=[...document.querySelectorAll('#cg-gem-aft-types input:checked')].some(i=>['TE-TE','T-TE','__alles__'].includes(i.value));
+    const kaart=document.getElementById('gem-hulp-aftrekken');
+    hoofd.style.display='block';const stap=kaart.querySelector('option[value=schrijflijnen]');if(stap)stap.hidden=!nodig;
+    if(!nodig&&kaart.querySelector('select').value==='schrijflijnen'){kaart.querySelector('select').value='';vulVarianten(kaart)}
+    if(nodig)toonVoorbeeld(kaart,'aftrekken');
+  }
+  return {update,extra,pastBijTypes,filterTwintig};
 })();

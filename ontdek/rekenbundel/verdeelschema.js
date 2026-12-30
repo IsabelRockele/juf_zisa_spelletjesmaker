@@ -33,6 +33,7 @@ const VerdeelSchema=(()=>{
    ? [n===1?'1/'+d+' van het geheel = '+x:'1/'+d+' van het geheel = '+deel+' : '+n+' = '+x,d+'/'+d+' van het geheel = '+d+' × '+x+' = '+g]
    : ['1/'+d+' van '+g+' = '+g+' : '+d+' = '+x,...(n===1?[]:[n+'/'+d+' van '+g+' = '+n+' × '+x+' = '+deel])];
   if(zoek)regels.push(n+'/'+d+' van '+g+' = '+deel);
+  if(n>1)regels.push('of  '+(zoek?deel+' × '+d+' : '+n+' = '+g:g+' × '+n+' : '+d+' = '+deel));
   return regels;
  }
  function som(inst){

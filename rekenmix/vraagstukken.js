@@ -216,6 +216,17 @@ const Vraagstukken=(()=>{
     items.forEach((v,j)=>{
       const inst={...s,aantalGetallen:v.stappen>1?'3':'2'};
       const kaart=vraagstukKaart({id:'vraag'+j,inst,vraagstuk:v.vraagstuk,antwoordzin:answers?v.oplossing:s.antwoordzin==='leeg'?'':v.antwoordzin},answers,esc).querySelector('.vs-kaart');
+      if(!answers&&v.schrijfMm&&s.antwoordzin!=='leeg'&&!b.source.html.includes('data-eigen="ja"')){
+        const zin=kaart.querySelector('.vs-antw-tekst');
+        if(zin&&/_{3,}/.test(zin.textContent)){
+          zin.replaceChildren(...zin.textContent.split(/(_{3,})/).map(deel=>{
+            if(!deel.startsWith('___'))return deel;
+            const lijn=document.createElement('span');
+            lijn.style.cssText='display:inline-block;max-width:100%;height:8mm;border-bottom:1px solid #456581;width:'+v.schrijfMm+'mm';
+            return lijn;
+          }));
+        }
+      }
       if(answers){
         const lijnen=kaart.querySelectorAll('.vs-bew-lijn'),stappen=v.berekening.split('\n');
         lijnen.forEach((lijn,k)=>{

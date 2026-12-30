@@ -118,7 +118,7 @@ const Cijferen = (() => {
         const t1 = Math.floor(g1/10)%10, h1 = Math.floor(g1/100)%10;
         // Er is een nul in T of H van g1, én er is een brug nodig
         return _heeftBrug(g1, g2, 'aftrekken', bereik) &&
-               (t1 === 0 || h1 === 0);
+               ((g1>=100&&t1===0&&g1%10<g2%10)||(g1>=1000&&h1===0&&g1%100<g2%100));
       })();
 
       // Brugfilter

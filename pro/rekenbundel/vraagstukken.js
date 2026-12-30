@@ -353,10 +353,36 @@ ${variatieInstructie}
 - Elk vraagstuk moet een ANDER verhaal hebben dan vorige vraagstukken
 - ${antwoordzinInstructie}
 
-Geef ALLEEN het vraagstuk terug, zonder uitleg, zonder titel, zonder berekening.`;
+Na de antwoordzin komt een aparte regel met --- en daarna uitsluitend de berekening voor de leerkracht. Schrijf per stap één gelijkheid met twee getallen en een uitkomst. Gebruik +, -, × of : en een decimale komma. Gebruik de gegeven getallen en bij twee stappen de vorige uitkomst. Schrijf geen uitleg of titel. Laat deze extra sectie weg bij een rest of als geen exacte eenvoudige berekening past.`;
   }
 
   // ── API AANROEP ──────────────────────────────────────────────
+  // Alleen exacte stappen met de getallen uit het verhaal. Geen vrije tekst in de sleutel.
+  function controleerStappen(vraag, bron, inst) {
+    if(!bron||inst.brugsom||inst.deelRest==='ja'&&inst.bewerking==='delen')return '';
+    const n=s=>Number(s.replace(',','.'));
+    const waarden=(vraag.match(/\d+(?:[.,]\d+)?/g)||[]).map(n);
+    const stappen=bron.trim().split(/\r?\n/);
+    if(stappen.length>2||waarden.length!==stappen.length+1)return '';
+    const uit=[],symbolen={optellen:'+',aftrekken:'-',vermenigvuldigen:'×',delen:':'};
+    for(const regel of stappen){
+      const m=regel.trim().match(/^(\d+(?:,\d+)?)\s*([+\-−×x*:÷])\s*(\d+(?:,\d+)?)\s*=\s*(\d+(?:,\d+)?)$/);
+      if(!m)return '';
+      const [,l,teken,r,s]=m,op=teken.replace('−','-').replace(/[x*]/,'×').replace('÷',':');
+      if(stappen.length===1&&!inst.berekening&&symbolen[inst.bewerking]!==op)return '';
+      const a=n(l),b=n(r),c=n(s);
+      for(const v of [a,b]){
+        const i=waarden.indexOf(v);if(i<0)return '';waarden.splice(i,1);
+      }
+      const exact=op==='+'?a+b:op==='-'?a-b:op==='×'?a*b:a/b;
+      if(!Number.isFinite(exact)||Math.abs(exact-c)>1e-8||c>1e10)return '';
+      waarden.push(c);
+      const ook=inst.schema?.includes('cijfer')?'':op==='-'?r+' + '+s+' = '+l:op===':'?s+' × '+r+' = '+l:a===b?'':r+' '+op+' '+l+' = '+s;
+      uit.push(l+' '+op+' '+r+' = '+s+(ook?'  of  '+ook:''));
+    }
+    return uit.join('\n');
+  }
+
   async function roepAPIaan(prompt) {
     const data = await roepBeveiligdeFunctie({ prompt });
     // Splits vraagstuk en antwoordzin op ---
@@ -365,6 +391,7 @@ Geef ALLEEN het vraagstuk terug, zonder uitleg, zonder titel, zonder berekening.
     return {
       vraagstuk: (delen[0] || volledig).trim(),
       antwoordzin: (delen[1] || '').trim(),
+      rekenregels: delen.length===3?delen[2]:'',
       remaining: data.remaining,
       limit: data.limit
     };
@@ -404,9 +431,17 @@ Geef ALLEEN het vraagstuk terug, zonder uitleg, zonder titel, zonder berekening.
         const {vraag, antwoord} = inst.brugsom;
         const zin = resultaat.antwoordzin;
         const ingevuld = /[a-z]/i.test(zin) && /_+/.test(zin) ? zin.replace(/_+/, antwoord) : '';
-        inst.brugsom.oplossing = [vraag + ' ' + antwoord, ingevuld].filter(Boolean).join('   ');
+        const [a,b]=vraag.match(/\d+/g).map(Number);
+        const ook=+antwoord===a+b?(a!==b?b+' + '+a+' = '+antwoord:''):b+' + '+antwoord+' = '+a;
+        inst.brugsom.oplossing = [vraag + ' ' + antwoord+(ook?' of '+ook:''), ingevuld].filter(Boolean).join('   ');
       }
 
+      if(inst.antwoordzin==='deels'){
+        const cijfers=inst.niveau==='kommagetallen'?inst.kommaPrefix.length+inst.kommaDecimalen.length:Number(inst.niveau.replace(/\D/g,'')).toString().length;
+        const mm=5+7*cijfers+4*Math.floor((cijfers-1)/3);
+        resultaat.antwoordzin=resultaat.antwoordzin.replace(/_{2,}/g,'_'.repeat(Math.max(9,Math.ceil(mm/2.1))));
+      }
+      inst.sleutelStappen=controleerStappen(resultaat.vraagstuk,resultaat.rekenregels,inst);
       huidigVraagstuk = { ...resultaat, inst, tijdstip: new Date().toLocaleTimeString('nl-BE') };
       for (let i = 0; i < aantalNodig; i++) await verhoogTeller();
 

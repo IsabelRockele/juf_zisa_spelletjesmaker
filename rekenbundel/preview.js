@@ -12,6 +12,15 @@ const Preview = (() => {
      Geeft { d1, d2, sl1, sl2 } terug
   ──────────────────────────────────────────────────────────── */
   function _berekenSplits(oef, bewerking, splitspositie, strategie, aantalLijnen) {
+    // Alleen bij een expliciet gekozen splitsbeen komen de twee delen in de vakjes.
+    // Een eenvoudige som heeft geen verplichte tussenstappen op de schrijflijnen.
+    if(directAntwoord(oef)){
+      const [a,b]=oef.vraag.match(/[0-9]+/g).map(Number);
+      const doel=bewerking==='aftrekken'&&splitspositie==='aftrektal'?a:b;
+      const d1=Math.ceil(doel/2);
+      return {d1,d2:doel-d1,d3:'',sl1:'',sl2:'',sl3:''};
+    }
+
     // Als de data al aanwezig is, gebruik die
     if (oef.splitsDeel1 !== undefined && oef.splitsDeel1 !== null &&
         oef.splitsDeel2 !== undefined && oef.splitsDeel2 !== null) {
@@ -470,6 +479,7 @@ const Preview = (() => {
     // compenseer-blokken met zonder-hulp variant (oplossing zit in HTML,
     // niet als data-antwoord)
     _laatsteBundelData = bundelData;
+    queueMicrotask(()=>window.RBToets?.toon());
     const container   = document.getElementById('preview-inhoud');
     const btnGenereer = document.getElementById('btn-genereer');
     const btnPdf      = document.getElementById('btn-pdf');
@@ -635,7 +645,7 @@ const Preview = (() => {
         </div>
         ${blok.tot100Hulp === 'cirkelrekenen' && blok.cirkelFiche ? `<aside style="border:2px solid #84aaca;border-radius:12px;padding:12px;margin:10px 0 20px"><div style="display:flex;align-items:center;gap:12px"><img src="/afbeeldingen_hoofdrekenen/zisa-whiteboard.png" alt="Zisa" style="width:88px;height:50px;object-fit:contain"><div><strong>Zisa legt uit · Cirkelrekenen</strong><div>Ik reken per rang. Onder elke cirkel zie je mijn berekening.</div></div></div><div class="tot100-oefening" style="max-width:520px">${Tot100Hulp.svg(blok,Tot100Hulp.fiche(blok),true)}</div></aside>` : ''}
         ${blok.tot100Hulp === 'tiental-kleur' ? Tientallen.kleurcode() : ''}
-        <div class="oefeningen-grid ${gridKlasse}" id="grid-${blok.id}">
+        <div class="oefeningen-grid ${Tot100Hulp.korteLijn(blok)?'korte-lijnen':''} ${gridKlasse} ${['optellen','aftrekken','gemengd'].includes(blok.bewerking)?'somgroep':''}"  ${Tot100Hulp.korteLijn(blok)?'style="grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px"':''} id="grid-${blok.id}">
           ${Tientallen.isMozaiek(blok)
             ? '<div style="grid-column:1/-1">'+Tientallen.mozaiek(blok,_toonOplossingen,true).html+'</div>'
             : blok.oefeningen.map((o, i) => _oefeningHTML(blok, o, i)).join('')}
@@ -660,15 +670,15 @@ const Preview = (() => {
     if(oef.hulpConfig) {
       const {hulpConfig,...som}=oef;
       // Behoud de echte index voor verwijderen, maar laat de renderer het voorbeeld als eerste oefening zien.
-      const html=_oefeningHTML({...blok,...hulpConfig,id:blok.id},som,0);
+      const html=_oefeningHTML({...blok,...hulpConfig,enkeleCel:true,id:blok.id},som,0);
       const rij = hulpConfig.tot100Hulp?.startsWith('sprongen') ? '<div style="grid-column:1 / -1;min-width:0">'+html+'</div>' : html;
       return rij.replaceAll(`App.verwijderOefening('${blok.id}',0)`,`App.verwijderOefening('${blok.id}',${idx})`);
     }
     if (typeof Tot20Hulp !== 'undefined' && Tot20Hulp.actief(blok)) {
-      return `<div class="oefening-item tot20-oefening">${Tot20Hulp.svg(blok, oef, _toonOplossingen || (blok.metVoorbeeld && idx === 0))}<button class="btn-del-oef" onclick="App.verwijderOefening('${blok.id}',${idx})" title="Verwijder oefening">×</button></div>`;
+      return `<div class="oefening-item tot20-oefening${blok.metVoorbeeld&&idx===0?' sommodel':''}">${Tot20Hulp.svg(blok, oef, _toonOplossingen || (blok.metVoorbeeld && idx === 0))}<button class="btn-del-oef" onclick="App.verwijderOefening('${blok.id}',${idx})" title="Verwijder oefening">×</button></div>`;
     }
     if (typeof Tot100Hulp !== 'undefined' && Tot100Hulp.actief(blok) && Tot100Hulp.gegevens(oef, blok)) {
-      return `<div class="oefening-item tot100-oefening" ${blok.tot100Hulp.includes('duizend-splits') && blok.tot100Voorbeeld && idx === 0 ? 'style="outline:2px solid #3479b0;border-radius:10px;background:#e9f4ff"' : ''}>${Tot100Hulp.svg(blok, {...oef, uitgewerktVoorbeeld: blok.tot100Voorbeeld && idx === 0}, _toonOplossingen || (blok.tot100Voorbeeld && idx === 0))}<button class="btn-del-oef" onclick="App.verwijderOefening('${blok.id}',${idx})" title="Verwijder oefening">×</button></div>`;
+      return `<div class="oefening-item tot100-oefening${blok.tot100Voorbeeld&&idx===0?' sommodel':''}" ${blok.tot100Hulp.includes('duizend-splits') && blok.tot100Voorbeeld && idx === 0 ? 'style="outline:2px solid #3479b0;border-radius:10px;background:#e9f4ff"' : ''}>${Tot100Hulp.svg(blok, {...oef, uitgewerktVoorbeeld: blok.tot100Voorbeeld && idx === 0}, _toonOplossingen || (blok.tot100Voorbeeld && idx === 0))}<button class="btn-del-oef" onclick="App.verwijderOefening('${blok.id}',${idx})" title="Verwijder oefening">×</button></div>`;
     }
     const blokId        = blok.id;
     const isHerken      = blok.bewerking === 'herken-brug';
@@ -914,8 +924,10 @@ const Preview = (() => {
     }
     const somZonderIs = oef.vraag.replace(' =', '').trim();
     const woorden = somZonderIs.split(' ');
+    const zakGetal=heeftSplits&&doelIdx===2&&Number(blok.niveau)<=100&&blok.brug!=='zonder'
+      ?BrugZakje.getal(+woorden[0],+woorden[2],oefBewerking==='aftrekken',+_berekenSplits(oef,oefBewerking,splitspositie,null,schrijflijnenAantal).d1):null;
     const somHTML = woorden.map((w, i) =>
-      (i === doelIdx && heeftSplits) ? `<span class="splits-doel">${esc(w)}</span>` : esc(w)
+      (i===0&&zakGetal)?'<span class="brug-start" style="margin-right:5px">'+esc(w)+'</span>':(i === doelIdx && heeftSplits) ? `<span class="splits-doel">${esc(w)}</span>` : esc(w)
     ).join(' ') + ' =';
     const isAftrektal = heeftSplits && oefBewerking === 'aftrekken' && splitspositie === 'aftrektal';
     const isAftrektalGroot = isAftrektal && (parseInt(oef.vraag) >= 1000);
@@ -931,8 +943,8 @@ const Preview = (() => {
     const voorbeeldDelen = oef.vraag.replace(' =', '').trim().split(' ');
     const voorbeeldAftrekker = parseInt(voorbeeldDelen[2]) || 0;
     const isTot20AftrekkenMetLijnen = heeftLijnen && oefBewerking === 'aftrekken' && Number(blok.niveau) === 20;
-    const isTwintigMinTE = isTot20AftrekkenMetLijnen &&
-      parseInt(voorbeeldDelen[0]) === 20 && voorbeeldAftrekker >= 11 && voorbeeldAftrekker <= 19;
+    const isTweetalligeAftrekker = isTot20AftrekkenMetLijnen &&
+      parseInt(voorbeeldDelen[0]) <= 20 && voorbeeldAftrekker >= 11 && voorbeeldAftrekker <= 19;
     const voorbeeldEenheid = voorbeeldAftrekker % 10;
     const boomKlasse = splAantal === 3 ? 'splitsbeen-boom splitsbeen-3' :
                        splGroot ? 'splitsbeen-boom splitsbeen-boom-groot' : 'splitsbeen-boom';
@@ -953,11 +965,11 @@ const Preview = (() => {
     }
 
     return `
-      <div class="oefening-item oefening-hulp${isVoorbeeld ? ' tussenstappen-voorbeeld' : ''}${isTot20AftrekkenMetLijnen ? ' tot20-aftrekken-lijnen' : ''}${isAftrektal ? ' aftrektal-hulp' : ''}${isAftrektalGroot ? ' aftrektal-hulp-groot' : ''}${splGroot ? ' niveau-10000' : ''}">
+      <div ${zakGetal?'data-brug-getal="'+zakGetal+'" style="padding-bottom:26px"':''} class="oefening-item oefening-hulp${isVoorbeeld ? ' tussenstappen-voorbeeld' : ''}${isTot20AftrekkenMetLijnen ? ' tot20-aftrekken-lijnen' : ''}${isAftrektal ? ' aftrektal-hulp' : ''}${isAftrektalGroot ? ' aftrektal-hulp-groot' : ''}${splGroot ? ' niveau-10000' : ''}">
         <div class="hulp-som-rij">
           <span class="oef-tekst">${somHTML}</span>
           ${isTot20AftrekkenMetLijnen
-            ? `<span class="tussenstappen-eerste-lijn${isVoorbeeld ? ' tussenstappen-start-ingevuld' : ''}" data-antwoord="${isTwintigMinTE ? `(20 − 10) − ${voorbeeldEenheid}` : (oef.antwoord ?? '')}">${isVoorbeeld ? (isTwintigMinTE ? `(20 − 10) − ${voorbeeldEenheid}` : esc(oef.antwoord ?? '')) : ''}</span>`
+            ? `<span class="tussenstappen-eerste-lijn${isVoorbeeld ? ' tussenstappen-start-ingevuld' : ''}" data-antwoord="${isTweetalligeAftrekker ? `(${parseInt(voorbeeldDelen[0])} − 10) − ${voorbeeldEenheid}` : (oef.antwoord ?? '')}">${isVoorbeeld ? (isTweetalligeAftrekker ? `(${parseInt(voorbeeldDelen[0])} − 10) − ${voorbeeldEenheid}` : esc(oef.antwoord ?? '')) : ''}</span>`
             : `<span class="antwoord-vak${isVoorbeeld ? ' antwoord-ingevuld' : ''}" style="margin-left:4px;" data-antwoord="${oef.antwoord ?? ''}">${isVoorbeeld ? esc(oef.antwoord ?? '') : ''}</span>`}
         </div>
         ${heeftSplits ? `
@@ -971,8 +983,8 @@ const Preview = (() => {
         <div class="hulp-schrijflijnen">
           ${(() => {
             const _spH = _berekenSplits(oef, blok.bewerking || 'optellen', blok.splitspositie || 'aftrekker', blok.config?.strategie, schrijflijnenAantal);
-            const antw = isTwintigMinTE
-              ? [`= 10 − ${voorbeeldEenheid}`, `= ${oef.antwoord}`]
+            const antw = isTweetalligeAftrekker
+              ? [`= ${parseInt(voorbeeldDelen[0])-10} − ${voorbeeldEenheid}`, `= ${oef.antwoord}`]
               : (isTot20AftrekkenMetLijnen ? [] : [_spH.sl1, _spH.sl2, _spH.sl3]);
             const aantalOnderlijnen = isTot20AftrekkenMetLijnen ? Math.max(0, schrijflijnenAantal - 1) : schrijflijnenAantal;
             return Array(aantalOnderlijnen).fill(0).map((_, si) =>
@@ -1630,6 +1642,7 @@ const Preview = (() => {
         const delta = (doelRect.left + doelRect.width / 2) - (boomRect.left + boomRect.width / 2);
         if (Math.abs(delta) >= .5) anker.style.marginLeft = Math.round(links + delta) + 'px';
       }
+      BrugZakje.plaats(oefening);
     });
   }
 
@@ -2931,9 +2944,10 @@ const Preview = (() => {
 
     // Antwoordzin
     const brugsom = _toonOplossingen && blok.inst?.brugsom;
-    const antwoord = brugsom ? brugsom.oplossing : blok.antwoordzin;
+    const stappen=_toonOplossingen&&inst.sleutelStappen;
+    const antwoord = brugsom ? brugsom.oplossing : stappen||blok.antwoordzin;
     const antwoordHTML = antwoord
-      ? `<div class="vs-antwoordzin-rij"><span class="vs-antw-label">${brugsom ? 'Oplossing' : 'Antwoordzin'}:</span><span class="vs-antw-tekst">${esc(antwoord)}</span></div>`
+      ? `<div class="vs-antwoordzin-rij"><span class="vs-antw-label">${brugsom||stappen ? 'Oplossing' : 'Antwoordzin'}:</span><span class="vs-antw-tekst" style="white-space:pre-line">${esc(antwoord)}</span></div>`
       : `<div class="vs-antwoordzin-rij"><span class="vs-antw-label">Antwoordzin:</span><div class="vs-antw-lijn"></div></div>`;
     const losseBewerkingHTML = `<div class="vs-bewerking-enkel"><span class="vs-bew-label">Bewerking:</span><div class="vs-bew-lijn"></div></div>`;
 
@@ -3124,7 +3138,7 @@ const Preview = (() => {
           <span class="opdrachtzin-tekst" id="zin-tekst-${blok.id}">${esc(blok.opdrachtzin)}</span>
           <button class="btn-bewerk-zin" onclick="App.bewerkZin('${blok.id}')" title="Bewerk">✏️</button>
         </div>
-        <div class="oefeningen-grid ${gridKlasse}" id="grid-${blok.id}">
+        <div class="oefeningen-grid ${Tot100Hulp.korteLijn(blok)?'korte-lijnen':''} ${gridKlasse} ${['optellen','aftrekken','gemengd'].includes(blok.bewerking)?'somgroep':''}"  id="grid-${blok.id}">
           ${headerRij}${oefHtml}
         </div>
       </div>
@@ -3577,6 +3591,10 @@ const Preview = (() => {
       _toonOplossingen = false;
       div.innerHTML = _oefeningHTML(blok, blok.oefeningen[0], 0);
     } finally { _toonOplossingen = vorig; }
+    if(div.querySelector('[data-brug-getal]')){
+       div.classList.add('brug-model');
+       div.querySelectorAll('[data-antwoord]').forEach(n=>{n.textContent=n.dataset.antwoord;n.removeAttribute('data-antwoord');n.style.color='#006bb6';n.style.fontWeight='bold'});
+    }
     div.querySelectorAll('button').forEach(knop => knop.remove());
     return div;
   }

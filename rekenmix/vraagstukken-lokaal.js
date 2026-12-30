@@ -61,23 +61,39 @@ const LokaleVraag=(()=>{
     const fmt=n=>(n/factor).toFixed(decimalen).replace('.',',');
     const unit=geld?(cent?'cent':'euro'):soort.startsWith('tijd')?'minuten':soort.startsWith('gewicht')?'kg klei':komma?'meter lint':dingen;
     const intro=plek+' ';
+    function alternatief(regel){
+      const m=regel.match(/^(\d+(?:,\d+)?) ([+×:−]) (\d+(?:,\d+)?) = (\d+(?:,\d+)?)$/);
+      if(!m)return regel;
+      const [,a,op,b,c]=m;
+      if(op==='−')return regel+'  of  '+b+' + '+c+' = '+a;
+      if(op===':')return regel+'  of  '+c+' × '+b+' = '+a;
+      return a===b?regel:regel+'  of  '+b+' '+op+' '+a+' = '+c;
+    }
     function kaart(vraag,lijnen,antwoord,waarde,steps=lijnen.length){
+      if(!s.cijferen && !String(s.schema||'').includes('cijfer')){
+        if(lijnen.length===1)lijnen=lijnen.map(alternatief);
+        else if(lijnen.length===2&&lijnen[0].includes(' × '))lijnen[0]=alternatief(lijnen[0]);
+        else if(lijnen.length===2&&lijnen[1].includes(' : '))lijnen[1]=alternatief(lijnen[1]);
+      }
       if(waarde==='1'&&enkelvoud[unit])antwoord=antwoord.replace('________ '+unit,'________ '+enkelvoud[unit]);
-      return {vraagsoort:keuze,vraagstuk:vraag,berekening:lijnen.join('\n'),antwoordzin:antwoord,oplossing:antwoord.replace('________',waarde),stappen:steps};
+      const cijfers=Math.max(String(max).length,String(waarde).split(',')[0].replace(/\D/g,'').length);
+      const schrijfMm=5+7*cijfers+4*Math.floor((cijfers-1)/3)+(decimalen?4+decimalen*7:0);
+      const ruimte='_'.repeat(Math.max(10,Math.ceil(schrijfMm/1.94)));
+      return {schrijfMm,vraagsoort:keuze,vraagstuk:vraag,berekening:lijnen.join('\n'),antwoordzin:antwoord.replaceAll("________",ruimte),oplossing:antwoord.replace('________',waarde),stappen:steps};
     }
     if(soort.startsWith('percentages')){
       const pct=kies([10,25,50]),stap=100/pct;
       const n=soort.includes('toegestaan')?getal(2,max):getal(1,Math.floor(max/stap))*stap;
       const uit=String(n/stap).replace('.',',');
       return kaart(intro+'kost een pakket '+n+' euro. '+naam+' krijgt '+pct+'% korting. Hoeveel euro korting is dat?',
-        [pct+'% van '+n+' = '+uit],naam+' krijgt ________ euro korting.',uit);
+        [pct+'% van '+n+' = '+uit+'  of  '+n+' : '+stap+' = '+uit],naam+' krijgt ________ euro korting.',uit);
     }
     if(soort.startsWith('helft')){
       const half=Math.random()<.5,div=half?2:.5;
       const n=half?(soort.includes('toegestaan')?getal(2,max):2*getal(1,Math.floor(max/2))):getal(1,Math.floor(max/2));
       const uit=String(n/div).replace('.',',');
       return kaart(intro+'verzamelt '+naam+' '+n+' euro. Sam verzamelt '+(half?'de helft daarvan':'het dubbele')+'. Hoeveel euro verzamelt Sam?',
-        [n+(half?' : 2':' × 2')+' = '+uit],'Sam verzamelt ________ euro.',uit);
+        [n+(half?' : 2':' × 2')+' = '+uit+'  of  '+(half?uit+' + '+uit+' = '+n:n+' + '+n+' = '+uit)],'Sam verzamelt ________ euro.',uit);
     }
     if(soort.startsWith('gemiddelde')){
       const k=drie?3:2,n=getal(2,Math.floor(max/k)),d=getal(1,n-1),reeks=drie?[n-d,n+d,n]:[n+d,n-d];
@@ -193,7 +209,13 @@ const LokaleVraag=(()=>{
     const [a,b,c]=sommen(s,grens,drie&&!winst?3:2,min,!!decimalen);
     const teken=min?' − ':' + ',uit=min?a-b:a+b,totaal=c?(min?uit-c:uit+c):uit;
     const lijnen=[fmt(a)+teken+fmt(b)+' = '+fmt(uit)];
-    if(c)lijnen.push(fmt(uit)+teken+fmt(c)+' = '+fmt(totaal));
+    if(c){
+      lijnen.push(fmt(uit)+teken+fmt(c)+' = '+fmt(totaal));
+      if(!s.cijferen&&!String(s.schema||'').includes('cijfer')){
+        lijnen[0]+='  of  '+fmt(b)+' + '+fmt(c)+' = '+fmt(b+c);
+        lijnen[1]+='  of  '+fmt(a)+teken+fmt(b+c)+' = '+fmt(totaal);
+      }
+    }
     if(winst){
       const verlies=Math.random()<.5;
       return kaart(intro+'verkoopt '+naam+' een pakket. De inkoopprijs is '+(verlies?a:b)+' euro en de verkoopprijs is '+(verlies?b:a)+' euro. Hoeveel winst of verlies maakt '+naam+'?',lijnen,naam+' maakt ________.',uit+' euro '+(verlies?'verlies':'winst'));

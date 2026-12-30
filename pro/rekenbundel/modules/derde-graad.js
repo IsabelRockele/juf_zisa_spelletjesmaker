@@ -55,7 +55,7 @@ const DerdeGraad = (() => {
   les('vraagstukken',1,'Verhoudingen','Bereken eerst de prijs per stuk.',()=>{
     const a=rand(3,9),b=rand(10,24),c=rand(2,12);
     return [`${a} schriften kosten ${a*c} euro. Hoeveel betaal je voor ${b} schriften?`,
-      `Per stuk   ${vak(`${a*c} : ${a} = ${c}`)} euro       Samen   ${vak(`${b} × ${c} = ${b*c}`)} euro`];
+      `Per stuk   ${vak(`${a*c} : ${a} = ${c}`)} euro       Samen   ${vak(b+' × '+c+' = '+b*c+(b===c?'':' of '+c+' × '+b+' = '+b*c))} euro`];
   });
   function cijfer(op,v){
     let a=rand(1200,5899),b=rand(103,1199);
@@ -210,7 +210,7 @@ const DerdeGraad = (() => {
   les('vraagstukken',6,'Problemen in twee stappen','Schrijf twee bewerkingen en een antwoordzin.',()=>{
     const a=rand(4,12),b=rand(12,29),c=rand(9,37);
     return [`Er zijn ${a} dozen met elk ${b} krijtjes. De klas gebruikt ${c} krijtjes. Hoeveel blijven er over?`,
-      `Stap 1   ${vak(`${a} × ${b} = ${a*b}`)}     Stap 2   ${vak(`${a*b} − ${c} = ${a*b-c}`)}`,`Antwoord   ${vak(`Er blijven ${a*b-c} krijtjes over.`)}`];
+      `Stap 1   ${vak(a+' × '+b+' = '+a*b+(a===b?'':' of '+b+' × '+a+' = '+a*b))}     Stap 2   ${vak(a*b+' − '+c+' = '+(a*b-c)+' of '+c+' + '+(a*b-c)+' = '+a*b)}`,`Antwoord   ${vak(`Er blijven ${a*b-c} krijtjes over.`)}`];
   });
   les('percentages',6,'Breuk, kommagetal en procent','Schrijf als kommagetal en als procent.',()=>{
     const p=rand(1,99);

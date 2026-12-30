@@ -163,6 +163,29 @@ function layoutChange(key,value){
 $('title').onchange=e=>layoutChange('title',e.target.value.trim()||'Mijn rekenblad');
 $('title').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('titelPlaats').onchange=e=>layoutChange('titelPlaats',e.target.value);
+
+const kaartStijl=new CSSStyleSheet();
+kaartStijl.replaceSync(':host(.geen-kaartkader) :is(.oefening-item:not(.rr-familie),.cij-oefening,.inzicht-oef,.gl-oefening,.tafel-oef,.tafel-oefening,.hv-card,.rt-oef-rij,.vs-kaart,.breuk-vraagstuk,.dg-som,.e-kaarten>div,.verhaal-grid>div,.gb-grid>div,.oefening-kader,.meetCel,.mix-duration>div,.daily-duration>div,.tijdsbesef-oefening,.oef-rij,.klokRij,.exercise,.j-card,.row-delete-wrap,.mix-item,.gi4-block [data-minus],.gi4-block [data-minus]>[class*="-card"],.exercises>div,.invul-opgave,.spelKaart,.picture-card,.page-content .exercise-card):not(.bk-voorbeeld,.tussenstappen-voorbeeld,.comp-voorbeeld,.trans-voorbeeld,.eerst10-voorbeeld,.komma-voorbeeld,.sommodel,.tafel-uitgewerkt,.voorbeeld,.bk-voorbeeld *,.tafel-uitgewerkt *){border-color:transparent!important;outline-color:transparent!important;box-shadow:none!important}\n:host(.geen-kaartkader) :is(.e-kaarten>div,.ck-kaart,.hv-card):not(.bk-voorbeeld,.sommodel) svg>rect:first-child:is([stroke="#c6d6de"],[stroke="#aac2d4"]){stroke:none!important}\n');
+const bladStijl=document.createElement('style');
+bladStijl.textContent='#pages.geen-kaartkader :is(.oefening-item:not(.rr-familie),.cij-oefening,.inzicht-oef,.gl-oefening,.tafel-oef,.tafel-oefening,.hv-card,.rt-oef-rij,.vs-kaart,.breuk-vraagstuk,.dg-som,.e-kaarten>div,.verhaal-grid>div,.gb-grid>div,.oefening-kader,.meetCel,.mix-duration>div,.daily-duration>div,.tijdsbesef-oefening,.oef-rij,.klokRij,.exercise,.j-card,.row-delete-wrap,.mix-item,.gi4-block [data-minus],.gi4-block [data-minus]>[class*="-card"],.exercises>div,.invul-opgave,.spelKaart,.picture-card,.page-content .exercise-card):not(.bk-voorbeeld,.tussenstappen-voorbeeld,.comp-voorbeeld,.trans-voorbeeld,.eerst10-voorbeeld,.komma-voorbeeld,.sommodel,.tafel-uitgewerkt,.voorbeeld,.bk-voorbeeld *,.tafel-uitgewerkt *){border-color:transparent!important;outline-color:transparent!important;box-shadow:none!important}\n#pages.geen-kaartkader :is(.e-kaarten>div,.ck-kaart,.hv-card):not(.bk-voorbeeld,.sommodel) svg>rect:first-child:is([stroke="#c6d6de"],[stroke="#aac2d4"]){stroke:none!important}\n';
+document.head.append(bladStijl);
+function kaderWeergave(){
+ const uit=document.getElementById('somkaders')?.checked===false;
+ const pages=document.getElementById('pages');
+ pages.classList.toggle('geen-kaartkader',uit);
+ for(const host of pages.querySelectorAll('.native')){
+   if(!host.shadowRoot)continue;
+   host.classList.toggle('geen-kaartkader',uit);
+   const root=host.shadowRoot;
+   if(!root.adoptedStyleSheets.includes(kaartStijl))root.adoptedStyleSheets.push(kaartStijl);
+ }
+}
+const somBalk=$('space').closest('.toolbar');
+if(somBalk){
+ somBalk.style.flexWrap='wrap';
+ $('space').closest('label').insertAdjacentHTML('afterend','<label style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;font-weight:700;cursor:pointer" title="Toon de buitenrand van de oefeningen"><input type="checkbox" id="somkaders" checked style="width:16px;height:16px;margin:0;accent-color:#14766a"> Kader per oefening</label>');
+ $('somkaders').onchange=()=>render();
+}
 $('space').onchange=e=>layoutChange('space',e.target.value);
 $('sheet').onclick=()=>{answers=false;render()};
 $('answers').onclick=()=>{answers=true;render()};

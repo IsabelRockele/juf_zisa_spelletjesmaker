@@ -1225,7 +1225,7 @@ function heartControls(el,b,index){
         }
       }
       const schema=b.type===1 && sums.matches('.percentage-grid,.komma-getallen-grid:not(.komma-kort):not(.komma-aftrek-kort)');
-      const max=sums.querySelector('.breuk-vraagstuk')?1:sums.matches('.tot100-sprongen-grid,.mg-grid,.komma-vermenigvuldigen-factoren')?1:
+      const max=sums.matches('.korte-lijnen')?Math.max(1,Math.min(3,Math.floor((width+16)/201))):sums.querySelector('.breuk-vraagstuk')?1:sums.matches('.tot100-sprongen-grid,.mg-grid,.komma-vermenigvuldigen-factoren')?1:
         width<400?(large||schema?1:2):large||schema?2:4;
       let n=Math.min(max,b.dailyExercisesPerRow||max,sums.children.length);
       const set=cols=>sums.style.setProperty('grid-template-columns','repeat('+cols+',minmax(0,1fr))','important');
@@ -1570,11 +1570,11 @@ function heartControls(el,b,index){
           all.push(...sheets.children);
         }
       }finally{state=original}
-      sheets.replaceChildren(...all);
+      sheets.replaceChildren(...all);kaderWeergave();
       numberPages();
       return;
     }
-    arrange(active);
+    arrange(active);kaderWeergave();
     const n=numberPages(),count=state.blocks.length;
     if(count)for(const page of sheets.children)page.setAttribute('aria-label',names[active]+' · '+page.dataset.face);
     targets.children[1].hidden=!count||count===1;

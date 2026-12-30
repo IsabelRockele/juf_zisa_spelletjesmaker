@@ -40,7 +40,9 @@ const Rekenverhalen = (() => {
   function maakBlok(n,type,aantal,voorbeeld=false,vermijd=[]) {
     return {id:`verhaal-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,bewerking:type,niveau:+n,brug:'zonder',hulpmiddelen:[],opdrachtzin:'Kijk naar de prent. Schrijf de bewerking en los op.',config:{rekenverhalen:true,voorbeeld},oefeningen:kiesPrenten(n,type,aantal,vermijd).map(o=>({...o}))};
   }
-  function antwoord(o) {return o.type==='optellen'?`${o.a} + ${o.b} = ${o.totaal}`:`${o.totaal} − ${o.b} = ${o.a}`;}
+  function antwoord(o) {
+    const ook=o.type==='optellen'?(o.a!==o.b?o.b+' + '+o.a+' = '+o.totaal:''):o.b+' + '+o.a+' = '+o.totaal;
+    const som=o.type==='optellen'?`${o.a} + ${o.b} = ${o.totaal}`:`${o.totaal} − ${o.b} = ${o.a}`;return ook?som+'   of   '+ook:som;}
 
   function bediening(el,blok){
     const zin=el.querySelector('.opdrachtzin-wrapper');zin.id='zin-wrapper-'+blok.id;
@@ -61,7 +63,7 @@ const Rekenverhalen = (() => {
       renew.onclick=async()=>{const ids=blok.oefeningen.map(v=>v.id);if(!catalogus().some(v=>v.n===blok.niveau&&v.type===o.type&&!ids.includes(v.id))){App.toonToast('Alle zes verhalen van deze bewerking staan al in dit blok. Verwijder eerst een prent om te kunnen wisselen.');return;}renew.disabled=true;try{const nieuw=kiesPrenten(blok.niveau,o.type,1,ids)[0];await laad(nieuw);blok.oefeningen[i]={...nieuw};el.replaceWith(render(blok,solutions));}catch(e){App.toonToast(e.message);renew.disabled=false;}};card.append(renew);
       const img=document.createElement('img');img.src=url(o);img.alt=`Rekenverhaal met ${o.title}`;img.style.cssText='display:block;width:100%;aspect-ratio:1.95;object-fit:contain';
       img.onerror=()=>{img.alt='Prent kon niet laden. Controleer de verbinding.';};card.append(img);
-      const line=document.createElement('div');line.className='verhaal-antwoord';line.style.cssText='height:35px;margin:32px 10px 14px;border-bottom:1px solid #9aa6af;font-size:22px;color:#0072aa';line.textContent=solutions||(blok.config.voorbeeld&&i===0)?antwoord(o):'';card.append(line);el.querySelector('.verhaal-grid').append(card);
+      const line=document.createElement('div');line.className='verhaal-antwoord';line.style.cssText='height:35px;margin:32px 10px 14px;border-bottom:1px solid #9aa6af;font-size:17px;color:#0072aa';line.textContent=solutions||(blok.config.voorbeeld&&i===0)?antwoord(o):'';card.append(line);el.querySelector('.verhaal-grid').append(card);
     });return bediening(el,blok);
   }
   async function laad(o) {
@@ -82,7 +84,7 @@ const Rekenverhalen = (() => {
         const img=images[i+k],x=ML+k*(w+10),scale=Math.min(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale;
         doc.addImage(img.data,'PNG',x+(w-iw)/2,y+(h-ih)/2,iw,ih,undefined,'FAST');
         const ly=y+h+17;doc.setDrawColor(160,170,180);doc.setLineWidth(.25);doc.line(x+2,ly,x+w-2,ly);
-        if(metAntwoorden||(blok.config.voorbeeld&&i+k===0)){doc.setFont('helvetica','normal');doc.setFontSize(13);doc.setTextColor(0,114,170);doc.text(antwoord(blok.oefeningen[i+k]).replace('−','-'),x+3,ly-2);}
+        if(metAntwoorden||(blok.config.voorbeeld&&i+k===0)){doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(0,114,170);doc.text(antwoord(blok.oefeningen[i+k]).replace('−','-'),x+3,ly-2);}
       }
       y+=rowH;
     }

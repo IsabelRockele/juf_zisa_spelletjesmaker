@@ -9,6 +9,7 @@
 const App = (() => {
 
   let bundelData  = [];
+  window.rbBlokken=()=>bundelData;
   let actieveBewerking = 'optellen'; // 'optellen' of 'aftrekken'
 
   /* ── Toast ───────────────────────────────────────────────── */

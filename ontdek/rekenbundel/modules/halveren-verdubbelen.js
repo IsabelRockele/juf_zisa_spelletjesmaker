@@ -12,9 +12,9 @@ window.HalverenVerdubbelen=(()=>{
     return shuffle(Array.from({length:type==='kort'?60:type==='schema'?20:10},(_,i)=>({n:i%10+1,variant:Math.floor(i/10),sleutel:`${type}-${i}`})));}
   function append(blok){const used=new Set(blok.oefeningen.map(o=>o.sleutel));const next=pool(blok.config.type,blok.niveau).find(o=>!used.has(o.sleutel));if(!next)return false;blok.oefeningen.push(next);return true;}
   function maten(type){return type==='kort'?[280,54]:[360,{tekenen:434,schema:334,zinnen:216,kort:88}[type]];}
-  function layout(type,o,solution=false){
+  function layout(type,o,solution=false,kader=true){
     const [w,h]=maten(type),n=o.n,total=2*n,fields=[];
-    let body=`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="10" fill="white" stroke="#aac2d4"/>`;
+    let body=!kader?"":`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="10" fill="white" stroke="#aac2d4"/>`;
     if(type==='kort')body='';
     const text=(x,y,t,size=16,color='#243746')=>{body+=`<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="${size}" fill="${color}">${esc(t)}</text>`;};
     const field=(key,x,y,width,answer)=>{
@@ -64,7 +64,7 @@ window.HalverenVerdubbelen=(()=>{
     grid.style.setProperty('--kol',2);
     if(blok.config.type==='kort')grid.classList.add('hv-kort');
     blok.oefeningen.forEach((o,i)=>{
-      const solved=solutions||(blok.config.voorbeeld&&i===0),card=document.createElement('div');card.className='hv-card';
+      const solved=solutions||(blok.config.voorbeeld&&i===0),card=document.createElement('div');card.className='hv-card'+(blok.config.voorbeeld&&i===0?' sommodel':'');
       const spec=layout(blok.config.type,o,solved),[w,h]=maten(blok.config.type);card.innerHTML=spec.svg;
       if(!solved)spec.fields.forEach(f=>{const input=document.createElement('input');input.type='text';input.className='hv-answer';input.value=o.answers?.[f.key]||'';input.setAttribute('aria-label',f.key);input.style.cssText=`left:${100*f.x/w}%;top:${100*f.y/h}%;width:${100*f.width/w}%;height:${100*f.height/h}%`;input.oninput=()=>{o.answers=o.answers||{};o.answers[f.key]=input.value;};card.append(input);});
       const del=document.createElement('button');del.className='btn-del-oef';del.textContent='✕';del.onclick=()=>App.verwijderOefening(blok.id,i);card.append(del);

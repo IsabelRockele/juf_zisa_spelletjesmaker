@@ -1,0 +1,72 @@
+#kaart-hulpmiddelen #cg-hulpmiddelen,#kaart-hulpmiddelen #cg-hulpmiddelen:before,#kaart-hulpmiddelen .form-rij:has(>#cg-hulpmiddelen)>label,#kaart-hulpmiddelen .tot20-keuzes,#tot20-hulp-keuze:not(.hk-extra),#tot20-hulp-keuze>label:first-child,.gem-hulp-detail summary{display:none!important}
+.hk-keuze,#gem-hulp-optellen,#gem-hulp-aftrekken{display:grid;gap:10px;min-width:0;color:#19354c;font-size:15px}
+.hk-keuze label,#gem-hulp-optellen>label:first-child,#gem-hulp-aftrekken>label:first-child{font-weight:750}
+#hulpstijl,#kaart-gem-hulpmiddelen select{max-width:100%;width:100%;min-width:0;padding:12px 8px;box-sizing:border-box;font:inherit;color:#183852;background:#f6fafc;border:1px solid #b1cce1;border-radius:12px}
+.hk-proef,#kaart-gem-hulpmiddelen .gem-hulp-detail{background:#edf8f5;border:0;border-radius:15px;padding:12px;min-width:0;display:grid;gap:8px;margin:0}
+.hk-proef .hulp-voorbeeld-inhoud,.gem-hulp-detail .hulp-voorbeeld-inhoud,.hk-dialoog .hulp-voorbeeld-inhoud{background:white;border:0;border-radius:10px;box-sizing:border-box;padding:8px;display:grid;justify-items:center;min-width:0;overflow:hidden}
+.hk-proef .hulp-voorbeeld-inhoud p{margin:0 0 8px;font-size:13px;text-align:left}
+.hk-som{display:flex;align-items:center;justify-content:center;gap:10px;background:white;border-radius:10px;font-size:20px;padding:14px}
+.hk-som span{width:55px;height:38px;border:1px solid #345872;border-radius:7px}
+#hk-demo{min-width:0}
+.hk-groot,.hk-dialoog button{font:inherit;font-weight:650;font-size:14px;color:#115e50;background:white;padding:8px 12px;border:1px solid #9ed5c6;border-radius:12px;cursor:pointer;justify-self:start}
+.hk-dialoog,.rb-keuze{margin:auto;box-sizing:border-box;width:min(92vw,575px);max-height:88vh;overflow:auto;background:white;border:none;border-radius:16px;padding:20px;color:#19354c}
+.hk-dialoog::backdrop,.rb-keuze::backdrop{background:#17385366}
+.hk-dialoog form,.rb-punten,.rb-regel,.rb-keuze footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hk-dialoog .hulp-echt-voorbeeld{zoom:1!important;max-width:100%}
+.hk-dialoog svg{max-width:100%}
+#kaart-gem-hulpmiddelen .gem-hulp-detail::before{content:'Voorbeeld';font-size:15px;font-weight:700}
+.rb-modus{display:flex;gap:4px;padding:4px;background:#edf2f8;border-radius:14px;margin:6px 12px;flex:none}
+.rb-modus button{flex:1;background:transparent;border:0;padding:9px 5px;color:#204262;font:inherit;font-weight:700;border-radius:10px;cursor:pointer}
+.rb-modus button[aria-pressed=true]{background:#193854;color:white}
+
+#preview-inhoud>.rb-punten{box-sizing:border-box;width:min(100%,794px);display:block;margin:0 auto;background:white;padding:0 var(--bladruimte) 12px;color:#1a3a5c}
+.rb-punten>div{display:flex;align-items:center;justify-content:flex-end;gap:6px;border:2px solid #1a3a5c;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:700}
+.rb-punten strong{font-size:22px;font-weight:800}
+.rb-punten i{width:65px;border-bottom:1px solid #19354c;align-self:flex-end;margin:0 0 4px 6px}
+.rb-regel{padding:9px 12px;background:#eef7ff;margin:8px 0;border-radius:12px;font-size:14px}
+.rb-regel button,.rb-regel select,.rb-keuze button,.rb-keuze select,.rb-keuze input[type=number]{background:white;padding:8px;border:1px solid #accbe2;color:#1c4968;border-radius:9px;font:inherit;cursor:pointer}
+.rb-keuze{font-size:16px;line-height:1.55}
+.rb-keuze label{display:flex;align-items:center;gap:9px}
+.rb-keuze input{accent-color:#105c52}
+.rb-keuze input[type=number]{width:75px}
+.rb-keuze p,.rb-keuze output,.rb-keuze footer{display:block;margin:12px 0}
+.rb-keuze fieldset{border:0;background:#eaf7f3;border-radius:12px;padding:12px;display:grid;gap:8px}
+.rb-keuze button[type=submit]{background:#146650;color:white;float:right}
+
+#kaart-hulpmiddelen .day-aids>button{display:none!important}
+#kaart-hulpmiddelen #hk-demo .hulp-voorbeeld-inhoud{display:grid!important}
+.hk-proef svg,.hk-dialoog svg{max-width:100%}
+
+
+#kaart-gem-hulpmiddelen .gem-hulp-detail{grid-template-columns:minmax(0,1fr);box-sizing:border-box;width:100%}
+#kaart-gem-hulpmiddelen .gem-hulp-detail .hulp-voorbeeld-inhoud{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%}
+
+.hk-direct>.kaart-titel{display:none!important}
+.hk-som .hk-lijn{border:none;border-bottom:1px solid #345872;border-radius:0;height:24px}
+.hk-stap{background:white;border-radius:10px;padding:12px;display:flex;justify-content:center;gap:8px;font-size:17px;line-height:32px}
+.hk-stap b{color:#0069ad;background:repeating-linear-gradient(transparent 0 31px,#adc1cf 31px 32px)}
+.oefening-hulp[data-brug-getal] :is(.splits-vak,.antwoord-vak){display:inline-flex!important;align-items:center;justify-content:center;text-align:center;padding:0!important}
+
+.brug-ring{display:none}
+.toont-oplossingen .brug-ring,.bk-voorbeeld .brug-ring,.brug-model .brug-ring,.tussenstappen-voorbeeld .brug-ring{display:block}
+.brug-model :is(.splits-vak,.antwoord-vak){display:inline-flex;align-items:center;justify-content:center}
+
+.oefening-hulp.tot20-aftrekken-lijnen .hulp-som-rij{align-items:baseline}
+.oefening-hulp.tot20-aftrekken-lijnen .tussenstappen-eerste-lijn{height:auto;min-height:1.15em;line-height:1.15;padding-bottom:2px}
+.oefening-hulp.tot20-aftrekken-lijnen .tussenstappen-eerste-lijn:empty::before{content:'\00a0'}
+
+.somgroep .oefening-item:is(.tot20-oefening,.tot100-oefening){border:1px solid #b4c8e1!important;border-radius:7px!important;box-sizing:border-box}
+.somgroep .sommodel{border-color:#df9e32!important;outline:1px solid #df9e32}
+.zonder-somkaders .somgroep .oefening-item:not(.bk-voorbeeld,.tussenstappen-voorbeeld,.comp-voorbeeld,.trans-voorbeeld,.eerst10-voorbeeld,.sommodel){border-color:transparent!important;box-shadow:none!important;outline:none!important}
+body.zonder-somkaders #preview-inhoud :is(.oefening-item:not(.rr-familie),.cij-oefening,.inzicht-oef,.gl-oefening,.tafel-oef,.tafel-oefening,.hv-card,.rt-oef-rij,.vs-kaart,.breuk-vraagstuk,.dg-som,.e-kaarten>div,.verhaal-grid>div,.gb-grid>div,.oefening-kader,.meetCel,.mix-duration>div,.daily-duration>div,.tijdsbesef-oefening,.oef-rij,.klokRij,.exercise,.j-card,.row-delete-wrap,.mix-item,.gi4-block [data-minus],.gi4-block [data-minus]>[class*="-card"],.exercises>div,.invul-opgave,.spelKaart,.picture-card,.page-content .exercise-card):not(.bk-voorbeeld,.tussenstappen-voorbeeld,.comp-voorbeeld,.trans-voorbeeld,.eerst10-voorbeeld,.komma-voorbeeld,.sommodel,.tafel-uitgewerkt,.voorbeeld,.bk-voorbeeld *,.tafel-uitgewerkt *){border-color:transparent!important;outline-color:transparent!important;box-shadow:none!important}
+body.zonder-somkaders #preview-inhoud :is(.e-kaarten>div,.ck-kaart,.hv-card):not(.bk-voorbeeld,.sommodel) svg>rect:first-child:is([stroke="#c6d6de"],[stroke="#aac2d4"]){stroke:none!important}
+
+#preview-inhoud .oefeningen-grid.korte-lijnen{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 16px!important}
+
+#tiental-kaart{margin-top:12px}
+.tientallen label.type-tiental{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #cddfea;border-radius:10px;cursor:pointer;font-size:15px;line-height:1.35;color:#193e59}
+.tientallen .type-tiental input{flex:0 0 auto;width:16px;height:16px;margin:0;accent-color:#126956}
+.tientallen.gekozen .type-tiental{background:#e2f5ee;border-color:#207864}
+#tiental-kaart.gekozen .keuzes{padding-top:2px}
+.sidebar-content:has(#tiental-kaart.gekozen) :is(#kaart-brug,#kaart-hulpmiddelen,#kaart-tot100-hulp,.form-rij:has(#cg-types),.form-rij:has(#inp-opdrachtzin)),
+.sidebar-content:has(#gem-tiental-kaart.gekozen) :is(#kaart-gem-brug,#kaart-gem-hulpmiddelen,.config-kaart:has(#cg-gem-opt-types),.config-kaart:has(#cg-gem-aft-types)){display:none!important}

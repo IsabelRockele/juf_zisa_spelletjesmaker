@@ -411,7 +411,7 @@ var RekentaalPdfRenderer = (() => {
       // Eén lichtgrijs kader houdt zin, pijl en schrijflijn bij elkaar.
       doc.setDrawColor(195, 195, 195);
       doc.setLineWidth(0.2);
-      doc.rect(ML, y - 8, CW, KADER_H, 'S');
+      if(false||document.getElementById('somkaders')?.checked!==false)doc.rect(ML, y - 8, CW, KADER_H, 'S');
       var cy = y + 3; // Tekst, pijl en schrijflijn lager binnen hetzelfde kader.
       var cx = ML + BINNENRUIMTE;
 

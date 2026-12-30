@@ -118,7 +118,7 @@ y += 5;
       doc.setDrawColor(180, 200, 225);
       doc.setLineWidth(0.6);
       if(oef.bkVoorbeeld){doc.setFillColor('#fff8df');doc.setDrawColor('#df9e32');}
-      doc.roundedRect(ox, oy, kadW, kadH, 1.5, 1.5, 'FD');
+      if(somKader || oef.bkVoorbeeld) doc.roundedRect(ox, oy, kadW, kadH, 1.5, 1.5, 'FD');
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(12);
@@ -154,6 +154,15 @@ y += 5;
 
   /* ── Bereken splits-waarden vanuit vraag ─────────────────── */
   function _splitsVanVraag(oef, bewerking, splitspositie, strategie, aantalLijnen) {
+    // Alleen bij een expliciet gekozen splitsbeen komen de twee delen in de vakjes.
+    // Een eenvoudige som heeft geen verplichte tussenstappen op de schrijflijnen.
+    if(directAntwoord(oef)){
+      const [a,b]=oef.vraag.match(/[0-9]+/g).map(Number);
+      const doel=bewerking==='aftrekken'&&splitspositie==='aftrektal'?a:b;
+      const d1=Math.ceil(doel/2);
+      return {d1,d2:doel-d1,d3:'',sl1:'',sl2:'',sl3:''};
+    }
+
     if (oef.splitsDeel1 !== undefined && oef.splitsDeel1 !== null &&
         oef.splitsDeel2 !== undefined && oef.splitsDeel2 !== null) {
       return { d1: oef.splitsDeel1, d2: oef.splitsDeel2,
@@ -316,7 +325,7 @@ y += 5;
     const kadW   = kolB - 6;
     const marge  = 3;
     const beenSpan = 5;
-    const kadH   = _hulpKadH(schrijflijnenAantal);
+    const kadH   = heeftSplits&&!heeftLijnen?34:_hulpKadH(schrijflijnenAantal);
     const rijH   = kadH + 6;
 
     oefeningen.forEach((oef, kol) => {
@@ -333,8 +342,8 @@ const oefBewerking = (bewerking === 'gemengd')
   : bewerking;
 const pdfAftrekker = parseInt(delen[2]) || 0;
 const isTot20AftrekkenMetLijnen = heeftLijnen && oefBewerking === 'aftrekken' && Number(blokNiveau) === 20;
-const isTwintigMinTE = isTot20AftrekkenMetLijnen &&
-  parseInt(delen[0]) === 20 && pdfAftrekker >= 11 && pdfAftrekker <= 19;
+const isTweetalligeAftrekker = isTot20AftrekkenMetLijnen &&
+  parseInt(delen[0]) <= 20 && pdfAftrekker >= 11 && pdfAftrekker <= 19;
 const pdfEenheid = pdfAftrekker % 10;
 const doelIdx = (oefBewerking === 'optellen') ? 2 : (splitspositie === 'aftrekker' ? 2 : 0);
 const doelGetal = parseInt(delen[doelIdx]) || 0;
@@ -376,7 +385,7 @@ const somTekst = (delen.length >= 3)
       doc.setFillColor(255, isVoorbeeld ? 248 : 255, isVoorbeeld ? 220 : 255);
       doc.setDrawColor(isVoorbeeld ? 240 : 180, isVoorbeeld ? 165 : 200, isVoorbeeld ? 0 : 225);
       doc.setLineWidth(0.6);
-      doc.roundedRect(ox, oy, kadW, kadH, 2, 2, 'FD');
+      if(somKader || isVoorbeeld) doc.roundedRect(ox, oy, kadW, kadH, 2, 2, 'FD');
 
       // Somtekst
       doc.setFont('helvetica', 'normal');
@@ -393,10 +402,10 @@ const somTekst = (delen.length >= 3)
       const vakX  = somStartX + somBreedte + 2;
       if (isTot20AftrekkenMetLijnen) {
         doc.setDrawColor(160, 185, 210); doc.setLineWidth(0.4);
-        doc.line(vakX, vakY + vakH, kadEindX - 6, vakY + vakH);
+        doc.line(vakX, somY + 1.6, kadEindX - 6, somY + 1.6);
         if (_metAntwoorden || isVoorbeeld) {
-          doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(0, isVoorbeeld ? 112 : 100, isVoorbeeld ? 178 : 0);
-          doc.text(isTwintigMinTE ? `(20 - 10) - ${pdfEenheid}` : String(oef.antwoord ?? ''), vakX + 1, vakY + vakH - 1.2);
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(0, isVoorbeeld ? 112 : 100, isVoorbeeld ? 178 : 0);
+          doc.text(isTweetalligeAftrekker ? `(${parseInt(delen[0])} - 10) - ${pdfEenheid}` : String(oef.antwoord ?? ''), vakX + 2, somY);
         }
       } else {
         _antwoordVak(vakX, vakY, vakW, vakH, oef.antwoord);
@@ -417,7 +426,7 @@ const somTekst = (delen.length >= 3)
           : centreX + span2 + vakjW / 2;
         const lX1    = isTot20AftrekkenMetLijnen ? vakX : rechtsteVak + 3;
         const lX2    = ox + kadW - 6;
-        const lY1    = vakY + vakH + 10;
+        const lY1    = isTot20AftrekkenMetLijnen ? somY + 13.6 : vakY + vakH + 10;
         const lijnGap = 12;
         if (lX2 > lX1 + 5) {
           // Bereken antwoorden voor schrijflijnen
@@ -426,8 +435,8 @@ const somTekst = (delen.length >= 3)
 
           doc.setDrawColor(160, 185, 210);
           doc.setLineWidth(0.4);
-          const lijnAntw3 = isTwintigMinTE
-            ? [`= 10 - ${pdfEenheid}`, `= ${oef.antwoord}`, '']
+          const lijnAntw3 = isTweetalligeAftrekker
+            ? [`= ${parseInt(delen[0])-10} - ${pdfEenheid}`, `= ${oef.antwoord}`, '']
             : (isTot20AftrekkenMetLijnen ? [] : (_spLijn ? [_spLijn.sl1, _spLijn.sl2, _spLijn.sl3] : []));
           const aantalOnderlijnen = isTot20AftrekkenMetLijnen ? Math.max(0, schrijflijnenAantal - 1) : schrijflijnenAantal;
           for (let li = 0; li < aantalOnderlijnen; li++) {
@@ -482,31 +491,39 @@ const somTekst = (delen.length >= 3)
           doc.line(centreX, beenTop, centreX - span2, beenTop + beenH);
           doc.line(centreX, beenTop, centreX + span2,  beenTop + beenH);
           const vakjY = beenTop + beenH + 1;
-          const _sp2 = _metAntwoorden ? _splitsVanVraag(oef, oefBewerking, splitspositie, null, schrijflijnenAantal) : null;
+          const _sp2 = (_metAntwoorden || isVoorbeeld) ? _splitsVanVraag(oef, oefBewerking, splitspositie, null, schrijflijnenAantal) : null;
           // Linkervakje
-          if (_metAntwoorden && _sp2 && _sp2.d1 !== '') {
+          if ((_metAntwoorden || isVoorbeeld) && _sp2 && _sp2.d1 !== '') {
             doc.setFillColor(198, 239, 206); doc.setDrawColor(0,150,50);
           } else {
             doc.setFillColor(255, 255, 255); doc.setDrawColor(26, 58, 92);
           }
           doc.setLineWidth(0.5);
           doc.roundedRect(centreX - span2 - vakjW / 2, vakjY, vakjW, vakjH, 1, 1, 'FD');
-          if (_metAntwoorden && _sp2 && _sp2.d1 !== '') {
+          if ((_metAntwoorden || isVoorbeeld) && _sp2 && _sp2.d1 !== '') {
             doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(0,100,0);
             doc.text(String(_sp2.d1), centreX - span2, vakjY + vakjH - 1.5, {align:'center'});
             doc.setTextColor(30,30,30);
           }
           // Rechtervakje
-          if (_metAntwoorden && _sp2 && _sp2.d2 !== '') {
+          if ((_metAntwoorden || isVoorbeeld) && _sp2 && _sp2.d2 !== '') {
             doc.setFillColor(198, 239, 206); doc.setDrawColor(0,150,50);
           } else {
             doc.setFillColor(255, 255, 255); doc.setDrawColor(26, 58, 92);
           }
           doc.roundedRect(centreX + span2 - vakjW / 2, vakjY, vakjW, vakjH, 1, 1, 'FD');
-          if (_metAntwoorden && _sp2 && _sp2.d2 !== '') {
+          if ((_metAntwoorden || isVoorbeeld) && _sp2 && _sp2.d2 !== '') {
             doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(0,100,0);
             doc.text(String(_sp2.d2), centreX + span2, vakjY + vakjH - 1.5, {align:'center'});
             doc.setTextColor(30,30,30);
+          }
+          if(_sp2&&!isAftrektal&&blokBrug!=='zonder'&&Number(blokNiveau)<=100){
+            const t=BrugZakje.getal(+delen[0],+delen[2],oefBewerking==='aftrekken',+_sp2.d1);
+            if(t){
+              const cx=centreX-span2;
+              doc.setFont('helvetica','normal');doc.setFontSize(12);
+              BrugZakje.pdf(doc,[somStartX-1.45,somStartX+doc.getTextWidth(delen[0])+1.45,somY-4.9,somY+1,cx-vakjW/2-1.35,cx+vakjW/2+1.35,vakjY-1,vakjY+vakjH+1.4],t,cx,vakjY+vakjH+6);
+            }
           }
         }
       }
@@ -545,7 +562,7 @@ const somTekst = (delen.length >= 3)
       doc.setFillColor(255, 255, 255);
       doc.setDrawColor(180, 200, 225);
       doc.setLineWidth(0.6);
-      doc.roundedRect(ox, oy, kadW, kadH, 2, 2, 'FD');
+      if(somKader || false) doc.roundedRect(ox, oy, kadW, kadH, 2, 2, 'FD');
 
       const delen = oef.vraag.replace(' =', '').split(' ');
       const groot = parseInt(delen[0]);
@@ -564,21 +581,17 @@ const somTekst = (delen.length >= 3)
       const som2  = `${klein} +`;
       const som2b = `= ${groot}`;
 
-      doc.text(som1, ox + marge, somY1);
-      doc.text(som2, ox + marge, somY2);
-      doc.text(som2b, ox + marge + doc.getTextWidth(som2) + hW + 3, somY2);
-
-      const hY1 = somY1 - hH + 2;
-      const hY2 = somY2 - hH + 2;
-      // Antwoorden: groot - klein = ? en klein + ? = groot
-      const ant1 = groot - klein;  // aanvullen: groot - klein = ant1
-      const ant2 = groot - klein;  // klein + ant2 = groot
-      if (_metAntwoorden) {
-        _antwoordVak(ox + marge + doc.getTextWidth(som1) + 1.5, hY1, hW, hH, ant1);
-        _antwoordVak(ox + marge + doc.getTextWidth(som2) + 1.5, hY2, hW, hH, ant2);
-      } else {
-        _tekenInvulhokje(ox + marge + doc.getTextWidth(som1) + 1.5, hY1, hW, hH);
-        _tekenInvulhokje(ox + marge + doc.getTextWidth(som2) + 1.5, hY2, hW, hH);
+      // Meet beide rijen voor het vetgedrukte antwoord de lettergrootte verandert.
+      const links=ox+marge, ruimte=2.4;
+      const vak1=links+doc.getTextWidth(som1)+ruimte;
+      const vak2=links+doc.getTextWidth(som2)+ruimte;
+      doc.text(som1,links,somY1);
+      doc.text(som2,links,somY2);
+      doc.text(som2b,vak2+hW+ruimte,somY2);
+      for(const [x,basis] of [[vak1,somY1],[vak2,somY2]]){
+        const boven=basis-hH/2-1.4;
+        if(_metAntwoorden)_antwoordVak(x,boven,hW,hH,groot-klein);
+        else _tekenInvulhokje(x,boven,hW,hH);
       }
 
       // Extra inhoud per variant
@@ -819,7 +832,7 @@ const somTekst = (delen.length >= 3)
           doc.setFillColor(isVb ? 255 : 255, isVb ? 248 : 255, isVb ? 220 : 255);
           doc.setDrawColor(isVb ? 240 : 180, isVb ? 192 : 200, isVb ? 80 : 225);
           doc.setLineWidth(isVb ? 1 : 0.5);
-          doc.roundedRect(ox, oy, kadW, KAAL_H, 2, 2, 'FD');
+          if(somKader || isVb) doc.roundedRect(ox, oy, kadW, KAAL_H, 2, 2, 'FD');
           const somY = oy + 9;
           if (isVb) {
             // Voorbeeld: som = ander + tiental − delta = antwoord
@@ -898,7 +911,7 @@ const somTekst = (delen.length >= 3)
         doc.setFillColor(isVoorbeeld ? 255 : 255, isVoorbeeld ? 243 : 255, isVoorbeeld ? 205 : 255);
         doc.setDrawColor(180, 200, 225);
         doc.setLineWidth(0.6);
-        doc.roundedRect(ox, oy, kadW, COMP_KAD_H, 2, 2, 'FD');
+        if(somKader || isVoorbeeld) doc.roundedRect(ox, oy, kadW, COMP_KAD_H, 2, 2, 'FD');
 
         // Bij antwoordenversie: kringen/pijlen/blokY zoals normale variant,
         // zodat pijl getekend wordt en vak niet verspringt naar boven
@@ -1204,7 +1217,7 @@ doc.setTextColor(30, 30, 30);
     doc.setDrawColor(180, 180, 180);
     doc.setLineWidth(0.4);
     doc.setFillColor(255, 255, 255);
-    doc.roundedRect(ox, oy, kadW, kadH, 2, 2, 'FD');
+    if(somKader)doc.roundedRect(ox, oy, kadW, kadH, 2, 2, 'FD');
 
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
@@ -1522,7 +1535,7 @@ doc.setTextColor(30, 30, 30);
     // Kader
     doc.setDrawColor(180,180,180); doc.setLineWidth(0.4);
     doc.setFillColor(255,255,255);
-    doc.roundedRect(ox, oy, kadW, kadH, 2, 2, 'FD');
+    if(somKader)doc.roundedRect(ox, oy, kadW, kadH, 2, 2, 'FD');
 
     // Vraag
     doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(30,30,30);
@@ -1776,7 +1789,7 @@ const onthoudH = onthouden?c:0;
     // Kader
     doc.setDrawColor(180,180,180); doc.setLineWidth(0.4);
     doc.setFillColor(255,255,255);
-    doc.roundedRect(ox, oy, kadW, kadH, 2, 2, 'FD');
+    if(somKader)doc.roundedRect(ox, oy, kadW, kadH, 2, 2, 'FD');
 
     // Vraag: deeltal : deler = ___ (R ___ als met rest)
     doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(30,30,30);
@@ -2064,6 +2077,11 @@ const onthoudH = onthouden?c:0;
       for (let k = 0; k < 2 && i+k < blok.oefeningen.length; k++) {
         const png = await Tot20Hulp.png(blok, blok.oefeningen[i+k], _metAntwoorden || (blok.metVoorbeeld && i+k === 0));
         doc.addImage(png, 'PNG', ML+(cel?.kolom ?? k)*(breedte+8), y, breedte, hoogte, undefined, 'FAST');
+        const model=(blok.metVoorbeeld||blok.tot100Voorbeeld)&&i+k===0;
+        if(somKader||model){
+          doc.setDrawColor(model?'#df9e32':'#b4c8e1');doc.setLineWidth(.4);
+          doc.roundedRect(ML+(cel?.kolom??k)*(breedte+8),y,breedte,hoogte,1.6,1.6,'S');
+        }
       }
       y += hoogte + 6;
     }
@@ -2073,10 +2091,11 @@ const onthoudH = onthouden?c:0;
   }
 
   async function _tekenTot100HulpBlok(blok, cel) {
+    const compact=!cel&&Tot100Hulp.korteLijn(blok);
     const [sw, sh] = Tot100Hulp.maten(blok.tot100Hulp);
-    const kolommen = blok.tot100Hulp.startsWith('sprongen') ? 1 : 2;
+    const kolommen = compact?3:blok.tot100Hulp.startsWith('sprongen') ? 1 : 2;
     const breedte = blok.tot100Hulp === 'cirkelrekenen' ? (CW - 8) / 2 : (CW - (kolommen - 1) * 8) / kolommen;
-    const hoogte = breedte * sh / sw;
+    const hoogte = compact?12:breedte * sh / sw;
     const kleurcode = blok.tot100Hulp === 'tiental-kleur' && !cel;
     const tegels = kleurcode && Tientallen.isMozaiek(blok);
     // Houd de kleurcode en het volledige vlak samen, ook na losse toevoegingen.
@@ -2150,11 +2169,31 @@ const onthoudH = onthouden?c:0;
       if (nieuweCode) tekenKleurcode();
       for (let k = 0; k < kolommen && i + k < blok.oefeningen.length; k++) {
         const oef = blok.oefeningen[i+k];
+        if(compact){
+          const x=ML+k*CW/3, vb=(blok.voorbeeldKeuze||blok.tot100Voorbeeld)&&i+k===0;
+          if(!vb&&somKader){doc.setDrawColor(180,200,225);doc.setLineWidth(.4);doc.roundedRect(x,y,CW/3-2,hoogte,1.8,1.8,'S')}
+          if(vb){
+            doc.setFillColor(255,248,223);doc.setDrawColor(220,156,42);doc.setLineWidth(.45);
+            doc.roundedRect(x,y,CW/3-2,hoogte,1.8,1.8,'FD');
+          }
+          doc.setFont('helvetica','normal');doc.setFontSize(12);doc.setTextColor(33,43,54);
+          const som=oef.vraag.replaceAll('−','-').trim().replace(/\s*=$/,'')+' =';
+          doc.text(som,x+2,y+7);
+          const links=x+4+doc.getTextWidth(som);
+          doc.setDrawColor(80,98,116);doc.setLineWidth(.26);doc.line(links,y+8.5,links+19,y+8.5);
+          if(_metAntwoorden||vb){doc.setTextColor(0,107,182);doc.text(String(oef.antwoord),links+1.5,y+7)}
+          continue;
+        }
         const tekenBlok = blok.tot100Hulp === 'cirkelrekenen'
           ? {...blok, cirkelPdfLettergrootte: 14 * 25.4 / 72 * sw / breedte}
           : blok;
         const png = await Tot100Hulp.png(tekenBlok, {...oef, uitgewerktVoorbeeld: blok.tot100Voorbeeld && i+k === 0}, _metAntwoorden || (blok.tot100Voorbeeld && i+k === 0));
         doc.addImage(png, 'PNG', ML+(cel?.kolom ?? k)*(breedte+8), y, breedte, hoogte, undefined, 'FAST');
+        const model=(blok.metVoorbeeld||blok.tot100Voorbeeld)&&i+k===0;
+        if(somKader||model){
+          doc.setDrawColor(model?'#df9e32':'#b4c8e1');doc.setLineWidth(.4);
+          doc.roundedRect(ML+(cel?.kolom??k)*(breedte+8),y,breedte,hoogte,1.6,1.6,'S');
+        }
       }
       y += hoogte + 6;
     }
@@ -2197,7 +2236,7 @@ const onthoudH = onthouden?c:0;
       }
       for(let k=0;k<2&&i+k<blok.oefeningen.length;k++){
         const oef=blok.oefeningen[i+k],solved=_metAntwoorden||(blok.config.voorbeeld&&i+k===0);
-        doc.addImage(await hv.png(hv.layout(blok.config.type,oef,solved).svg),'PNG',ML+k*(breedte+8),y,breedte,hoogte,undefined,'FAST');
+        doc.addImage(await hv.png(hv.layout(blok.config.type,oef,solved,somKader).svg),'PNG',ML+k*(breedte+8),y,breedte,hoogte,undefined,'FAST');
         if(blok.config.voorbeeld&&i+k===0){
           doc.setDrawColor('#df9e32');doc.setLineWidth(.75);doc.roundedRect(ML-0.5,y-0.5,breedte+1,hoogte+1,2.5,2.5,'S');doc.setLineWidth(.25);
         }
@@ -2257,14 +2296,16 @@ const onthoudH = onthouden?c:0;
     lijn(ML, y - 4, ML + CW, y - 4, [210, 220, 230], 0.4);
   }
 
+ let somKader=true;
  async function _tekenBlok(blok) {
+  somKader=document.getElementById('somkaders')?.checked!==false;
   if(CijferKeuze.actief(blok)){
     const config={...blok.config,groep:'cijferschema',voorbeeld:!!blok.voorbeeldKeuze};
     y=EersteGraad.pdf({...blok,config},doc,y,{ML,CW,onder:PH-MB,sleutel:_metAntwoorden,nieuw:()=>{nieuweBladzijde();return y;}});
     return;
   }
   const kortVoorbeeld=blok.voorbeeldKeuze&&['optellen','aftrekken','gemengd'].includes(blok.bewerking)&&!blok.hulpmiddelen?.length&&!blok.config?.tientallen&&!blok.config?.getalbeelden&&!blok.config?.rekenverhalen&&!blok.config?.hulpPerBewerking&&!blok.oefeningen[0]?.drieTermen&&!Tot20Hulp.actief(blok)&&!Tot100Hulp.actief(blok);
-  if(blok.voorbeeldKeuze&&!kortVoorbeeld&&blok.oefeningen?.length){
+  if(blok.voorbeeldKeuze&&!kortVoorbeeld&&!Tot100Hulp.korteLijn(blok)&&blok.oefeningen?.length){
     const zonder={...blok,voorbeeldKeuze:false};
     const was=_metAntwoorden;
     checkRuimte(35);
@@ -2332,7 +2373,7 @@ const onthoudH = onthouden?c:0;
   }
 
   const isTot1000 = blok.niveau >= 1000;
-  const _kolommen = isTot1000 ? 3 : KOLOMMEN;
+  const _kolommen = isTot1000 || Tot100Hulp.korteLijn(blok) ? 3 : KOLOMMEN;
 
   const heeftSplits = blok.hulpmiddelen?.includes('splitsbeen');
   const heeftLijnen = blok.hulpmiddelen?.includes('schrijflijnen');
@@ -2342,7 +2383,7 @@ const onthoudH = onthouden?c:0;
 
   const rijGrootte = heeftHulp ? 2 : _kolommen;
   const aantalRijen = Math.ceil(blok.oefeningen.length / rijGrootte);
-  const rijH = heeftHulp ? (_hulpKadH(schrijflijnenAantal) + 6) : (RIJHOOGTE + RIJ_GAP);
+  const rijH = heeftSplits&&!heeftLijnen?40:heeftHulp ? (_hulpKadH(schrijflijnenAantal) + 6) : (RIJHOOGTE + RIJ_GAP);
 
   checkRuimte(VOOR_ZIN + ZINRUIMTE + rijH + 4);
 
@@ -2467,7 +2508,7 @@ const onthoudH = onthouden?c:0;
       blok.oefeningen.slice(r*kolommen,(r+1)*kolommen).forEach((o,i)=>{
         const x=ML+i*kolW+2,w=kolW-5;
         if(stappen){
-          doc.setFillColor(255,255,255);doc.setDrawColor(170,180,188);doc.roundedRect(x,y,w,rijH-5,3,3,'FD');
+          doc.setFillColor(255,255,255);doc.setDrawColor(170,180,188);if(somKader)doc.roundedRect(x,y,w,rijH-5,3,3,'FD');
           doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(35,35,35);doc.text(`Hoeveel is ${o.procent}% van ${o.geheel}?`,x+6,y+10);
           const bx=x+w-45,by=y+17;
           doc.setDrawColor(105,158,170);doc.setLineWidth(.7);doc.roundedRect(bx,by,40,23,4,4,'S');
@@ -2543,7 +2584,7 @@ const onthoudH = onthouden?c:0;
       if(gemengd){doc.setDrawColor(115,160,175);doc.setLineWidth(.45);doc.line(ML+CW/2,y,ML+CW/2,y+rijH);}
       blok.oefeningen.slice(r*kolommen,(r+1)*kolommen).forEach((o,i)=>{
         const x=ML+i*kolW+2,w=kolW-5,c=x+w/2;
-        if(!gemengd){doc.setFillColor(255,255,255);doc.setDrawColor(190,200,210);doc.roundedRect(x,y,w,rijH-5,2,2,'FD');}
+        if(!gemengd){doc.setFillColor(255,255,255);doc.setDrawColor(190,200,210);if(somKader)doc.roundedRect(x,y,w,rijH-5,2,2,'FD');}
         if(o.vorm==='vraagstuk'){
           doc.setLineWidth(.35);
           doc.setFont('helvetica','normal');doc.setFontSize(11.5);doc.setTextColor(35,35,35);
@@ -2564,7 +2605,7 @@ const onthoudH = onthouden?c:0;
             doc.setTextColor(0,125,180);doc.setFont('helvetica','bold');doc.setFontSize(9);
             VerdeelSchema.pdf(doc,VerdeelSchema.breuk(o),x+6,vakY,vakW,vakH);
             doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(0,102,178);
-            VerdeelSchema.berekening(o).forEach((regel,j)=>doc.text(regel,x+17+vakW,vakY+10+j*10));
+            VerdeelSchema.berekening(o).forEach((regel,j)=>doc.text(regel,x+17+vakW,vakY+8+j*9));
           }
           doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(105,155,168);doc.text('Antwoordzin:',x+6,y+112);
           doc.setDrawColor(165,175,185);doc.line(x+31,y+113,x+w-7,y+113);
@@ -2700,7 +2741,7 @@ const onthoudH = onthouden?c:0;
       if(r>0)checkRuimte(rijH);
       blok.oefeningen.slice(r*kolAantal,(r+1)*kolAantal).forEach((o,i)=>{
         const x=ML+i*kolW+2,w=kolW-5,c=x+w/2;
-        doc.setFillColor(255,255,255);doc.setDrawColor(180,190,200);doc.roundedRect(x,y,w,rijH-5,2,2,'FD');
+        doc.setFillColor(255,255,255);doc.setDrawColor(180,190,200);if(somKader)doc.roundedRect(x,y,w,rijH-5,2,2,'FD');
         if(variant==='zonder'){
           _pdfGemengdGetal(c-25,y+11,o.w1,o.n1,o.d1);doc.text(o.op,c-11,y+13);_pdfGemengdGetal(c+2,y+11,o.w2,o.n2,o.d2);doc.text('=',c+16,y+13);
           doc.setDrawColor(130,140,150);doc.line(c+21,y+14,x+w-4,y+14);
@@ -2792,7 +2833,7 @@ const onthoudH = onthouden?c:0;
         doc.setDrawColor(180, 200, 225);
       }
       doc.setLineWidth(isVoorbeeld ? 0.8 : 0.6);
-      doc.roundedRect(ox, oy, kadW, kadH, 1.5, 1.5, 'FD');
+      if(somKader || isVoorbeeld) doc.roundedRect(ox, oy, kadW, kadH, 1.5, 1.5, 'FD');
 
       // Parse tokens uit de vraag
       const rawZonderIs = oef.vraag.replace(' =', '').trim();
@@ -2959,7 +3000,7 @@ const onthoudH = onthouden?c:0;
         doc.setFillColor(isVbStijl ? 255 : 255, isVbStijl ? 248 : 255, isVbStijl ? 220 : 255);
         doc.setDrawColor(isVbStijl ? 240 : 180, isVbStijl ? 192 : 200, isVbStijl ? 80 : 225);
         doc.setLineWidth(isVbStijl ? 1 : 0.5);
-        doc.roundedRect(ox, oy, kadW, KADH, 2, 2, 'FD');
+        if(somKader || isVbStijl) doc.roundedRect(ox, oy, kadW, KADH, 2, 2, 'FD');
 
         // ── KAAL ─────────────────────────────────────────────
         if (variant === 'kaal') {
@@ -3545,7 +3586,7 @@ doc.setTextColor(26, 58, 92);
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(...BLAUW);
     doc.setLineWidth(0.7);
-    doc.roundedRect(ox, oy, B, SBW_TOT_H, 2, 2, 'FD');
+    if(somKader)doc.roundedRect(ox, oy, B, SBW_TOT_H, 2, 2, 'FD');
 
     // ── Splitsbeen ────────────────────────────────────────────
     const vakW   = 12, vakH = 9;
@@ -3681,7 +3722,7 @@ doc.setTextColor(26, 58, 92);
     doc.setDrawColor(...DONKER);
     doc.setLineWidth(0.5);
     doc.setFillColor(255, 255, 255);
-    doc.roundedRect(kx, ky, B, H, 2, 2, 'FD');
+    if(somKader)doc.roundedRect(kx, ky, B, H, 2, 2, 'FD');
 
     // Afmetingen elementen
     const midY   = ky + H / 2;
@@ -3802,7 +3843,7 @@ doc.setTextColor(26, 58, 92);
   doc.setFillColor(255, 255, 255);
   doc.setDrawColor(200, 200, 200);
   doc.setLineWidth(0.3);
-  doc.roundedRect(ox, oy, oefW, oh, 3, 3, 'FD');
+  if(somKader)doc.roundedRect(ox, oy, oefW, oh, 3, 3, 'FD');
 
   const PAD          = 5;
   const KADERBLAUW   = [133, 176, 198];
@@ -4503,7 +4544,7 @@ lijnKort(fx, formY);
 }
 
   /* ── Publieke API ────────────────────────────────────────── */
-  async function genereer(bundelData, titel, metAntw = false, onProgress = null) {
+  async function genereer(bundelData, titel, metAntw = false, onProgress = null, alsBestand = false) {
     const meldVoortgang = (procent, tekst) => {
       if (typeof onProgress === 'function') onProgress(procent, tekst);
     };
@@ -4524,6 +4565,14 @@ lijnKort(fx, formY);
       _tekenKoptekst(titel || 'Rekenbundel');
     }
 
+    if(window.RBToets?.actief()){
+      doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(26,58,92);
+      doc.saveGraphicsState();doc.setDrawColor(26,58,92);doc.setLineWidth(.48);doc.roundedRect(ML,y,CW,12,1.8,1.8);
+      const maximum='/ '+RBToets.totaal(),right=ML+CW-4;doc.setFontSize(15);doc.text(maximum,right,y+7.8,{align:'right'});
+      const end=right-doc.getTextWidth(maximum)-2;doc.setLineWidth(.22);doc.line(end-17,y+8.8,end,y+8.8);
+      doc.setFontSize(10);doc.text('Score',end-20,y+7.3,{align:'right'});doc.restoreGraphicsState();y+=16;
+      bundelData=RBToets.voorPdf(bundelData);
+    }
     const alleenAfbeeldingsBlokken=bundelData.length>0&&bundelData.every(b=>b.config?.soort==='gemengde-getallen'||b.config?.soort==='kommagetallen');
     const aantalPreviewKaarten=alleenAfbeeldingsBlokken?bundelData.reduce((som,blok)=>{const el=document.querySelector(`.preview-blok[data-id="${blok.id}"]`);return som+(el?.querySelectorAll(blok.config?.soort==='kommagetallen'?'.komma-oef':'.mg-oef').length||0);},0):0;
     if(alleenAfbeeldingsBlokken&&window.html2canvas&&aantalPreviewKaarten>0){
@@ -4572,7 +4621,7 @@ lijnKort(fx, formY);
       }} finally { body.classList.toggle('toont-oplossingen',had); body.classList.toggle('pdf-opname',hadPdfOpname); }
       meldVoortgang(94,'PDF samenstellen…');
       const naam=(titel||'rekenbundel').replace(/\s+/g,'-').toLowerCase()+(metAntw?'-oplossingssleutel':'')+'.pdf';
-      meldVoortgang(98,'Download opslaan…');doc.save(naam);await new Promise(resolve=>setTimeout(resolve,100));meldVoortgang(100,'Klaar');return;
+      meldVoortgang(98,'Download opslaan…');if(alsBestand)return doc.output('blob');doc.save(naam);await new Promise(resolve=>setTimeout(resolve,100));meldVoortgang(100,'Klaar');return;
     }
 
     for (let blokIndex=0; blokIndex<bundelData.length; blokIndex++) {
@@ -4588,7 +4637,7 @@ lijnKort(fx, formY);
     const bestandsnaam = (titel || 'rekenbundel').replace(/\s+/g, '-').toLowerCase();
     const suffix = metAntw ? '-oplossingssleutel' : '';
     meldVoortgang(98,'Download opslaan…');
-    doc.save(`${bestandsnaam}${suffix}.pdf`);
+    if(alsBestand)return doc.output('blob');doc.save(`${bestandsnaam}${suffix}.pdf`);
     await new Promise(resolve=>setTimeout(resolve,100));
     meldVoortgang(100,'Klaar');
   }
@@ -4724,7 +4773,7 @@ lijnKort(fx, formY);
         doc.setFillColor(255, 255, 255);
         doc.setDrawColor(180, 180, 180);
         doc.setLineWidth(0.4);
-        doc.roundedRect(x + 1, ry, colW - 2, RH, 2, 2, 'FD');
+        if(somKader)doc.roundedRect(x + 1, ry, colW - 2, RH, 2, 2, 'FD');
 
         // Bouw de som-onderdelen op
         doc.setFont('helvetica', 'bold');
@@ -4957,7 +5006,7 @@ lijnKort(fx, formY);
       doc.setFillColor(255,255,255);
       doc.setDrawColor(200,200,200);
       doc.setLineWidth(0.3);
-      doc.roundedRect(ox, oy, oefW, oh, 3, 3, 'FD');
+      if(somKader)doc.roundedRect(ox, oy, oefW, oh, 3, 3, 'FD');
 
       // Scheidingslijn
       doc.setDrawColor(225,225,225);
@@ -5356,7 +5405,7 @@ lijnKort(fx, formY);
     doc.setFillColor(255,255,255);
     doc.setDrawColor(200,200,200);
     doc.setLineWidth(0.3);
-    doc.roundedRect(ox, oy, oefW, oh, 3, 3, 'FD');
+    if(somKader)doc.roundedRect(ox, oy, oefW, oh, 3, 3, 'FD');
     doc.setDrawColor(225,225,225);
     doc.setLineWidth(0.2);
     doc.line(ox + linksW + 2, oy + OEF_PAD_V, ox + linksW + 2, oy + oh - OEF_PAD_V);
@@ -5475,7 +5524,7 @@ lijnKort(fx, formY);
     doc.setFillColor(255,255,255);
     doc.setDrawColor(200,200,200);
     doc.setLineWidth(0.3);
-    doc.roundedRect(ox, oy, CW - 4, oh, 3, 3, 'FD');
+    if(somKader)doc.roundedRect(ox, oy, CW - 4, oh, 3, 3, 'FD');
 
     // Splitshuis tekenen
     const midX   = ox + (CW - 4) / 2;
@@ -5606,7 +5655,7 @@ lijnKort(fx, formY);
     doc.setFillColor(255,255,255);
     doc.setDrawColor(200,200,200);
     doc.setLineWidth(0.3);
-    doc.roundedRect(ox, oy, CW - 4, oh, 3, 3, 'FD');
+    if(somKader)doc.roundedRect(ox, oy, CW - 4, oh, 3, 3, 'FD');
 
     // 100-veld grid
     const gridX = ox + PAD_H;
@@ -5719,7 +5768,7 @@ lijnKort(fx, formY);
   function _tekenRekenrelatiesBlokOud(blok) {
     const soort=blok.config?.soort||'familie', kolommen=soort==='familie'?3:2, kolB=CW/kolommen, kadW=kolB-5, kadH=soort==='familie'?58:soort==='rooster'?57:62;
     checkRuimte(ZINRUIMTE+kadH+8); doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(40,60,80);if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin||'Los op.',ML,y-1,CW,8);}else{doc.text(blok.opdrachtzin||'Los op.',ML,y+4);}y+=9;
-    blok.oefeningen.forEach((o,i)=>{if(i>0&&i%kolommen===0){y+=kadH+6;if(y+kadH>PH-MB)nieuweBladzijde();}const x=ML+(i%kolommen)*kolB+2;doc.setDrawColor(170,195,220);doc.setFillColor(255,255,255);doc.roundedRect(x,y,kadW,kadH,2,2,'FD');
+    blok.oefeningen.forEach((o,i)=>{if(i>0&&i%kolommen===0){y+=kadH+6;if(y+kadH>PH-MB)nieuweBladzijde();}const x=ML+(i%kolommen)*kolB+2;doc.setDrawColor(170,195,220);doc.setFillColor(255,255,255);if(somKader)doc.roundedRect(x,y,kadW,kadH,2,2,'FD');
       if(soort==='familie'){const bw=(kadW-12)/3;o.getallen.forEach((n,j)=>{doc.rect(x+6+j*bw,y+5,bw,9);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(30,30,40);doc.text(String(n),x+6+j*bw+bw/2,y+11,{align:'center'});});o.oplossingen.forEach((s,j)=>{const ly=y+24+j*8;doc.setDrawColor(175,195,215);doc.line(x+6,ly,x+kadW-6,ly);if(_metAntwoorden){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(0,112,178);doc.text(s,x+7,ly-1);}});}
       else if(soort==='rooster'){const cell=Math.min(12,(kadW-8)/4),tx=x+(kadW-cell*4)/2,ty=y+5,teken=o.bewerking==='aftrekken'?'-':'+';for(let r=0;r<4;r++)for(let c=0;c<4;c++){doc.setFillColor(r===0||c===0?(r===0&&c===0?255:253):255,r===0||c===0?232:255,r===0||c===0?216:255);doc.setDrawColor(150,175,195);doc.rect(tx+c*cell,ty+r*cell,cell,cell,'FD');let v=r===0?(c===0?teken:o.kolommen[c-1]):c===0?o.rijen[r-1]:o.waarden[r-1][c-1];if((r===0||c===0)||_metAntwoorden){doc.setFont('helvetica',r&&c?'bold':'normal');doc.setFontSize(10);doc.setTextColor(r&&c?0:35,r&&c?112:35,r&&c?178:35);doc.text(String(v),tx+c*cell+cell/2,ty+r*cell+cell*.65,{align:'center'});}}}
       else{doc.setFontSize(9);const bank=o.bank.join('   ');doc.setTextColor(35,35,45);doc.text(bank,x+kadW/2,y+8,{align:'center'});const teken=o.bewerking==='aftrekken'?'-':'+';o.vergelijkingen.forEach((v,j)=>{const bx=x+6+(j%2)*(kadW/2-4),by=y+17+Math.floor(j/2)*19,bw=kadW/2-8;doc.setDrawColor(160,180,200);doc.rect(bx,by,bw,15);const parts=[v.waarden[0],teken,v.waarden[1],'=',v.waarden[2]];parts.forEach((p,k)=>{const px=bx+3+k*(bw-6)/5+(bw-6)/10;if((k===0&&v.leeg===0)||(k===2&&v.leeg===1)||(k===4&&v.leeg===2)){doc.line(px-4,by+11,px+4,by+11);if(_metAntwoorden){doc.setTextColor(0,112,178);doc.setFont('helvetica','bold');doc.text(String(p),px,by+9,{align:'center'});}}else{doc.setTextColor(35,35,45);doc.setFont('helvetica','normal');doc.text(String(p),px,by+9,{align:'center'});}});});}
@@ -5731,7 +5780,7 @@ lijnKort(fx, formY);
     checkRuimte(ZINRUIMTE+kadH+8); doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(40,60,80);if(window.ZisaOpdracht){ZisaOpdracht.pdf(doc,blok.opdrachtzin||'Los op.',ML,y-1,CW,8);}else{doc.text(blok.opdrachtzin||'Los op.',ML,y+4);}y+=9;
     blok.oefeningen.forEach((o,i)=>{
       if(i>0&&i%kolommen===0){y+=kadH+6;if(y+kadH>PH-MB)nieuweBladzijde();}
-      const x=ML+(i%kolommen)*kolB+2;doc.setLineWidth(.2);doc.setDrawColor(170,195,220);doc.setFillColor(255,255,255);if(soort==='familie'){if(i%3<2)doc.line(x+kadW+2.5,y+3,x+kadW+2.5,y+kadH-3);}else doc.roundedRect(x,y,kadW,kadH,2,2,'FD');
+      const x=ML+(i%kolommen)*kolB+2;doc.setLineWidth(.2);doc.setDrawColor(170,195,220);doc.setFillColor(255,255,255);if(soort==='familie'){if(i%3<2)doc.line(x+kadW+2.5,y+3,x+kadW+2.5,y+kadH-3);}else if(somKader)doc.roundedRect(x,y,kadW,kadH,2,2,'FD');
       if(soort==='familie'){
         const bw=(kadW-12)/3;
         doc.setDrawColor(0,0,0);doc.setLineWidth(.15);
@@ -5873,8 +5922,9 @@ lijnKort(fx, formY);
     // Antwoordzin hoogte
     doc.setFontSize(LABEL_FS);
     const brugsom = _metAntwoorden && inst.brugsom;
-    const antTekst = brugsom ? brugsom.oplossing : (blok.antwoordzin || '').trim();
-    const antLabel = brugsom ? 'Oplossing:' : 'Antwoordzin:';
+    const stappen=_metAntwoorden&&inst.sleutelStappen;
+    const antTekst = brugsom ? brugsom.oplossing : stappen||(blok.antwoordzin || '').trim();
+    const antLabel = brugsom||stappen ? 'Oplossing:' : 'Antwoordzin:';
     doc.setFont('helvetica', 'bold');
     const antLabelBreedte = doc.getTextWidth(antLabel + '  ');
     doc.setFont('helvetica', 'normal');
@@ -5890,7 +5940,7 @@ lijnKort(fx, formY);
     checkRuimte(VOOR_ZIN + ZINRUIMTE + totaalH + NABLOK);
 
     // ── Opdrachtzin boven het kader (zoals andere blokken) ────
-    // Vraagstukken hebben geen aparte opdrachtzin — sla over
+    if(blok.rbScore){doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(26,58,92);doc.text(blok.rbScore,ML,y+5);y+=ZINRUIMTE;}
     y += VOOR_ZIN;
 
     // ── Buitenkader ───────────────────────────────────────────
@@ -5900,7 +5950,7 @@ lijnKort(fx, formY);
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(180, 210, 240);
     doc.setLineWidth(0.7);
-    doc.roundedRect(kadX, kadY, kadW, totaalH, 2, 2, 'FD');
+    if(somKader)doc.roundedRect(kadX, kadY, kadW, totaalH, 2, 2, 'FD');
 
     // ── Vraagstuk tekst (volle breedte, bovenaan) ─────────────
     let iy = kadY + KADER_PAD;
@@ -6452,7 +6502,7 @@ lijnKort(fx, formY);
 
         // Buitenkader oranje
         doc.setFillColor(255,255,255); doc.setDrawColor(200,140,50); doc.setLineWidth(0.8);
-        doc.roundedRect(ox, oy, KAD_W, KAD_H, 3, 3, 'FD');
+        if(somKader)doc.roundedRect(ox, oy, KAD_W, KAD_H, 3, 3, 'FD');
 
         // Geel vraagkadertje — hoogte dynamisch op basis van vraagtekst
         const vraagTxt = `Is ${o.label.toLowerCase()} van ${o.a.toLocaleString('nl-BE')} ${tekenTxt} ${o.b.toLocaleString('nl-BE')} gelijk aan ${o.beweerdAntwoord.toLocaleString('nl-BE')}?`;

@@ -117,6 +117,12 @@ const CijferKeuze=(()=>{
   document.querySelector('#tab-cijferen').addEventListener('click',e=>{if(e.target.closest('.radio-chip,.vink-chip'))queueMicrotask(update)});
  }
  function update(){
+  const bereik=App.cijferInstellingen().bereik;
+  for(const value of ['meer_dan_een','over_nul']){
+   const radio=document.querySelector('[name=cijfer-brug][value="'+value+'"]');
+   radio.closest('label').classList.toggle('g-weg',bereik<=100);
+   if(radio.checked&&(bereik<=100||value==='over_nul'&&App.cijferInstellingen().bewerking!=='aftrekken'))document.querySelector('[name=cijfer-brug][value=beide]').click();
+  }
   const select=document.querySelector('#ck-stijl');if(!select||!select.getClientRects().length)return;
   const c=App.cijferInstellingen();
   select.options[1].textContent=!onthouden(c)?'Gekleurde rangletters':namen[1];
@@ -133,10 +139,58 @@ const CijferKeuze=(()=>{
  function toon(g,k){
   groep=g;
   const el=document.querySelector('#ck-menu');if(!el)return;
-  el.hidden=![1,2].includes(g);
+  el.hidden=false;
   el.querySelector('select').value=bewaard[g]||0;
-  if(k==='cijferen')update();
+  if(k==='cijferen'){const pane=document.querySelector('#tab-cijferen');pane.querySelector('[name=cijfer-invulling]').closest('.config-kaart').before(el);update();}
  }
- return {onthouden,init,toon,update,teken,actief,kaart,kolommen,get uitzicht(){return [1,2].includes(groep)?bewaard[groep]||0:0}};
+ return {onthouden,init,toon,update,teken,actief,kaart,kolommen,get uitzicht(){return bewaard[groep]||0}};
 })();
 document.addEventListener('DOMContentLoaded',CijferKeuze.init);
+
+// Kies de bewerking één keer. Toon alleen varianten die daarbij passen.
+function cijferMenu(p,bar,kies,g){
+ const ops=[...p.querySelectorAll('[name=cijfer-bewerking]')];
+ const basis=ops[0].closest('.config-kaart');
+ basis.classList.add('g-weg');
+ const meer=p.querySelector('.dg-meer'), les=meer.querySelector('[data-veld=les]');
+ const lijst={optellen:[0],aftrekken:[1],vermenigvuldigen:[2,3,4,5],delen:[6,7,8,9]};
+ const namen=['Optellen','Aftrekken','Gemengd + en −','Vermenigvuldigen','Delen','Kommagetallen'];
+ bar.classList.add('e-form');
+ bar.innerHTML='<div class="kaart-titel">Bewerking</div><div class="k-rij">'+namen.map((n,i)=>'<button type="button" data-som="'+i+'">'+n+'</button>').join('')+'</div><label>Oefenvorm<select id="ck-vorm"></select></label>';
+ const vorm=bar.querySelector('select');
+ let op;
+ function variant(){
+  const v=vorm.value;
+  kies(v==='uitgebreid'?(op==='delen'?2:1):0);
+  bar.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(ops[i].value===op)));
+  meer.open=v.startsWith('les');
+  if(meer.open){
+   les.selectedIndex=+v.slice(3);les.onchange();
+   les.closest('label').classList.add('g-weg');
+  }
+  if(g===2&&v==='uitgebreid'){
+   const k=p.querySelector('[data-t=k]'),m=p.querySelector('[data-t=max]');
+   k.closest('label').classList.add('g-weg');k.selectedIndex=Number(op==='aftrekken');
+   m.value=String(App.cijferInstellingen().bereik);
+   k.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  CijferKeuze.update();
+  p.scrollTop=0;
+ }
+ function kiesSom(i){
+  op=ops[i].value;
+  if(!ops[i].checked)ops[i].click();
+  vorm.replaceChildren(new Option('Cijferen in een schema','basis'));
+  if(g===2&&i<2)vorm.add(new Option('Inwisselen met schatting en controle','uitgebreid'));
+  if(g===3){
+   if(i===3||i===4)vorm.add(new Option(i===3?'Met deelproducten en controle':'Staartdeling met tussenstappen en controle','uitgebreid'));
+   const labels=['Schatten en controleren op ruitjes','Schatten en controleren op ruitjes','Op ruitjes zonder inwisselen','Op ruitjes met één inwisseling','Op ruitjes met één cijfer','Op ruitjes met twee cijfers','Op ruitjes zonder rest','Op ruitjes met rest','Op ruitjes met deler boven 10','Quotiënt, rest en controle'];
+   for(const j of lijst[op]||[])vorm.add(new Option(labels[j],'les'+j));
+  }
+  vorm.parentElement.classList.toggle('g-weg',vorm.length===1);
+  variant();
+ }
+ bar.onclick=e=>{if(e.target.dataset.som!==undefined)kiesSom(+e.target.dataset.som)};
+ vorm.onchange=variant;
+ kiesSom(Math.max(0,ops.findIndex(r=>r.checked)));
+}

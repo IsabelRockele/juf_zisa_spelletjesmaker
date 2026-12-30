@@ -78,6 +78,9 @@ const Tot20Hulp = (() => {
       inhoud += `<path d="M ${tweedeX} ${sy+10} L ${tweedeX-17} ${sy+29} M ${tweedeX} ${sy+10} L ${tweedeX+17} ${sy+29}" fill="none" stroke="${kleur}" stroke-width="1.4"/>`;
       inhoud += `<text x="${tweedeX-17}" y="${sy+49}" text-anchor="middle" font-family="Arial" font-size="19" fill="${kleur}">${deel1}</text><text x="${tweedeX+17}" y="${sy+49}" text-anchor="middle" font-family="Arial" font-size="19" fill="${kleur}">${b-deel1}</text>`;
     }
+    if(opgelost&&BrugZakje.getal(a,b,min,deel1)){
+      inhoud+=BrugZakje.svg([min?65:75,97,sy-20,sy+3,93,117,sy+30,sy+55],10,68,sy+47,17,2);
+    }
     const [breedte,hoogte] = maten(blok);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${breedte} ${hoogte}" width="${breedte}" height="${hoogte}" role="img" aria-label="${a} ${min ? 'min' : 'plus'} ${b}, ${soorten[type][0]}"><g transform="translate(21 3) scale(.85)">${inhoud}</g></svg>`;
   }
@@ -100,7 +103,7 @@ const Tot20Hulp = (() => {
     const key = details.dataset.hulp;
     const {bewerking, niveau, brug} = context;
     const config = {
-      bewerking, niveau, brug, hulpmiddelen: [key], aantalOefeningen: 2,
+      bewerking, niveau, brug, hulpmiddelen: key.split('+'), aantalOefeningen: 2,
       tienraamStructuur: document.getElementById('tot20-structuur')?.value || 'twee',
       splitspositie: waarde('splitspositie', 'aftrekker'),
       aanvullenVariant: waarde('aanvullen-variant', 'zonder-schema'),
@@ -112,13 +115,13 @@ const Tot20Hulp = (() => {
     if (key === 'schrijflijnen') config.metVoorbeeld = !!document.getElementById('cb-schrijflijnen-voorbeeld')?.checked;
     if (key === 'compenseren') config.metVoorbeeld = !!document.getElementById('cb-metvoorbeeld')?.checked;
     if (key === 'transformeren') config.metVoorbeeld = !!document.getElementById('cb-trans-voorbeeld')?.checked;
-    const types = Generator.getTypes(bewerking, niveau, brug, [key]);
+    const types = Generator.getTypes(bewerking, niveau, brug, key.split('+'));
     const gekozen = [...document.querySelectorAll('[name="types"]:checked')].map(el => el.value);
     config.oefeningstypes = [gekozen.find(t => types.includes(t) && t !== 'Gemengd') || types.find(t => t !== 'Gemengd') || types[0] || 'Gemengd'];
-    const sleutel = JSON.stringify(config);
+    const sleutel = JSON.stringify({...config,splitspositie:null});
     let blok = cache.get(sleutel);
     if (!blok) { blok = Generator.maakBlok(config); if (blok) cache.set(sleutel, blok); }
-    const host = details.querySelector('.hulp-voorbeeld-inhoud');
+    if(blok)blok={...blok,splitspositie:config.splitspositie}; const host = details.querySelector('.hulp-voorbeeld-inhoud');
     host.replaceChildren();
     if (!blok) { host.textContent = 'Kies eerst een oefentype.'; return; }
     const beschrijving = document.createElement('p');
@@ -169,5 +172,53 @@ const Tot20Hulp = (() => {
     });
     document.querySelectorAll('#kaart-hulpmiddelen .hulp-voorbeeld').forEach(el => { el.open = true; voorbeeld(el); });
   }
-  return {soorten, soort, actief, maten, svg, png, update};
+  return {soorten, soort, actief, maten, svg, png, update, voorbeeld};
+})();
+
+// Een contour rond de eerste term en het eerste deel van de tweede term.
+window.BrugZakje=(()=>{
+ const groen='#007355';
+ function getal(a,b,min,d){
+  const t=min?a-d:a+d;
+  return d>0&&d<b&&t>0&&t%10===0&&a%10!==0?t:null
+ }
+ function pad(l,r,y,h,x,z,v,w){
+  const m=(l+r)/2,k=(x+z)/2,s=(r-l)/2,q=(z-x)/2,f=(h+v)/2;
+  return [
+   ['m',m,y],
+   ['c',m+.69*s,y,r,y+(h-y)*.17,r,h],
+   ['c',r,f,z,f,z,v],
+   ['c',z,w-(w-v)*.06,z-.10*q,w,k,w],
+   ['c',x+.10*q,w,x,w-(w-v)*.06,x,v],
+   ['c',x,f,l,f,l,h],
+   ['c',l,y+(h-y)*.17,m-.69*s,y,m,y],
+   ['h']
+  ]
+ }
+ function svg(coords,t,tx,ty,fs,sw){
+  const d=pad(...coords).map(([op,...c])=>(op==='h'?'Z':op.toUpperCase())+c.join(' ')).join(' ');
+  return '<path d="'+d+'" stroke="'+groen+'" fill="none" stroke-width="'+sw+'"/><text x="'+tx+'" y="'+ty+'" fill="'+groen+'" font-family="Arial" font-size="'+fs+'" font-weight="bold" text-anchor="middle">'+t+'</text>'
+ }
+ function pdf(doc,bounds,t,tx,ty){
+  doc.saveGraphicsState();doc.setDrawColor(0,115,85);doc.setLineWidth(.48);
+  doc.path(pad(...bounds).map(([op,...c])=>({op,c}))).stroke();
+  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(0,115,85);doc.text(String(t),tx,ty,{align:'center'});doc.restoreGraphicsState()
+ }
+ function plaats(el){
+  el.querySelector('.brug-ring')?.remove();
+  if(!el.dataset.brugGetal)return;
+  const eerste=el.querySelector('.brug-start'),vak=el.querySelector('.splits-vak');
+  if(!eerste||!vak||!el.offsetWidth)return;
+  const kader=el.getBoundingClientRect(),scale=kader.width/el.offsetWidth;
+  const a=eerste.getBoundingClientRect(),b=vak.getBoundingClientRect();
+  const x=val=>(val-kader.left)/scale-el.clientLeft,y=val=>(val-kader.top)/scale-el.clientTop;
+  const cx=x((b.left+b.right)/2),onder=y(b.bottom)+4;
+  const coords=[Math.max(2,x(a.left)-4),x(a.right)+4,Math.max(2,y(a.top)-3),y(a.bottom),Math.max(2,x(b.left)-3),x(b.right)+3,y(b.top),onder];
+  const mark=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  mark.setAttribute('class','brug-ring');mark.setAttribute('aria-hidden','true');
+  mark.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden';
+  mark.innerHTML=svg(coords,el.dataset.brugGetal,cx,Math.min(onder+15,el.clientHeight-3),14,1.9);
+  el.append(mark)
+ }
+ return {getal,svg,pdf,plaats}
 })();

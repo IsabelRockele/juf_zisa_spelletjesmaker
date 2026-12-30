@@ -25,6 +25,10 @@ const Tot100Hulp = (() => {
     const t = Math.floor(b / 10) * 10, e = b % 10, tussen = a + (min ? -t : t);
     return { a, b, min, t, e, tussen, uit: tussen + (min ? -e : e), op: min ? '−' : '+' };
   }
+  function korteLijn(blok){
+    return !blok.enkeleCel&&(blok.tot100Hulp==='invullijn'||blok.oefeningen?.some(o=>o.antwoordLayout==='lijn')) && Number(blok.niveau)<=100 &&
+      !blok.oefeningen?.some(o=>o.drieTermen||String(o.vraag).replace(/[\s=]/g,'').length>6);
+  }
   function maten(mode) { if(mode==='invullijn') return [360,55]; if(mode.includes('duizend-splits')) return [mode.startsWith('sprongen')?740:360,155]; if(mode==='cirkelrekenen') return [520,112]; if(mode==='tiental-kleur') return [360,108]; if(mode==='tiental-buren') return [360,120]; if(mode.startsWith('tiental-')) return [360,80]; if(mode.includes('brug')) return [mode.startsWith('sprongen')?740:360,mode.includes('splits')?240:180]; return mode.startsWith('sprongen') ? [740, 180] : [360, mode === 'mab' ? 350 : 140]; }
   function svg(blok, oef, oplossing = false) {
     const d = gegevens(oef, blok);
@@ -37,6 +41,14 @@ const Tot100Hulp = (() => {
     if(mode==='invullijn'){
       const veilig = waarde => String(waarde).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
       const som = oef.vraag.trim().replace(/\s*=$/,'')+' =';
+      if(korteLijn(blok)){
+        s=s.replace('0 0 360 55','0 0 230 55').replace('width="360"','width="230"');
+        const plaats=11+som.replace(/ /g,'').length*11.4+(som.split(' ').length-1)*5.6;
+        text(5,34,veilig(som),'#222','start',20);
+        line(plaats,39,plaats+73,39,'#555');
+        if(oplossing)text(plaats+5,34,veilig(oef.antwoord??''),blauw,'start',20);
+        return s+'</svg>';
+      }
       const x = 18+som.length*9;
       text(12,34,veilig(som),'#222','start',20);
       line(x,39,x+62,39,'#555');
@@ -208,7 +220,10 @@ const Tot100Hulp = (() => {
       const mid=d.b<10?(d.a+(d.min?-aan:aan))+' '+d.op+' '+(d.b-aan):d.tussen+' '+d.op+' '+d.e;
       const ys=[35,85,splits?190:140];text(10,35,d.a+' '+d.op+' '+d.b);
       ys.forEach((y,i)=>{text(88,y,'=');line(108,y+6,345,y+6);if(oplossing)text(110,y,[first,mid,d.uit][i],blauw);});
-      if(splits && oplossing && d.b>=10){const x=110+mid.length*8-5,n=d.min?d.tussen%10:10-d.tussen%10;line(x,94,x-12,110,blauw);line(x,94,x+12,110,blauw);text(x-12,132,n,blauw,'middle');text(x+12,132,d.e-n,blauw,'middle');}
+      if(splits && oplossing && d.b>=10){const x=110+mid.length*8-5,n=d.min?d.tussen%10:10-d.tussen%10;line(x,94,x-12,110,blauw);line(x,94,x+12,110,blauw);text(x-12,132,n,blauw,'middle');text(x+12,132,d.e-n,blauw,'middle');
+       const tiental=BrugZakje.getal(d.tussen,d.e,d.min,n);
+       if(tiental)s+=BrugZakje.svg([106,131,68,87,x-21,x-3,113,138],tiental,109,128,15,1.8);
+      }
       if(as){line(385,145,720,145,'#222');text(d.min?700:405,168,d.a,'#222','middle');s+='<circle cx="'+(d.min?700:405)+'" cy="145" r="3" fill="#222"/>';
         if(oplossing){
           const groen='#287d32', y=145;
@@ -296,8 +311,8 @@ const Tot100Hulp = (() => {
     return s + '</svg>';
   }
   async function png(blok,oef,oplossing) {
-    const source = svg(blok,oef,oplossing), [w,h] = maten(blok.tot100Hulp);
-    return svgNaarPng(source,w,h);
+    if(blok.tot100Hulp==='invullijn')blok={...blok,enkeleCel:true};const source = svg(blok,oef,oplossing), [w,h] = maten(blok.tot100Hulp);
+    return svgNaarPng(source,korteLijn(blok)?230:w,h);
   }
   async function svgNaarPng(source,w,h) {
     const url = URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}));
@@ -315,7 +330,7 @@ const Tot100Hulp = (() => {
     const min = zonder ? {20:'16 − 4',100:'54 − 32',1000:'432 − 121'} : {20:'13 − 8',100:'54 − 38',1000:'432 − 147'};
     return {vraag:(blok.bewerking === 'aftrekken' ? min : plus)[niveau],hulpfiche:true};
   }
-  return { fiche, actief, gegevens, maten, svg, png, svgNaarPng };
+  return { korteLijn, fiche, actief, gegevens, maten, svg, png, svgNaarPng };
 })();
 
 const Tientallen = (() => {
@@ -388,6 +403,13 @@ const Tientallen = (() => {
 
   function toon(bewerking, niveau) {
     const vak = kaart(bewerking);
+    const gemengd=bewerking==='gemengd';
+    const groep=document.getElementById(gemengd?'cg-gem-aft-types':'cg-types')?.closest('.config-kaart');
+    if(groep && !vak.dataset.ingedeeld){
+      vak.dataset.ingedeeld='1';
+      if(gemengd)groep.after(vak);
+      else{vak.classList.remove('config-kaart');groep.append(vak)}
+    }
     const sleutel = bewerking + niveau;
     if (vak.dataset.keuze === sleutel) return;
     vak.dataset.keuze = sleutel;
@@ -414,8 +436,7 @@ const Tientallen = (() => {
     vormen.set('tiental-uitdaging', ['Wisselende invulplaatsen', (gem ? 'Vul aan of trek af tot het tiental' : titel) + '. Vul alle lijnen in.']);
 
     vak.innerHTML = `
-      <div class="kaart-titel">${titel}</div>
-      <label><input type="checkbox" class="gebruik"> Deze oefensoort gebruiken</label>
+      <label class="type-tiental"><input type="checkbox" class="gebruik"><span>${titel}</span></label>
       <div class="keuzes">
         <label class="form-rij">Oefenvorm<select class="vorm"></select></label>
         <label class="form-rij stijl-rij">Vormgeving

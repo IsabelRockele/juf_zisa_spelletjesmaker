@@ -45,6 +45,7 @@ function vraag(c,i){
   const u=R(2,8),v=R(2,7);
   a=R(1,m/200-1)*100+v*10+u;
   b=R(1,m/200-1)*100+10*(T?R(10-v,9):R(1,9-v-Number(E)))+(E?R(10-u,9):R(1,9-u));
+  if(m===100){a%=100;b%=100;}
   if(t==='brug'){
    b=R(1,8)*100+(k==='Compenseren'?99:R(10-v,9)*10+R(10-u,9));
    if(a+b>=m||a<1000||a%1000+b>=1000)return;
@@ -122,6 +123,18 @@ function teken(c,o,show,voorbeeld){
    h+=46;return;
   }
   text(22,h+23,label,17);
+  if(extra&&['patroon','elim','strook','combi','verhouding'].includes(t)){
+   const links=34+label.length*8.6;
+   // A4: 660 tekeneenheden over 182 mm. Reserveer 7 mm per cijfer, 4 mm per groepsspatie.
+   const delen=String(value).replace(/\s/g,'').split(',');
+   const cijfers=Math.max(delen[0].length,String(c.max||0).length);
+   const mm=5+7*cijfers+4*Math.floor((cijfers-1)/3)+(delen[1]?4+7*delen[1].length:0);
+   const breedte=t==='elim'?150:Math.ceil(Math.max(17,mm)*660/182);
+   box(links,h,breedte,34,'#ffffff','#b4cbd8',true);
+   ans(links+breedte/2,h+23,value);
+   text(links+breedte+9,h+23,extra);
+   h+=47;return;
+  }
   const start=Math.max(152,Math.ceil(label.length*9.5)+34);
   const len=610-start-extra.length*9;
   box(start,h,len,34,'#ffffff','#b4cbd8',true);
@@ -163,7 +176,7 @@ function teken(c,o,show,voorbeeld){
   kop(som);
   const p=Math.round(a/10)*10,q=Math.round(b/10)*10,sch=s==='+'?p+q:p-q;
   rij('Mijn schatting',p+' '+s+' '+q+' = '+sch);
-  const cols=c.max===1000?3:4,l=49;
+  const cols=c.max===100?2:c.max===1000?3:4,l=49;
   const get=(v,j)=>String(v).padStart(cols,' ')[j];
   const grid=(u,vv,ww,rr,sign,controle)=>{
    text(u,h+19,controle?'Controle':'Cijfer',17);
@@ -281,7 +294,7 @@ function teken(c,o,show,voorbeeld){
  }else if(t==='strook'){
   zin('Noor en Kas hebben samen '+n+' stickers. Kas heeft er '+b+' meer dan Noor.');
   for(let j=0;j<2;j++){text(24,h+24,j?'Kas':'Noor');box(107,h,310,36,'#ebf5fb');ans(262,h+24,a);if(j){box(417,h,114,36,'#fff2d6');ans(474,h+24,b);}h+=43;}
-  rij('Berekening','('+n+' − '+b+') : 2 = '+a);rij('Kas heeft',a+b,'stickers.');
+  rij('Berekening','('+n+' − '+b+') : 2 + '+b+' = '+(a+b)+'  of  ('+n+' + '+b+') : 2 = '+(a+b));rij('Kas heeft',a+b,'stickers.');
  }else if(t==='combi'){
   zin('Kies voor je kaart één kleur en één tekening.');
   tabel([['Kleur',n,o.sym],...[a,b].map(v=>[v,[v+' + '+n],[v+' + '+o.sym]])],1);
@@ -296,7 +309,7 @@ function teken(c,o,show,voorbeeld){
    items.push(['l',u-24,h+35,u+115,h+35,ink,1.4],['l',u+105,h+30,u+115,h+35,ink,1.4],['l',u+105,h+40,u+115,h+35,ink,1.4]);
   }h+=46;
   tabel([['Boekjes',a,[1],deel?x:[x]],['Euro',a*b,[b],deel?[n]:n]]);
-  rij('Berekeningen',a*b+' : '+a+' = '+b+'      '+(deel?b+' × '+x+' = '+n:n+' : '+b+' = '+x));
+  rij('Berekeningen',a*b+' : '+a+' = '+b+'   →   '+(deel?b+' × '+x+' = '+n+(x===b?'':'   of   '+x+' × '+b+' = '+n):n+' : '+b+' = '+x+'   of   '+x+' × '+b+' = '+n));
   rij(geheel?'Ik krijg':deel?'Ik betaal':'Ik koop',deel?n:x,geheel?'boekjes.':deel?'euro.':'keer zoveel.');
  }
  return {w,h:h+3,items,voorbeeld};
@@ -326,7 +339,7 @@ function toon(tab,g,p){
    breuk:['Strook','Verzameling','Getal','Verdeelschema'],geheel:['Verdeelschema','Strook'],factor:['Factor zoeken','Teller invullen','Noemer invullen','Gemengd getal'],
    patroon:['Patroon','Elimineren','Strokenmodel','Combinatietabel'],verhouding:['Deel','Geheel','Verhoudingsgetal']
   }[type];
-  const bereiken=type==='rest'||type==='mix'?[100,1000,10000]:['cijfer','splits','tafel','handig','schatmaal','schatdeel'].includes(type)?[1000,10000]:[];
+  const bereiken=type==='rest'||type==='mix'||type==='cijfer'?[100,1000,10000]:['cijfer','splits','tafel','handig','schatmaal','schatdeel'].includes(type)?[1000,10000]:[];
   form.innerHTML=(bereiken.length?kiesveld('max','Rekenen tot',bereiken):'')+
    (varianten?kiesveld('k',{tafel:tab==='maal'?'Vermenigvuldigen met':'Delen door',handig:tab==='maal'?'Vermenigvuldigen met':'Delen door',verhouding:'Wat ontbreekt?',splits:tab==='maal'?'Eerste en tweede factor':'Deeltal en deler',cijfer:'Bewerking'}[type]||'Oefenvorm',varianten):'')+
    (type==='rest'?kiesveld('deler','Deler',['Eén cijfer','Twee cijfers']):'')+
@@ -368,7 +381,10 @@ function toon(tab,g,p){
    const keus=val('k'),j=veld('k')?.selectedIndex;
    const variant=({haak:['haak','vergelijk'],factor:['factor','teller','noemer','omzet'],patroon:['patroon','elim','strook','combi']})[type]?.[j]||type;
    if(type==='cijfer'){
-    const [e,t]=veld('wissel').options;
+    const [e,t,dubbel]=veld('wissel').options;
+    t.disabled=dubbel.disabled=max===100;
+    if(max===100)veld('wissel').selectedIndex=0;
+    veld('wissel').closest('label').classList.toggle('g-weg',max===100);
     e.textContent=keus==='Optellen'?'Eenheden naar tientallen':'Tientallen naar eenheden';
     t.textContent=keus==='Optellen'?'Tientallen naar honderdtallen':'Honderdtallen naar tientallen';
    }
@@ -406,6 +422,7 @@ function toon(tab,g,p){
   update(true);
  }
  bar.onclick=e=>{if(e.target.dataset.route!==undefined)kies(+e.target.dataset.route)};
+ if(tab==="cijferen")return cijferMenu(p,bar,kies,2);
  kies(geheugen[tab]??(tab==='breuken'&&new URLSearchParams(location.search).get('vorm')==='schema'?2:0));
 }
 return {toon,vraag,teken};

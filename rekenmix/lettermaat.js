@@ -75,6 +75,8 @@ const MixTekst=(()=>{
     }
     for(const node of elements){
       if(!node.matches || node.closest('style,script,button,.tools'))continue;
+      // Behoud de verhouding tussen rangletters, onthoudvak en cijfers.
+      if(tekeningen&&node.closest('.ck-kaart'))continue;
       if(node.closest('.no-print')&&!node.matches('.mini'))continue;
       if(!node.matches('input,textarea')&&
         ![...node.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;

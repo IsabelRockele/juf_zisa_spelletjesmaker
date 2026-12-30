@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     for(const naam of ['rr-niveau','rt-niveau','rt-dhk-max']){
       begrens(naam,v=>graad===1?+v<=100:+v===1000,graad===1?100:1000);
     }
-    begrens('cijfer-bereik',v=>graad===1?+v===100:graad===2?+v>=1000:+v===10000,graad===1?100:graad===2?1000:10000);
+    begrens('cijfer-bereik',v=>graad===1?+v===100:graad===2?+v>=100:+v===10000,graad===1?100:graad===2?1000:10000);
     begrens('cijfer-bewerking',v=>graad!==1||['optellen','aftrekken','gemengd'].includes(v),'optellen');
     begrens('vs-leerjaar',v=>Math.ceil(Number(v)/2)===graad,graad*2-1);
     for(const d of all('.dg-meer')){
@@ -110,6 +110,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     KeuzeKaarten.schoon();
     window.EersteGraad?.toon(k,graad);
     KeuzeKaarten.toon(k,graad);
+    if(k==='cijferen'){
+      one('#tab-cijferen .dg-meer').open=false;
+      one('[name=cijfer-bewerking]').closest('.config-kaart').classList.remove('g-weg');
+      one('#tab-cijferen [data-veld=les]').closest('label').classList.remove('g-weg');
+    }
     Tweede.toon(k,graad,panel);
     Bovenbouw.toon(k,graad,panel);
     CijferKeuze.toon(graad,k);
@@ -178,6 +183,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(['brug','halveren'].includes(query.get('oefen')))onthouden[1]=query.get('oefen');
   if(query.get('oefen')==='vier')onthouden[2]='gemengd';
   for(const g of [1,2,3])if(query.get('graad')===String(g)&&lijst[query.get('oefen')]?.[1].includes(String(g)))onthouden[g]=query.get('oefen');
+  if(query.get('blad')==='cijferen')onthouden.fill('cijferen');
   wissel(query.get('graad')==='3'?3:query.get('graad')==='2'?2:1);
   if(query.get('oefen')==='vier'&&graad===2)one('.t-menu [data-route="1"]')?.click();
 });

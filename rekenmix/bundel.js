@@ -5,7 +5,7 @@ const Bundel = (() => {
     optellen:'Optellen', aftrekken:'Aftrekken', gemengd:'Gemengd', maal:'Vermenigvuldigen', deel:'Delen',
     brug:'Herken de brug', splits:'Splitsingen', halveren:'Halveren en verdubbelen',
     rekenrelaties:'Rekenrelaties', komma:'Kommagetallen', schatten:'Schatten',
-    breuken:'Breuken', percentages:'Percentages', rekentaal:'Rekentaal',
+    breuken:'Breuken', percentages:'Percentages', rekentaal:'Rekentaal', vraagstukken:'Vraagstukken met schema’s',
     tafels:'Tafels oefenen', 'tafels-inzicht':'Tafels begrijpen'
   };
   const editorCSS = `
@@ -27,6 +27,18 @@ const Bundel = (() => {
   css.replaceSync(baseCSS.replaceAll(':root',':host').replaceAll('body.toont-oplossingen','.toont-oplossingen')+`
     :host{display:block;color:#233649;font:16px "Segoe UI",sans-serif;print-color-adjust:exact}
     .preview-blok{border:none!important;margin:0!important;box-shadow:none;background:white;overflow:visible}
+
+.somgroep .oefening-item:is(.tot20-oefening,.tot100-oefening){border:1px solid #b4c8e1!important;border-radius:7px!important;box-sizing:border-box}
+.somgroep .sommodel{border-color:#df9e32!important;outline:1px solid #df9e32}
+.zonder-somkaders .somgroep .oefening-item:not(.bk-voorbeeld,.tussenstappen-voorbeeld,.comp-voorbeeld,.trans-voorbeeld,.eerst10-voorbeeld,.sommodel){border-color:transparent!important;box-shadow:none!important;outline:none!important}
+.brug-ring{display:none}
+.toont-oplossingen .brug-ring,.bk-voorbeeld .brug-ring,.brug-model .brug-ring,.tussenstappen-voorbeeld .brug-ring{display:block}
+.brug-model :is(.splits-vak,.antwoord-vak){display:inline-flex;align-items:center;justify-content:center}
+
+.oefening-hulp.tot20-aftrekken-lijnen .hulp-som-rij{align-items:baseline}
+.oefening-hulp.tot20-aftrekken-lijnen .tussenstappen-eerste-lijn{height:auto;min-height:1.15em;line-height:1.15;padding-bottom:2px}
+.oefening-hulp.tot20-aftrekken-lijnen .tussenstappen-eerste-lijn:empty::before{content:'\\00a0'}
+
     .preview-blok-body{padding:0!important}
     .preview-blok-header,.preview-blok-footer,.opdrachtzin-wrapper,button{display:none!important}
     img{max-width:100%}
@@ -197,6 +209,15 @@ const Bundel = (() => {
         const tab=doc.querySelector('.tab-'+session.chapter);
         if(!tab)throw Error('Dit onderdeel is niet beschikbaar.');
         tab.click();
+        if(session.chapter==='vraagstukken'){
+          const pane=doc.querySelector('#tab-vraagstukken');
+          const menu=pane.querySelector('.g-methode,.t-menu,.bb-menu');
+          if(!menu)throw Error('Kies een graad voor de vraagstukken.');
+          const buttons=menu.querySelectorAll('button');
+          buttons[session.graad===3?1:0].style.setProperty('display','none','important');
+          buttons[session.graad===3?0:1].click();
+          if(session.graad===1)menu.style.setProperty('display','none','important');
+        }
         if(cijferen){
           // Een eerder gekozen brug over nul mag niet ongemerkt actief blijven bij optellen.
           const panel=doc.getElementById('tab-cijferen');
@@ -298,6 +319,7 @@ const Bundel = (() => {
       select.replaceChildren();
       if(cijferen)select.add(new Option('Cijferen','cijferen'));
       else for(const [key,name] of Object.entries(chapters)){
+        if(key==='vraagstukken'&&!g)continue;
         if(key.startsWith('tafels')!==(block.type===2))continue;
         const bereik={maal:'23',deel:'23',brug:'1',splits:'1',halveren:'1',rekenrelaties:'123',komma:'23',schatten:'23',breuken:'23',percentages:'3',rekentaal:'12'};
         if(g&&bereik[key]&&!bereik[key].includes(g))continue;
@@ -425,6 +447,7 @@ const Bundel = (() => {
     root.adoptedStyleSheets=[css];
     const wrap=document.createElement('div');
     if(solution)wrap.className='toont-oplossingen';
+    if(document.getElementById('somkaders')?.checked===false)wrap.classList.add('zonder-somkaders');
     wrap.innerHTML=solution?b.source.solution:b.source.sheet;
     root.append(wrap);
     return root;
@@ -489,6 +512,9 @@ const Bundel = (() => {
         continue;
       }
       position?.(root);
+      if(!root.querySelector('.toont-oplossingen'))root.querySelectorAll('.brug-ring').forEach(ring=>{
+        if(!ring.closest('.bk-voorbeeld,.tussenstappen-voorbeeld,.brug-model'))ring.remove();
+      });
 
       const marked=root.querySelectorAll('[data-mix-index]');
       const targets=marked.length?marked:children.length+offset===b.count?children:[];

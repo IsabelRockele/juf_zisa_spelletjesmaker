@@ -6,7 +6,7 @@ const eersteKeuzes={
     ['teken','Van T-schema naar getalbeeld','Teken eerst de blauwe en dan de rode stippen. Vul de splitszinnen in.'],
     ['alle','Alle splitsingen','Vul alle splitsingen aan. Begin met het hele getal links.']]],
   verhaal:['Rekenverhalen tot 10',[
-    ['vergelijk','Vergelijken','Maak de aantallen gelijk. Teken of streep door. Schrijf de bewerking.'],
+    ['vergelijk','Vergelijken','Maak de aantallen gelijk. Teken of streep door. Schrijf één passende bewerking.'],
     ['verander','Erbij of eraf','Lees het verhaal. Kies het juiste teken en schrijf de bewerking.'],
     ['delen','Deel en geheel','Zoek het geheel of het ontbrekende deel. Schrijf de bewerking.'],
     ['familie','Vier bewerkingen bij een getalbeeld','Schrijf twee optellingen en twee aftrekkingen bij de stippen.']]],
@@ -122,8 +122,9 @@ function eTekening(c,o,oplossing,voorbeeld=false){
     }
   }
   function formule(x,y,l,teken,r,som){
-    invul(x,y,59,l);kader(x+70,y-29,33,33);ant(x+86,y-6,teken,22);
-    invul(x+114,y,59,r);tekst(x+190,y-6,'=',20,true);invul(x+209,y,60,som);
+    const v=c.max>=100?100:76;
+    invul(x,y,v,l);kader(x+v+10,y-29,33,33);ant(x+v+26,y-6,teken,22);
+    invul(x+v+53,y,v,r);tekst(x+2*v+70,y-6,'=',20,true);invul(x+2*v+87,y,v,som);
   }
   if(groep==='splits'){
     const om=type==='teken',alle=type==='alle';
@@ -178,6 +179,19 @@ function eTekening(c,o,oplossing,voorbeeld=false){
     const regels=o.regels.flatMap(s=>Bovenbouw.zinsregels(s,w-42));
     regels.forEach((s,j)=>tekst(16,28+26*j,s,17));
     const begin=items.length;
+    function bewerking(x,y){
+      formule(x,y,o.x,op,b,o.y);
+      // Bij gelijkmaken mag je ook het verschil berekenen. Eén bewerking volstaat.
+      if(!oplossing)return;
+      const ook=o.vergelijk ? (plus||a!==b?n+' − '+a+' = '+b:a+' + '+b+' = '+n)
+        : plus ? (a!==b?b+' + '+a+' = '+n:'')
+        : b+' + '+a+' = '+n;
+      if(ook){
+        const einde=x+3*(c.max>=100?100:76)+87;
+        tekst(einde+20,y-6,'of',16,true);
+        ant(einde+40,y-6,ook,17,false);
+      }
+    }
     if(groep==='verhaal'){
       if(o.vergelijk){
         for(let j=0;j<2;j++){
@@ -192,7 +206,7 @@ function eTekening(c,o,oplossing,voorbeeld=false){
             }
           }
         }
-        tekst(306,90,'Hoeveel erbij of eraf?',16);invul(508,95,108,b);
+        tekst(306,90,plus?'Hoeveel erbij?':'Hoeveel eraf?',16);invul(432,95,76,b);
       }else if(type==='delen'){
         kader(18,70,200,58);lijn(18,99,218,99);lijn(118,99,118,128);
         if(plus)ant(118,92,n);else tekst(118,92,n,17,true);
@@ -203,7 +217,7 @@ function eTekening(c,o,oplossing,voorbeeld=false){
         for(let j=0;j<o.x;j++)stip(78+j*15,94,6,inkt);
         for(let j=0;j<b;j++)stip(305+j*15,94,6,plus?'#247358':rood);
       }
-      tekst(18,163,'Bewerking',16);formule(132,166,o.x,op,b,o.y);
+      tekst(18,163,'Bewerking',16);bewerking(132,166);
     }else{
       const schets=type!=='som';
       if(schets){
@@ -223,7 +237,7 @@ function eTekening(c,o,oplossing,voorbeeld=false){
         }
       }
       const y=schets?208:105;
-      tekst(17,y-5,'Bewerking',16);formule(138,y,o.x,op,b,o.y);
+      tekst(17,y-5,'Bewerking',16);bewerking(138,y);
       tekst(17,y+44,'Antwoord',16);invul(126,y+49,531,o.antwoord);
     }
     const extra=Math.max(0,regels.length-2)*26;
@@ -328,7 +342,7 @@ function ePdf(blok,doc,y,{ML,CW,onder,nieuw,sleutel}){
     kaarten.slice(i,i+cols).forEach(({items,voorbeeld},j)=>{
       const x0=ML+j*(breed+5);
       doc.setLineWidth(voorbeeld?.7:.3);doc.setDrawColor(voorbeeld?'#dfa139':'#c1d0da');doc.setFillColor(voorbeeld?'#fff9e6':'#ffffff');
-      doc.roundedRect(x0,y,breed,h,2,2,'FD');
+      if(voorbeeld||document.getElementById('somkaders')?.checked!==false)doc.roundedRect(x0,y,breed,h,2,2,'FD');
       for(const [vorm,u,v,a,b,k,d] of items){
         const x=x0+sc*u,z=y+sc*v;
         if(vorm==='vak'||vorm==='cel'){

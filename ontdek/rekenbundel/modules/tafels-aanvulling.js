@@ -108,12 +108,13 @@ const TafelsAanvulling = (() => {
     }
     if(o.type==='vraagstukken') {
       zin(o.tekst);
-      text('Bewerking:');line(35,y+1,137);text(o.bewerking,35,y,true);
+      text('Bewerking:');line(35,y+1,137);const extra=o.soort==='vermenigvuldigen'?(o.m!==o.t?o.t+' × '+o.m+' = '+o.n:''):o.m+' × '+o.t+' = '+o.n;
+      text(o.bewerking+(extra?'   of   '+extra:''),35,y,true);
       y+=16;
       text('Antwoordzin:');
       const antwoordRegels=regels(o.antwoordzin,64);
       if(c.antwoordzin==='deels') {
-        regels(o.antwoordzin.replace(String(o.antwoord),'________'),64).forEach((r,i)=>{
+        regels(o.antwoordzin.replace(String(o.antwoord),'_'.repeat(o.antwoord>=100?12:9)),64).forEach((r,i)=>{
           text(r,35,y+i*6);items[items.length-1].leerling=true;
         });
       } else line(35,y+1,137);
@@ -203,7 +204,7 @@ const TafelsAanvulling = (() => {
       rij.forEach(({items,h,w},k)=>{
       const x=ML+k*(w+6),voorbeeld=blok.config.eersteVoorbeeld&&i+k===0,opgelost=metAntwoorden||voorbeeld;
       doc.setDrawColor(...(voorbeeld?[220,156,42]:[185,203,216]));doc.setLineWidth(voorbeeld?.65:.3);
-      doc.setFillColor(...(voorbeeld?[255,248,223]:[255,255,255]));doc.roundedRect(x,y,w,rijH,2,2,'FD');
+      doc.setFillColor(...(voorbeeld?[255,248,223]:[255,255,255]));if(voorbeeld||document.getElementById('somkaders')?.checked!==false)doc.roundedRect(x,y,w,rijH,2,2,'FD');
       for(const p of items) {
         if(p.antwoord&&!opgelost||p.leerling&&opgelost)continue;
         doc.setDrawColor(115,149,174);doc.setLineWidth(.3);

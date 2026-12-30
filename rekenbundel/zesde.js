@@ -166,7 +166,8 @@ const Zesde=(()=>{
    const km=eenheid==='km/u',u=km?'km':'m',tijd=km?'uur':'seconden',a=R(2,km?6:14),b=km?R(3,19)*5:R(2,11),n=a*b;
    zin(['Een fietser legt '+n+' '+u+' af in '+a+' '+tijd+'.','Een fietser rijdt '+a+' '+tijd+' met een snelheid van '+b+' '+eenheid+'.','Een fietser legt '+n+' '+u+' af met een snelheid van '+b+' '+eenheid+'.'][k].replace('fietser',km?'bus':'fietser'));
    zin(['Hoe groot is de gemiddelde snelheid in '+eenheid+'?','Welke afstand legt de '+(km?'bus':'fietser')+' af?','Hoelang duurt de rit?'][k]);
-   rij('Bewerking',[n+' : '+a+' = '+b,a+' × '+b+' = '+n,n+' : '+b+' = '+a][k]);
+   const product=a+' × '+b+' = '+n;
+   rij('Bewerking',[n+' : '+a+' = '+b+'   of   '+product,product+(a===b?'':'   of   '+b+' × '+a+' = '+n),n+' : '+b+' = '+a+'   of   '+product][k]);
    rij('Antwoord',['De gemiddelde snelheid is '+b+' '+eenheid+'.','De afstand is '+n+' '+u+'.','De rit duurt '+a+' '+tijd+'.'][k]);
   },true);
  }
@@ -177,7 +178,9 @@ const Zesde=(()=>{
    zin(['De sportclub leent '+fmt(n)+' euro voor één jaar tegen '+fmt(p)+' % rente.','De sportclub leent '+fmt(n)+' euro en betaalt na één jaar '+fmt(t)+' euro interest.','De sportclub betaalt voor één jaar '+fmt(t)+' euro interest tegen '+fmt(p)+' % rente.'][k]);
    zin(['Hoeveel interest betaalt de club? Hoeveel betaalt ze in totaal terug?','Hoeveel procent rente betaalt de club per jaar?','Hoeveel geld heeft de club geleend?'][k]);
    rij('Eén procent',k===2?fmt(t)+' : '+fmt(p)+' = '+n/100:fmt(n)+' : 100 = '+n/100);
-   rij('Berekening',[n/100+' × '+fmt(p)+' = '+geld(t),fmt(t)+' : '+n/100+' = '+fmt(p)+' %',n/100+' × 100 = '+geld(n)][k]);
+   const primair=[n/100+' × '+fmt(p)+' = '+geld(t),fmt(t)+' : '+n/100+' = '+fmt(p)+' %',n/100+' × 100 = '+geld(n)][k];
+   const ook=[fmt(n)+' × '+fmt(p)+' : 100 = '+geld(t),fmt(t)+' × 100 : '+fmt(n)+' = '+fmt(p)+' %',fmt(t)+' × 100 : '+fmt(p)+' = '+geld(n)][k];
+   rij('Berekening',primair+'  of  '+ook);
    if(!k)rij('Terugbetalen',fmt(n)+' + '+fmt(t)+' = '+geld(n+t));
    rij('Antwoord',['De interest is '+geld(t)+'. De club betaalt '+geld(n+t)+' terug.','De rentevoet is '+fmt(p)+' % per jaar.','De club leende '+geld(n)+'.'][k]);
   },true);
@@ -186,19 +189,19 @@ const Zesde=(()=>{
   const n=R(5,45),p=R(5,24)/2,v=p+K([-1.25,-0.5,0.75,1.5,2]);
   zin('De klas koopt '+n+' plantjes. De inkoopprijs is '+geld(p)+' per plantje.');zin('Ze verkoopt ze allemaal voor '+geld(v)+' per stuk. Wat is de winst of het verlies?');
   rij('Kosten',n+' × '+fmt(p)+' = '+geld(n*p));rij('Opbrengst',n+' × '+fmt(v)+' = '+geld(n*v));
-  rij('Verschil',fmt(n*Math.max(p,v))+' − '+fmt(n*Math.min(p,v))+' = '+geld(n*Math.abs(p-v)));rij('Antwoord','De klas maakt '+geld(n*Math.abs(p-v))+(v>p?' winst.':' verlies.'));
+  rij('Verschil',fmt(n*Math.max(p,v))+' − '+fmt(n*Math.min(p,v))+' = '+geld(n*Math.abs(p-v))+'  of  ('+fmt(Math.max(p,v))+' − '+fmt(Math.min(p,v))+') × '+n+' = '+geld(n*Math.abs(p-v)));rij('Antwoord','De klas maakt '+geld(n*Math.abs(p-v))+(v>p?' winst.':' verlies.'));
  },true);
  les('vraagstukken','Breuk, procent en kommagetal','Bereken de aantallen in stappen. Schrijf je eindantwoord in euro.',({zin,rij})=>{
   const b=R(2,6),n=R(2,9)*20*b,p=K([5,10,15,20,25,30]),v=R(5,19)/4,a=n/b,t=(n-a)*p/100;
   zin('Er zijn '+n+' kaartjes. De school geeft 1/'+b+' van alle kaartjes gratis weg.');
   zin('Van de overige kaartjes blijft '+p+' % over. Elk verkocht kaartje kost '+geld(v)+'.');zin('Hoeveel geld brengen de verkochte kaartjes op?');
   rij('Gratis',n+' : '+b+' = '+a);rij('Nog te koop',n+' − '+a+' = '+(n-a));rij('Niet verkocht',(n-a)+' : 100 × '+p+' = '+t);
-  rij('Verkocht',(n-a)+' − '+t+' = '+(n-a-t));rij('Opbrengst',(n-a-t)+' × '+fmt(v)+' = '+geld((n-a-t)*v));rij('Antwoord','De verkoop brengt '+geld((n-a-t)*v)+' op.');
+  rij('Verkocht',(n-a)+' − '+t+' = '+(n-a-t)+'   of   '+(n-a)+' : 100 × '+(100-p)+' = '+(n-a-t));rij('Opbrengst',(n-a-t)+' × '+fmt(v)+' = '+geld((n-a-t)*v));rij('Antwoord','De verkoop brengt '+geld((n-a-t)*v)+' op.');
  },true);
  les('vraagstukken','Bruto, netto en tarra · meerdere dozen','Zet de massa’s om naar dezelfde eenheid. Bereken de tarra en de nettomassa.',({zin,rij})=>{
   const n=R(3,18),v=R(2,16)*25,t=v*n/1000,b=R(2,9)*n;
   zin(n+' gevulde dozen wegen samen '+b+' kg. Eén lege doos weegt '+v+' g.');zin('Wat is de nettomassa van de inhoud van alle dozen samen?');
-  rij('Tarra',n+' × '+v+' = '+n*v+' g = '+fmt(t)+' kg');rij('Netto',b+' − '+fmt(t)+' = '+fmt(b-t)+' kg');rij('Antwoord','De inhoud weegt samen '+fmt(b-t)+' kg.');
+  rij('Tarra',n+' × '+v+' = '+n*v+' g = '+fmt(t)+' kg');rij('Netto',b+' − '+fmt(t)+' = '+fmt(b-t)+' kg   of   ('+b*1000+' − '+n*v+') : 1 000 = '+fmt(b-t)+' kg');rij('Antwoord','De inhoud weegt samen '+fmt(b-t)+' kg.');
  },true);
  function vraag(c,i){
   const rows=[],kop=v=>rows.push(['kop',v]),zin=v=>rows.push(['zin',v]),rij=(l,v)=>rows.push(['antwoord',l,String(v)]);

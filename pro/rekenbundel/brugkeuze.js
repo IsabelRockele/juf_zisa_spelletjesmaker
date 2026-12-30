@@ -49,7 +49,7 @@ const BrugPrent=(()=>{
       blok.oefeningen.slice(i,i+4).forEach((o,j)=>{
         const x=ML+breed*(j+.5),voorbeeld=blok.config.voorbeeld&&i+j===0,los=sleutel||voorbeeld,ja=los&&heeft(o);
         doc.setFillColor(ja?'#d7f6de':'#ffffff');doc.setDrawColor(ja?'#208547':'#9ab2c3');doc.setLineWidth(ja?.65:.3);if(voorbeeld){doc.setDrawColor('#df9e32');doc.setLineWidth(.8);}
-        doc.roundedRect(x-breed/2+1,y,breed-2,h-3,2.4,2.4,'FD');
+        if(voorbeeld||document.getElementById('somkaders')?.checked!==false)doc.roundedRect(x-breed/2+1,y,breed-2,h-3,2.4,2.4,'FD');
         const zisa=k==='zisa',hoog=zisa?26:19,w=zisa?hoog*2/3:hoog;
         doc.addImage(ja?kleur:leeg,'PNG',x-w/2,y+14-hoog/2,w,hoog,'brug-'+k+(zisa?'':ja));
         if(ja){doc.setDrawColor('#087335');doc.setLineWidth(.85);doc.line(x+11,y+6,x+13,y+8);doc.line(x+13,y+8,x+17,y+3);}

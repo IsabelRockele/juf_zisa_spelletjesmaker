@@ -61,6 +61,7 @@ html body.zt-editor[data-graad="2"] .sidebar-tabs :is(.tab-maal,.tab-deel){flex-
 .sidebar-content .bb-inhoud .t-proef small{font:600 12px/1.5 ZisaMenu,sans-serif}
 
 html body.zt-editor .sidebar #ck-menu[hidden]{display:none!important}
+html[data-zisa-tool="rekenbundel"] body.zt-editor:has(#g-keuze) .sidebar #tab-cijferen .g-weg{display:none!important}
 #ck-menu>label{margin-top:0}
 .ck-demo{display:flex;justify-content:center;align-items:center;margin:10px auto}
 .ck-demo>svg{width:100%;height:auto;max-height:238px}

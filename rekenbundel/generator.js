@@ -6,6 +6,12 @@
    - Geeft een volledig blok-object terug voor de bundel-data
    ══════════════════════════════════════════════════════════════ */
 
+function directAntwoord(o){
+  const m=String(o.vraag).match(/^\s*(\d+)\s*([+−-])\s*(\d+)\s*=?\s*$/);
+  if(!m)return false;
+  const a=+m[1],b=+m[3];
+  return a<=20&&b<=9&&(m[2]==='+'?a%10+b<=10:a<=10||a%10>=b);
+}
 const Generator = (() => {
 
   let _teller = 0;
@@ -153,20 +159,9 @@ const Generator = (() => {
     // Een uitgewerkt voorbeeld bij aftrekken tot 20 moet de aangeleerde
     // tussenstap tonen: 20 − TE = (20 − 10) − E. Zet daarom steeds zo'n
     // oefening vooraan, ook wanneer de leerkracht "Gemengd" kiest.
-    if (metVoorbeeld && bewerking === 'aftrekken' && Number(niveau) === 20 &&
-        hulpmiddelen.includes('schrijflijnen')) {
-      const bestaandVoorbeeld = oefeningen.findIndex(oef => oef.type === 'T-TE');
-      if (bestaandVoorbeeld > 0) {
-        [oefeningen[0], oefeningen[bestaandVoorbeeld]] = [oefeningen[bestaandVoorbeeld], oefeningen[0]];
-      } else if (bestaandVoorbeeld < 0) {
-        const voorbeeld = AftrekkenTot20.genereer({
-          niveau: 20,
-          oefeningstypes: ['T-TE'],
-          brug: 'met',
-          aantalOefeningen: 1,
-        })[0];
-        if (voorbeeld) oefeningen = [voorbeeld, ...oefeningen.slice(0, Math.max(0, aantalOefeningen - 1))];
-      }
+    if(metVoorbeeld && bewerking==='aftrekken' && Number(niveau)===20 && hulpmiddelen.includes('schrijflijnen')){
+      const i=oefeningen.findIndex(o=>o.type==='T-TE'||o.type==='TE-TE');
+      if(i>0)[oefeningen[0],oefeningen[i]]=[oefeningen[i],oefeningen[0]];
     }
     const wilGroot = oefeningstypes?.some(t => t.includes('Groot'));
     if (oefeningen.length < 2 && !wilGroot) return null;

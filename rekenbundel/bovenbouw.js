@@ -271,12 +271,15 @@ function vraag(c,i){
   a=R(3,9);b=R(12,46);d=R(3,b-1);n=a*b;
   const verhaal=[
    ['Een school koopt '+a+' dozen met elk '+b+' potloden.',d+' potloden zijn kapot. Hoeveel zijn er bruikbaar?','Hoeveel potloden zijn er in totaal?','Hoeveel potloden zijn heel?',n+' − '+d+' = '+(n-d),'Er zijn '+(n-d)+' bruikbare potloden.'],
-   ['Een bakker verdeelt '+a+' zakken van '+b+' kg meel over '+a+' dagen.','Hij voegt elke dag nog '+d+' kg toe. Hoeveel meel gebruikt hij per dag?','Hoeveel kg meel zit er in alle zakken?','Hoeveel kg gebruikt hij op één dag?',n+' : '+a+' + '+d+' = '+(b+d),'Hij gebruikt '+(b+d)+' kg per dag.'],
+   ['Een bakker verdeelt '+a+' zakken van '+b+' kg meel gelijk over '+a+' dagen.','Hij voegt elke dag nog '+d+' kg toe. Hoeveel meel gebruikt hij per dag?','Hoeveel kg meel zit er in alle zakken?','Hoeveel kg gebruikt hij op één dag?',n+' : '+a+' + '+d+' = '+(b+d),'Hij gebruikt '+(b+d)+' kg per dag.'],
    ['Voor de bus betalen '+a+' groepen elk '+b+' euro.','De school betaalt nog '+d+' euro. Hoeveel kost de rit in totaal?','Hoeveel betalen de groepen samen?','Wat kost de rit met de bijdrage van de school?',n+' + '+d+' = '+(n+d),'De rit kost '+(n+d)+' euro.'],
    ['Voor '+a+' teams zijn er '+n+' flesjes water. Elk team krijgt evenveel.','Elk team drinkt '+d+' flesjes leeg. Hoeveel blijven er per team over?','Hoeveel flesjes krijgt elk team?','Hoeveel blijven er over per team?',b+' − '+d+' = '+(b-d),'Er blijven '+(b-d)+' flesjes per team over.']
   ][k];
-  zin(verhaal[0]);zin(verhaal[1]);lijn('Deelvraag 1',verhaal[2]);lijn('Bewerking',k===3?n+' : '+a+' = '+b:a+' × '+b+' = '+n);
-  lijn('Deelvraag 2',verhaal[3]);lijn('Bewerking',verhaal[4]);lijn('Antwoord',verhaal[5]);
+  zin(verhaal[0]);zin(verhaal[1]);lijn('Deelvraag 1',verhaal[2]);const eerste=k===3?n+' : '+a+' = '+b:a+' × '+b+' = '+n;
+  const ander=k===3?a+' × '+b+' = '+n:b+' × '+a+' = '+n;
+  const ook=[d+' + '+(n-d)+' = '+n,b+' + '+d+' = '+(b+d),d+' + '+n+' = '+(n+d),d+' + '+(b-d)+' = '+b][k];
+  lijn('Bewerking',eerste+'   of   '+ander);
+  lijn('Deelvraag 2',verhaal[3]);lijn('Bewerking',verhaal[4]+'   of   '+ook);lijn('Antwoord',verhaal[5]);
  }
  return {rows,key:t==='vlak'?rows[0].join('|'):rows.slice(0,rows[0][0]==='zin'?2:1).map(v=>v[1]).join('|')};
 }
@@ -755,6 +758,7 @@ function toon(tab,g,p){
  }
  bar.onclick=e=>{if(e.target.dataset.bb!==undefined)kies(+e.target.dataset.bb)};
  const direct=new URLSearchParams(location.search);
+ if(tab==="cijferen")return cijferMenu(p,bar,kies,3);
  kies(onthoud[tab]??(tab==='breuken'&&direct.get('vorm')==='delen'?1:tab==='breuken'&&direct.get('vorm')==='maal'?0:direct.get('leerjaar')==='6'&&types[tab].includes('zes')?types[tab].indexOf('zes'):0));
 }
 return {toon,vraag,teken,zinsregels};
