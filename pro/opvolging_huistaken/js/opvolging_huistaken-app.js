@@ -411,7 +411,7 @@ function bewaarmelding(jaren, vervalt, nu = Date.now()) {
   if (Number.isFinite(vervalt) && vervalt > nu && vervalt - nu <= 30*86400000) {
     const datum = new Intl.DateTimeFormat("nl-BE",{timeZone:"Europe/Brussels",dateStyle:"long"}).format(vervalt);
     berichten.push(["Je PRO-abonnement loopt af op "+datum+".",
-      "Je verlengt zelf door te betalen. Gebruik hetzelfde account. Na de einddatum kun je Huistaken pas weer openen als je verlenging verwerkt is. Je leerlinggegevens blijven de eerste 60 dagen na afloop bewaard. Verleng je niet, dan is het plan om ze binnen de 30 dagen daarna te wissen. PRO wist nu nog geen leerlinggegevens automatisch."]);
+      "Je verlengt zelf door te betalen. Gebruik hetzelfde account. Na de einddatum kun je Huistaken pas weer openen als je verlenging verwerkt is. Je leerlinggegevens blijven de eerste 60 dagen na afloop bewaard. Verleng je niet, dan wist PRO ze binnen de 30 dagen daarna. Dit geldt voor abonnementen die vanaf 1 januari 2027 aflopen. Bij een openstaand teruggaveverzoek of een uitzondering wacht PRO met wissen."]);
   }
   return berichten;
 }
