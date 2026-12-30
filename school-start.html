@@ -32,7 +32,8 @@ function neem(vraag){
 }
 try{
  opruimen();
- if(!fragment||['start','proef','favoriet'].includes(fragment)){
+ const tegel=/^tegel\.[a-f0-9-]{36}$/.test(fragment);
+ if(tegel||!fragment||['start','proef','favoriet'].includes(fragment)){
    if(fragment!=='favoriet')s.removeItem('terugGratis');
    const bewijs=b64(crypto.getRandomValues(new Uint8Array(32)));
    const stap=await vraagVan(bewijs);
@@ -43,7 +44,7 @@ try{
    s.setItem('vraagGratis',stap);
    try{localStorage.setItem(prefix+stap,poging)}
    catch{s.setItem(prefix+stap,poging)}
-   location.replace('https://isabelrockele.github.io/opvolging_huistaken/zisa-start.html?stap='+stap);
+   location.replace('https://isabelrockele.github.io/opvolging_huistaken/zisa-start.html?stap='+stap+(tegel?'#'+fragment:''));
  }else{
    const antwoord=/^([a-zA-Z0-9_-]{43})(?:\.([a-zA-Z0-9_-]{43}))?$/.exec(fragment);
    if(!antwoord)throw Error();
@@ -64,7 +65,7 @@ try{
    const {bewijs}=poging;
    const r=await fetch('https://delinde-zisa-gratis.rockele.workers.dev/wissel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bewijs,code}),redirect:'error',signal:AbortSignal.timeout(20000)});
    if(!r.ok)throw Error();
-   const {token,uid,tot,pakket}=await r.json();
+   const {token,uid,tot,pakket,einde}=await r.json();
    const auth=initializeAuth(initializeApp({apiKey:'AIzaSyCYkB9CSNahs1UNv9pduNC7TTsj0LNNHSU',projectId:'zisa-collegas'},'brug'),{persistence:inMemoryPersistence});
    const user=(await signInWithCustomToken(auth,token)).user;
    if(user.uid!==uid)throw Error();
@@ -72,7 +73,7 @@ try{
      await signOut(auth);
      status.textContent='Gelukt! Schooltools heeft je aangemeld bij je eigen gratis Zisa-profiel. Je mag dit venster sluiten.';
    }else{
-     s.setItem('schoolGratis',JSON.stringify({uid,tot,pakket}));
+     s.setItem('schoolGratis',JSON.stringify({uid,tot,pakket,einde}));
      const terug=new URL(poging.terug||'index.html',location.href);
      location.replace(terug.origin===location.origin&&!terug.username&&!terug.password?terug.href:'index.html');
    }
