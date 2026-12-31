@@ -1,0 +1,38 @@
+@font-face{font-family:Hout;src:url(/assets/fonts/Nunito-Variable.ttf)}
+.houtmerk{display:flex;flex-direction:column;align-items:center;gap:32px;container-type:inline-size;width:100%;margin:auto}
+.houtbord{box-sizing:border-box;position:relative;display:grid;place-items:center;width:min(100%,345px);aspect-ratio:1.88;background:#ffdfa7 url(/merk-hout/eik.webp) center/100% 100%;border-radius:17px;box-shadow:inset 0 3px 4px #fff3d4,inset 0 -4px 6px #9f591e55,inset 0 0 0 1px #ae6e3280,0 4px #cb894a,0 7px #a56934,0 14px 14px -5px #7b471032}
+.houtbord:before{content:"";position:absolute;inset:8px;border-radius:12px;border:1px solid #b779394f;box-shadow:inset 0 2px 3px #8e51143d,0 2px #fff4d4a0}
+.houtbord i{position:absolute;width:7px;height:7px;border-radius:50%;background:linear-gradient(120deg,#b06a30,#ffce8b 52%,#cf8d4b);box-shadow:inset 1px 2px 2px #7f471c88,0 1px #fff4d6}
+.houtbord div.logo{width:85%;height:auto;display:block;filter:none;background:none;box-shadow:none;padding:0;border:0;margin:0}
+.houtbord .letters{display:flex;justify-content:center;gap:2%;height:1em;font-size:min(17cqw,58px);filter:drop-shadow(2px 4px 2px #65290850)}
+.houtbord .letters+.letters{margin-top:5px}
+body .houtmerk .houtbord .letters img{display:block;width:auto;height:100%;max-width:23%;margin:0;padding:0;object-fit:contain;filter:none;animation:none;border-radius:0}
+.houtmerk img.houtvriend{width:min(90%,220px);height:174px;object-fit:contain}
+.helpspace{margin:0}
+body :is(.header,.hero-inner)>.houtmerk{width:185px;flex:none;margin:0 6px 6px 0}
+:is(.header,.hero-inner) .houtvriend{display:none}
+body:has(#login:not([hidden])) main #login{grid-column:2;grid-row:3}
+#login:not([hidden])+.leesvriend{grid-column:1;grid-row:3;padding:24px}
+body:has(.houtmerk) :is(.hero,.header){background:#fffbf4;color:#16434a;box-shadow:none}
+body:has(.houtmerk) .hero :is(h1,p){color:#134949;text-shadow:none}
+body:has(.houtmerk) .hero-inner{max-width:810px;gap:18px}
+body:has(.houtmerk) .hero:before,body:has(.houtmerk) .hero:after{display:none}
+body:has(.houtmerk) .brand .houtmerk{margin-bottom:24px}
+body:has(.houtmerk) .brand .welcome-box{text-align:center}
+body:has(.houtmerk) .mini-points{display:none}
+body:has(.houtmerk) .page{max-width:990px;background:#fff8e9;gap:0;border-radius:26px;border:1px solid #eadbc6;overflow:hidden}
+body:has(.houtmerk) .left{padding:32px}
+body:has(.houtmerk) .right .card{border:0;border-radius:0;box-shadow:none}
+body:has(.houtmerk) :is(#buyBtn,#start,#loginBtn,#googleLoginBtn,#login #googleLogin,#login button[type=submit],.option .btn),body:has(.zebra) nav a b{background:#bce3d6 url(/merk-hout/eik.webp) center/115% 150%;background-blend-mode:luminosity;color:#0f4249;box-shadow:inset 0 0 0 4px #ffffff80,inset 0 -4px 6px #9f591e33,0 3px #c28b56,0 5px #a56934;border:1px solid #b5b69a;border-radius:15px}
+body:has(.houtmerk) :is(#googleLoginBtn,#login #googleLogin,.option .btn-secondary),body:has(.zebra) nav a:first-child b{background-color:#ffe19d}
+body:has(.houtmerk) #login button[type=submit]{background-color:#c3def2}
+.main #proStartWelcome:not(.hidden){background:#fffaf0;border:1px solid #ecdfca;border-radius:26px;padding:clamp(12px,2vw,28px);box-sizing:border-box}
+@media(max-width:850px){body:has(.houtmerk) .brand .houtmerk{max-width:245px;margin:16px auto 6px;order:-2}.brand .houtvriend{display:none}body:has(.houtmerk) .left-footer{padding:14px}}
+@media(max-width:780px){body:has(#login:not([hidden])) main{display:flex;flex-direction:column;align-items:stretch}#login:not([hidden])+.leesvriend{display:block;order:-1;padding:0 0 12px}.leesvriend .houtmerk{max-width:245px}.leesvriend .houtvriend{display:none}body:has(.houtmerk) :is(.header,.hero-inner){flex-direction:column;text-align:center}}
+
+.houtbord .letters b{position:relative;font-size:1.18em;line-height:.91;color:color-mix(in srgb,var(--c) 72%,#643309);text-shadow:0 .018em .015em #58330970,0 .04em .04em #65371850}.houtbord .letters b:after{content:attr(data-l);position:absolute;inset:0;transform:translate(-.014em,-.035em);background:linear-gradient(#fff6,transparent 36%,#0001 74%,#3b1a0140),url(/merk-hout/eik.webp) center/400% 145%,var(--c);background-blend-mode:normal,luminosity,normal;background-clip:text;color:transparent;text-shadow:none;filter:brightness(.86) saturate(1.55) drop-shadow(0 -.018em .008em #fffa) drop-shadow(.01em .018em .01em #34130038)}.houtbord .letters b:nth-child(2n){transform:rotate(-2deg)}.houtbord .letters b:nth-child(3){transform:rotate(2deg)}
+#login:not([hidden])+.leesvriend{width:100%;box-sizing:border-box}
+body:has(#login:not([hidden])) main footer{grid-row:4}
+body:has(.houtmerk) .hero .hero-text h1{font:800 clamp(24px,3vw,32px)/1.2 Hout,sans-serif}
+body:has(.houtmerk) .hero .hero-text p{font:500 16px/1.5 Hout,sans-serif}
+@media(max-width:780px){#login:not([hidden])+.leesvriend .houtmerk{width:100%}}
