@@ -386,7 +386,18 @@
 </script>
 <script defer src="startintro.js"></script><script defer src="startmenu.js?v=meten1"></script>
 <link rel="stylesheet" href="startinfo.css?v=1">
-<script defer src="/zisa-venster.js?v=1"></script></head>
+<script defer src="/zisa-venster.js?v=1"></script><style>
+#nieuwVenster{width:min(92vw,640px);max-height:80vh;padding:18px;border:1px solid #d6e5df;border-radius:18px;background:white;color:#193954;font:inherit}
+#nieuwVenster::backdrop{background:#19395466}
+#nieuwVenster form{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
+#nieuwVenster h2{margin:0;font-size:1.3em}
+#nieuwVenster button{font:inherit;font-weight:bold;border:1px solid #a6d9cd;border-radius:10px;padding:7px 12px;color:#114f45;background:#e4f6ef;cursor:pointer}
+#nieuwVenster #updatesOverlay li{display:block;line-height:1.55;border:0;border-radius:0;box-shadow:none;padding:14px 12px}
+#nieuwVenster #updatesOverlay li+li{border-top:1px solid #d6e5df}
+#nieuwVenster #updatesOverlay li strong{display:inline}
+#nieuwVenster #updatesOverlay li a{display:inline-block;margin-top:6px}
+#nieuwVenster a{color:#165482}
+</style></head>
 <body>
 
 <!-- ═══ ZIJBALK ═══ -->
@@ -431,16 +442,25 @@
   </button>
 
   <div class="sidebar-help">
-    <a href="Handleiding spelletjesmaker.pdf?v=20270101geld" class="help-btn" download>
+    <a href="Handleiding spelletjesmaker.pdf?v=20270102meten" class="help-btn" download>
       ❓ Handleiding
     </a>
-    <details id="updatesKnop" style="margin:8px 0">
-      <summary class="help-btn" style="cursor:pointer">🆕 Laatste updates</summary>
+    <button id="updatesKnop" type="button" class="help-btn" aria-haspopup="dialog" aria-controls="nieuwVenster">Laatste updates</button>
+    <dialog id="nieuwVenster" aria-labelledby="nieuwTitel">
+      <form method="dialog"><h2 id="nieuwTitel">Laatste updates</h2><button>Sluiten</button></form>
       <ul id="updatesOverlay" style="padding:0;list-style:none;color:#193954;background:white;border-radius:12px;line-height:1.5;text-align:left">
-        <li data-datum="2027-01-01" style="padding:12px"><small>1 januari 2027</small><br><strong>Geldrekenen per graad</strong><br>Kies oefeningen van het 1ste tot en met het 6de leerjaar en combineer graden in één bundel. Laat kinderen munten herkennen, wisselgeld berekenen of kortingen vergelijken. Vink een ingevuld voorbeeld aan als extra hulp. Ook in <strong>Rekenmix</strong> en <strong>Dagelijkse Kost</strong> kies je de graad per geldopdracht.<br><a href="Handleiding spelletjesmaker.pdf?v=20270101geld#page=12">Bekijk Geld oefenen op pagina 12 van de handleiding ↗</a></li>
+        <li data-datum="2027-01-02" style="padding:12px"><small>2 januari 2027</small><br><strong>Nieuw · Bundel meten</strong><br>Kies meetoefeningen voor het 1ste tot en met het 6de leerjaar. Combineer graden op één werkblad en geef naar keuze een ingevuld voorbeeld. Je vindt Meten ook in <strong>Rekenmix</strong> en <strong>Dagelijkse Kost</strong>.<br><a href="Handleiding spelletjesmaker.pdf?v=20270102meten#page=77">Bekijk Bundel meten op pagina 77 van de handleiding ↗</a></li>
+        <li data-datum="2027-01-01" style="padding:12px"><small>1 januari 2027</small><br><strong>Geldrekenen per graad</strong><br>Kies oefeningen van het 1ste tot en met het 6de leerjaar en combineer graden in één bundel. Laat kinderen munten herkennen, wisselgeld berekenen of kortingen vergelijken. Vink een ingevuld voorbeeld aan als extra hulp. Ook in <strong>Rekenmix</strong> en <strong>Dagelijkse Kost</strong> kies je de graad per geldopdracht.<br><a href="Handleiding spelletjesmaker.pdf?v=20270102meten#page=12">Bekijk Geld oefenen op pagina 12 van de handleiding ↗</a></li>
         <li data-datum="2027-01-01" style="padding:12px"><small>1 januari 2027</small><br><strong>Meetkunde per graad</strong><br>Kies oefeningen van het 1ste tot en met het 6de leerjaar. Bekijk de voorbeelden en combineer verschillende graden in één bundel. Er zijn nieuwe oefeningen met onder meer plattegronden, hoeken en spiegelingen. Ook in <strong>Rekenmix</strong> en <strong>Dagelijkse Kost</strong> kies je meetkunde per graad. Via <strong>Hoe werkt dit?</strong> krijg je uitleg per tool.</li>
       </ul>
-    </details>
+    </dialog>
+    <script>
+      {
+        const venster = document.getElementById('nieuwVenster');
+        document.body.append(venster);
+        document.getElementById('updatesKnop').addEventListener('click', () => venster.showModal());
+      }
+    </script>
     <script defer src="pro/updates.js"></script>
     <button type="button" class="help-btn feedback-btn" id="freeFeedbackOpen" aria-haspopup="dialog" aria-controls="free-contact">💡 Foutje of idee melden</button>
   </div>
@@ -482,8 +502,8 @@
       <a class="img-link" href="bundel_getallen/getalkeuze.html"><img alt="Getalinzicht" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/03-Bundel-getalinzicht.webp" loading="eager"/><span class="img-label">Bundel getalinzicht</span></a>
       <a class="img-link" href="cijferen.html"><img alt="Cijferen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/04-Werkblad-cijferen.webp" loading="eager"/><span class="img-label">Werkblad cijferen</span></a>
       <a class="img-link" href="geldrekenen/keuze.html"><img alt="Geld oefenen" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/05-Geld-oefenen.webp" loading="eager"/><span class="img-label">Geld oefenen</span><small style="display:block;text-align:center;font-size:.68rem;line-height:1.4;color:#657062;margin-top:5px">Werkbladen en interactief winkeltje · klikken of barcodekaartjes scannen</small></a>
-      <a class="img-link" href="meetkundebundelmaker/index.html"><img alt="Vlakke figuren voor de meetkundebundel" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/06-Bundel-meetkunde.webp" loading="eager"/><span class="img-label">Bundel meetkunde</span></a>
-      <a class="img-link" href="rekenmix/meten.html"><img alt="Meetlat en meetinstrumenten" class="drukknop-afbeelding" src="https://zisa-meten.pages.dev/tegel.png" loading="eager"/><span class="img-label">Bundel meten</span></a>
+      <a class="img-link" href="meetkundebundelmaker/index.html"><img alt="Vlakke figuren voor de meetkundebundel" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/06-Bundel-meetkunde.webp" loading="eager"/><span class="img-label">Bundel meetkunde</span><span class="tool-description">Verken vormen en hoeken, lees plattegronden en teken spiegelbeelden.</span></a>
+      <a class="img-link" href="rekenmix/meten.html"><img alt="Meetlat en meetinstrumenten" class="drukknop-afbeelding" src="https://zisa-meten.pages.dev/tegel.png" loading="eager"/><span class="img-label">Bundel meten</span><span class="tool-description">Schat, meet en reken met lengte, massa, inhoud en temperatuur.</span></a>
       <a class="img-link" href="reken_en_kleur.html"><img alt="Reken en kleur" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/07-Reken-en-kleur.webp" loading="eager"/><span class="img-label">Reken en kleur</span></a>
       <a class="img-link" href="rekenweg/rekenweg.html"><img alt="Rekenweg" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/08-Rekenweg.webp" loading="eager"/><span class="img-label">Rekenweg</span></a>
       <a class="img-link" href="rekenvierkanten/index.html"><img alt="Rekenvierkant" class="drukknop-afbeelding" src="https://zisa-startprenten.pages.dev/tools/1-Rekenoefeningen/09-Rekenvierkant.webp" loading="eager"/><span class="img-label">Rekenvierkant</span></a>

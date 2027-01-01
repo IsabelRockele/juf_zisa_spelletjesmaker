@@ -216,7 +216,9 @@ function page(host,index){
 function render(){
  const host=$('pages');host.replaceChildren();let p=page(host,0);
  function refresh(fn){return ()=>{fn();render()}}
- if(!blocks.length)p.insertAdjacentHTML('beforeend','<div class="empty">'+M.icon()+'<strong>Je meetbundel begint hier</strong><p>Kies een oefening en klik op ‘Voeg toe aan bundel’.</p></div>');
+ if(!blocks.length){
+  p.innerHTML='<div class="empty"><img src="/pro/zisa-welkom-modern.png" alt="">Kies links een meetoefening en voeg ze toe aan je bundel.</div>';
+ }
  blocks.forEach((b,i)=>{
   const c=b.cfg;
   const move=d=>refresh(()=>{blocks.splice(i,1);blocks.splice(i+d,0,b)});
@@ -241,7 +243,7 @@ function render(){
    }
   }
  });
- $('count').textContent=blocks.length+' '+(blocks.length===1?'blok':'blokken')+' · '+host.children.length+' '+(host.children.length===1?'pagina':'pagina’s');
+ $('count').textContent=!blocks.length?'0 blokken':blocks.length+' '+(blocks.length===1?'blok':'blokken')+' · '+host.children.length+' '+(host.children.length===1?'pagina':'pagina’s');
  $('key').textContent=key?'Toon werkblad':'Toon oplossingen';
  for(const id of ['save','print','key'])$(id).disabled=!blocks.length;
  scale()
