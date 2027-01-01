@@ -35,12 +35,13 @@ const pdfEngine = (() => {
   function addPage() {
     doc.addPage();
     y = MARGIN_TOP;
-    drawFooter();
-    if(window.ZisaTitels?.all)y+=ZisaTitels.repeatPdf(doc,document.querySelector('#werkblad .werkblad-titel')?.textContent.trim(),MARGIN_LEFT,y,CONTENT_W); // Voeg deze regel toe
+    const sheet=document.getElementById('werkblad');
+    if(sheet.dataset.repeat==='all')drawMainTitle(sheet);
+    drawFooter(); // Voeg deze regel toe
   }
 
   function drawFooter() {
-    const footerText = "Gemaakt met Zisa Tools · www.jufzisa.be";
+    const footerText = "Zisa Tools - www.jufzisa.be";
     doc.setFont("helvetica", "italic");
     doc.setFontSize(8); 
     doc.setTextColor(160, 160, 160); // Subtiel grijs
@@ -102,7 +103,7 @@ const pdfEngine = (() => {
     if (!dataUrl) return;
     const fmt = inferImageFormat(dataUrl);
     try {
-      doc.addImage(dataUrl, fmt, x, yPos, w, h);
+      doc.addImage(dataUrl, fmt, x, yPos, w, h, src, 'FAST');
     } catch (e) {
       // afbeelding overslaan als die niet kan laden
     }
@@ -166,52 +167,28 @@ function drawWorkbookLabelAndLine(label, x, yText, lineStartX, lineEndX, fontSiz
     return doc.splitTextToSize(text, maxWidth);
   }
 
-  function drawStudentHeader(werkbladEl, scale) {
-    const header = werkbladEl.querySelector(".student-header");
-    if (!header) return;
-
-    const boxes = [...header.querySelectorAll(".header-box")];
-    const headerH = rect(header).height * scale;
-
-    ensureSpace(headerH + 4);
-
-    const gap = 6;
-    const totalGap = gap * (boxes.length - 1);
-    const boxW = (CONTENT_W - totalGap) / Math.max(boxes.length, 1);
-    const boxH = Math.max(10, headerH);
-
-    let x = MARGIN_LEFT;
-    boxes.forEach(box => {
-      doc.line(x + 18, y + 7, x + boxW, y + 7);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.text(readText(box), x + 3, y + 6.5);
-      x += boxW + gap;
-    });
-
-    y += boxH + 8;
+  function drawStudentHeader(sheet) {
+    if(sheet.querySelector('.student-header').hidden)return;
+    doc.setFont('helvetica','normal');doc.setFontSize(14);
+    doc.setTextColor('#193954');doc.setDrawColor('#54738b');doc.setLineWidth(.25);
+    for(const [text,start,end] of [['Naam:',0,.47],['Datum:',.66,1]]){
+      const x=MARGIN_LEFT+start*CONTENT_W;
+      doc.text(text,x,y+5);
+      doc.line(x+doc.getTextWidth(text)+2,y+5,MARGIN_LEFT+end*CONTENT_W,y+5);
+    }
+    y+=11;
   }
-
-  function drawMainTitle(werkbladEl) {
-    const titleEl = werkbladEl.querySelector(".werkblad-titel");
-    if (!titleEl) return;
-
-    const title = readText(titleEl, "REKENEN MET GELD");
-    const boxH = 16;
-
-    ensureSpace(boxH + 8);
-
-    doc.setLineWidth(0.4);
-    doc.line(MARGIN_LEFT, y + boxH, MARGIN_LEFT + CONTENT_W, y + boxH);
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(18);
-
-    if (doc.getTextWidth(title) > CONTENT_W) doc.setFontSize(18 * CONTENT_W / doc.getTextWidth(title));
-    const tw = doc.getTextWidth(title);
-    doc.text(title, MARGIN_LEFT + (CONTENT_W - tw) / 2, y + 10.5);
-
-    y += boxH + 4;
+  function drawMainTitle(sheet) {
+    const node=sheet.querySelector('.werkblad-titel');
+    if(node.hidden)return;
+    const lines=splitText(readText(node),CONTENT_W,24,'bold');
+    doc.setTextColor('#193954');doc.setFont('helvetica','bold');doc.setFontSize(24);
+    for(const text of lines){
+      doc.text(text,PAGE_W/2,y+8,{align:'center'});y+=10;
+    }
+    doc.setDrawColor('#193954');doc.setLineWidth(.5);
+    doc.line(MARGIN_LEFT,y+2,MARGIN_LEFT+CONTENT_W,y+2);
+    y+=6;
   }
 
   function sectionLeadHeightMm(sectionEl, scale) {
@@ -224,37 +201,34 @@ function drawWorkbookLabelAndLine(label, x, yText, lineStartX, lineEndX, fontSiz
     if (titleEl) total += rect(titleEl).height * scale + 2;
     if (posterEl) total += rect(posterEl).height * scale + 6;
     if (firstKader) total += rect(firstKader).height * scale + 6;
+    const pair=sectionEl.querySelector('.voorbeeld-paar');
+    if(pair){
+      const band=16+6*splitText(readText(titleEl),CONTENT_W-8,14,'bold').length;
+      return band+pairHeight(pair,scale)+5;
+    }
 
-    return total || 20;
+    return (total || 20)+voorbeeldHoogte(sectionEl);
   }
 
   function drawSectionTitle(titleEl) {
-    const title = readText(titleEl);
-    const fs = 10; // kleiner lettertype
-    const lines = splitText(title, CONTENT_W - 8, fs, "bold");
-    const lineH = 4.8;
-    const bandH = lines.length * lineH + 4; // compacte hoogte
-
-    // Meer witruimte BOVEN de titel (scheidt van vorige oefening)
-    y += 7;
-    ensureSpace(bandH + 4);
-
-    // Lichtgrijze achtergrondband
-    doc.setFillColor(235, 235, 240);
-    doc.setDrawColor(195, 195, 210);
-    doc.setLineWidth(0.3);
-    if(window.ZisaOpdracht){ZisaOpdracht.frame(doc,MARGIN_LEFT,y,CONTENT_W,bandH);}else{doc.roundedRect(MARGIN_LEFT, y, CONTENT_W, bandH, 2, 2, "FD");}
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(fs);
-    doc.setTextColor(28,60,88);
-    lines.forEach((line, i) => {
-      doc.text(line, MARGIN_LEFT + 4, y + 4.5 + i * lineH);
-    });
-
-    doc.setTextColor(0, 0, 0);
-    // Weinig witruimte ONDER de titel (dicht tegen de oefening)
-    y += bandH + 3;
+    const lines=splitText(readText(titleEl),CONTENT_W-8,14,'bold');
+    const band=lines.length*6+5;
+    y+=5;
+    const style=document.getElementById('werkblad').dataset.style||'A';
+    doc.setDrawColor('#193954');doc.setLineWidth(.3);
+    if(style==='B'){
+      doc.setDrawColor('#20766a');doc.setLineWidth(1);
+      doc.line(MARGIN_LEFT,y,MARGIN_LEFT,y+band);
+    }else if(style==='D'){
+      doc.line(MARGIN_LEFT,y+band,MARGIN_LEFT+CONTENT_W,y+band);
+    }else{
+      doc.setDrawColor(style==='C'?'#dbccf0':style==='E'?'#93abc0':'#b7d5eb');
+      doc.setFillColor(style==='C'?'#f4effe':style==='E'?'#ffffff':'#eff7fc');
+      doc.roundedRect(MARGIN_LEFT,y,CONTENT_W,band,2,2,'FD');
+    }
+    doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor('#193954');
+    lines.forEach((s,i)=>doc.text(s,MARGIN_LEFT+4,y+6.6+i*6));
+    y+=band+3;
   }
 
   async function drawWinkelPoster(posterEl, scale) {
@@ -266,74 +240,68 @@ function drawWorkbookLabelAndLine(label, x, yText, lineStartX, lineEndX, fontSiz
     const w = CONTENT_W;
     const h = posterH;
 
-    doc.setDrawColor(142, 197, 182);
-    doc.setLineWidth(0.8);
-    drawRoundedRect(x, y0, w, h, 3);
-
-    const rows = [...posterEl.querySelectorAll(".plank-rij")];
-
-    for (const row of rows) {
-      const rr = relRect(row, posterEl, scale, x, y0);
-
-      const shelfSrc = "https://zisa-geldprenten.pages.dev/assets/producten/winkel.png";
-const shelfDataUrl = await toDataUrl(shelfSrc);
-
-if (shelfDataUrl) {
-  try {
-    doc.addImage(shelfDataUrl, "PNG", rr.x, rr.y, rr.w, rr.h);
-  } catch (e) {
-    const shelfY = rr.y + rr.h * 0.78;
-    doc.setDrawColor(170, 170, 170);
-    doc.setLineWidth(0.6);
-    doc.line(rr.x + 2, shelfY, rr.x + rr.w - 2, shelfY);
-  }
-} else {
-  const shelfY = rr.y + rr.h * 0.78;
-  doc.setDrawColor(170, 170, 170);
-  doc.setLineWidth(0.6);
-  doc.line(rr.x + 2, shelfY, rr.x + rr.w - 2, shelfY);
-}
-
-      const items = [...row.querySelectorAll(".poster-item")];
-      for (const item of items) {
-        const img = item.querySelector("img");
-        if (img) {
-          const ir = relRect(img, posterEl, scale, x, y0);
-          await drawImageFromElement(img, ir.x, ir.y, ir.w, ir.h);
-        }
-
-        const prijsEl = item.querySelector(".prijskaartje");
-        if (prijsEl) {
-          const pr = relRect(prijsEl, posterEl, scale, x, y0);
-          doc.setFillColor(255, 235, 59);
-          doc.setDrawColor(60, 60, 60);
-          doc.setLineWidth(0.2);
-          doc.roundedRect(pr.x, pr.y, pr.w, pr.h, 0.8, 0.8, "FD");
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(8.5);
-          const txt = readText(prijsEl);
-          doc.text(txt, pr.x + 1.5, pr.y + pr.h * 0.68);
-        }
-
-        // Nummer-badge linksboven
-        const nummerEl = item.querySelector(".poster-nummer");
-        if (nummerEl) {
-          const nr = relRect(item, posterEl, scale, x, y0);
-          const badgeSize = 5;
-          const bx = nr.x + 1, by = nr.y + 1;
-          doc.setFillColor(61, 171, 146);
-          doc.circle(bx + badgeSize / 2, by + badgeSize / 2, badgeSize / 2, "F");
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(6.5);
-          doc.setTextColor(255, 255, 255);
-          const numTxt = readText(nummerEl);
-          const ntw = doc.getTextWidth(numTxt);
-          doc.text(numTxt, bx + (badgeSize - ntw) / 2, by + badgeSize * 0.72);
-          doc.setTextColor(0, 0, 0);
+    const style = getComputedStyle(posterEl);
+    const color = key => style.getPropertyValue(key).trim();
+    const dark = color('--dark'), main = color('--main');
+    const inset = (w - rect(posterEl).width * scale) / 2;
+    const box = el => relRect(el, posterEl, scale, x + inset, y0);
+    doc.setDrawColor(dark);
+    doc.setFillColor(color('--pale'));
+    doc.setLineWidth(.45);
+    doc.roundedRect(x+inset,y0,w-2*inset,h,3,3,'FD');
+    const name=posterEl.querySelector('.winkelnaam');
+    const title=box(name);
+    doc.setTextColor(dark);
+    doc.setFont('times','bold');
+    doc.setFontSize(18);
+    doc.text(readText(name),x+w/2,title.y+title.h*.78,{align:'center'});
+    const trim=box(posterEl.querySelector('.luifel'));
+    for (const row of posterEl.querySelectorAll('.plank-rij')) {
+      const r=box(row);
+      doc.setFillColor(255,254,250);
+      doc.rect(r.x,r.y,r.w,r.h,'F');
+      doc.setFillColor(216,174,124);
+      doc.rect(r.x,r.y+r.h-3,r.w,3,'F');
+      doc.setFillColor(240,209,165);
+      doc.rect(r.x,r.y+r.h-3,r.w,1.3,'F');
+      for(const item of row.querySelectorAll('.poster-item')){
+        const img=item.querySelector('img');
+        const ir=box(img);
+        const ratio=Math.min(ir.w/(img.naturalWidth||1),ir.h/(img.naturalHeight||1));
+        const iw=ratio*(img.naturalWidth||1),ih=ratio*(img.naturalHeight||1);
+        await drawImageFromElement(img,ir.x+(ir.w-iw)/2,ir.y+(ir.h-ih)/2,iw,ih);
+        const price=item.querySelector('.prijskaartje'),pr=box(price);
+        doc.setFillColor(255,252,242);
+        doc.setDrawColor(166,139,100);
+        doc.setLineWidth(.25);
+        doc.roundedRect(pr.x,pr.y,pr.w,pr.h,1.3,1.3,'FD');
+        doc.setFont('helvetica','bold');
+        doc.setTextColor(36,59,70);
+        doc.setFontSize(14);
+        const text=readText(price);
+        doc.setFontSize(Math.min(14,14*(pr.w-1.6)/doc.getTextWidth(text)));
+        doc.text(text,pr.x+pr.w/2,pr.y+pr.h*.72,{align:'center'});
+        const number=item.querySelector('.poster-nummer');
+        if(number){
+          const nr=box(number);
+          doc.setFillColor(255,255,255);
+          doc.setDrawColor(main);
+          doc.circle(nr.x+nr.w/2,nr.y+nr.h/2,nr.w/2,'FD');
+          doc.setFontSize(9);
+          doc.setTextColor(dark);
+          doc.text(readText(number),nr.x+nr.w/2,nr.y+nr.h*.73,{align:'center'});
         }
       }
     }
-
+    const sw=trim.w/15;
+    for(let i=0;i<15;i++){
+      const left=trim.x+i*sw;
+      doc.setFillColor(i%2?'#f1e4c7':dark);
+      doc.ellipse(left+sw/2,trim.y+trim.h*.55,sw/2,trim.h*.45,'F');
+      doc.setFillColor(i%2?'#fff9e9':main);
+      doc.rect(left,trim.y,sw,trim.h*.6,'F');
+    }
+    doc.setTextColor(0,0,0);
     y += h + 6;
   }
 
@@ -476,13 +444,13 @@ if (shelfDataUrl) {
   const cX = [tx, tx + cW[0], tx + cW[0] + cW[1], tx + cW[0] + cW[1] + cW[2]];
   const bodyY = ty + headerH;
 
-  doc.setFillColor(245, 232, 240);
+  doc.setFillColor('#e1effa');
   doc.setDrawColor(212, 184, 200);
   doc.setLineWidth(0.4);
   doc.rect(tx, ty, tW, headerH, "FD");
 
   const hdrs = ["Ik koop …", "Hoeveel kost het samen?", "Ik betaal met …", "Ik krijg … € terug."];
-  doc.setTextColor(90, 58, 74);
+  doc.setTextColor('#193954');
   hdrs.forEach((hTxt, i) => {
     const cx2 = cX[i] + cW[i] / 2, fs = 9;
     doc.setFont("helvetica", "bold"); doc.setFontSize(fs);
@@ -775,7 +743,7 @@ if (antwoordBox) {
     const tx = tabelR.x, ty = tabelR.y;
 
     // Header
-    doc.setFillColor(...headerColor);
+    doc.setFillColor('#e1effa');
     doc.setDrawColor(...borderColor);
     doc.setLineWidth(0.4);
     doc.rect(tx, ty, tabelR.w, headerH, "FD");
@@ -784,7 +752,7 @@ if (antwoordBox) {
     const headers = [...tabelEl.querySelectorAll("thead th")].map(th => readText(th));
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
-    doc.setTextColor(...headerTextColor);
+    doc.setTextColor('#193954');
     headers.forEach((hTxt, i) => {
       const cw = colWidths[i];
       const center = colX[i] + cw / 2;
@@ -846,7 +814,7 @@ const bodyH = th - headerH;
 const bodyY = ty + headerH;
 
 // Header
-doc.setFillColor(232, 247, 244);
+doc.setFillColor('#e1effa');
 doc.setDrawColor(168, 216, 206);
 doc.setLineWidth(0.4);
 doc.rect(tx, ty, tw, headerH, "FD");
@@ -855,7 +823,7 @@ doc.rect(tx, ty, tw, headerH, "FD");
 const headers = [...tabelEl.querySelectorAll("thead th")].map(th => readText(th));
 doc.setFont("helvetica", "bold");
 doc.setFontSize(9);
-doc.setTextColor(45, 107, 94);
+doc.setTextColor('#193954');
 
 headers.forEach((hTxt, i) => {
   const cw = colWidths[i];
@@ -958,13 +926,13 @@ doc.text("over.", textX, row2Y);
     const cXs2 = [tX2, tX2 + colWs2[0], tX2 + colWs2[0] + colWs2[1]];
 
     // Header
-    doc.setFillColor(232, 247, 244);
+    doc.setFillColor('#e1effa');
     doc.setDrawColor(168, 216, 206);
     doc.setLineWidth(0.4);
     doc.rect(tX2, tY2, tW2, hdrH2, "FD");
 
     const hdrs2 = ["Ik wil juist … uitgeven.", "Ik koop (noteer nummers)", "Bewerking"];
-    doc.setTextColor(45, 107, 94);
+    doc.setTextColor('#193954');
     hdrs2.forEach((hTxt, i) => {
       const cw = colWs2[i], cx = cXs2[i] + cw / 2;
       doc.setFont("helvetica", "bold"); doc.setFontSize(9);
@@ -1023,10 +991,10 @@ doc.text("over.", textX, row2Y);
     const bY = ty + hdrH;
 
     // Header
-    doc.setFillColor(255, 243, 205); doc.setDrawColor(224, 192, 96); doc.setLineWidth(0.4);
+    doc.setFillColor('#e1effa'); doc.setDrawColor(224, 192, 96); doc.setLineWidth(0.4);
     doc.rect(tx, ty, tW, hdrH, "FD");
     const hdrs = [...kaderEl.querySelectorAll("thead th")].map(th => readText(th));
-    doc.setTextColor(122, 92, 0); doc.setFont("helvetica", "bold");
+    doc.setTextColor('#193954'); doc.setFont("helvetica", "bold");
     hdrs.forEach((hTxt, i) => {
       const cx2 = cX[i] + cW[i] / 2;
       const fs = i === 4 ? 7.5 : 8.5;
@@ -1136,9 +1104,9 @@ doc.text("over.", textX, row2Y);
     const bY = ty + hdrH;
 
     // Header
-    doc.setFillColor(252, 228, 236); doc.setDrawColor(224, 128, 144); doc.setLineWidth(0.4);
+    doc.setFillColor('#e1effa'); doc.setDrawColor(224, 128, 144); doc.setLineWidth(0.4);
     doc.rect(tx, ty, tW, hdrH, "FD");
-    const hdrs = [...tabelEl.querySelectorAll("thead th")].map(th => readText(th));    doc.setTextColor(139, 26, 42); doc.setFont("helvetica", "bold"); doc.setFontSize(8.5);
+    const hdrs = [...tabelEl.querySelectorAll("thead th")].map(th => readText(th));    doc.setTextColor('#193954'); doc.setFont("helvetica", "bold"); doc.setFontSize(8.5);
     hdrs.forEach((h2, i) => {
       const cx2 = cX[i] + cW[i] / 2;
       const lines = splitText(h2, cW[i] - 3, 8.5, "bold");
@@ -1257,11 +1225,92 @@ doc.text("over.", textX, row2Y);
     }
   }
 
+  async function drawBasis(section, title, rows) {
+    const k=(CONTENT_W-6)/680;
+    const answers=section.classList.contains('met-sleutel');
+    const lines=splitText(readText(title),CONTENT_W-8,14,'bold');
+    const band=lines.length*6+5;
+    const example=voorbeeldHoogte(section);
+    const firstHeight=rows[0].querySelector('.geldbord').geldData.h*k+7;
+    const available=PAGE_H-MARGIN_TOP-MARGIN_BOTTOM-
+      (document.getElementById('werkblad').dataset.repeat==='all'?16:0);
+    const together=band+8+example+firstHeight;
+    ensureSpace(together<=available?together:band+8+example);
+    drawSectionTitle(title);
+    await drawExample(section);
+    if(example&&y+firstHeight>PAGE_H-MARGIN_BOTTOM){
+      addPage();
+      drawSectionTitle(title);
+    }
+    for(const row of rows)await drawBoard(row.querySelector('.geldbord'),answers);
+  }
+  function voorbeeldHoogte(section){
+    const data=section.querySelector(':scope > .geld-hulp .geldbord')?.geldData;
+    return data?data.h*(CONTENT_W-6)/680+10:0;
+  }
+  async function drawExample(section){
+    const board=section.querySelector(':scope > .geld-hulp .geldbord');
+    if(board)await drawBoard(board,true);
+  }
+  async function drawBoard(board,answers,width=CONTENT_W){
+      const {h,shapes}=board.geldData;
+      const k=(width-6)/(board.geldData.width||680);
+      if(width===CONTENT_W)ensureSpace(h*k+7);
+      const example=board.closest('.geld-hulp');
+      const sheet=document.getElementById('werkblad'),dashed=sheet.dataset.help==='wit';
+      const edge=sheet.style.getPropertyValue('--hulprand')||'#80bdad';
+      doc.setLineWidth(.25);doc.setDrawColor(example?edge:'#bbcfdf');
+      if(dashed&&example)doc.setLineDashPattern([1,1],0);
+      doc.setFillColor(sheet.style.getPropertyValue('--hulpvlak')||'#eff9f5');
+      if(example||!shapes.some(s=>s.kind==='panel'))doc.roundedRect(MARGIN_LEFT,y,width,h*k+6,2,2,example?'FD':'S');
+      if(board.geldData.leftExample){
+        if(dashed)doc.setLineDashPattern([1,1],0);
+        doc.roundedRect(MARGIN_LEFT+1.5,y+1.5,width/2-1.5,(board.geldData.topLeftOnly?354:h)*k+3,2,2,dashed?'FD':'F');
+      }
+      doc.setLineDashPattern([],0);
+      for(const [i,s] of shapes.entries()){
+        if(s.key&&!s.example&&!answers)continue;
+        const x=MARGIN_LEFT+3+s.x*k,top=y+3+s.y*k,w=s.w*k,height=s.h*k;
+        if(s.kind==='badge'){
+          doc.setFillColor('#bcebdc');doc.setDrawColor('#55a993');doc.setLineWidth(.25);
+          doc.roundedRect(x,top,w,height,2,2,'FD');
+          doc.setTextColor('#10584a');doc.setFont('helvetica','bold');doc.setFontSize(14);
+          doc.text(s.text,x+w/2,top+height/2+1.6,{align:'center'});
+          continue;
+        }
+        doc.setDrawColor(s.light?'#d5e3ec':s.key?'#05714e':'#8aa5bc');doc.setLineWidth(s.key?.55:.3);
+        if(s.kind==='line')doc.line(x,top,x+w,top+height);
+        if(s.kind==='head'){doc.setFillColor('#e1effa');doc.rect(x,top,w,height,'F')}
+        if(s.kind==='panel'){doc.setDrawColor('#9db5c8');doc.roundedRect(x,top,w,height,2,2,'S')}
+        if(s.kind==='fill'){doc.setFillColor(s.color);doc.rect(x,top,w,height,'F')}
+        if(s.kind==='frame')doc.rect(x,top,w,height);
+        if(s.kind==='ring')doc.ellipse(x+w/2,top+height/2,w/2,height/2);
+        if(s.kind==='outline')doc.roundedRect(x,top,w,height,2,2,'S');
+        if(s.kind==='dot'){doc.setFillColor('#193954');doc.circle(x+w/2,top+height/2,w/2,'F')}
+        if(s.kind==='text'){
+          doc.setFont('helvetica',s.key||s.heading?'bold':'normal');doc.setFontSize(14);
+          doc.setTextColor(s.trace?'#b7c8da':s.key?'#05714e':'#193954');
+          doc.text(s.text.replaceAll('−','-'),x+w/2,top+height/2+1.6,{align:'center'});
+        }
+        if(s.kind==='img'){
+          const img=board.children[i],ratio=s.note?w/img.naturalWidth:Math.min(w/img.naturalWidth,height/img.naturalHeight);
+          const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;
+          await drawImageFromElement(img,x+(w-iw)/2,top+(height-ih)/2,iw,ih);
+        }
+      }
+      if(width===CONTENT_W)y+=h*k+10;
+  }
+
+  function pairHeight(row,scale){
+    const data=row.querySelector('.geldbord').geldData;
+    return Math.max(data.h*((CONTENT_W-6)/2-6)/data.width+6,rect(row.querySelector('.oefening-kader')).height*scale);
+  }
   async function drawSection(sectionEl, scale) {
     const titleEl = sectionEl.querySelector(":scope > .sectie-titel");
     const posterEl = sectionEl.querySelector(":scope > .winkel-poster");
-    const kaders = [...sectionEl.querySelectorAll(":scope > .kaders-grid > .oefening-kader")];
+    const kaders = [...sectionEl.querySelectorAll(":scope > .kaders-grid .oefening-kader")];
     const isTwoColSkill = ['tellen', 'weinig_mogelijk'].includes(sectionEl.dataset.type);
+    if(sectionEl.classList.contains('basisblok'))return drawBasis(sectionEl,titleEl,kaders);
 
     // Zorg dat titel + eventuele poster + eerste oefening(srij) altijd samen op dezelfde pagina blijven
 const leadNeeded = sectionLeadHeightMm(sectionEl, scale);
@@ -1270,6 +1319,19 @@ ensureSpace(leadNeeded + 8);
     // Titel tekenen (bevat zelf de 7mm witruimte)
     if (titleEl) drawSectionTitle(titleEl);
     if (posterEl) await drawWinkelPoster(posterEl, scale);
+    await drawExample(sectionEl);
+    if(sectionEl.classList.contains('voorbeeld-paren')){
+      const colW=(CONTENT_W-6)/2;
+      for(const row of sectionEl.querySelectorAll('.voorbeeld-paar')){
+        const board=row.querySelector('.geldbord'),kader=row.querySelector('.oefening-kader');
+        const height=pairHeight(row,scale);
+        ensureSpace(height+5);
+        await drawBoard(board,true,colW);
+        await drawStandaardKaderAt(kader,scale,MARGIN_LEFT+colW+6,y,colW);
+        y+=height+5;
+      }
+      return;
+    }
 
     // Kaders tekenen — eerste kader staat al op de pagina door ensureSpace hierboven
     // Volgende kaders mogen gewoon doorstromen (ensureSpace per kader)
@@ -1296,7 +1358,7 @@ ensureSpace(leadNeeded + 8);
     y += 3;
   }
 
-  async function generate(options = {}) {
+  async function generate(options={}) {
     const werkblad = document.getElementById("werkblad");
     if (!werkblad) {
       alert("Werkblad niet gevonden.");
@@ -1305,12 +1367,13 @@ ensureSpace(leadNeeded + 8);
 
     newDoc();
 
+    await Promise.all([...werkblad.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));
     const scale = mmScaleFromWerkblad(werkblad);
 
     drawStudentHeader(werkblad, scale);
     drawMainTitle(werkblad);
 
-    const sections = [...werkblad.querySelectorAll(":scope > #secties-container > .oefening-sectie")];
+    const sections = [...werkblad.querySelectorAll("#secties-container > .oefening-sectie")];
     for (const section of sections) {
       await drawSection(section, scale);
     }

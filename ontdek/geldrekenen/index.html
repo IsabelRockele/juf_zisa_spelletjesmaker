@@ -15,34 +15,44 @@
   html:root > body { display: none !important; }
   html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
 </style>
-</head>
+<link rel="stylesheet" href="../../geldrekenen/graden.css?v=g36"><link rel="stylesheet" href="../../geldrekenen/blad.css?v=g36"></head>
 <body>
 
-    <div class="pro-header no-print">
-        <span>⭐ ONTDEK</span>
-        <span>Geld Maker — Zisa Tools Ontdek</span>
-        <a href="../app.html">← Keuzemenu alle tools</a>
-    </div>
     <aside id="dashboard" class="no-print">
-<nav class="geld-nav" aria-label="Navigatie geld oefenen"><a href="../app.html">← Keuzemenu</a><a href="./keuze.html">Geld oefenen</a><a href="./index.html" aria-current="page">Werkbladen</a><a href="./winkeltje/index.html">Winkeltje</a></nav>
 
         <div class="brand">
-            <a href="../app.html" class="keuzemenu-btn keuzemenu-btn-pro">← Keuzemenu alle tools</a>
+            <a class="terug-geld" href="./keuze.html">← Terug</a>
             <div class="brand-inner">
                 <div class="brand-icon">💰</div>
                 <div class="brand-text">
-                    <h1>Geld Maker</h1>
-                    <p>Juf Zisa Edition</p>
+                    <h1>Geldrekenen</h1>
+                    <p>Bundel maken</p>
                 </div>
             </div>
             <button class="help-btn no-print" onclick="document.getElementById('help-modal').classList.remove('hidden')">
-                ❓ Hoe werkt de Geld Maker?
+                Hoe werkt dit?
             </button>
         </div>
 
         <div class="dashboard-body">
 
-            <!-- Kaart: Type oefening -->
+            <button id="opmaak">Titel en opdrachtzinnen · A</button>
+            <dialog id="bladopties">
+              <form method="dialog">
+                <h2>Titel en opdrachtzinnen</h2>
+                <label>Titel op het werkblad<input id="bladtitel" maxlength="70"></label>
+                <label>Grote titel<select id="herhaal"><option value="first">Alleen op de eerste pagina</option><option value="all">Op elke pagina</option><option value="none">Geen titel</option></select></label>
+                <label><input id="naamdatum" type="checkbox" checked> Naam en datum op de eerste pagina</label>
+                <label>Opmaak opdrachtzinnen<select id="stijl"><option value="A">A · Zachtblauw kader</option><option value="B">B · Lijntje links</option><option value="C">C · Zachtlila kader</option><option value="D">D · Enkel een onderlijn</option><option value="E">E · Wit kader met fijne rand</option></select></label>
+                <label>Kleur hulpkaders<select id="hulpkleur"></select></label><div id="zinnen"></div>
+                <footer><button value="cancel">Annuleren</button><button value="ok">Toepassen</button></footer>
+              </form>
+            </dialog>
+            <div class="graadkop">
+              <strong>Kies je graad</strong>
+              <div id="geld-graden" role="group" aria-label="Graad"></div>
+              <small>Combineer oefeningen uit verschillende graden in één bundel.</small>
+            </div>
             <div class="dash-card">
                 <div class="dash-card-header">
                     <div class="dash-card-icon green">🎯</div>
@@ -50,8 +60,13 @@
                 </div>
                 <div class="dash-card-body">
                     <div class="tab-nav">
+                        <button class="tab-btn" id="basis-tab" onclick="switchTab('basis')">Geld leren</button>
                         <button class="tab-btn active" onclick="switchTab('vaardigheden')">Vaardigheden</button>
                         <button class="tab-btn" onclick="switchTab('winkel')">Winkeltje</button>
+                    </div>
+                    <div id="tab-basis" class="tab-content">
+                      <div id="basis-niveau" class="geld-opties" role="group" aria-label="Leerjaar en geldsoort"></div>
+                      <div id="basis-keuze"></div>
                     </div>
                     <div id="tab-vaardigheden" class="tab-content active">
                         <div class="field-group">
@@ -70,7 +85,6 @@
                                 <option value="supermarkt">De Supermarkt</option>
                                 <option value="bakker">De Bakker</option>
                                 <option value="speelgoed">De Speelgoedwinkel</option>
-                                <option value="snoepwinkel">De Snoepwinkel</option>
                                 <option value="elektronica">De Elektronicawinkel</option>
                                 <option value="schoolwinkel">De Schoolwinkel</option>
                                 <option value="kledingwinkel">De Kledingwinkel</option>
@@ -124,15 +138,16 @@
                 </div>
                 <div class="dash-card-body">
                     <div id="instellingen-banner" class="instellingen-banner" style="display:none;">
-                        ⚠️ Instellingen gewijzigd — nieuwe secties gebruiken deze waarden. Bestaande secties wijzigen niet.
+                        ⚠️ De nieuwe instellingen gelden voor de volgende oefening.
                     </div>
+                    <div id="bereik" role="group" aria-label="Bedragen"></div>
                     <div class="field-row">
                         <div class="field-group">
                             <label>Max. bedrag (€)</label>
                             <input type="number" id="maxBedrag" value="20">
                         </div>
                         <div class="field-group">
-                            <label>Kaders / sectie</label>
+                            <label>Aantal oefeningen</label>
                             <input type="number" id="aantalOefeningen" value="1" min="1">
                         </div>
                     </div>
@@ -149,8 +164,12 @@
                 </div>
             </div>
 
+            <label class="checkbox-container voorbeeld-hulp">
+                <input type="checkbox" id="ingevuldVoorbeeld">
+                <span>Ingevuld voorbeeld op het werkblad<small id="voorbeeld-plek">Boven de oefeningen</small></span>
+            </label>
             <!-- Toevoegen-knop -->
-            <button id="addSectieBtn" class="primary-btn">✚ Sectie toevoegen</button>
+            <button id="addSectieBtn" class="primary-btn">＋ Voeg toe aan bundel</button>
 
             <!-- Kaart: Exporteren -->
             <div class="dash-card">
@@ -172,17 +191,23 @@
     <div id="help-modal" class="help-modal hidden">
         <div class="help-modal-box">
             <div class="help-modal-header">
-                <span>💰 Hoe werkt de Geld Maker?</span>
+                <span>💰 Hoe werkt dit?</span>
                 <button onclick="document.getElementById('help-modal').classList.add('hidden')" class="help-sluit">✕</button>
             </div>
             <div class="help-modal-body">
 
                 <div class="help-sectie">
-                    <div class="help-sectie-titel">🚀 Stap 1 — Kies je tab</div>
+                    <div class="help-sectie-titel">🚀 Kies je graad en oefening</div>
                     <ul>
-                        <li>De generator heeft twee tabs: <strong>Vaardigheden</strong> en <strong>Winkeltje</strong>.</li>
-                        <li>Stel je <strong>maximum bedrag</strong> in — alle bedragen blijven hier automatisch onder.</li>
-                        <li>Klik op <strong>+ Sectie toevoegen</strong> om de oefening aan je werkblad toe te voegen.</li>
+                        <li>Vink <strong>Ingevuld voorbeeld op het werkblad</strong> aan voor een uitgewerkt voorbeeld. Bij twee oefeningen naast elkaar staat het voorbeeld telkens links. Anders staat het boven het blok. Het verschijnt ook bij afdrukken en downloaden.</li>
+                        <li>Kies je graad en een bedrag. Je kunt later van graad wisselen zonder je oefeningen te verliezen. Bij <strong>Alle graden</strong> vind je alle oefensoorten.</li>
+                        <li>Onder <strong>Geld leren</strong> kies je hele euro’s tot 20 of 100, of alleen centen tot 100. Klik op een oefening om het voorbeeld te zien. Bij de centen kun je ook 1 euro op verschillende manieren laten maken.</li>
+                        <li>Bij de derde graad kies je het vijfde of zesde leerjaar. Oefen bijvoorbeeld de kassatelling, vergelijk prijzen of bereken winst en verlies. Lenen en interest staan apart bij het zesde leerjaar. De bestaande kortingsvragen vind je nog steeds bij <strong>Winkeltje</strong>.</li>
+                        <li>Bij de tweede graad kies je het derde of vierde leerjaar. Bij tabellen kun je ruitjes vervangen door een lege tabel. Laat leerlingen zelf de opschriften en getallen invullen. De sleutel toont één mogelijke aanpak.</li>
+                        <li>Via <strong>Titel en opdrachtzinnen</strong> pas je de titel, de plaats op het blad en elke opdrachtzin aan. Bekijk je wijzigingen meteen in de preview.</li>
+                        <li>Met <strong>Vergroot voorbeeld</strong> bekijk je de opdracht en een mogelijke oplossing. Op het werkblad kun je per blok van Geld leren de oplossing tonen. Zet het blok terug op <strong>Toon werkblad</strong> voor je het leerlingenblad afdrukt of downloadt.</li>
+                        <li>Bij <strong>Vaardigheden</strong> en <strong>Winkeltje</strong> stel je zelf het maximumbedrag in.</li>
+                        <li>Klik op <strong>Voeg toe aan bundel</strong> om de oefening aan je werkblad toe te voegen.</li>
                         <li>Je kan <strong>meerdere secties</strong> combineren op één werkblad — mix vaardigheden en winkeltje naar wens.</li>
                     </ul>
                 </div>
@@ -197,7 +222,7 @@
                 </div>
 
                 <div class="help-sectie">
-                    <div class="help-sectie-titel">🏪 Winkeltje — Stap 2</div>
+                    <div class="help-sectie-titel">🏪 Winkeltje</div>
                     <ul>
                         <li>Kies een <strong>winkeltype</strong>: Supermarkt, Bakker, Speelgoedwinkel, Elektronicawinkel, Schoolwinkel of Kledingwinkel.</li>
                         <li>Kies een <strong>opdracht</strong> uit de 6 types (zie hieronder).</li>
@@ -222,7 +247,7 @@
                     <ul>
                         <li><strong>Gebruik centen</strong> — Prijzen met kommagetallen (€ 3,50 i.p.v. € 3).</li>
                         <li><strong>Inclusief schat-vraag</strong> — Voegt een "Ik schat:" lijn toe boven de oefening.</li>
-                        <li><strong>Kaders / sectie</strong> — Hoeveel oefeningen automatisch worden aangemaakt per sectie.</li>
+                        <li><strong>Aantal oefeningen</strong> — Hoeveel oefeningen automatisch worden aangemaakt per sectie.</li>
                         <li><strong>+ Oefening</strong> — Voeg handmatig een extra oefening toe aan een sectie.</li>
                         <li><strong>Sectietitel</strong> — Klikbaar en aanpasbaar. Typ je eigen titel.</li>
                     </ul>
@@ -252,15 +277,17 @@
     </div>
 
     <main id="preview">
+        <div class="no-print" id="bladbalk"><button id="groter">⛶ Vergroot preview</button><span id="blokken"></span><button id="titelknop">✎ Titel aanpassen</button><button hidden disabled id="drukproef">Afdrukvoorbeeld</button><button id="sleutels">Toon oplossingen</button></div>
         <div id="werkblad" class="a4-page">
             <div class="student-header">
                 <div class="header-box">Naam:</div>
                 <div class="header-box">Datum:</div>
             </div>
-            <h1 contenteditable="true" class="werkblad-titel">REKENEN MET GELD</h1>
-            <div id="secties-container"></div>
+            <div class="papier"><div class="koprij"><h1 contenteditable="plaintext-only" class="werkblad-titel">Geldrekenen</h1></div>
+            <div id="secties-container"></div></div>
         </div>
     </main>
+    <dialog id="proef" class="no-print"><button type="button">Terug naar de bundel</button><iframe title="Afdrukvoorbeeld"></iframe></dialog>
 
     <div id="pdf-loading" class="pdf-loading hidden">
     <div class="pdf-loading-box">
@@ -272,8 +299,15 @@
     </div>
 </div>
 
-    <script src="pdf-engine.js?v=20261111-media1"></script>
-    <script src="script.js?v=20261111-media1"></script>
+    <script src="pdf-engine.js?v=g36"></script>
+<script src="script.js?v=g36"></script>
+<script src="../../geldrekenen/geld-extra.js?v=g36"></script>
+<script src="../../geldrekenen/derde-graad.js?v=g36"></script>
+<script src="../../geldrekenen/tweede-graad.js?v=g36"></script>
+<script src="../../geldrekenen/eerste-graad.js?v=g36"></script>
+<script src="../../geldrekenen/graden.js?v=g36"></script>
+<script src="../../geldrekenen/blad.js?v=g36"></script>
+
     <script type="module" src="ontdek-geld.js?v=2"></script>
 
 <script type="module" src="../leerling-afdruk.js?v=1" data-leerling-pdf=".download-btn"></script>

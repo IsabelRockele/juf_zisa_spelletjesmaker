@@ -1,0 +1,57 @@
+#dashboard #basis-niveau[data-grade="3"],#dashboard #basis-niveau[data-grade="2"],#dashboard #basis-niveau[data-grade="0"]{grid-template-columns:repeat(2,1fr)}
+#basis-niveau[data-grade="2"] button:nth-child(n+3){order:-1}
+#werkblad .student-header{justify-content:space-between;margin-bottom:16px}
+#werkblad .header-box{border:none;padding:0;display:flex;align-items:baseline;gap:6px;flex:none;width:47%;color:#193954;font:14pt Arial}
+#werkblad .header-box:last-child{width:34%}
+.header-box:after{content:'';flex:1;border-bottom:1px solid #54738b}
+#werkblad [hidden]{display:none!important}
+#werkblad .werkblad-titel{border:0;border-bottom:2px solid #193954;text-transform:none;color:#193954;font:bold 24pt/1.2 Arial;margin:0 0 16px;padding:4px 0 12px;overflow-wrap:anywhere}
+#werkblad .sectie-titel{background:#eff7fc;border:1px solid #b7d5eb;color:#193954;font:700 14pt/1.32 Arial;padding:8px 12px;border-radius:9px;text-decoration:none;margin-bottom:10px;overflow-wrap:anywhere;print-color-adjust:exact}
+#werkblad[data-style=B] .sectie-titel{background:white;border:0;border-left:4px solid #20766a;border-radius:0}
+#werkblad[data-style=C] .sectie-titel{background:#f4effe;border-color:#dbccf0}
+#werkblad[data-style=D] .sectie-titel{background:white;border:none;border-bottom:1px solid #193954;border-radius:0}
+#werkblad[data-style=E] .sectie-titel{background:white;border-color:#93abc0}
+#werkblad [contenteditable]:focus{outline:2px solid #58ad99}
+.geldbord .gb-light{border-top:1px solid #d5e3ec}
+#bladbalk,#bladopties footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+#bladbalk{position:sticky;top:0;background:#eaf0f6;z-index:3;font:14px Arial;padding:8px 0;margin-bottom:10px}
+#bladbalk button,#opmaak,#bladopties button{font:700 14px Arial;color:#44346a;background:#f3eefc;border:1px solid #dcd5f3;border-radius:10px;padding:10px;cursor:pointer}
+#bladbalk #groter,#bladopties button[value=ok]{background:#e2f6ef;color:#135748;border-color:#b7dfd1}
+#opmaak{width:100%;margin-bottom:10px}
+#bladopties{position:fixed;inset:0;margin:auto;max-height:85vh;width:min(510px,94vw);padding:22px;border:none;border-radius:16px;color:#193954;font:16px Arial}
+#bladopties::backdrop{background:#142c4859}
+#bladopties label{display:block;margin:14px 0}
+#bladopties :is(select,textarea,#bladtitel){width:100%;box-sizing:border-box;font:inherit;border:1px solid #acc1dc;border-radius:8px;margin-top:5px;padding:8px;background:white;color:#193954}
+#bladopties footer{position:sticky;bottom:0;background:white;padding:8px}
+@media screen{.groot-blad #dashboard{display:none}.groot-blad #preview{margin:0;width:100%}}
+@media print{
+ #bladbalk{display:none!important}
+
+ #werkblad[data-repeat=all] .papier{display:table;width:100%;table-layout:fixed}
+ #werkblad[data-repeat=all] .koprij{display:table-header-group;break-inside:avoid}
+ #werkblad .sectie-titel{break-inside:avoid;break-after:avoid}
+ #werkblad .basisblok .kaders-grid{display:block}
+ #werkblad .basisblok .geld-hulp{break-inside:avoid;break-after:auto}
+ #werkblad .basisblok .oefening-kader{break-inside:avoid}
+}
+#proef{margin:auto;inset:0;width:min(940px,94vw);height:92vh;border:none;border-radius:12px;padding:10px}
+#proef iframe{display:block;width:100%;height:calc(100% - 46px);border:none}
+#proef button{background:#e2f6ef;color:#135748;padding:8px 14px;border:0;border-radius:8px;font:bold 16px Arial;cursor:pointer;margin-bottom:8px}
+#proef::backdrop{background:#142c4859}
+
+#werkblad .geld-hulp,#werkblad .geldbord.voorbeeld-links:before{background:var(--hulpvlak);border-color:var(--hulprand)}
+#werkblad[data-help=wit] .geld-hulp,#werkblad[data-help=wit] .geldbord.voorbeeld-links:before{border:1.5px dashed var(--hulprand)}
+.geldbord .gb-head{background:#e1effa;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.geldbord .gb-heading{font-weight:bold}
+.geldbord .gb-panel{border:1.5px solid #9db5c8;border-radius:10px}
+#werkblad .oefening-kader:has(.gb-panel){border-color:transparent}
+.geldbord .gb-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#werkblad table th,#werkblad table th span{color:#193954!important;font-weight:700!important}
+#werkblad table th{background:#e1effa!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+
+.geld-eenheid{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-weight:bold}
+.geld-eenheid select{flex:1;padding:7px;border-radius:8px;border:1px solid #acc1dc;color:#193954;background:white;font:inherit}
+@media print{
+ #werkblad .basisblok>.geld-hulp+.kaders-grid,
+ #werkblad .basisblok>.geld-hulp+.kaders-grid>.oefening-kader:first-child{break-before:auto}
+}

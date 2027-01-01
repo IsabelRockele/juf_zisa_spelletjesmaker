@@ -22,6 +22,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (el) el.addEventListener('change', checkInstellingenWijziging);
     });
 });
+function geldPrent(file) {
+    if (/^(?:[12]euro|(?:1|2|5|10|20|50)cent)\.png$/.test(file)) return 'https://oefenmunten-g35.zisa-geldprenten.pages.dev/'+file;
+    return 'https://zisa-geldprenten.pages.dev/assets/'+file;
+}
 const moneyConfig = [
     { value: 500, img: '500euro.png', scale: 1.5 }, { value: 200, img: '200euro.png', scale: 1.45 },
     { value: 100, img: '100euro.png', scale: 1.4 }, { value: 50, img: '50euro.png', scale: 1.3 },
@@ -123,6 +127,12 @@ const winkelData = {
 
 // Schaalt prijzen zodat elk individueel product strikt < max is,
 // én de 2 goedkoopste producten samen altijd ≤ max zijn.
+function productAfbeelding(item) {
+    const alternatief = {'gum.png':'eraser.png','pyjama.png':'pyjamas.png'}[item.img];
+    if (alternatief) return 'https://zisa-geldprenten.pages.dev/winkeltje-v1/products/' + alternatief;
+    return 'https://zisa-geldprenten.pages.dev/assets/producten/' + (item.submap || 'supermarkt') + '/' + item.img;
+}
+
 function getGeschaaldePrijzen(winkelLijst, max, centen) {
     if (!winkelLijst || winkelLijst.length === 0) return [];
 
@@ -216,28 +226,38 @@ document.getElementById('addSectieBtn').addEventListener('click', () => {
     const sectie = document.createElement('div');
     sectie.className = "oefening-sectie";
     sectie.dataset.type = type;
+    if(document.getElementById('ingevuldVoorbeeld')?.checked)sectie.dataset.hulp='ja';
+    sectie.dataset.graad = document.querySelector('#geld-graden [aria-pressed=true]')?.dataset.graad || '0';
+    sectie.dataset.instellingen = JSON.stringify({
+        max, centen, klein: document.getElementById('checkKleineCenten').checked,
+        nItems: Math.max(1, Math.min(4, parseInt(document.getElementById('aantalItems').value,10)||1)),
+        metSchatten: document.getElementById('checkSchatten').checked
+    });
     sectie.dataset.winkel = winkelType;
     sectie.dataset.kortingSubtype = kortingSubtype;
     sectie.dataset.kortingPercent = kortingPercent;
     sectie.dataset.kortingPercentages = JSON.stringify(kortingPercentages.length ? kortingPercentages : [10]);
 
+    const poster = activeTab === 'winkel' && ['winkel_totaal','winkel_kiezen','winkel_exact'].includes(type);
+    if(poster) titel = ({winkel_totaal:'Hoeveel betaal je in totaal?',winkel_kiezen:'Wat kun je kopen?',winkel_exact:'Geef het exacte bedrag uit.'})[type];
     let html = `<span contenteditable="true" class="sectie-titel">${titel}</span>`;
     
     if (activeTab === 'winkel') {
-        const geenPoster = (type === 'winkel_terug' || type === 'winkel_vergelijk' || type === 'winkel_korting');
-        if (!geenPoster) {
+        if (poster) {
             const producten = getGeschaaldePrijzen(winkelData[winkelType], max, centen);
             const rij1 = producten.slice(0, 6);
             const rij2 = producten.slice(6, 12);
-            const metNummers = (type === 'winkel_kiezen' || type === 'winkel_exact');
+            const naam = winkelType==='bakker'?'Bij de bakker':document.getElementById('winkelSelect').selectedOptions[0].text.replace(/^De (.)/,(_,c)=>'De '+c.toLowerCase());
 
             html += `<div class="poster-hint no-print">💡 Klik op een product om de grootte of positie aan te passen.</div>
-                     <div class="winkel-poster ${winkelType}-stijl">
+                     <div class="winkel-poster etalage ${winkelType}-stijl">
+                <div class="winkelnaam">${naam}</div>
+                <div class="luifel">${'<i></i>'.repeat(15)}</div>
                 <div class="plank-rij">
-                    ${rij1.map((i, idx) => genereerPosterItemHtml(i, centen, metNummers ? idx + 1 : null)).join('')}
+                    ${rij1.map((i, idx) => genereerPosterItemHtml(i, centen, idx + 1)).join('')}
                 </div>
                 <div class="plank-rij">
-                    ${rij2.map((i, idx) => genereerPosterItemHtml(i, centen, metNummers ? idx + 7 : null)).join('')}
+                    ${rij2.map((i, idx) => genereerPosterItemHtml(i, centen, idx + 7)).join('')}
                 </div>
             </div>`;
         }
@@ -252,22 +272,23 @@ document.getElementById('addSectieBtn').addEventListener('click', () => {
     sectie.innerHTML = html;
     container.appendChild(sectie);
     for(let i=0; i<aantal; i++) voegKaderToe(sectie);
+    if(sectie.dataset.hulp && !sectie.classList.contains('voorbeeld-paren'))GeldBasis.example(sectie);
 });
 
 /* moveY wordt hier toegepast via translateY */
 function genereerPosterItemHtml(item, centen, nummer) {
-    const scale = item.scale || 1.0;
-    const moveY = item.moveY || 0;
+    const scale = 1;
+    const moveY = 0;
     const nummerHtml = nummer ? `<div class="poster-nummer">${nummer}</div>` : '';
     return `
         <div class="poster-item" onclick="toonAanpasPanel(this)" title="Klik om grootte/positie aan te passen">
             ${nummerHtml}
-            <img src="https://zisa-geldprenten.pages.dev/assets/producten/${item.submap || 'supermarkt'}/${item.img}" 
-                 class="poster-img" 
+            <img src="${productAfbeelding(item)}"
+                 class="poster-img" alt="${item.naam}"
                  data-scale="${scale}"
                  data-movey="${moveY}"
                  style="transform: scale(${scale}) translateY(${moveY}px); transform-origin: bottom center;"
-                 onerror="this.src='https://zisa-geldprenten.pages.dev/assets/producten/${item.img}'">
+                 onerror="this.onerror=null;this.style.visibility='hidden'">
             <div class="prijskaartje">€ ${item.prijs.toFixed(centen ? 2 : 0).replace('.',',')}</div>
         </div>`;
 }
@@ -286,7 +307,7 @@ function toonAanpasPanel(posterItem) {
     panel.innerHTML = `
         <div class="aanpas-rij">
             <span>🔍</span>
-            <input type="range" min="0.4" max="2.0" step="0.05" value="${scale}" 
+            <input type="range" min="0.4" max="2.0" step="0.05" value="${scale}"
                    oninput="pasAan(this, 'scale')">
             <span class="aanpas-waarde">${scale.toFixed(2)}</span>
         </div>
@@ -353,11 +374,7 @@ function voegKaderToe(sectieNode) {
     const kortingSubtype = sectieNode.dataset.kortingSubtype || 'korting_nieuw';
     const kortingPercentages = JSON.parse(sectieNode.dataset.kortingPercentages || '[10]');
     const kortingPercent = kortingPercentages[Math.floor(Math.random() * kortingPercentages.length)];
-    const max = parseFloat(document.getElementById('maxBedrag').value);
-    const centen = document.getElementById('checkCenten').checked;
-    const klein = document.getElementById('checkKleineCenten').checked;
-    const nItems = Math.max(1, parseInt(document.getElementById('aantalItems')?.value || '1', 10));
-    const metSchatten = document.getElementById('checkSchatten').checked;
+    const {max,centen,klein,nItems,metSchatten} = JSON.parse(sectieNode.dataset.instellingen);
 
     // Bijhouden welke producten al gebruikt zijn binnen deze sectie
     if (!sectieNode._gebruikteProducten) sectieNode._gebruikteProducten = new Set();
@@ -661,7 +678,7 @@ const totaal = rondBedrag(
                                         ${items.map(i => {
                                             const s = i.scale || 1.0, my = i.moveY || 0;
                                             return `<div class="mandje-item-terug">
-                                                <img src="https://zisa-geldprenten.pages.dev/assets/producten/${i.submap || 'supermarkt'}/${i.img}" class="product-img-mandje" style="transform: scale(${s}) translateY(${my}px);" onerror="this.src='https://zisa-geldprenten.pages.dev/assets/producten/' + (this.dataset.submap||'supermarkt') + '/${i.img}'">
+                                                <img src="${productAfbeelding(i)}" class="product-img-mandje" style="transform: scale(${s}) translateY(${my}px);" onerror="this.onerror=null;this.style.visibility='hidden'">
                                                 <span class="mandje-prijs-tag">${prijsStr(i.prijs)}</span>
                                             </div>`;
                                         }).join('')}
@@ -676,7 +693,7 @@ const totaal = rondBedrag(
                                 <td class="terug-td-betaal">
                                     <div class="betaal-combo">
                                         ${betaalCombinatie.map(m => `
-                                            <img src="https://zisa-geldprenten.pages.dev/assets/${m.img}" class="betaal-biljet-img" style="--scale: ${m.scale}">
+                                            <img src="${geldPrent(m.img)}" class="betaal-biljet-img" style="--scale: ${m.scale}">
                                         `).join('')}
                                     </div>
                                 </td>
@@ -737,27 +754,12 @@ const totaal = rondBedrag(
     } else if (type === 'winkel_exact') {
         const geschaald = getGeschaaldePrijzen(winkelLijst, max, centen);
 
-        // Varieer prijzen licht (±10-20%) zodat elk kader andere bedragen toont
-        function varieerPrijs(prijs, centen) {
-            const delta = centen
-                ? Math.round((Math.random() * 0.3 - 0.15) * prijs * 20) / 20
-                : Math.round((Math.random() * 0.3 - 0.15) * prijs);
-            let nieuw = prijs + delta;
-            if (!centen) nieuw = Math.max(1, Math.round(nieuw));
-            else nieuw = Math.max(0.20, Math.round(nieuw * 20) / 20);
-            return nieuw;
-        }
-
+        // Gebruik uitsluitend prijzen van de afgebeelde winkel.
         // Probeer max 20 keer een uniek totaalbedrag te genereren
         let gekozen = [], exactBedrag;
         let pogingen = 0;
         do {
-            // Varieer de prijzen licht voor elk poging
-            const gevarieerd = geschaald.map(p => ({
-                ...p,
-                prijs: varieerPrijs(p.prijs, centen)
-            }));
-            const betaalbaar = gevarieerd.filter(p => p.prijs <= max);
+            const betaalbaar = geschaald.filter(p => p.prijs <= max);
             const geshuffled = [...betaalbaar].sort(() => 0.5 - Math.random());
 
             let kandidaat = [];
@@ -771,7 +773,7 @@ const totaal = rondBedrag(
             }
             if (kandidaat.length === 0) {
                 const goedkoopste = [...betaalbaar].sort((a, b) => a.prijs - b.prijs);
-                kandidaat = goedkoopste.length ? [goedkoopste[0]] : [gevarieerd[0]];
+                kandidaat = goedkoopste.length ? [goedkoopste[0]] : [geschaald[0]];
             }
 
             exactBedrag = Math.min(
@@ -870,7 +872,7 @@ const totaal = rondBedrag(
         const fmt = (p) => `€ ${p.toFixed(centen ? 2 : 0).replace('.', ',')}`;
         const s = product.scale || 1.0, my = product.moveY || 0;
         const submap = product.submap || 'supermarkt';
-        const imgHtml = `<img src="https://zisa-geldprenten.pages.dev/assets/producten/${submap}/${product.img}" class="korting-product-img" style="transform:scale(${s}) translateY(${my}px);" onerror="this.style.display='none'">`;
+        const imgHtml = `<img src="${productAfbeelding(product)}" class="korting-product-img" style="transform:scale(${s}) translateY(${my}px);" onerror="this.style.display='none'">`;
         const kortingTag = kortingSubtype !== 'korting_hoeveel'
             ? `<div class="korting-tag">-${kortingPercent}%</div>`
             : '';
@@ -967,7 +969,7 @@ const totaal = rondBedrag(
         const prijsStr = (p) => `€ ${p.toFixed(centen ? 2 : 0).replace('.', ',')}`;
         const submap = product.submap || 'supermarkt';
         const s = product.scale || 1.0, my = product.moveY || 0;
-        const imgHtml = `<img src="https://zisa-geldprenten.pages.dev/assets/producten/${submap}/${product.img}" class="vergelijk-img" onerror="this.style.display='none'" style="transform:scale(${s}) translateY(${my}px);">`;
+        const imgHtml = `<img src="${productAfbeelding(product)}" class="vergelijk-img" onerror="this.style.display='none'" style="transform:scale(${s}) translateY(${my}px);">`;
 
         // Winkelnaam voor headers — kort label voor de keuzerondjes
         const winkelNamen = { supermarkt: 'Supermarkt', bakker: 'Bakker', speelgoed: 'winkel', snoepwinkel: 'winkel', elektronica: 'winkel', schoolwinkel: 'winkel', kledingwinkel: 'winkel' };
@@ -1064,8 +1066,8 @@ const totaal = rondBedrag(
                                     const scale = i.scale || 1.0;
                                     const moveY = i.moveY || 0;
                                     return `<div class="mandje-item-wrap">
-                                        <img src="https://zisa-geldprenten.pages.dev/assets/producten/${i.submap || 'supermarkt'}/${i.img}" 
-                                             class="product-img-mandje" 
+                                        <img src="${productAfbeelding(i)}"
+                                             class="product-img-mandje"
                                              style="transform: scale(${scale}) translateY(${moveY}px);"
                                              onerror="this.style.display='none'">
                                         <div class="mandje-prijs-tag">€ ${i.prijs.toFixed(centen ? 2 : 0).replace('.', ',')}</div>
@@ -1082,6 +1084,7 @@ const totaal = rondBedrag(
                  </div>`;
     } else {
         let bedrag = getUniekBedrag(max, centen, klein);
+        kader.dataset.bedrag=bedrag;
         if (type === 'twee_manieren') {
             html += `Bedrag: <strong>€${bedrag.toFixed(centen ? 2 : 0).replace('.',',')}</strong>
                      <div class="manieren-grid">
@@ -1099,7 +1102,15 @@ const totaal = rondBedrag(
         }
     }
     kader.innerHTML = html;
-    grid.appendChild(kader);
+    if(sectieNode.dataset.hulp && ['tellen','weinig_mogelijk'].includes(type)){
+        sectieNode.classList.add('voorbeeld-paren');
+        const row=document.createElement('div');
+        row.className='voorbeeld-paar';
+        GeldBasis.example(sectieNode,row,Number(kader.dataset.bedrag));
+        row.append(kader);
+        kader.querySelector('.btn-x-kader').onclick=()=>row.remove();
+        grid.append(row);
+    }else grid.appendChild(kader);
 }
 
 function renderMoneyGroepen(units) {
@@ -1124,7 +1135,7 @@ function renderMoneyGroepen(units) {
     return groepen.map(groep => {
         const unit = groep[0];
         return `<span class="money-group" data-value="${unit.value}" data-count="${groep.length}">`
-            + groep.map(() => `<img src="https://zisa-geldprenten.pages.dev/assets/${unit.img}" class="money-img" style="--scale: ${unit.scale}">`).join('')
+            + groep.map(() => `<img src="${geldPrent(unit.img)}" class="money-img" style="--scale: ${unit.scale}">`).join('')
             + `</span>`;
     }).join('');
 }
@@ -1186,7 +1197,7 @@ function genereerWisselgeldMix(wisselgeld, max, centen, klein) {
     ].sort(() => 0.5 - Math.random());
 
     return alleItems.map(({ u, correct }) =>
-        `<img src="https://zisa-geldprenten.pages.dev/assets/${u.img}" class="money-img omcirkel-item${correct ? ' correct-wisselgeld' : ''}" style="--scale: ${u.scale}" title="${correct ? 'wisselgeld' : ''}">`
+        `<img src="${geldPrent(u.img)}" class="money-img omcirkel-item${correct ? ' correct-wisselgeld' : ''}" style="--scale: ${u.scale}" title="${correct ? 'wisselgeld' : ''}">`
     ).join('');
 }
 

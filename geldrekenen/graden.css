@@ -1,0 +1,124 @@
+@media screen{
+ body{--zij:min(390px,39vw);background:#eaf0f6;color:#193954}
+ #dashboard{width:var(--zij);background:#fff;font-size:15px}
+ #dashboard .brand{background:#edf8f5;padding:12px 15px}
+ #dashboard .geld-nav{padding-bottom:8px}
+ .brand-inner{display:inline-flex}.brand-text h1{font-size:19px;color:#193954}.brand-text p,.brand-icon{display:none}
+ #dashboard .help-btn{float:right;width:auto;color:#533787;background:#eee7fc;margin:0;padding:5px 9px;border:none}
+ .brand:after{content:'';display:block;clear:both}
+ .dashboard-body{padding:10px 14px;gap:12px}
+ .dashboard-body .dash-card{box-shadow:none;border:1px solid #d5e1eb}
+ .dash-card-header{padding:6px 12px}.dash-card-title{color:#193954;font-size:15px}
+ .dash-card-body{padding:9px 12px}
+ #preview{margin-left:var(--zij);width:calc(100% - var(--zij));padding:16px 12px;box-sizing:border-box}
+ #werkblad{zoom:var(--schaal,1);box-shadow:0 3px 20px #16334315}
+ .graadkop>small{font-size:13px;line-height:1.35;display:block;color:#426078}
+ #geld-graden,#bereik,.geld-opties{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:9px 0}
+ #bereik{display:flex;flex-wrap:wrap}
+ #bereik button{flex:1}
+ .geld-opties{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .geld-opties button:last-child:nth-child(odd),.geld-opties button:nth-child(5):has(+[hidden]){grid-column:1/-1}
+ #dashboard [hidden],#dashboard select.via-knoppen{display:none!important}
+ .graadkop button,.geld-opties button,#dashboard .tab-btn{position:relative;font:700 14px/1.26 'Nunito',Arial,sans-serif;cursor:pointer;background:#edf3f9;border:2px solid transparent;border-radius:10px;color:#193954;padding:8px 4px}
+ #geld-graden button{font-size:13px;padding:10px 0 7px;background:#e1f6ee;color:#12695c}
+ #geld-graden small{display:block;font:11px/1.4 Arial,sans-serif;margin-top:3px}
+ #geld-graden [data-graad="2"]{background:#e2f1ff;color:#185fa6}
+ #geld-graden [data-graad="3"]{background:#f1e7ff;color:#6a40ab}
+ #geld-graden [data-graad="0"]{background:#eef3f8;color:#354f64}
+ #geld-graden button[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 -2px currentColor}
+ #geld-graden button[aria-pressed=true]:after{content:'✓';position:absolute;right:-4px;top:-9px;background:currentColor;color:white;background:#18695b;border-radius:50%;width:18px;line-height:18px;border:2px solid white}
+ #geld-graden [data-graad="2"]:after{background:#185fa6!important}
+ #geld-graden [data-graad="3"]:after{background:#6a40ab!important}
+ #geld-graden [data-graad="0"]:after{background:#354f64!important}
+ #bereik button[aria-pressed=true],.geld-opties button[aria-pressed=true],#dashboard .tab-btn.active{background:#e1f6ee;border-color:#136e5d;color:#12534a}
+ .geld-opties button[aria-pressed=true]:before{content:'✓ '}
+ #dashboard .tab-btn:last-child.active{background:#fff1cd;border-color:#b86c14;color:#864514}
+ .geld-voorbeeld{font:14px/1.4 'Nunito',Arial,sans-serif;background:#eff8f6;padding:10px;border-radius:10px}
+ .geld-voorbeeld strong{color:#11685a}.geld-voorbeeld img{height:34px;max-width:28%;object-fit:contain;margin:6px 6px 0 0}
+ .geld-prenten{text-align:center}.geld-prenten img{width:54px;height:40px}
+ #dashboard .field-group>label,#dashboard .checkbox-container{font-size:14px;color:#193954;text-transform:none;letter-spacing:normal}
+ #addSectieBtn{position:sticky;bottom:6px;z-index:5;background:#ffe19b;border:1px solid #efae34;color:#674113;box-shadow:0 0 0 6px #fff;font-size:16px}
+ #addSectieBtn:hover{background:#ffd277}
+ @media(max-width:900px){body{--zij:335px}#geld-graden{grid-template-columns:1fr 1fr}}
+ @media(max-width:650px){body{display:block}#dashboard{width:100%;position:relative;height:auto}#preview{margin:0;width:100%}}
+}
+@media print{
+ #werkblad.a4-page{width:100%!important;padding:0!important;min-height:0!important}
+ .sectie-titel,.etalage{break-after:avoid}
+ .etalage,.oefening-kader{break-inside:avoid}
+}
+.etalage{--dark:#286051;--main:#63aa88;--pale:#e7f5eb;background:var(--pale);border:2px solid var(--dark);padding:0 7px 7px;border-radius:16px 16px 6px 6px;gap:0;margin:6px 0 16px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.bakker-stijl{--dark:#913e32;--main:#dc7965;--pale:#fff0d9}
+.speelgoed-stijl{--dark:#21516a;--main:#5cadc1;--pale:#e6f7f6}
+.elektronica-stijl{--dark:#334775;--main:#728cca;--pale:#edf1fd}
+.schoolwinkel-stijl{--dark:#55437b;--main:#9c86c5;--pale:#f2eefb}
+.kledingwinkel-stijl{--dark:#8a4060;--main:#d68098;--pale:#ffedf1}
+.etalage *{box-sizing:border-box}
+.winkelnaam{text-align:center;color:var(--dark);font:700 26px Georgia;margin:6px 0 8px;letter-spacing:-.7px}
+.winkelnaam:before,.winkelnaam:after{content:"";display:inline-block;width:52px;border-block:1.5px solid var(--main);height:4px;vertical-align:middle;margin:0 20px}
+.luifel{display:flex;margin:0 -14px -5px;position:relative;z-index:1;filter:drop-shadow(0 3px 1px #54341622)}
+.luifel i{flex:1;background:linear-gradient(var(--main),var(--main) 58%,var(--dark) 60%);height:25px;border-radius:2px 2px 16px 16px}
+.luifel i:nth-child(even){background:linear-gradient(#fff9e9,#fff9e9 57%,#f1e4c7 60%)}
+.etalage .plank-rij{grid-template-columns:repeat(6,minmax(0,1fr));height:auto;gap:0;background:linear-gradient(#f7eddc,#fffdfa 20%,white 78%,#f5e9d7)!important;border-inline:2px solid #d5b68f;border-bottom:13px solid #d7ad7b;box-shadow:0 2px #ad7d51;position:relative;padding:10px 0 4px;margin-bottom:3px}
+.etalage .plank-rij:after{content:"";position:absolute;inset:auto -4px -7px;height:7px;background:#edcca3;border:1px solid #c69d6e;border-radius:3px;pointer-events:none}
+.etalage .poster-item{height:106px;min-width:0;padding:0}
+.etalage .poster-img{height:72px;width:88px;max-width:90%;object-fit:contain;filter:none}
+.etalage .poster-nummer{left:2px;top:3px;width:20px;height:20px;border:1px solid var(--main);color:var(--dark);font:600 13px/18px Arial;z-index:1;background:white;box-shadow:none}
+.etalage .prijskaartje{background:#fffcf2;font:700 14pt/1.2 'Segoe UI',Arial,sans-serif;color:#243b46;border-radius:6px;border:1.5px solid #a68b64;padding:2px 5px;min-width:80px;text-align:center;z-index:2;margin:3px 0 -9px;box-shadow:0 2px #845b3840;white-space:nowrap}
+#dashboard .brand{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px;background:white;border-bottom:1px solid #dfe8ee}
+#dashboard .brand:after{display:none}
+#dashboard .brand-inner{margin:0}
+#dashboard .brand h1{font-size:17px;margin:0}
+.terug-geld{font:700 14px Arial;color:#175c60;text-decoration:none}
+#dashboard .help-btn{font-size:13px;white-space:nowrap}
+#dashboard .dash-card:has(.tab-nav)>.dash-card-header{display:none}
+#dashboard #bereik button,.basis-voorbeeld button,.basis-dialog button,.basisblok button{border:1px solid #bbd5de;border-radius:8px;padding:7px;background:#f3f8fc;color:#163957;font:600 14px Arial;cursor:pointer}
+#dashboard #bereik [aria-pressed=true]{background:#e2f6ed;border-color:#136e5d}
+#dashboard #basis-niveau{grid-template-columns:repeat(3,1fr)}
+#basis-niveau button{grid-column:auto;padding:6px 1px;font-size:13px}
+#basis-niveau small{display:block;font-size:11px;font-weight:400;margin-bottom:4px}
+#basis-niveau [aria-pressed=true]:before{display:none}
+#basis-keuze>button{display:block;width:100%;padding:10px;border:1px solid #d9e3ef;border-radius:10px;text-align:left;background:#f6f8fc;color:#193954;cursor:pointer;margin:6px 0 0;font:700 15px/1.3 Nunito,Arial}
+#basis-keuze>button:before{content:'+ ';color:#567590}
+#basis-keuze>[aria-pressed=true]{background:#e5f6ef;border-color:#32836d;border-radius:10px 10px 0 0}
+#basis-keuze>[aria-pressed=true]:before{content:'✓ '}
+.basis-voorbeeld{border:1px solid #bddccf;border-top:none;padding:10px;border-radius:0 0 10px 10px;font:14px/1.4 Arial}
+.basis-voorbeeld button{display:block;margin:auto}
+.basis-dialog{border:0;border-radius:16px;width:min(760px,92vw);color:#163957;font:14pt/1.4 Arial}
+.basis-dialog::backdrop{background:#10294270}
+.basis-dialog button{margin:10px}
+.geldbord{position:relative;width:100%;container-type:inline-size;background:white;margin:6px 0}
+.geldbord>*{position:absolute;box-sizing:border-box}
+.geldbord .gb-text{display:grid;place-items:center;white-space:nowrap;font:2.86cqw/1 Arial;color:#193954}
+.geldbord .gb-img{object-fit:contain;max-width:none;max-height:none}
+.gb-line{border-top:1.5px solid #7592ab;transform-origin:left center}
+.gb-frame{border:1px solid #9db5c8}
+.gb-dot{background:#193954;border-radius:50%}
+.gb-ring{border:2px solid #05714e;border-radius:50%}
+.gb-outline{border:2px solid #05714e;border-radius:1.2cqw}
+.geld-voorbeeld>img[src$="5euro.png"]{width:70px;height:41px;object-fit:cover}
+.geldbord .gb-key{color:#05714e;font-weight:bold;border-color:#05714e}
+.geldbord .gb-line.gb-key{border-width:2px}
+.geldbord .gb-key{visibility:hidden}
+.met-sleutel .gb-key,.geldbord .gb-shown{visibility:visible}
+.basisblok{break-inside:auto;page-break-inside:auto;margin-bottom:24px}
+.basisblok .sectie-titel{padding:9px 12px;background:#e6f5f0;color:#163957;font:700 14pt/1.35 Arial;border-radius:10px;text-decoration:none;margin-bottom:10px}
+.basisblok .oefening-kader{border:1px solid #bbcfdf;padding:8px;margin-bottom:13px}
+.basis-edit{position:absolute;right:4px;top:-10px;display:flex;gap:4px;z-index:2}
+.basis-edit button{padding:1px 5px}
+.basisblok .sectie-controls{display:flex;gap:5px;flex-wrap:wrap}
+.basisblok .sectie-controls button:first-child{background:#e1f6ee}
+@media print{.basisblok .no-print{display:none!important}.basisblok .kaders-grid{break-before:avoid}}
+.voorbeeld-hulp small{display:block;font:13px/1.35 Arial;color:#41667a;margin-top:3px}
+.geld-hulp{break-inside:avoid;border:1.5px solid #80bdad;border-radius:10px;padding:5px 8px;margin-bottom:12px;background:#eff9f5}
+.geld-hulp .geldbord{background:transparent}
+[data-type="basis-viergroepen"] .geldbord.voorbeeld-links:before{bottom:46.5%!important}
+.geldbord.voorbeeld-links:before{content:'';position:absolute;inset:-1cqw 50% -1cqw -0.5cqw;background:#eff9f5;border-radius:1.4cqw}
+.geldbord .gb-badge{display:grid;place-items:center;background:#bcebdc;border:1px solid #55a993;border-radius:1.4cqw;color:#10584a;font:700 2.86cqw/1 Arial}
+.voorbeeld-paar .gb-badge{font-size:6cqw;border-radius:3cqw}
+.geld-hulp,.geldbord.voorbeeld-links:before,.gb-badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.oefening-sectie.voorbeeld-paren .kaders-grid{display:block}
+.voorbeeld-paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:16px;break-inside:avoid}
+.voorbeeld-paar .geld-hulp{margin-bottom:0;display:grid;align-items:center}
+.voorbeeld-paar .gb-text{font-size:6cqw}
+@media print{.oefening-sectie>.geld-hulp{break-after:avoid}}

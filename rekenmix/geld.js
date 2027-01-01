@@ -5,6 +5,9 @@ const Geld=(()=>{
   const css=new CSSStyleSheet();
   css.replaceSync(geldSjabloon.css.replaceAll(':root',':host')
     .replaceAll("url('assets/","url('"+base.href+"assets/").replace(/@page\s*\{[^}]*\}/g,'')+`
+    .basisblok .kaders-grid{display:block!important}
+    .basisblok .oefening-kader{width:100%;box-sizing:border-box}
+    .basisblok .geldbord .gb-text{font-size:2.86cqw!important}
     :host{display:block;color:black;font:400 16px Nunito,sans-serif;print-color-adjust:exact}
     .oefening-sectie{margin:0;display:flow-root}
     .kaders-grid>.oefening-kader:last-child{margin-bottom:0}
@@ -16,7 +19,7 @@ const Geld=(()=>{
   const frameHTML=`<!doctype html><html lang="nl"><head><meta charset="utf-8">
     <base href="${base.href}"><style>${geldSjabloon.css}
     @font-face{font-family:Nunito;src:url('../assets/fonts/Nunito-Variable.ttf');font-weight:200 1000}
-    #dashboard{width:100%;height:100vh;box-shadow:none;border:0}
+    #opmaak{display:none!important} #dashboard{width:100%!important;height:100vh;box-shadow:none;border:0}
     .brand,#instellingen-banner,#addSectieBtn,#preview{display:none!important}
     .dashboard-body{padding:10px 14px}
     #productEditor label{display:grid;grid-template-columns:90px 1fr;align-items:center;margin:8px 0}
@@ -26,7 +29,7 @@ const Geld=(()=>{
     #geldBedragen input,#geldTitel{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-strong);border-radius:8px}
     </style></head><body>${geldSjabloon.html}
     <main id="preview"><div class="a4-page"><div id="secties-container"></div></div></main>
-    <script src="script.js"></script>
+    <script src="script.js?v=g36"></script><script src="geld-extra.js?v=g36"></script><script src="derde-graad.js?v=g36"></script><script src="tweede-graad.js?v=g36"></script><script src="eerste-graad.js?v=g36"></script><script src="graden.js?v=g36"></script><script>window.geldKeuze=GeldBasis;window.geldTab=()=>activeTab;</script>
     <script>window.winkels=winkelData;window.geldEenheden=moneyConfig;window.resetBedragen=()=>gebruikteBedragen.clear()</script></body></html>`;
   let current,ready,doc,win,container;
   const get=id=>doc.getElementById(id);
@@ -38,14 +41,25 @@ const Geld=(()=>{
 
   function settings(){
     const shop=get('tab-winkel').classList.contains('active');
-    return {type:get(shop?'type-winkel':'type-vaardigheden').value,winkel:get('winkelSelect').value,
+    const basis=win.geldTab()==='basis';
+    return {graad:doc.querySelector('[data-graad][aria-pressed=true]').dataset.graad,
+      hulp:get('ingevuldVoorbeeld').checked,basis:basis?win.geldKeuze.state():null,
+      type:basis?'basis-'+win.geldKeuze.state().task:get(shop?'type-winkel':'type-vaardigheden').value,winkel:get('winkelSelect').value,
       max:Number(get('maxBedrag').value),centen:get('checkCenten').checked,klein:get('checkKleineCenten').checked,
       count:Number(get('aantalOefeningen').value),items:Number(get('aantalItems').value),schat:get('checkSchatten').checked,
       subtype:get('kortingSubtype').value,percent:all(doc,'.kortingPercentCheck:checked').map(el=>Number(el.value))};
   }
   function apply(cfg){
+    all(doc,'button[data-graad]').find(b=>b.dataset.graad===(cfg.graad||'0'))?.click();
+    get('ingevuldVoorbeeld').checked=!!cfg.hulp;
+    get('aantalOefeningen').value=cfg.count;
+    if(cfg.basis){
+      doc.querySelectorAll('.tab-btn')[0].click();
+      win.geldKeuze.restore(cfg.basis);
+      return;
+    }
     const tab=cfg.type.startsWith('winkel')?'winkel':'vaardigheden';
-    win.switchTab(tab);
+    doc.querySelectorAll('.tab-btn')[tab==='winkel'?2:1].click();
     get('type-'+tab).value=cfg.type;
     get('winkelSelect').value=cfg.winkel;
     get('maxBedrag').value=cfg.max;
@@ -57,10 +71,12 @@ const Geld=(()=>{
     get('kortingSubtype').value=cfg.subtype;
     all(doc,'.kortingPercentCheck').forEach(el=>el.checked=cfg.percent.includes(Number(el.value)));
     win.toggleKortingOpties();
+    get('type-'+tab).dispatchEvent(new win.Event('change',{bubbles:true}));
   }
   function validate(c){
     const shop=c.type.startsWith('winkel');
     if(!Number.isSafeInteger(c.count)||c.count<1)throw Error('Kies minstens één kader.');
+    if(c.basis)return;
     if(shop&&(!Number.isInteger(c.items)||c.items<1||c.items>4))throw Error('Kies 1 tot 4 artikelen.');
     if(!Number.isSafeInteger(Math.round(c.max*100))||Math.abs(c.max*100-Math.round(c.max*100))>1e-6||c.max<=0||(!c.centen&&!Number.isInteger(c.max)))throw Error('Kies een geldig maximumbedrag. Vink centen aan voor bedragen met een komma.');
     const step=c.centen?(c.klein?1:5):100;
@@ -247,7 +263,7 @@ const Geld=(()=>{
     all(section,'img').forEach(img=>{
       img.removeAttribute('onerror');
       const vervanger=prenten[img.src.split('/').pop()];
-      if(vervanger)img.src='https://rekenmix.zisa-startprenten.pages.dev/'+vervanger;
+      if(vervanger&&!img.src.includes('oefenmunten-g35.'))img.src='https://rekenmix.zisa-startprenten.pages.dev/'+vervanger;
     });
   }
   function generate(cfg){
@@ -257,7 +273,7 @@ const Geld=(()=>{
     const section=container.lastElementChild;
     if(!section||section===before)throw Error('Kies andere instellingen om een geldopdracht te maken.');
     try{
-      prepare(section);repair(section,cfg);
+      prepare(section);if(!cfg.basis)repair(section,cfg);
       if(cards(section).length!==cfg.count)throw Error('Niet alle kaders konden worden gemaakt.');
     }catch(error){section.remove();throw error}
     before?.remove();
@@ -275,6 +291,12 @@ const Geld=(()=>{
     const draft=settings(),size=cards(section).length;
     apply(cfg);
     try{
+      if(cfg.basis){
+        get('aantalOefeningen').value=1;
+        win.geldKeuze.add(cfg.graad,1);
+        const temp=container.lastElementChild;
+        section.querySelector('.kaders-grid').append(cards(temp)[0]);temp.remove();return;
+      }
       win.voegKaderToe(section);
       prepare(section);repair(section,cfg,true);
     }catch(error){cards(section).slice(size).forEach(n=>n.remove());throw error}
@@ -300,7 +322,8 @@ const Geld=(()=>{
       img.style.aspectRatio=images[i].naturalWidth+' / '+images[i].naturalHeight;
     });
     const sheet=copy.outerHTML;
-    for(const card of cards(copy)){
+    if(cfg.basis)copy.classList.add('met-sleutel');
+    else for(const card of cards(copy)){
       const line=document.createElement('div');
       line.className='mix-antwoord';line.textContent=answer(card,cfg,copy);
       card.append(line);
@@ -416,10 +439,11 @@ const Geld=(()=>{
           appendCard(section,b.source.cfg);
           const after=cards(section);
           if(after.length!==before.length+1)throw Error('Geen nieuwe geldoefening gevonden.');
-          before[remove].replaceWith(after.at(-1));
+          const unit=n=>n.closest('.voorbeeld-paar')||n;
+          unit(before[remove]).replaceWith(unit(after.at(-1)));
         }
         else if(remove==null)appendCard(section,b.source.cfg);
-      else cards(section)[remove].remove();
+      else {const card=cards(section)[remove];(card.closest('.voorbeeld-paar')||card).remove();}
       const next=await snapshot(section,b.source.cfg);
       if(state.blocks[index]!==b||session!==current)return;
       next.newPage=b.newPage;
@@ -430,11 +454,11 @@ const Geld=(()=>{
     }catch(err){Bundel.notice(err.message)}
   }
   function place(b,index,page){
-    let offset=0;
+    let offset=0,voorbeeldGeplaatst=false;
     while(offset<b.count){
       if((offset||b.newPage)&&page.querySelector('.block'))page=makePage();
       const block=makeBlock(b,index),title=block.querySelector('h3');
-      if(offset)title.lastElementChild.textContent+=' (vervolg)';
+      if(offset||voorbeeldGeplaatst)title.lastElementChild.textContent+=' (vervolg)';
       const plus=document.createElement('button');
       plus.className='extraOef';plus.textContent='+ Oefening';
       plus.onclick=e=>{e.stopPropagation();adjust(b,index)};
@@ -444,7 +468,8 @@ const Geld=(()=>{
       root.innerHTML=answers?b.source.solution:b.source.sheet;
       const section=root.firstElementChild;
       // De prijsposter hoort bij de hele opdracht, ook als de kaders over meerdere pagina's lopen.
-      if(offset)section.querySelector('.winkel-poster')?.remove();
+      if(offset||voorbeeldGeplaatst){section.querySelector('.winkel-poster')?.remove();section.querySelector(':scope > .geld-hulp')?.remove()}
+      const removeUnit=card=>(card.closest('.voorbeeld-paar')||card).remove();
       all(section,'.poster-item').forEach((item,i)=>{
         item.onclick=async e=>{
           e.stopPropagation();
@@ -454,9 +479,9 @@ const Geld=(()=>{
         };
       });
       const list=cards(section);
-      list.splice(0,offset).forEach(card=>card.remove());
+      list.splice(0,offset).forEach(removeUnit);
       const grid=section.querySelector('.kaders-grid');
-      const cols=getComputedStyle(grid).display==='grid'?2:1;
+      const cols=b.source.cfg.basis?1:getComputedStyle(grid).display==='grid'?2:1;
       const tooTall=()=>block.offsetTop+block.offsetHeight>1058;
       for(const kop of section.querySelectorAll('.kiezen-tabel th')){
         kop.style.whiteSpace='normal';
@@ -464,13 +489,21 @@ const Geld=(()=>{
         if(kop.cellIndex===1)kop.style.width='21%';
         kop.style.paddingInline='2px';
       }
-      MixTekst.pasAan(section);
+      if(!b.source.cfg.basis)MixTekst.pasAan(section);
       while(volgensBlad(tooTall()&&list.length>cols)){
         const n=list.length%cols||cols;
-        list.splice(-n).forEach(card=>card.remove());
+        list.splice(-n).forEach(removeUnit);
       }
       if(volgensBlad(tooTall()&&page.querySelector('.block')!==block)){
         block.remove();page=makePage();continue;
+      }
+      const voorbeeld=section.querySelector(':scope > .geld-hulp');
+      if(b.source.cfg.basis&&voorbeeld&&volgensBlad(tooTall())){
+        grid.remove();
+        voorbeeldGeplaatst=true;
+        if(tooTall())MixTekst.illustratie(section,block);
+        page=makePage();
+        continue;
       }
       if(tooTall())MixTekst.illustratie(section,block);
       list.forEach((card,j)=>{
