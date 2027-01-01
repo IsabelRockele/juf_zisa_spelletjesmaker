@@ -1060,7 +1060,10 @@ const DagKeuzes=(()=>{
       const row=rows[0];
       for(const other of rows.slice(1)){row.append(...other.children);other.remove()}
       const mode=b.source.cfg?.mode||[...row.classList].find(c=>c.startsWith('meet-'))?.slice(5);
-      if(['read','color'].includes(mode))grid(row,141,4);
+      if(row.dataset.cols){
+        const cols=Number(row.dataset.cols);
+        grid(row,cols===4?155:cols===2?310:available,cols);
+      }else if(['read','color'].includes(mode))grid(row,141,4);
       else if(['difference','change','convert','compare','unit'].includes(mode))grid(row,260,2);
       else grid(row,available,1);
     }
@@ -1406,12 +1409,13 @@ function heartControls(el,b,index){
       // Eén doorlopende tekening met tekst of een rooster op schaal heeft de volle bladbreedte nodig.
       const vasteTekening=b.type===8&&pair.some(item=>item.querySelector('.native')?.shadowRoot?.querySelector(
         '.junior-task>svg:has(text),.mg-vervolg>svg,.cm-grid,.compare-shapes-svg,[style*="width:"][style*="cm"],.junior-task:has(> svg [data-mg-row])'));
-      const longAxis=vasteTekening||bredeKaart||source.querySelector('.native')?.shadowRoot?.querySelector('.tot100-sprongen-grid') ||
+      const vasteMaat=b.type===7&&['length','area'].includes(b.source?.cfg?.topic);
+      const longAxis=vasteMaat||vasteTekening||bredeKaart||source.querySelector('.native')?.shadowRoot?.querySelector('.tot100-sprongen-grid') ||
         b.source?.data?.oefeningen?.some(o=>o.hulpConfig?.tot100Hulp?.startsWith('sprongen'));
       let wide=!!(preferWide||longAxis);
       if(b.type===1&&(!first||!last)&&auto)wide=true;
       let box=size(wide?710:348);
-      if(!bredeKaart&&auto&&first&&last&&wide&&[3,4,6,7,9].includes(b.type)&&source.dayGrids.length){
+      if(!vasteMaat&&!bredeKaart&&auto&&first&&last&&wide&&[3,4,6,7,9].includes(b.type)&&source.dayGrids.length){
         const half=size(348);
         if(half.extra<=2&&half.height<=box.height*1.12){
           wide=false;box=half;

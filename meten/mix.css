@@ -1,0 +1,164 @@
+.meetRij.meetBundel .cell{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;position:relative;border:1px solid #c1d5e5;border-radius:10px;padding:14px 7px;text-align:center;min-height:17mm;white-space:normal;font:14pt/1.6 Arial;color:#193850}
+.meetRij.meetBundel .cell>div{width:100%}
+.meetRij.meetBundel .meetMeters{display:flex;justify-content:space-evenly}
+.meetRij.meetBundel .meetMeter{display:flex;flex-direction:column;align-items:center;gap:5px}
+.meetRij.meetBundel .meetThermo{height:55mm;display:block}
+.meetRij.meetBundel .meetVraag{margin-top:9px;line-height:2}
+.meetRij.meetBundel .meetInvul{display:inline-block;border-bottom:1px solid #587b96;line-height:1.25;color:#10703c;vertical-align:baseline;padding:0 3px}
+.meetRij.meetBundel .meetInvul:empty:before{content:"\a0"}
+.meetRij.meetBundel .meetStreep::before,.meetBundel .meetStreep::after{content:none}
+.meetRij.meetBundel .meetStreep{height:0;border:none;max-width:100%;border-top:1.5px solid #172e43;display:inline-block;vertical-align:middle;margin-right:8px}
+.meetRij.meetBundel .sample{background:#fff9e6;border-color:#f1d59d;padding-top:30px}
+.meetRij.meetBundel .tag{position:absolute;top:3px;left:6px;border-radius:6px;background:#ffe29c;padding:1px 6px;font:700 12px "Segoe UI"}
+.meetRij.meetBundel .objectPic{display:block;position:relative;overflow:hidden;margin:3px auto 6px}
+.meetRij.meetBundel .objectPic img{position:absolute;height:auto;max-width:none}
+.meetRij.meetBundel .responses{display:grid;grid-template-columns:auto 130px;justify-content:center;align-items:baseline;gap:12px 15px;margin:12px auto;text-align:left}
+.meetRij.meetBundel .responses b{text-align:center}
+.meetRij.meetBundel .note{font-size:12pt;line-height:1.3;min-height:2.6em;margin-top:6px}
+.meetRij.meetBundel .cell{height:100%}
+.meetRij.meetBundel .responses.ruimte{row-gap:30px;margin-top:27px;margin-bottom:27.6px}
+.meetRij.meetBundel .junior{line-height:1.4}
+.meetRij.meetBundel .junior .objects,.meetRij.meetBundel .junior .pick,.meetRij.meetBundel .junior .cups,.meetRij.meetBundel .junior .weights{display:flex;align-items:center;justify-content:space-evenly;gap:4px;margin:9px auto;flex-wrap:wrap}
+.meetRij.meetBundel .junior .objects>div,.meetRij.meetBundel .junior .pick span,.meetRij.meetBundel .rulerrow{border:2px solid transparent;border-radius:20px;padding:4px}
+.meetRij.meetBundel .junior .ring{border-color:#087953!important;color:#076643}
+.meetRij.meetBundel .test{width:100%;border-collapse:collapse;margin:10px auto;table-layout:fixed;font-size:14pt}
+.meetRij.meetBundel .test td,.meetRij.meetBundel .test th{border:1px solid #91afc3;padding:6px 1px;height:12mm;line-height:1.2}
+.meetRij.meetBundel .test th{background:#e2f3f6}
+.meetRij.meetBundel .test .meetInvul{border:0}
+.meetRij.meetBundel .eigen{font-size:13pt;min-height:2.8em}
+.meetRij.meetBundel .strip{margin:12px auto;font-size:0}
+.meetRij.meetBundel .strip i,.meetRij.meetBundel .realLine{display:block;background:#234766;height:4px;margin:12px auto}
+.meetRij.meetBundel .realLine{height:2px;margin:20px auto}
+.meetRij.meetBundel .strip span,.meetRij.meetBundel .tilegrid i,.meetRij.meetBundel .build i{display:inline-block;width:28px;height:28px;background:#d6efeb;border:1px solid #34657b}
+.meetRij.meetBundel .tilegrid,.meetRij.meetBundel .tower{margin:12px auto;display:table;text-align:left;font-size:0;line-height:0}
+.meetRij.meetBundel .tilegrid i{width:21px;height:21px}
+.meetRij.meetBundel .tilegrid i.unfilled,.meetRij.meetBundel .build i{background:white}
+.meetRij.meetBundel .build{display:grid;grid-template-columns:repeat(4,28px)}
+.meetRij.meetBundel .build i.filled{background:#91d6c6}
+.meetRij.meetBundel .tower{display:flex;align-items:flex-end;justify-content:center;min-height:100px;padding:7px 12px 0 0}
+.meetRij.meetBundel .tower i{display:block;position:relative;width:24px;height:24px;border:1px solid #245675;background:#b9e8e3}
+.meetRij.meetBundel .tower div:last-child i:after,.meetRij.meetBundel .tower i:first-child:before{content:"";position:absolute;background:#76b9ba;box-shadow:inset 0 0 0 1px #245675;width:8px;height:24px;left:23px;top:-5px;transform:skewY(-45deg)}
+.meetRij.meetBundel .tower i:first-child:before{background:#e7f6fc;width:24px;height:8px;top:-9px;left:3px;transform:skewX(-45deg)}
+.meetRij.meetBundel .rulerrow{display:flex;align-items:center;justify-content:space-around;margin:6px auto}
+.meetRij.meetBundel .rulerrow div{position:relative;display:flex;justify-content:space-between;width:6.25cm;background:#fdefba;margin:19px 0 0;padding:0 .625cm}
+.meetRij.meetBundel .rulerrow span{width:0;display:grid;justify-items:center;justify-content:center}
+.meetRij.meetBundel .rulerrow span:before{content:"";height:12px;border-left:2px solid}
+.meetRij.meetBundel .rulerrow i{position:absolute;height:4px;top:-9px;background:#153b5c}
+.meetRij.meetBundel .weights span{font-size:14pt;padding:4px;background:#e4edf4;border-radius:5px;border:1px solid #89a9bc}
+.meetRij.meetBundel .bal{position:relative;width:274px;height:92px;margin:76px auto 0}
+.meetRij.meetBundel .bal img{position:absolute;width:274px;max-width:none;top:0;left:0}
+.meetRij.meetBundel .bal .foot,.meetRij.meetBundel .pan{position:absolute;overflow:hidden}
+.meetRij.meetBundel .bal .foot{left:96px;top:54px;width:82px;height:38px}
+.meetRij.meetBundel .bal .foot img{left:-96px;top:-54px}
+.meetRij.meetBundel .bal .bar{position:absolute;top:42px;left:37px;width:200px;height:10px;background:#066169}
+.meetRij.meetBundel .bal .pan{width:81px;height:51px;overflow:visible}
+.meetRij.meetBundel .pan>span,.meetRij.meetBundel .pan>i{position:absolute;overflow:hidden;left:0;top:0;width:81px;height:40px}
+.meetRij.meetBundel .pan>i{left:32px;top:39px;width:15px;height:12px}
+.meetRij.meetBundel .pan>i img{top:-39px;left:-32px}
+.meetRij.meetBundel .pan:nth-child(3)>span img{left:-193px}
+.meetRij.meetBundel .pan:nth-child(3)>i img{left:-225px}
+.meetRij.meetBundel .bal:after{content:"";position:absolute;left:124px;top:35px;width:26px;height:24px;border-radius:13px 13px 3px 3px;background:radial-gradient(circle,#084951 0 4px,#07bdbd 5px,#13caca 11px,#0b999b)}
+.meetRij.meetBundel .pan>div{mix-blend-mode:multiply}
+.meetRij.meetBundel .pan>div{position:absolute;bottom:34px;width:81px;z-index:1}
+.meetRij.meetBundel .pan .objectPic{margin:0 auto}
+.meetRij.meetBundel .pile{display:flex;flex-flow:row wrap-reverse;justify-content:center;gap:1px;width:66px;margin:auto}
+.meetRij.meetBundel .pile i{width:19px;height:17px;border-radius:3px;border:1px solid #943519;background:#eb704b}
+.meetRij.meetBundel .bal .bar{z-index:2}
+.meetRij.meetBundel .bal:after{z-index:3}
+.meetRij.meetBundel .pan>div{bottom:31px}
+.meetRij.meetBundel .rulerrow div{border-radius:4px;box-shadow:0 0 0 1px #bc9645,inset 0 -4px 0 #f6cf73;background:#ffedab;padding-bottom:4px}
+.meetRij.meetBundel .rulerrow span{position:relative}
+.meetRij.meetBundel .rulerrow span i{position:absolute;top:0;width:1px;background:#364656}
+.meetRij.meetBundel .ans>div{line-height:2.1}
+.meetRij.meetBundel .segment{position:relative;margin:25px auto 42px;height:2px;background:#1a3b54}
+.meetRij.meetBundel .segment span{position:absolute;top:7px;transform:translateX(-50%);left:0}
+.meetRij.meetBundel .segment span:last-child:not(:first-child){left:100%}
+.meetRij.meetBundel .segment span:before{content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);height:6px;width:6px;background:#1a3b54;border-radius:50%}
+.meetRij.meetBundel .startA{padding:10px 0 4px 10px}
+.meetRij.meetBundel .startA .segment{margin-left:0}
+.meetRij.meetBundel .emptyA{background:none}
+.meetRij.meetBundel .trueRect{outline:2px solid #224562;margin:12px auto}
+.meetRij.meetBundel .trueRect.squares{background-image:linear-gradient(to right,#849fb4 1px,transparent 1px),linear-gradient(to bottom,#849fb4 1px,transparent 1px);background-size:1cm 1cm}
+.meetRij.meetBundel .kgBal{display:block;margin:auto}
+.meetRij.meetBundel .massPans{display:flex;justify-content:space-between;align-items:end;width:300px;margin:auto}
+.meetRij.meetBundel .massPans>b:first-child{width:90px}
+.meetRij.meetBundel .massPans>b:last-child{width:135px}
+.meetRij.meetBundel .massPans>b{font-weight:500;line-height:1.55;border-radius:7px;border:1px solid #819aad}
+.meetRij.meetBundel .sequence,.meetRij.meetBundel .timejump{padding:12px 0;white-space:nowrap}
+.meetRij.meetBundel .sequence{display:flex;justify-content:space-evenly}
+.meetRij.meetBundel .junior .test td .meetInvul{min-width:0!important}
+.meetRij.meetBundel .massPans>b:last-child{width:112px;margin-right:-6px}
+.meetRij.meetBundel .massPans>b:first-child{margin-left:0}
+.meetRij.meetBundel .kgBal{margin-top:-10px}
+.meetRij.meetBundel .massPans{position:relative;z-index:1;background:white}
+.meetRij.meetBundel .instrument{display:block;margin:auto;max-width:100%;height:auto}
+.meetRij.meetBundel .phase{margin:12px 3px;border:1px solid #adc1d1;border-radius:9px;overflow:hidden}
+.meetRij.meetBundel .phase>strong{display:block;color:#1c4963;background:#e7f2fc;padding:4px}
+.meetRij.meetBundel .phase+.phase>strong{background:#e2f5ee;color:#165649}
+.meetRij.meetBundel .phase .pick{margin:5px auto;gap:0}
+.meetRij.meetBundel .responses>span{font-weight:bold}
+.meetRij.meetBundel /* Schrijfruimte boven elke regel,.meetRij.meetBundel ook als het antwoord al ingevuld is. */
+.cell .meetInvul:not(.test *,.meetRij.meetBundel .responses *,.meetRij.meetBundel .pick *){padding-top:5.8mm}
+.meetRij.meetBundel .cell .responses{row-gap:6mm}
+.meetRij.meetBundel .cell .responses.ruimte{row-gap:9mm}
+.meetRij.meetBundel .cell .test td{height:13mm}
+.meetRij.meetBundel .cell .meetVraag,.meetRij.meetBundel .cell .ans>div{line-height:1.45}
+.meetRij.meetBundel .cell[data-mode=dual] .segment{margin-bottom:13mm}
+.meetRij.meetBundel .cell[data-mode=dual] .meetInvul,.meetRij.meetBundel .cell[data-mode=three] .meetInvul{min-width:19mm!important;padding-top:7mm}
+.meetRij.meetBundel .cell[data-mode=dual] .meetInvul:last-child{min-width:24mm!important}
+.meetRij.meetBundel .cell[data-mode=dual],.meetRij.meetBundel .cell[data-mode=three]{padding-bottom:5mm}
+.meetRij.meetBundel .trail{position:relative;width:94%;aspect-ratio:2;margin:0 auto 4mm;overflow:hidden}
+.meetRij.meetBundel .trail img{position:absolute;width:300%;max-width:none;height:auto}
+.meetRij.meetBundel .ans{display:grid;grid-template-columns:auto auto auto;gap:2mm 2.5mm;align-items:baseline;justify-content:center;margin:2mm auto}
+.meetRij.meetBundel .ans>div{display:contents}
+.meetRij.meetBundel .ans>div>span{text-align:left}
+.meetRij.meetBundel .ans .meetInvul{min-width:24mm}
+.meetRij.meetBundel .cell .eigen{margin-top:4mm;min-height:0}
+.meetRij.meetBundel .cell .pick{margin-block:4mm}
+.meetRij.meetBundel .cell .phase .pick{margin-block:2mm}
+.meetRij.meetBundel .cell .test{margin-block:4mm}
+.meetRij.meetBundel .cell .test td{height:14mm}
+.meetRij.meetBundel .cell .test th{height:12mm}
+.meetRij.meetBundel .cell .note{margin-top:3mm}
+.meetRij.meetBundel .cell .responses{margin-bottom:5mm}
+.meetRij.meetBundel .cell .meetMeters+.meetVraag{margin-top:4mm}
+.meetRij.meetBundel .cell .pick .meetInvul{padding-top:4mm}
+.meetRij.meetBundel .cell[data-mode=dual] .meetInvul,.meetRij.meetBundel .cell[data-mode=three] .meetInvul{padding-top:8mm}
+.meetRij.meetBundel .cell[data-mode=three] .meetInvul{min-width:18mm!important}
+.meetRij.meetBundel .berryScale{margin:0 auto;width:100%;max-width:324px;aspect-ratio:1199/1312;position:relative}
+.meetRij.meetBundel .berryScale>img:first-child{width:100%;height:auto;display:block}
+.meetRij.meetBundel .berryScale>.instrument{position:absolute;width:54%;height:auto;left:22.45%;top:39.2%}
+.meetRij.meetBundel .enlargedTicks{margin-top:5mm;padding-top:3mm;border-top:1px solid #acc1d3}
+.meetRij.meetBundel .cell[data-mode=scaleChoice]{border:0;border-radius:0;padding:0}
+.meetRij.meetBundel .scaleTable{width:100%;border-collapse:collapse;table-layout:fixed;font:14pt/1.3 Arial;color:#183852;text-align:center}
+.meetRij.meetBundel .scaleTable th,.meetRij.meetBundel .scaleTable td{border:1px solid #91afc3;padding:6px 3px}
+.meetRij.meetBundel .scaleTable thead th{background:#e2f3f6;height:13mm}
+.meetRij.meetBundel .scaleTable tbody th{font-weight:400;text-align:left}
+.meetRij.meetBundel .scaleTable tbody th>div{display:flex;align-items:center;gap:10px;padding-left:7px}
+.meetRij.meetBundel .scaleTable .objectPic{margin:0;flex:none}
+.meetRij.meetBundel .scaleBox{display:inline-grid;place-items:center;vertical-align:middle;width:8mm;height:8mm;border:1.5px solid #375570;color:#007250;font:bold 20pt/1 Arial}
+.meetRij.meetBundel.scaleRow+.scaleRow{margin-top:-1px}
+.meetRij.meetBundel.scaleRow+.scaleRow thead{display:none}
+.meetRij.meetBundel.scaleRow .sample .tag{display:none}
+.meetRij.meetBundel.scaleRow .sample tbody th span:last-child:before{content:"Voorbeeld";display:table;background:#ffe29c;border-radius:5px;font:bold 11pt/1.4 Arial;padding:1px 6px;margin-bottom:3px}
+.meetRij.meetBundel dialog:has(.scaleTable){overflow:auto}
+.meetRij.meetBundel dialog .scaleTable{min-width:680px}
+.meetRij.meetBundel .seniorTable{table-layout:fixed;width:100%;margin:4mm auto 2mm;border-collapse:collapse;font:14pt/1.26 Arial}
+.meetRij.meetBundel .seniorTable :is(th,td){border:1px solid #86adc4;height:14mm;padding:2px}
+.meetRij.meetBundel .seniorTable th{font-weight:bold;background:#def1f6}
+.meetRij.meetBundel .thirdKey{color:#08724b}
+.meetRij.meetBundel .places td{padding:0}
+.meetRij.meetBundel .places td span{display:inline-grid;width:33.333%;align-items:center;height:14mm}
+.meetRij.meetBundel .places td span:only-child{width:100%}
+.meetRij.meetBundel .places td span:first-child:nth-last-child(2),.meetRij.meetBundel .places td span:nth-child(2):last-child{width:50%}
+.meetRij.meetBundel .places td span+span{border-left:1px dashed #b2c8d3}
+.meetRij.meetBundel .thirdDrawing{display:block;margin:3mm auto;max-width:100%;height:auto}
+.meetRij.meetBundel .thirdWork{margin:5mm auto 2mm}
+.meetRij.meetBundel .thirdWork .meetInvul{display:block;width:96%;margin:auto;height:auto;min-height:14mm;line-height:1.35}
+.meetRij.meetBundel .cell[data-mode=mapScale] .segment{margin:10mm auto 14mm}
+.meetRij.meetBundel .cell[data-mode=recognisePack] .objectPic{margin:2mm auto}
+.meetRij.meetBundel .lpCalendar{display:grid;grid-template-columns:repeat(7,1fr);margin:3mm auto}
+.meetRij.meetBundel .lpCalendar span{padding:3px;border:1px solid #bccede}
+.meetRij.meetBundel .lpDate{background:#d6efeb;font-weight:bold}
+.meetRij.meetBundel .cell>.meetActies{width:auto}
+.meetBundel.scaleRow .cell:not(:first-child) thead{display:none}

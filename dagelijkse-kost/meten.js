@@ -120,86 +120,38 @@ const Meten=(()=>{
 
   function open(b,i,refresh){
     const old=b.source?.cfg||{},form=$('settings');
+    const api=window.MetenMix;
     if(refresh){
-      const items=[];
-      for(let j=0;j<b.count;j++)append(old,items);
-      return change(()=>state.blocks[i]={...b,source:{cfg:old,items}},i);
+      const items=api.generate(old,b.count);
+      return change(()=>state.blocks[i]={...b,source:{...b.source,items}},i);
     }
     $('library').hidden=true;document.querySelector('.intro').hidden=true;form.hidden=false;
     form.innerHTML=`<button id="back" type="button">${icon('back')} Alle onderdelen</button>
-      <h2>Meten</h2><div id="werkKeuze"></div><div id="werkDetail"></div>
-      <label>Aantal oefeningen<input id="meetAantal" type="number" min="1" max="24" required></label>
-      <label>Opdrachtzin<input id="task" maxlength="118" required></label>
+      <h2>Meten</h2><div id="werkKeuze"></div>      <label>Opdrachtzin<input id="task" maxlength="480" required></label>
       <label><input id="break" type="checkbox" style="display:inline;width:auto"> Begin op een nieuwe pagina</label>
       <div class="apply"><small id="error" role="alert"></small><button class="primary">${icon(i<0?'plus':'check')}${i<0?'Voeg toe aan werkblad':'Wijzigingen toepassen'}</button></div>`;
     $('back').onclick=library;$('break').checked=!!b.newPage;
-    const details=$('werkDetail'),amount=$('meetAantal');
-    function choice(parent,key,label,options,def){
-      const wrap=document.createElement('label'),select=document.createElement('select');
-      wrap.textContent=label;select.name=key;
-      for(const [v,name] of Object.entries(options))select.add(new Option(name,v));
-      const value=old[key]??def;
-      if(Object.hasOwn(options,value))select.value=value;
-      wrap.append(select);parent.append(wrap);return select;
-    }
-    const topic=choice($('werkKeuze'),'topic','Onderdeel',topics);
-    topic.onchange=()=>{
-      $('werkKeuze').querySelector('[name=mode]')?.parentElement.remove();
-      const t=topic.value,temp=t==='temp';
-      const options=temp?temperature:{...measure};
-      if(!temp&&t!=='length')delete options.measure;
-      const mode=choice($('werkKeuze'),'mode','Oefenvorm',options);
-      mode.onchange=()=>{
-        details.replaceChildren();
-        const k=mode.value,same=t===old.topic&&k===old.mode;
-        $('task').value=same?b.task:instructions[k];
-        amount.value=same?b.count:({read:4,color:4,difference:2,extreme:1,order:1,day:1,change:2,measure:4})[k]||6;
-        if(temp){
-          const sign=choice(details,'sign','Temperaturen',{plus:'Alleen boven nul',mix:'Boven en onder nul',minus:'Alleen onder nul'});
-          const scale=choice(details,'scale','Schaal op de thermometer',{20:'',30:'',40:''},30);
-          const step=choice(details,'step','Eén streepje is',{1:'1 °C',5:'5 °C'});
-          const hint=document.createElement('div');hint.className='meetVoorbeeld';details.append(hint);
-          const preview=()=>{
-            for(const opt of scale.options){
-              const [min,max]=limits({sign:sign.value,scale:+opt.value});
-              opt.textContent=degree(min)+' tot '+degree(max);
-            }
-            const c={sign:sign.value,scale:+scale.value,step:+step.value};
-            const value=(c.sign==='plus'?1:-1)*(c.step===5?5:7);
-            hint.innerHTML=thermometer(c,value)+'<div><strong>Voorbeeld</strong><br>'+degree(value)+'<br><small>Elk streepje telt voor '+degree(c.step)+'.</small></div>';
-          };
-          sign.onchange=scale.onchange=step.onchange=preview;preview();
-        }else if(k==='measure'){
-          choice(details,'precision','Meet in',{cm:'Centimeter',mm:'Millimeter'});
-          details.insertAdjacentHTML('beforeend','<small>Druk af op ware grootte en controleer de lijn van 5 cm onderaan.</small>');
-        }else if(k==='unit'){
-          const [big,small]=units[t][0];
-          if(!same)$('task').value='Vul aan met '+big+' of '+small+'.';
-        }else{
-          choice(details,'pair','Maateenheden',units[t].map(([a,b])=>a+' en '+b));
-          choice(details,'direction','Volgorde',{down:'Grote naar kleine maat',up:'Kleine naar grote maat',both:'Gemengd'},'both');
-          choice(details,'limit','Grootste aantal grote eenheden',{5:5,10:10,20:20,100:100},10);
-        }
-      };
-      mode.onchange();
-    };
-    topic.onchange();form.parentElement.scrollTop=0;
+    api.mount($('werkKeuze'),b.source?.cfg?b.source:null);
+    if(b.source?.cfg)$('task').value=b.task;
     form.onsubmit=e=>{
       e.preventDefault();
-      const cfg=Object.fromEntries([...new FormData(form)].map(([key,v])=>[key,/^\d+$/.test(v)?Number(v):v]));
-      const count=Number(amount.value);
-      const items=i>=0&&JSON.stringify(cfg)===JSON.stringify(old)?b.source.items.slice(0,count):[];
-      while(items.length<count)append(cfg,items);
-      bewaarFormulier({...b,source:{cfg,items},task:$('task').value.trim()||instructions[cfg.mode],newPage:$('break').checked,count},i);
+      const selection=api.read();if(!selection)return;
+      const {cfg,count,sample,task}=selection;
+      const same=i>=0&&JSON.stringify(cfg)===JSON.stringify(old);
+      const items=same?b.source.items.slice(0,count):api.generate(cfg,count);
+      while(items.length<count)items.push(api.item(cfg,items));
+      bewaarFormulier({...b,source:{cfg,items,sample},task:$('task').value.trim()||task,newPage:$('break').checked,count},i);
       i=-1;
     };
   }
   function place(b,i,page){
     const {cfg:c,items}=b.source;
-    const cols=({read:4,color:4,difference:2,change:2,convert:2,compare:2})[c.mode]||1;
+    const api=window.MetenMix;
+    const cols=['measure','draw'].includes(c.mode)?(items.every(t=>t.length<=(c.mode==='measure'?54:76))?2:1):api.cols(c);
+    const maxCount=api.capacity(c);
 
-        let capacity;
-        if(c.mode==='unit')capacity=examples[c.topic].length;
+        let capacity=maxCount;
+        if(c.mode==='unit'&&c.kind!=='mixed')capacity=examples[c.topic].length;
         if(c.mode==='measure')capacity=c.precision==='mm'?115:12;
         if(c.mode==='convert')capacity=c.limit*(c.direction==='both'?2:1);
         if(c.topic==='temp'&&['read','color'].includes(c.mode)){
@@ -210,12 +162,12 @@ const Meten=(()=>{
         if(capacity&&new Set(items.map(item=>JSON.stringify(item))).size>=capacity)DagVoorraad.exhausted(b);
         function update(j,renew){
       const next=items.slice();
-      if(j==null)append(c,next);
-      else if(renew){append(c,next);next[j]=next.pop()}
+      if(j==null)next.push(api.item(c,next));
+      else if(renew){next[j]=api.item(c,next)}
       else next.splice(j,1);
       change(()=>{
         if(!next.length)state.blocks.splice(i,1);
-        else state.blocks[i]={...b,count:next.length,source:{cfg:c,items:next}};
+        else state.blocks[i]={...b,count:next.length,source:{...b.source,items:next,sample:!!b.source.sample&&next.length>1&&(j!==0||renew)}};
       },i);
     }
     function button(label,html,fn){
@@ -225,17 +177,17 @@ const Meten=(()=>{
     function start(off){
       const block=makeBlock(b,i),host=block.querySelector('.native'),h=block.querySelector('h3');
       if(off)h.lastElementChild.textContent+=' (vervolg)';
-      const add=button('Oefening toevoegen','+ Oefening',()=>update());add.className='extraOef';add.disabled=items.length>=24;
+      const add=button('Oefening toevoegen','+ Oefening',()=>update());add.className='extraOef';add.disabled=items.length>=maxCount;
       h.append(add);host.style.pointerEvents='auto';page.append(block);
       return {block,host};
     }
     if(b.newPage&&page.querySelector('.block'))page=makePage();
     let part=start(0);
     for(let j=0;j<items.length;j+=cols){
-      const row=document.createElement('div');row.className='meetRij meet-'+c.mode;
+      const row=document.createElement('div');row.className='meetRij meetBundel'+(c.mode==='scaleChoice'?' scaleRow':'');row.dataset.cols=cols;
       row.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
       items.slice(j,j+cols).forEach((item,k)=>{
-        const cell=document.createElement('div');cell.className='meetCel';cell.innerHTML=card(c,item);
+        const cell=api.cell(c,item,answers,b.source.sample&&j+k===0);cell.classList.add('meetCel');
         const tools=document.createElement('div');tools.className='meetActies';
         tools.append(button('Vernieuw oefening '+(j+k+1),'↻',()=>update(j+k,true)),button('Verwijder oefening '+(j+k+1),'×',()=>update(j+k)));
         cell.append(tools);row.append(cell);
@@ -245,12 +197,12 @@ const Meten=(()=>{
         row.remove();if(!part.host.children.length)part.block.remove();
         page=makePage();part=start(j);part.host.append(row);
       }
-      if(c.mode==='measure')Meetkunde.lijn(page);
+      if(c.topic==='length'||c.topic==='area')Meetkunde.lijn(page);
     }
     return page;
   }
   function tile(){
-    return '<div class="tempTegel">'+thermometer({sign:'plus',scale:20,step:5},15)+'<svg viewBox="0 0 42 100" aria-hidden="true"><rect x="7" y="6" width="31" height="88" rx="4" fill="#ffda87" stroke="#ad712b" stroke-width="2"/>'+Array.from({length:15},(_,j)=>'<path d="M7 '+(11+j*5.5)+'h'+(j%2?8:17)+'" stroke="#654321" stroke-width="2"/>').join('')+'</svg></div>';
+    return '<img src="https://zisa-meten.pages.dev/tegel.png" alt="Meten" style="max-width:100%;max-height:105px;object-fit:contain">';
   }
-  return {open,place,icon:tile};
+  return {open,place,icon:tile,topics,temperature,measure,instructions,units,append,card,limits};
 })();

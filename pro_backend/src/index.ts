@@ -1136,6 +1136,7 @@ const DISCOVER_LARGE_BUNDLE_TOOLS = new Set([
   "cijferen",
   "geldbundel",
   "meetkundebundel",
+  "metenbundel",
   "rekenpiramide",
   "rekendriehoek",
   "rekencirkel",
