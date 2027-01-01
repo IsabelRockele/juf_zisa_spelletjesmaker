@@ -4,7 +4,7 @@
 const mix=!document.getElementById('grades') && !!document.getElementById('settings');
 const trial=document.body.hasAttribute('data-ontdek');
 const root=mix?document.createElement('div').attachShadow({mode:'open'}):document;
-if(mix)root.innerHTML=`<link rel="stylesheet" href="/meten/stijl.css?v=meten1">
+if(mix)root.innerHTML=`<link rel="stylesheet" href="/rekenmix/meten-stijl.css?v=meten1">
 <style>:host{display:block;min-width:0}#choices{padding:0;overflow:visible}#grades button{font-size:13px;padding:8px 1px}#grades span{font-size:11px}</style>
 <div id="choices"><h2>Kies je graad</h2><div id="grades"></div><nav id="topics"></nav><div id="modes"></div></div>
 <dialog><form method="dialog"><div id="contents"></div><footer><button value="close">Sluiten</button><button value="ok">Toepassen</button></footer></form></dialog>`;
