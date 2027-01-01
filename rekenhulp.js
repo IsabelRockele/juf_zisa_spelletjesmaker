@@ -31,14 +31,25 @@
       ['Oefen met een stopwatch', 'Kies in de 2de graad <b>Tijd en duur</b> en dan <b>Seconden en meten</b>. Bij de digitale stopwatch kun je meer dan één schrijfwijze aanvinken.'],
       mix, ['Bewerk en bekijk', 'Kies <b>Bewerken</b> om een oefening te vernieuwen of te wissen. Controleer daarna in het <b>A4 / PDF-voorbeeld</b> waar elke pagina eindigt.']],
       'Op een stopwatch betekent 02:08 dat er 2 minuten en 8 seconden voorbij zijn. Laat kinderen dat voluit en afgekort noteren.'],
+    meetkunde: ['Bundel meetkunde', [graad,
+      ['Bekijk een voorbeeld', 'Kies een onderwerp, bijvoorbeeld <b>Hoeken</b>. Klik op een oefening om de keuzes te zien. Vergroot het voorbeeld en kijk wat de leerling zelf moet tekenen of invullen.'],
+      ['Stel je opdracht samen', 'Kies het aantal oefeningen en waar mogelijk extra hulp. Klik op <b>Voeg toe aan bundel</b>. Je ziet meteen hoe de opdracht op het blad komt.'],
+      mix,
+      ['Pas de volgorde aan', 'Gebruik de pijltjes boven de opdracht om ze te verplaatsen. Met <b>+ Oefening</b> voeg je een oefening van hetzelfde type toe.'],
+      ['Controleer de bundel', ontdek ? 'Je kunt in Ontdek maximaal drie leerlingpagina’s per bundel downloaden. Het watermerk uit het voorbeeld staat niet op de toegestane PDF. De oplossingen vind je in PRO.' : 'Klik op <b>Oplossingen bekijken</b> om de antwoorden en tekeningen te controleren. Voor een open tekenopdracht zie je één mogelijke oplossing.'],
+      ['Druk af op ware grootte', 'Kies 100% en zet kop- en voetteksten uit. Meet de controlelijn op papier. Is ze geen 5 cm? Controleer dan de afdrukschaal voor je leerlingen beginnen te meten.']],
+      'Kies Hoeken ontdekken. Laat de kinderen eerst de hoeken aanduiden met kruisjes. Voeg dezelfde oefening nog eens toe en kies nu boogjes.'],
     rekenmix: ['Zisa’s Rekenmix', [
       ['Begin met één onderdeel', 'Kies een tegel. Je maakt hier een werkblad. Voor een toets met punten open je de aparte bundel Bewerkingen of Getalinzicht.'],
-      niveau, los, ['Verdeel je blad', 'Vink vóór het toevoegen <b>Begin op een nieuwe pagina</b> aan als je een onderdeel op een nieuw blad wilt. Pas de witruimte aan en kies of je kaders rond de oefeningen wilt.']],
+      niveau,
+      ['Voeg meetkunde toe', 'Kies <b>Meetkunde</b>, een graad en een onderwerp. Bekijk het voorbeeld, kies het aantal en klik op <b>Voeg toe aan werkblad</b>. Ga terug naar <b>Alle onderdelen</b> om bijvoorbeeld een blok met sommen toe te voegen.'], los, ['Verdeel je blad', 'Vink vóór het toevoegen <b>Begin op een nieuwe pagina</b> aan als je een onderdeel op een nieuw blad wilt. Pas de witruimte aan en kies of je kaders rond de oefeningen wilt.'], ['Controleer de afdrukschaal', 'Moeten de leerlingen meten? Druk dan af op ware grootte (100%). Kies geen aanpassing aan het papierformaat.']],
       'Combineer een korte herhaling van de tafels met twee klokken en een oefening over breuken. Je kunt voor elk onderdeel een andere graad kiezen.'],
     dag: ['Dagelijkse Kost', [
       ['Begin met een dagblad', 'Kies de dag en het eerste onderdeel. Voeg een korte opdracht toe en bekijk hoeveel plaats die in het vak inneemt.'],
-      niveau, ['Pas het vak aan', 'Maak het vak breder voor een schema of twee klokken naast elkaar. Controleer na het verplaatsen of er nog genoeg schrijfruimte is.'],
-      los, ['Controleer het resultaat', 'Kijk de voorzijde en, als je die gebruikt, de achterzijde na. Kies eventueel minder oefeningen om meer plaats vrij te houden.']],
+      niveau,
+      ['Kies meetkunde voor een vak', 'Open <b>Meetkunde</b> en kies de graad. Bekijk het voorbeeld en begin met één oefening. Controleer in het dagblad of er genoeg plaats is om te tekenen. Sommige tekeningen krijgen automatisch de volle breedte.'],
+      ['Pas het vak aan', 'Maak het vak breder voor een schema of twee klokken naast elkaar. Controleer na het verplaatsen of er nog genoeg schrijfruimte is.'],
+      los, ['Controleer het resultaat', 'Kijk de voorzijde en, als je die gebruikt, de achterzijde na. Kies eventueel minder oefeningen om meer plaats vrij te houden.'], ['Controleer de afdrukschaal', 'Moeten de leerlingen meten? Druk dan af op ware grootte (100%). Kies geen aanpassing aan het papierformaat.']],
       'Begin met twee sommen in een smal vak. Gebruik een breed vak voor een tijdsverschil, zodat de begin- en eindklok goed leesbaar blijven.']
   };
   function init() {
