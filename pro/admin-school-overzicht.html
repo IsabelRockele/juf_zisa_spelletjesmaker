@@ -542,7 +542,7 @@
       <nav class="beheer-knoppen" aria-label="Beheeronderdelen">
         <button type="button" class="beheer-knop" id="toon-kopers" aria-controls="kopers" aria-pressed="true">Kopers</button>
         <button type="button" class="beheer-knop" id="toon-scholen" aria-controls="schoolabonnementen" aria-pressed="false">Schoolaccounts</button>
-      </nav>
+      <button type="button" class="beheer-knop" id="sa-open" aria-haspopup="dialog">Schoolaanvragen</button></nav>
 
       <section class="card" id="kopers" hidden aria-labelledby="kopers-titel">
         <h2 id="kopers-titel">Kopers</h2>
@@ -670,7 +670,96 @@
 
   <div id="toast" class="toast"></div>
 
-  <script type="module">
+  <style>
+#sa-box{width:min(840px,94vw);max-height:88vh;box-sizing:border-box;border:1px solid #e6d9c4;border-radius:22px;background:#fffbf4;color:#154847;padding:0;box-shadow:0 12px 50px #23474633;font:16px/1.5 Hout,Nunito,system-ui,sans-serif}
+#sa-box::backdrop{background:#113d405c}
+#sa-box *{box-sizing:border-box}
+#sa-box header,.sa-bar,#sa-box summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#sa-box header{background:#d6eee4;padding:18px 24px}
+#sa-box h2{color:inherit;font:800 26px/1.25 Hout,Nunito,system-ui;margin:0 auto 0 0}
+#sa-box button,#sa-box input,#sa-box select{border:1px solid #bad4cf;padding:10px 12px;background:white;color:#134745;border-radius:12px;font:inherit;width:auto;max-width:100%}
+#sa-box button{background:#165854;font-weight:700;color:white;cursor:pointer}
+#sa-box #sa-sluit{background:white;color:#154847;border-radius:50%;width:40px;height:40px;font-size:23px;line-height:16px}
+#sa-box .sa-content{padding:0 24px 22px}#sa-box .sa-content>p{margin:16px 0}#sa-box #sa-melding{margin:12px 0 8px}#sa-box{margin:auto;text-align:left}
+#sa-box #sa-zoek{flex:1;min-width:170px}
+#sa-box details{background:white;border:1px solid #dfded3;border-radius:16px;margin-bottom:12px;overflow:hidden}
+#sa-box summary{cursor:pointer;padding:16px;list-style:none}
+#sa-box summary>div{flex:1;min-width:155px;overflow-wrap:anywhere}
+#sa-box small{display:block;color:#507072;font-size:14px}
+#sa-box strong{font-size:19px}
+#sa-box .sa-badge{background:#ffebbe;color:#72471b;border-radius:16px;padding:4px 12px;font-weight:700}
+#sa-box .sa-arrow{font-size:22px}
+#sa-box details[open] .sa-arrow{transform:rotate(180deg)}
+#sa-box .sa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px;padding:16px;white-space:pre-line;overflow-wrap:anywhere;border-top:1px solid #e9e9e1}
+#sa-box details .sa-bar{padding:14px;background:#edf7f3}
+#sa-melding{font-size:14px}
+#sa-box button[hidden]{display:none}
+@media(max-width:550px){#sa-box .sa-content,#sa-box header{padding:12px}#sa-box summary>div{flex-basis:100%}#sa-box .sa-arrow{margin-left:auto}#sa-box h2{font-size:21px}}
+</style>
+<dialog id="sa-box" aria-labelledby="sa-title">
+<header><h2 id="sa-title">Schoolaanvragen</h2><button type="button" id="sa-sluit" aria-label="Sluiten">×</button></header>
+<div class="sa-content">
+<p>Hier volg je nieuwe aanvragen op. Een status wijzigen activeert geen accounts en verstuurt geen factuur.</p>
+<div class="sa-bar"><input id="sa-zoek" type="search" aria-label="Zoek in geladen aanvragen" placeholder="School, gemeente of e-mail"><select id="sa-filter" aria-label="Filter op status"><option value="">Alle statussen</option><option>Nieuw</option><option>In behandeling</option><option>Afgehandeld</option></select><button type="button" id="sa-nieuw">Vernieuwen</button></div>
+<p role="status" id="sa-melding"></p><div id="sa-list"></div><button hidden id="sa-meer" type="button">Meer aanvragen tonen</button>
+</div></dialog>
+
+<script type="module">
+function koppelSchoolaanvragen(call){
+ const by=id=>document.getElementById('sa-'+id)
+ const box=by('box'), list=by('list'), status=by('melding')
+ let rows=[],more=false
+ const el=(tag,text,cls='')=>{const x=document.createElement(tag);x.textContent=text;x.className=cls;return x}
+ function render(){
+  list.replaceChildren()
+  const q=by('zoek').value.toLowerCase().trim()
+  const visible=rows.filter(r=>(!by('filter').value||r.status===by('filter').value)&&[r.schoolnaam,r.gemeente,r['contact-mail'],r.code].join(' ').toLowerCase().includes(q))
+  status.textContent=visible.length===0?'Geen aanvragen gevonden.':visible.length===1?'1 aanvraag':visible.length+' aanvragen'
+  by('meer').hidden=!more
+  for(const r of visible){
+   const item=el('details',''),summary=el('summary','')
+   const info=el('div','')
+   info.append(el('strong',r.schoolnaam),el('small',r.gemeente+' · '+new Date(r.date).toLocaleDateString('nl-BE')+' · '+r.code))
+   summary.append(info,el('span',r.status,'sa-badge'),el('b',r.total===null?'Prijs op aanvraag':'€'+r.total),el('span','⌄','sa-arrow'))
+   const grid=el('div','','sa-grid')
+   function field(label,value){if(!value)return;const wrap=el('div','');wrap.append(el('b',label),el('div',value));grid.append(wrap)}
+   field('Contactpersoon',[r['contact-naam'],r['contact-functie'],r['contact-mail'],r['contact-tel']].filter(Boolean).join('\n'))
+   field('Facturatie',[r.adres,r.postcode+' '+r.gemeente,'KBO '+r.kbo,r.btw&&'Btw '+r.btw,r.facturatiemail].filter(Boolean).join('\n'))
+   field('Leerkrachten ('+r.emails.length+')',r.emails.join('\n'))
+   field('Namen',r.namen)
+   field('Opmerkingen',r.opmerkingen)
+   field('Bevestigd door de aanvrager',r.mandaat&&r.leerkrachten&&r.voorwaarden?'Mandaat, leerkrachten en privacyverklaring':'Controle nodig')
+   const bar=el('div','','sa-bar'), select=el('select','')
+   select.setAttribute('aria-label','Status van '+r.schoolnaam)
+   for(const v of ['Nieuw','In behandeling','Afgehandeld'])select.add(new Option(v,v,false,r.status===v))
+   const save=el('button','Status bewaren'),note=el('span','')
+   note.setAttribute('role','status')
+   save.type='button';save.onclick=async()=>{
+    save.disabled=true
+    try{await call({schoolRequests:{action:'status',id:r.id,status:select.value}});r.status=select.value;summary.querySelector('.sa-badge').textContent=r.status;note.textContent='Bewaard';if(by('filter').value)render()}
+    catch{note.textContent='Bewaren mislukt. Probeer opnieuw.'}
+    finally{save.disabled=false}
+   }
+   bar.append(select,save,note)
+   item.append(summary,grid,bar);list.append(item)
+  }
+ }
+ async function load(append=false){
+  status.textContent='Aanvragen ophalen…';by('meer').disabled=by('nieuw').disabled=true
+  try{
+   const {data}=await call({schoolRequests:{action:'list',cursor:append?rows.at(-1).id:null}})
+   rows=append?rows.concat(data.rows):data.rows;more=data.more;render()
+  }catch{list.replaceChildren();rows=[];by('meer').hidden=true;status.textContent='Aanvragen niet geladen. Controleer je beheerderstoegang.'}
+  finally{by('meer').disabled=by('nieuw').disabled=false}
+ }
+ by('open').onclick=()=>{box.showModal();load()}
+ by('sluit').onclick=()=>box.close()
+ by('nieuw').onclick=()=>load()
+ by('meer').onclick=()=>load(true)
+ by('zoek').oninput=by('filter').onchange=render
+}
+
+
     import { getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
@@ -687,6 +776,7 @@
       if (!app) { showToast('Fout: Firebase niet geïnitialiseerd.', 'error'); return; }
 
       const fns = getFunctions(app, "europe-west1");
+      koppelSchoolaanvragen(httpsCallable(fns,"adminListBuyers"));
       setupRegister(httpsCallable(fns, "adminListBuyers"));
       setupBuyers(httpsCallable(fns, "adminListBuyers"), httpsCallable(fns, "adminProInvoice"));
       const adminListSchoolOrders = httpsCallable(fns, "adminListSchoolOrders");

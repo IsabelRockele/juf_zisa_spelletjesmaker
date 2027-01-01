@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verleng Zisa Tools PRO — juf Zisa</title>
+
+
+
+
+
+  <style>
+    :root {
+      --paars: #6B4E9B;
+      --paars-donker: #543B7D;
+      --lilac: #B9A7D1;
+      --lilac-licht: #E5DCF0;
+      --geel: #F4C952;
+      --oranje: #F5A55E;
+      --creme: #FAF6ED;
+      --creme-donker: #F0E9D7;
+      --tekst: #2C2C2C;
+      --tekst-licht: #5E5E5E;
+      --rood: #D05454;
+      --groen: #5DA66E;
+      --wit: #FFFFFF;
+      --shadow-zacht: 0 4px 16px rgba(107, 78, 155, 0.08);
+      --shadow-medium: 0 8px 24px rgba(107, 78, 155, 0.15);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--tekst);
+      background: var(--creme);
+      line-height: 1.6;
+      font-size: 16px;
+      min-height: 100vh;
+    }
+    h1, h2, h3 { font-family: 'Fraunces', serif; font-weight: 700; color: var(--paars); }
+
+    .hero {
+      background: linear-gradient(135deg, var(--paars) 0%, var(--paars-donker) 100%);
+      color: var(--wit);
+      padding: 36px 20px;
+      text-align: center;
+    }
+    .hero h1 { color: var(--wit); font-size: 30px; margin-bottom: 6px; }
+    .hero p { font-size: 16px; opacity: 0.95; }
+    .hero .zebra { font-size: 50px; margin-bottom: 12px; }
+
+    .container {
+      max-width: 720px;
+      margin: -30px auto 60px;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--wit);
+      border-radius: var(--radius);
+      padding: 32px 30px;
+      box-shadow: var(--shadow-medium);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 22px; margin-bottom: 6px; }
+    .card-intro { color: var(--tekst-licht); font-size: 14.5px; margin-bottom: 18px; }
+
+    /* School info banner */
+    .school-banner {
+      background: var(--lilac-licht);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      border-left: 5px solid var(--paars);
+    }
+    .school-banner h2 {
+      color: var(--paars-donker);
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .school-banner .meta { font-size: 13.5px; color: var(--paars-donker); }
+
+    /* Lijst */
+    .teacher-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--creme);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .teacher-row .check {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      accent-color: var(--paars);
+    }
+    .teacher-row .info strong { display: block; color: var(--paars-donker); }
+    .teacher-row .info .detail {
+      display: block;
+      font-size: 12.5px;
+      color: var(--tekst-licht);
+      margin-top: 2px;
+    }
+    .teacher-row .price {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      color: var(--paars);
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    /* New teachers */
+    .new-teacher-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .new-teacher-row input[type="email"] {
+      padding: 10px 14px;
+      border: 2px solid var(--creme-donker);
+      border-radius: 9px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+    }
+    .new-teacher-row input:focus { outline: none; border-color: var(--paars); box-shadow: 0 0 0 3px var(--lilac-licht); }
+    .new-teacher-row .price {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      color: var(--paars);
+      font-size: 16px;
+      white-space: nowrap;
+    }
+    .btn-remove {
+      background: transparent;
+      border: none;
+      color: var(--rood);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px 8px;
+    }
+    .btn-add {
+      background: var(--lilac-licht);
+      color: var(--paars-donker);
+      border: 2px dashed var(--lilac);
+      padding: 10px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      width: 100%;
+      margin-top: 8px;
+      transition: background 0.15s;
+    }
+    .btn-add:hover { background: var(--lilac); color: var(--wit); }
+
+    /* Total bar */
+    .totaal-bar {
+      background: linear-gradient(135deg, var(--paars) 0%, var(--paars-donker) 100%);
+      color: var(--wit);
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin: 22px 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .totaal-bar .label { font-size: 14px; opacity: 0.9; }
+    .totaal-bar .bedrag {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 30px;
+    }
+
+    /* Submit knop */
+    button.primary {
+      background: var(--paars);
+      color: var(--wit);
+      border: none;
+      padding: 16px 32px;
+      font-family: 'Fraunces', serif;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow-medium);
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      width: 100%;
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--paars-donker);
+      transform: translateY(-1px);
+    }
+    button.primary:disabled {
+      background: var(--lilac);
+      cursor: wait;
+    }
+
+    /* Contact wijziging */
+    .contact-card { background: #FFF8E5; border-left: 4px solid var(--geel); }
+    .contact-form {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .contact-form input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border: 2px solid var(--creme-donker);
+      border-radius: 9px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+    }
+    .contact-form button {
+      background: #8B5A1A;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .contact-form button:hover { background: #6B4513; }
+
+    /* Notas */
+    .nota {
+      padding: 12px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      margin: 12px 0;
+      line-height: 1.5;
+    }
+    .nota.blauw { background: var(--lilac-licht); color: var(--paars-donker); border-left: 4px solid var(--paars); }
+    .nota.oranje { background: #FFF4E0; color: #8B5A1A; border-left: 4px solid var(--oranje); }
+    .nota.groen { background: #E6F4EA; color: var(--groen); border-left: 4px solid var(--groen); }
+    .nota.rood { background: #FDE8E8; color: var(--rood); border-left: 4px solid var(--rood); }
+
+    /* Notitie veld */
+    .notes-row { margin: 16px 0; }
+    .notes-row label { display: block; font-weight: 600; font-size: 13.5px; color: var(--paars-donker); margin-bottom: 6px; }
+    .notes-row textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--creme-donker);
+      border-radius: 9px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      resize: vertical;
+      min-height: 80px;
+    }
+    .notes-row textarea:focus { outline: none; border-color: var(--paars); box-shadow: 0 0 0 3px var(--lilac-licht); }
+
+    /* States */
+    .center-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .center-state .emoji { font-size: 48px; display: block; margin-bottom: 14px; }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--wit);
+      padding: 14px 20px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-medium);
+      font-size: 14px;
+      z-index: 1000;
+      max-width: 360px;
+      border-left: 5px solid var(--groen);
+      opacity: 0;
+      transform: translateX(20px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .toast.show { opacity: 1; transform: translateX(0); }
+    .toast.error { border-left-color: var(--rood); }
+
+    /* Success state */
+    .success-state {
+      text-align: center;
+      padding: 50px 30px;
+    }
+    .success-state .emoji { font-size: 64px; display: block; margin-bottom: 18px; }
+    .success-state h2 { color: var(--groen); font-size: 26px; margin-bottom: 12px; }
+    .success-state p { color: var(--tekst-licht); margin-bottom: 8px; }
+  </style>
+<link rel="stylesheet" href="/merk-hout.css"><style>:root{--paars:#155955;--paars-donker:#103f42;--lilac:#82b5a7;--lilac-licht:#e1f3eb;--geel:#ffd581;--creme:#fcf8f0;--creme-donker:#e6ded0;--tekst:#173f43;--tekst-licht:#406366;--rood:#b73a29;--groen:#166752;--shadow-zacht:0 6px 20px #6b49340e;--shadow-medium:0 10px 24px #6b493418}
+body,body :is(h1,h2,h3,input,select,textarea,button,label,summary,.kern-prijs .bedrag,.form-section-title,.form-section-title .nr,.price,.totaal-bedrag,.card-titel){font-family:Hout,system-ui,sans-serif}
+body{background:#fcf8f0;line-height:1.55;color:var(--tekst)}
+.schoolkop{max-width:848px;margin:auto;display:flex;align-items:center;gap:26px;padding:27px 24px 30px}
+.schoolkop .houtmerk{width:181px;flex:none;margin:0}
+.schoolkop h1{font-size:clamp(24px,3vw,32px);line-height:1.17;color:#103f42;letter-spacing:-.7px;font-weight:850;margin:3px 0 7px}
+.schoolkop p{color:#365d5b;font-size:16px}
+.schoolkop small{font-size:12px;font-weight:900;letter-spacing:1.8px;color:#946022}
+.kern-strook{max-width:800px;margin:auto;background:#fff;border-radius:20px;border:1px solid #e8dfd3;box-shadow:0 3px 0 #e9dfcd;padding:0}
+.kern-inner{display:flex;padding:18px 22px;gap:20px;align-items:center}
+.kern-prijs{padding-right:18px;border-right:1px solid #d6c6b1}
+.kern-prijs .bedrag{color:#114846;font-weight:900;line-height:1.1}
+.kern-prijs .periode{letter-spacing:.4px;font-size:11px;white-space:nowrap}
+.kern-belofte{font-size:15px;flex:1}
+body .container{max-width:840px;margin:0 auto 48px;padding:22px 20px 10px}
+.card{background:#fff;border-radius:20px;box-shadow:0 4px 0 #efe6d9,0 8px 26px #6d4e3110;border:1px solid #eae2d7;padding:28px 32px}
+.card h2,.card .card-titel{font-size:23px;font-weight:850;color:#103f42;line-height:1.3}
+.card .card-intro{font-size:15px;margin-top:6px}
+.form-section-title{font-size:19px;color:#124845;gap:12px}
+.form-section-title .nr{background:#ffde9a url(/merk-hout/eik.webp) center/cover;background-blend-mode:soft-light;color:#634021;box-shadow:0 2px #c38947,inset 0 0 0 1px #e7af60}
+body :is(.info-knop,button.primary,button.btn-add,button[type=submit],#btn-update-contact){border-radius:14px;border:1px solid #9db8a8;background:#cbece1 url(/merk-hout/eik.webp) center/cover;background-blend-mode:soft-light;color:#103f42;box-shadow:inset 0 0 0 3px #ffffff90,inset 0 -5px 4px #976a3420,0 3px #c08a50,0 5px #985c2b;font-weight:850;padding:13px 20px;line-height:1.35;max-width:100%;margin-bottom:5px}
+body :is(.info-knop,button.primary,button.btn-add,button[type=submit],#btn-update-contact):hover{filter:brightness(.97);transform:translateY(-1px)}
+body .info-knop,body button.btn-add{background-color:#ffe2a1;border-color:#deb776;color:#604016}
+body :is(input,textarea,select){color:#173f43;min-width:0}
+input[type=checkbox]{accent-color:#196359}
+.school-banner{background:#e2f4eb;border:1px solid #b8d5ca;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.school-banner .meta{overflow-wrap:anywhere}
+.school-banner img{width:70px;height:70px;object-fit:contain}
+.school-banner>div{flex:1;min-width:160px}
+.school-banner h2{margin-bottom:5px;font-size:21px}
+.teacher-row{background:#faf7ef;border:1px solid #eee5d8}
+.teacher-row .info,.new-teacher-row,.school-banner,.new-teacher-row input,.teacher-row .info strong{min-width:0;overflow-wrap:anywhere}
+.teacher-row .price{font:850 18px Hout,sans-serif}
+.submit-row p{margin:0 auto 14px;max-width:46ch;font-size:14px}
+.proef{background:#165854;color:white;text-align:center;padding:8px 14px;font:700 14px Hout,sans-serif}
+@media(max-width:840px){.kern-strook{margin:0 20px}.kern-inner{flex-wrap:wrap}.kern-belofte{min-width:185px}}
+@media(max-width:620px){.schoolkop{padding:18px 15px;gap:15px;flex-wrap:wrap}.schoolkop .houtmerk{width:124px;margin:auto}.schoolkop>div:last-child{text-align:center;width:100%}.schoolkop h1{font-size:25px}.schoolkop p{font-size:15px}.kern-strook{margin:0 12px}.kern-inner{display:flex;padding:16px;gap:12px}.kern-prijs{padding:0 12px 0 0}.kern-prijs .periode{white-space:normal;max-width:88px}.kern-belofte{font-size:14px;min-width:130px}.kern-inner .info-knop{width:100%}body .container{padding:18px 12px}.card{padding:20px 16px}.school-banner{padding:13px;gap:10px}.school-banner img{width:48px;height:48px}.school-banner h2{font-size:18px}.school-banner .meta{font-size:13px}.form-section-desc{padding:0}.new-teacher-row{gap:6px}.new-teacher-row input{width:100%}.card .card-titel,.card h2{font-size:20px}}
+@media print{.proef,button{display:none!important}.card,.teacher-row,.form-section-title{break-inside:avoid}}
+.kern-strook .kern-prijs,.prijs-strook{
+position:relative;display:grid;place-items:center;gap:0;flex:none;min-width:160px;padding:12px 17px 13px;border-radius:15px;text-align:center;background:#ffdea3 url(/merk-hout/eik.webp) center/100% 100%;border:1px solid #d6a168;box-shadow:inset 0 2px 2px #fff3d4,inset 0 -3px 4px #a35b254a,0 3px #cc8e4a,0 5px #a06837,0 8px 11px -4px #68371145;margin-bottom:5px}
+.kern-prijs::before,.prijs-strook::before{content:"";position:absolute;inset:5px;border-radius:10px;border:1px solid #b779394f;box-shadow:inset 0 1px 2px #8e51143d,0 1px #fff4d4a0}
+.kern-prijs::after,.prijs-strook::after{content:"";position:absolute;top:13px;left:13px;width:calc(100% - 26px);height:6px;background:radial-gradient(circle at 3px center,#b97034 1px,#e6a764 2px,#ffdfa4 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 3px) center,#b97034 1px,#e6a764 2px,#ffdfa4 3px,transparent 3.5px)}
+.kern-strook .kern-prijs .bedrag,.prijs-strook .bedrag{color:#124742;font:900 32px/1.1 Hout,sans-serif;letter-spacing:-.7px;text-shadow:0 1px #fff5dc}
+.kern-strook .kern-prijs .periode,.prijs-strook .periode{color:#523a23;font:800 13px/1.25 Hout,sans-serif;text-transform:none;letter-spacing:0;margin-top:3px}
+@media(max-width:620px){.kern-strook .kern-prijs{min-width:105px;padding:14px 9px}.kern-strook .kern-prijs .bedrag{font-size:26px}.kern-strook .kern-prijs .periode{font-size:12px}}
+
+</style></head>
+
+<body>
+
+  <header class="schoolkop"><div class="houtmerk" aria-hidden="true"><div class="houtbord"><i style="top:14px;left:15px"></i><i style="top:14px;right:15px"></i><i style="bottom:14px;left:15px"></i><i style="bottom:14px;right:15px"></i>
+<div class="logo" aria-label="Zisa Tools"><div class="letters"><img alt="" src="/merk-hout/1-Z-voor.webp"><img alt="" src="/merk-hout/2-i-voor.webp"><img alt="" src="/merk-hout/3-s-voor.webp"><img alt="" src="/merk-hout/4-a-voor.webp"></div><div class="letters"><img alt="" src="/merk-hout/5-T-voor.webp"><img alt="" src="/merk-hout/6-o-voor.webp"><img alt="" src="/merk-hout/7-o-voor.webp"><img alt="" src="/merk-hout/8-l-voor.webp"><img alt="" src="/merk-hout/9-s-voor.webp"></div></div>
+</div></div><div><small>ZISA TOOLS PRO</small><h1>Schoolabonnement verlengen</h1><p>Kies wie nog een jaar met Zisa Tools PRO werkt.</p></div></header><div class="container">
+
+    <!-- Loading -->
+    <div id="laden" class="card center-state">
+      <span class="emoji">⏳</span>
+      <p>Even geduld, gegevens worden geladen...</p>
+    </div>
+
+    <!-- Error: ongeldige token -->
+    <div id="error-state" class="card center-state" style="display:none;">
+      <span class="emoji">⚠️</span>
+      <h2 style="color:var(--rood);">Ongeldige verleng-link</h2>
+      <p style="margin-top:10px;">De link werkt niet of is verlopen.</p>
+      <p style="margin-top:8px;font-size:14px;">Heeft u onze herinneringsmail ontvangen? Klik op de link in die mail. Lukt het nog niet, neem dan contact op via <a href="mailto:zebrapost@jufzisa.be" style="color:var(--paars);">zebrapost@jufzisa.be</a>.</p>
+    </div>
+
+    <!-- Success state -->
+    <div id="success-state" class="card success-state" style="display:none;">
+      <span class="emoji">🎉</span>
+      <h2>Verleng-aanvraag verzonden!</h2>
+      <p>Bedankt voor uw vertrouwen.</p>
+      <p>U ontvangt binnenkort de factuur per Peppol of e-mail.</p>
+      <p style="margin-top:14px;font-size:14px;">Een bevestigingsmail werd zonet naar uw contactadres gestuurd.</p>
+    </div>
+
+    <!-- Hoofdformulier -->
+    <div id="form-state" style="display:none;">
+
+      <!-- School info banner -->
+      <div class="card">
+        <div class="school-banner"><img src="https://juridisch.zisa-startprenten.pages.dev/06-school.png" alt=""><div>
+          <h2><span id="school-name">-</span></h2>
+          <div class="meta">
+            Contactpersoon: <strong id="school-contact">-</strong>
+            <span id="expiry-info"></span></div>
+          </div>
+        </div>
+
+        <h2>Bestaande licenties</h2>
+        <p class="card-intro">Vink aan voor wie je met één jaar wilt verlengen. Je betaalt €40 per leerkracht, inclusief Zisa Lezen.</p>
+
+        <div id="teachers-list">
+          <!-- Dynamisch ingevuld -->
+        </div>
+
+        <div id="no-teachers" style="display:none;" class="nota oranje">
+          ℹ️ Er zijn momenteel geen actieve licenties bij deze school.
+        </div>
+      </div>
+
+      <!-- Nieuwe leerkrachten toevoegen -->
+      <div class="card">
+        <h2>➕ Nieuwe leerkrachten toevoegen</h2>
+        <p class="card-intro">Voeg leerkrachten toe die nog geen account hebben. Ze krijgen dezelfde vervaldatum als de rest van de school (zodat alles synchroon loopt).</p>
+
+        <div id="new-teachers-container">
+          <!-- Dynamisch ingevuld -->
+        </div>
+
+        <button type="button" class="btn-add" id="btn-add-teacher">
+          ➕ Nog een leerkracht toevoegen
+        </button>
+
+        <div class="nota blauw" id="new-pricing-info" style="margin-top:14px;">
+          💡 <strong>Pro rata berekening</strong>: nieuwe leerkrachten betalen alleen voor de resterende tijd tot de gemeenschappelijke vervaldatum. Zo loopt alles synchroon.
+        </div>
+      </div>
+
+      <!-- Notitie -->
+      <div class="card">
+        <div class="notes-row">
+          <label for="notes">📝 Opmerking voor juf Zisa <span style="color:var(--tekst-licht);font-weight:400;">(optioneel)</span></label>
+          <textarea id="notes" placeholder="bv. een collega vertrekt op het einde van het jaar, of een vraag..."></textarea>
+        </div>
+      </div>
+
+      <!-- Totaal + verzendknop -->
+      <div class="card">
+        <div class="totaal-bar">
+          <div>
+            <div class="label">Totaalbedrag (excl. btw, vrijgesteld art. 56bis)</div>
+            <div class="bedrag" id="totaal-bedrag">€0</div>
+          </div>
+          <div style="text-align:right;font-size:13px;opacity:0.9;">
+            <div id="totaal-detail">-</div>
+          </div>
+        </div>
+
+        <button type="button" class="primary" id="btn-submit">
+          🦓 Verleng-aanvraag verzenden
+        </button>
+
+        <p style="font-size:13px;color:var(--tekst-licht);margin-top:12px;text-align:center;">
+          U ontvangt na verzending een factuur via Peppol of e-mail. Pas na betaling worden de licenties verlengd en welkomstmails verzonden.
+        </p>
+      </div>
+
+      <!-- Contactpersoon wijzigen -->
+      <div class="card contact-card">
+        <h2 style="color:#8B5A1A;font-size:18px;">📧 Contactpersoon wijzigen</h2>
+        <p class="card-intro">
+          Werkt het huidige contactadres niet meer? Vul hieronder een nieuw adres in.
+          Een bevestigingsmail wordt naar het oude adres én naar juf Zisa gestuurd.
+        </p>
+
+        <div class="contact-form">
+          <input type="email" id="new-contact-input" placeholder="bv. nieuwedirecteur@school.be" />
+          <button type="button" id="btn-update-contact">Wijzigen</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Firebase + reCAPTCHA + App Check + Functions -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA1svbzlhdjiiDMyRIgqQq1jSu_F8li3Bw",
+      authDomain: "zisa-spelletjesmaker-pro.firebaseapp.com",
+      projectId: "zisa-spelletjesmaker-pro",
+      storageBucket: "zisa-spelletjesmaker-pro.appspot.com",
+      messagingSenderId: "828063957776",
+      appId: "1:828063957776:web:8d8686b478846fe980db95",
+      measurementId: "G-9LHNLFHSXX"
+    };
+    const app = initializeApp(firebaseConfig);
+
+    initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider("6Lf5e7krAAAAAA1xV5_tz_Xickk-m6BRIMd_BzTO"),
+      isTokenAutoRefreshEnabled: true,
+    });
+
+    const fns = getFunctions(app, "europe-west1");
+    const getRenewalInfo = httpsCallable(fns, "getRenewalInfo");
+    const submitRenewalRequest = httpsCallable(fns, "submitRenewalRequest");
+    const updateSchoolContact = httpsCallable(fns, "updateSchoolContact");
+
+    // Helpers
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (s) => String(s || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+    const formatDate = (iso) => {
+      if (!iso) return '-';
+      try { return new Date(iso).toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+      catch { return iso; }
+    };
+
+    function showToast(msg, type) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.className = 'toast' + (type === 'error' ? ' error' : '') + ' show';
+      setTimeout(() => { t.className = 'toast' + (type === 'error' ? ' error' : ''); }, 4500);
+    }
+
+    // Token uit URL halen
+    const params = new URLSearchParams(location.search);
+    const token = (new URLSearchParams(location.hash.slice(1)).get('token') || params.get('token') || '').trim();
+
+    let schoolData = null;
+    let renewSelections = new Set();   // licenseCodes die verlengd worden
+    let newTeachersList = [];          // array van email-strings
+    let proRataPricePerTeacher = 40;   // standaard volledig jaar
+    let renewPricePerTeacher = 40;     // verlengen kost altijd €40
+
+    if (!token) {
+      $('laden').style.display = 'none';
+      $('error-state').style.display = 'block';
+    } else {
+      loadSchoolInfo();
+    }
+
+    async function loadSchoolInfo() {
+      try {
+        const res = await getRenewalInfo({ token });
+        const d = res?.data;
+        if (!d || !d.ok) {
+          $('laden').style.display = 'none';
+          $('error-state').style.display = 'block';
+          return;
+        }
+        schoolData = d;
+        renderSchoolInfo();
+      } catch (err) {
+        console.error('getRenewalInfo error', err);
+        $('laden').style.display = 'none';
+        $('error-state').style.display = 'block';
+      }
+    }
+
+    function calculateProRataForNew() {
+      // Pro rata berekening voor nieuwe leerkrachten
+      if (Number.isSafeInteger(schoolData.extraPrice)) return schoolData.extraPrice;
+      const days = schoolData.daysUntilExpiry;
+      if (!(days > 0)) return 40;
+      if (days < 90) {
+        // Volledig jaar + pro rata
+        const proRata = Math.max(6, Math.ceil((days / 365) * 40));
+        return 40 + proRata;
+      } else {
+        // Pro rata tot huidige vervaldatum
+        return Math.max(6, Math.ceil((days / 365) * 40));
+      }
+    }
+
+    function renderSchoolInfo() {
+      $('school-name').textContent = schoolData.schoolName;
+      $('school-contact').textContent = schoolData.schoolContact || '(geen)';
+
+      // Bereken pro rata voor nieuwe
+      proRataPricePerTeacher = calculateProRataForNew();
+
+      // Expiry info
+      const days = schoolData.daysUntilExpiry;
+      if (schoolData.commonExpiresAt) {
+        const datumStr = formatDate(schoolData.commonExpiresAt);
+        $('expiry-info').innerHTML =
+          `· Huidige vervaldatum: <strong>${datumStr}</strong>` +
+          (days !== null ? ` (nog ${days} dagen)` : '');
+      }
+
+      // Update pricing info voor nieuwe leerkrachten
+      if (!(days > 0)) {
+        $('new-pricing-info').textContent = 'Voor een nieuwe leerkracht betaal je €40 voor een volledig jaar.';
+      } else if (days < 90) {
+        $('new-pricing-info').innerHTML =
+          `💡 <strong>Pro rata berekening</strong>: omdat het abonnement bijna afloopt (binnen 3 maanden), ` +
+          `krijgen nieuwe leerkrachten een volledig jaar PLUS de resterende ${days} dagen voor <strong>€${proRataPricePerTeacher}</strong> per leerkracht. ` +
+          `Zo loopt alles synchroon vanaf de nieuwe vervaldatum.`;
+      } else {
+        $('new-pricing-info').innerHTML =
+          `💡 <strong>Pro rata berekening</strong>: nieuwe leerkrachten krijgen dezelfde vervaldatum als de rest van de school (synchroon). ` +
+          `Voor de resterende ${days} dagen rekenen we <strong>€${proRataPricePerTeacher}</strong> per leerkracht aan (i.p.v. €40).`;
+      }
+
+      // Render leerkrachten
+      const list = $('teachers-list');
+      list.innerHTML = '';
+      if (!schoolData.teachers || schoolData.teachers.length === 0) {
+        $('no-teachers').style.display = 'block';
+      } else {
+        for (const t of schoolData.teachers) {
+          renewSelections.add(t.licenseCode); // standaard alle aanvinken
+          const row = document.createElement('div');
+          row.className = 'teacher-row';
+          row.innerHTML = `
+            <input type="checkbox" class="check" checked data-code="${escapeHtml(t.licenseCode)}" />
+            <div class="info">
+              <strong>${escapeHtml(t.email)}</strong>
+              <span class="detail">Vervalt ${formatDate(t.expiresAt)} · Licentie ${escapeHtml(t.licenseCode)}</span>
+            </div>
+            <div class="price">€${renewPricePerTeacher}</div>
+          `;
+          list.appendChild(row);
+        }
+      }
+
+      // Hide loader, show form
+      $('laden').style.display = 'none';
+      $('form-state').style.display = 'block';
+
+      // Initial: één lege nieuwe-rij
+      addNewTeacherRow();
+
+      updateTotal();
+
+      // Event listeners op checkboxes
+      list.addEventListener('change', e => {
+        if (e.target.classList.contains('check')) {
+          const code = e.target.dataset.code;
+          if (e.target.checked) {
+            renewSelections.add(code);
+          } else {
+            renewSelections.delete(code);
+          }
+          updateTotal();
+        }
+      });
+    }
+
+    function addNewTeacherRow() {
+      const container = $('new-teachers-container');
+      const idx = newTeachersList.length;
+      newTeachersList.push('');
+
+      const row = document.createElement('div');
+      row.className = 'new-teacher-row';
+      row.dataset.idx = idx;
+      row.innerHTML = `
+        <input type="email" placeholder="leerkracht@school.be" />
+        <div class="price">€${proRataPricePerTeacher}</div>
+        <button type="button" class="btn-remove" title="Verwijderen">✕</button>
+      `;
+      container.appendChild(row);
+
+      const input = row.querySelector('input');
+      input.addEventListener('input', e => {
+        newTeachersList[idx] = e.target.value.trim().toLowerCase();
+        updateTotal();
+      });
+      row.querySelector('.btn-remove').addEventListener('click', () => {
+        newTeachersList[idx] = null; // markeer als verwijderd
+        row.remove();
+        updateTotal();
+      });
+    }
+
+    function getValidNewTeachers() {
+      return newTeachersList.filter(e =>
+        e && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
+      );
+    }
+
+    function updateTotal() {
+      const renewCount = renewSelections.size;
+      const newCount = getValidNewTeachers().length;
+      const renewTotal = renewCount * renewPricePerTeacher;
+      const newTotal = newCount * proRataPricePerTeacher;
+      const total = renewTotal + newTotal;
+
+      $('totaal-bedrag').textContent = `€${total}`;
+
+      let detail = '';
+      if (renewCount > 0) detail += `${renewCount} verlengen × €${renewPricePerTeacher}`;
+      if (newCount > 0) {
+        if (detail) detail += ' + ';
+        detail += `${newCount} nieuwe × €${proRataPricePerTeacher}`;
+      }
+      if (!detail) detail = 'Niets geselecteerd';
+      $('totaal-detail').textContent = detail;
+    }
+
+    // Event handlers
+    $('btn-add-teacher').addEventListener('click', addNewTeacherRow);
+
+    $('btn-submit').addEventListener('click', async () => {
+      const renewArr = Array.from(renewSelections);
+      const newArr = getValidNewTeachers();
+      const notes = $('notes').value.trim();
+
+      if (renewArr.length === 0 && newArr.length === 0) {
+        showToast('Selecteer minstens één leerkracht of voeg een nieuwe toe.', 'error');
+        return;
+      }
+
+      const renewTotal = renewArr.length * renewPricePerTeacher;
+      const newTotal = newArr.length * proRataPricePerTeacher;
+      const total = renewTotal + newTotal;
+
+      const conf = confirm(
+        `Verleng-aanvraag verzenden:\n\n` +
+        (renewArr.length > 0 ? `• ${renewArr.length} bestaande verlengen: €${renewTotal}\n` : '') +
+        (newArr.length > 0 ? `• ${newArr.length} nieuwe toevoegen: €${newTotal}\n` : '') +
+        `\nTotaal: €${total}\n\n` +
+        `Doorgaan?`
+      );
+      if (!conf) return;
+
+      const btn = $('btn-submit');
+      btn.disabled = true;
+      btn.textContent = '⏳ Verzenden...';
+
+      try {
+        await submitRenewalRequest({
+          token,
+          renewExisting: renewArr,
+          newTeachers: newArr,
+          expectedTotal: total,
+          notes,
+        });
+        $('form-state').style.display = 'none';
+        $('success-state').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        console.error('submitRenewalRequest', err);
+        showToast(`Fout: ${err?.message || 'Onbekende fout'}`, 'error');
+        btn.disabled = false;
+        btn.textContent = '🦓 Verleng-aanvraag verzenden';
+      }
+    });
+
+    $('btn-update-contact').addEventListener('click', async () => {
+      const newContact = $('new-contact-input').value.trim();
+      if (!newContact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newContact)) {
+        showToast('Vul een geldig mailadres in.', 'error');
+        return;
+      }
+      if (!confirm(`Contactpersoon wijzigen naar:\n${newContact}\n\nEen bevestigingsmail wordt naar het oude adres gestuurd.`)) return;
+
+      const btn = $('btn-update-contact');
+      btn.disabled = true;
+      btn.textContent = '⏳ Bezig...';
+
+      try {
+        const res = await updateSchoolContact({ token, newContact });
+        if (res?.data?.changed) {
+          showToast('✅ Contactpersoon gewijzigd. Een bevestigingsmail werd naar het oude adres gestuurd.', 'ok');
+          $('school-contact').textContent = newContact;
+          $('new-contact-input').value = '';
+        } else {
+          showToast(res?.data?.message || 'Geen wijziging.', 'ok');
+        }
+      } catch (err) {
+        showToast(`Fout: ${err?.message || err}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Wijzigen';
+      }
+    });
+  </script>
+</body>
+</html>

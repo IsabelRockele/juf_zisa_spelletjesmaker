@@ -1985,7 +1985,7 @@ export const checkExpiringLicenses = onSchedule(
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) return false;
         const key="reminder"+days+"_lastCycle", stamp="reminder"+days+"_lastSentAt";
         if (data[key]===cycle || now-(data[stamp]?.toMillis?.()??0)<(days===30?21:5)*ONE_DAY_MS) return false;
-        const url=RENEWAL_PAGE_BASE_URL+"?token="+encodeURIComponent(data.token);
+        const url=RENEWAL_PAGE_BASE_URL+"#token="+encodeURIComponent(data.token);
         const message=schoolReminder(days,schoolName,url);
         for(const col of pickMailCollections(contact))tx.create(db.collection(col).doc(),{to:[contact],message});
         tx.update(ref,{[key]:cycle,[stamp]:FieldValue.serverTimestamp()});
@@ -2163,7 +2163,12 @@ async function getSchoolContext(schoolName: string): Promise<{
     } catch {}
   }
 
-  if (latestMs === 0) {
+  return schoolTarief(latestMs, activeCount);
+}
+
+function schoolTarief(latestMs: number, activeCount: number) {
+  const nowMs = Date.now();
+  if (latestMs <= nowMs) {
     // Nieuwe school — gewoon volledig jaar vanaf vandaag
     return {
       exists: false,
@@ -2172,12 +2177,12 @@ async function getSchoolContext(schoolName: string): Promise<{
       synchronized: false,
       suggestedExpiry: calcExpiry(),
       suggestedPrice: 40,
-      mode: "new_school",
+      mode: "new_school" as const,
       activeTeacherCount: 0,
     };
   }
 
-  const nowMs = Date.now();
+
   const daysRemaining = Math.ceil((latestMs - nowMs) / (1000 * 60 * 60 * 24));
 
   if (daysRemaining < 90) {
@@ -2195,7 +2200,7 @@ async function getSchoolContext(schoolName: string): Promise<{
       synchronized: true,
       suggestedExpiry: Timestamp.fromDate(newExpiry),
       suggestedPrice: totalPrice,
-      mode: "sync_plus_year",
+      mode: "sync_plus_year" as const,
       activeTeacherCount: activeCount,
     };
   } else {
@@ -2208,7 +2213,7 @@ async function getSchoolContext(schoolName: string): Promise<{
       synchronized: true,
       suggestedExpiry: Timestamp.fromMillis(latestMs),
       suggestedPrice: proRataPrice,
-      mode: "sync_prorata",
+      mode: "sync_prorata" as const,
       activeTeacherCount: activeCount,
     };
   }
@@ -2628,6 +2633,14 @@ export const adminProInvoice = onCall(
 );
 
 
+const schoolIntake = require("../aanvragen.cjs")({
+  db, FieldValue, HttpsError, seller: SELLER_EMAIL, adminAllowed: canOpenProInvoice, mailCollection: MAIL_COLLECTIONS[0]
+});
+export const submitSchoolApplication = onCall(
+  { region: REGION, enforceAppCheck: true, maxInstances: 2 },
+  async req => schoolIntake.submit(req)
+);
+
 export const adminListBuyers = onCall(
   { region: REGION, enforceAppCheck: true },
   async (req) => {
@@ -2637,6 +2650,7 @@ export const adminListBuyers = onCall(
       throw new HttpsError("permission-denied", "Geen toegang tot het kopersoverzicht.");
     }
 
+    if (req.data?.schoolRequests) return schoolIntake.manage(req);
     if (req.data?.proRegister) {
       try {
         return await require("../pro-register.cjs").handle(db, auth, req, canOpenProInvoice);
@@ -3319,7 +3333,7 @@ export const adminDeleteTeacher = onCall(
 //   (per school, niet per leerkracht). Dit token wordt opgeslagen in de
 //   collectie "schoolTokens".
 // - 30 en 7 dagen vóór vervaldatum stuurt checkExpiringLicenses een mail
-//   naar schoolContact met een verleng-link: scholen/verleng.html?token=XXX
+//   naar schoolContact met een verleng-link: pro/school-verlengen#token=XXX
 // - School opent de pagina, ziet hun gegevens, kan verlengen + leerkrachten
 //   toevoegen + contactpersoon wijzigen.
 // - Bij submit komt er een document in collectie "verleng_aanvragen".
@@ -3339,7 +3353,7 @@ export const adminDeleteTeacher = onCall(
 
 const RENEWAL_TOKEN_COLLECTION = "schoolTokens";
 const RENEWAL_REQUESTS_COLLECTION = "verleng_aanvragen";
-const RENEWAL_PAGE_BASE_URL = "https://isabelrockele.github.io/scholen/verleng.html";
+const RENEWAL_PAGE_BASE_URL = "https://tools.jufzisa.be/pro/school-verlengen";
 
 // ----------------------------------------------------------------------------
 // Helper: genereer of haal token op voor een school
@@ -3496,6 +3510,7 @@ export const getRenewalInfo = onCall(
       commonExpiresAt: latestExpiresMs > 0 ? new Date(latestExpiresMs).toISOString() : null,
       daysUntilExpiry,
       pricePerYear: 40,
+      extraPrice: schoolTarief(latestExpiresMs, teachers.length).suggestedPrice,
     };
   }
 );
@@ -3653,8 +3668,12 @@ export const submitRenewalRequest = onCall(
 
     // Bereken bedrag
     const renewalPrice = renewCodes.length * 40;
-    const newPrice = newEmails.length * 40;
+    const offer = newEmails.length ? await getSchoolContext(found.schoolName) : null;
+    const newPrice = newEmails.length * (offer?.suggestedPrice ?? 0);
     const totalPrice = renewalPrice + newPrice;
+    if (data.expectedTotal !== undefined && data.expectedTotal !== totalPrice) {
+      throw new HttpsError("failed-precondition", "Het bedrag is gewijzigd. Vernieuw de pagina en controleer de prijs.");
+    }
 
     // Bewaar aanvraag
     const requestId = `renewal-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -3664,6 +3683,7 @@ export const submitRenewalRequest = onCall(
       schoolContact: found.schoolContact,
       renewLicenseCodes: renewCodes,
       newTeacherEmails: newEmails,
+      ...(offer ? { extraPrice: offer.suggestedPrice, extraExpiry: offer.suggestedExpiry, extraMode: offer.mode } : {}),
       notes: notes || null,
       totalPrice,
       pricePerYear: 40,
@@ -3824,6 +3844,16 @@ export const adminProcessRenewalRequest = onCall(
     const renewCodes: string[] = reqData.renewLicenseCodes || [];
     const newEmails: string[] = reqData.newTeacherEmails || [];
 
+    // Bewaar hetzelfde aanbod voor alle extra leerkrachten, ook na de eerste verlenging.
+    const extra = newEmails.length === 0 ? null : reqData.extraPrice != null
+      ? { suggestedPrice: reqData.extraPrice, suggestedExpiry: reqData.extraExpiry, mode: reqData.extraMode }
+      : await getSchoolContext(schoolName);
+    if (extra && (!Number.isSafeInteger(extra.suggestedPrice) || extra.suggestedPrice < 6 ||
+        !(extra.suggestedExpiry?.toMillis?.() > Date.now()) ||
+        renewCodes.length * 40 + newEmails.length * extra.suggestedPrice !== reqData.totalPrice)) {
+      throw new HttpsError("failed-precondition", "Controleer eerst de prijs en einddatum van deze aanvraag.");
+    }
+
     const results = { renewed: 0, newCreated: 0, errors: [] as string[] };
 
     // 1) Verleng bestaande licenties met 1 jaar
@@ -3902,21 +3932,9 @@ export const adminProcessRenewalRequest = onCall(
         }
 
         const uid = await ensureUser(newEmail);
-        const ctx = await getSchoolContext(schoolName);
-
-        let licenseExpiresAt: Timestamp;
-        let licensePrice: number;
-        let licenseMode: string;
-
-        if (!ctx.exists) {
-          licenseExpiresAt = calcExpiry();
-          licensePrice = 40;
-          licenseMode = "new_school";
-        } else {
-          licenseExpiresAt = ctx.suggestedExpiry;
-          licensePrice = ctx.suggestedPrice;
-          licenseMode = ctx.mode;
-        }
+        const licenseExpiresAt: Timestamp = extra!.suggestedExpiry;
+        const licensePrice: number = extra!.suggestedPrice;
+        const licenseMode: string = extra!.mode;
 
         const licenseCode = makeSchoolLicenseCode();
         const orderId = `school-new-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

@@ -51,7 +51,9 @@ export function personalReminder(end:Date,stopUrl:string){
 }
 
 export function schoolReminder(days:7|30,name:string,url:string){
-  if(!name.trim()||!new URL(url).searchParams.get("token"))throw Error("Schoolgegevens ontbreken");
+  const destination = new URL(url);
+  const token = new URLSearchParams(destination.hash.slice(1)).get("token") || destination.searchParams.get("token");
+  if(!name.trim()||!token?.trim())throw Error("Schoolgegevens ontbreken");
   return message("Zisa Tools PRO · Einddatum van de schoollicenties","De schoollicenties",
     "Voor "+name.trim()+" loopt over ongeveer "+days+" dagen minstens één PRO-licentie af.",
     "De licenties worden niet automatisch verlengd. De toegang via de betrokken licentie stopt op de einddatum. In het overzicht vindt u de einddatum per leerkracht. Bewaar deze persoonlijke link voor de schoolbeheerder.",
