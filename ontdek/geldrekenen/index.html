@@ -15,7 +15,7 @@
   html:root > body { display: none !important; }
   html:root::before { content: "Dit is een voorbeeld. Gebruik Downloaden of Afdrukken in Ontdek om je tegoed te controleren."; display: block !important; font: 14pt/1.5 sans-serif; color: black; }
 </style>
-<link rel="stylesheet" href="../../geldrekenen/graden.css?v=g36"><link rel="stylesheet" href="../../geldrekenen/blad.css?v=g36"></head>
+<link rel="stylesheet" href="../../geldrekenen/graden.css?v=g36"><link rel="stylesheet" href="../../geldrekenen/blad.css?v=g36"><script defer src="/rekenhulp.js?v=geld0101" data-rekenhulp="geld"></script></head>
 <body>
 
     <aside id="dashboard" class="no-print">
@@ -29,7 +29,7 @@
                     <p>Bundel maken</p>
                 </div>
             </div>
-            <button class="help-btn no-print" onclick="document.getElementById('help-modal').classList.remove('hidden')">
+            <button class="help-btn no-print" id="rekenUitleg">
                 Hoe werkt dit?
             </button>
         </div>
@@ -188,94 +188,6 @@
     </aside>
 
     <!-- Help modal -->
-    <div id="help-modal" class="help-modal hidden">
-        <div class="help-modal-box">
-            <div class="help-modal-header">
-                <span>💰 Hoe werkt dit?</span>
-                <button onclick="document.getElementById('help-modal').classList.add('hidden')" class="help-sluit">✕</button>
-            </div>
-            <div class="help-modal-body">
-
-                <div class="help-sectie">
-                    <div class="help-sectie-titel">🚀 Kies je graad en oefening</div>
-                    <ul>
-                        <li>Vink <strong>Ingevuld voorbeeld op het werkblad</strong> aan voor een uitgewerkt voorbeeld. Bij twee oefeningen naast elkaar staat het voorbeeld telkens links. Anders staat het boven het blok. Het verschijnt ook bij afdrukken en downloaden.</li>
-                        <li>Kies je graad en een bedrag. Je kunt later van graad wisselen zonder je oefeningen te verliezen. Bij <strong>Alle graden</strong> vind je alle oefensoorten.</li>
-                        <li>Onder <strong>Geld leren</strong> kies je hele euro’s tot 20 of 100, of alleen centen tot 100. Klik op een oefening om het voorbeeld te zien. Bij de centen kun je ook 1 euro op verschillende manieren laten maken.</li>
-                        <li>Bij de derde graad kies je het vijfde of zesde leerjaar. Oefen bijvoorbeeld de kassatelling, vergelijk prijzen of bereken winst en verlies. Lenen en interest staan apart bij het zesde leerjaar. De bestaande kortingsvragen vind je nog steeds bij <strong>Winkeltje</strong>.</li>
-                        <li>Bij de tweede graad kies je het derde of vierde leerjaar. Bij tabellen kun je ruitjes vervangen door een lege tabel. Laat leerlingen zelf de opschriften en getallen invullen. De sleutel toont één mogelijke aanpak.</li>
-                        <li>Via <strong>Titel en opdrachtzinnen</strong> pas je de titel, de plaats op het blad en elke opdrachtzin aan. Bekijk je wijzigingen meteen in de preview.</li>
-                        <li>Met <strong>Vergroot voorbeeld</strong> bekijk je de opdracht en een mogelijke oplossing. Op het werkblad kun je per blok van Geld leren de oplossing tonen. Zet het blok terug op <strong>Toon werkblad</strong> voor je het leerlingenblad afdrukt of downloadt.</li>
-                        <li>Bij <strong>Vaardigheden</strong> en <strong>Winkeltje</strong> stel je zelf het maximumbedrag in.</li>
-                        <li>Klik op <strong>Voeg toe aan bundel</strong> om de oefening aan je werkblad toe te voegen.</li>
-                        <li>Je kan <strong>meerdere secties</strong> combineren op één werkblad — mix vaardigheden en winkeltje naar wens.</li>
-                    </ul>
-                </div>
-
-                <div class="help-sectie">
-                    <div class="help-sectie-titel">🧮 Vaardigheden</div>
-                    <div class="help-tabel">
-                        <div class="help-rij"><span class="help-nr">1</span><div><strong>Hoeveel geld tel je?</strong> — Munten en biljetten worden getoond. Leerlingen tellen het totaal. Verschijnt 2 naast elkaar op het werkblad.</div></div>
-                        <div class="help-rij"><span class="help-nr">2</span><div><strong>Leg op 2 manieren</strong> — Een bedrag opgeven op twee verschillende manieren met munten en biljetten.</div></div>
-                        <div class="help-rij"><span class="help-nr">3</span><div><strong>Zo weinig mogelijk</strong> — Een bedrag betalen met zo weinig mogelijk munten en biljetten.</div></div>
-                    </div>
-                </div>
-
-                <div class="help-sectie">
-                    <div class="help-sectie-titel">🏪 Winkeltje</div>
-                    <ul>
-                        <li>Kies een <strong>winkeltype</strong>: Supermarkt, Bakker, Speelgoedwinkel, Elektronicawinkel, Schoolwinkel of Kledingwinkel.</li>
-                        <li>Kies een <strong>opdracht</strong> uit de 6 types (zie hieronder).</li>
-                        <li>Bij opdracht 6 (Solden) kies je ook het <strong>subtype</strong> en de <strong>kortingspercentages</strong>.</li>
-                    </ul>
-                </div>
-
-                <div class="help-sectie">
-                    <div class="help-sectie-titel">📋 De 6 winkeltje-types</div>
-                    <div class="help-tabel">
-                        <div class="help-rij"><span class="help-nr">1</span><div><strong>Totaal betalen</strong> — Producten in een mandje, berekenen wat het totaal kost. Geldmix wordt getoond.</div></div>
-                        <div class="help-rij"><span class="help-nr">2</span><div><strong>Terugkrijgen</strong> — Producten kopen en met een biljet betalen. Berekenen hoeveel wisselgeld ze krijgen.</div></div>
-                        <div class="help-rij"><span class="help-nr">3</span><div><strong>Wat kan je kopen?</strong> — Een geldbedrag gegeven. Kiezen welke producten van de poster ze kunnen kopen.</div></div>
-                        <div class="help-rij"><span class="help-nr">4</span><div><strong>Koop voor exact bedrag</strong> — Een bedrag gegeven. Producten zoeken die samen exact dat bedrag kosten.</div></div>
-                        <div class="help-rij"><span class="help-nr">5</span><div><strong>Goedkoper / duurder?</strong> — Hetzelfde product in twee winkels vergelijken en het verschil berekenen.</div></div>
-                        <div class="help-rij"><span class="help-nr">6</span><div><strong>Solden: korting!</strong> — Kortingsoefeningen met percentage. Kies subtype (nieuwe prijs / hoeveel korting / originele prijs) en de kortingspercentages.</div></div>
-                    </div>
-                </div>
-
-                <div class="help-sectie">
-                    <div class="help-sectie-titel">⚙️ Handige opties</div>
-                    <ul>
-                        <li><strong>Gebruik centen</strong> — Prijzen met kommagetallen (€ 3,50 i.p.v. € 3).</li>
-                        <li><strong>Inclusief schat-vraag</strong> — Voegt een "Ik schat:" lijn toe boven de oefening.</li>
-                        <li><strong>Aantal oefeningen</strong> — Hoeveel oefeningen automatisch worden aangemaakt per sectie.</li>
-                        <li><strong>+ Oefening</strong> — Voeg handmatig een extra oefening toe aan een sectie.</li>
-                        <li><strong>Sectietitel</strong> — Klikbaar en aanpasbaar. Typ je eigen titel.</li>
-                    </ul>
-                </div>
-
-                <div class="help-sectie">
-                    <div class="help-sectie-titel">🖼️ Producten op de poster aanpassen</div>
-                    <ul>
-                        <li><strong>Klik op een product</strong> op de winkelplank om een aanpaspaneel te openen.</li>
-                        <li>Sleep de <strong>🔍 schuifregelaar</strong> om het product groter of kleiner te maken.</li>
-                        <li>Sleep de <strong>↕️ schuifregelaar</strong> om het product omhoog of omlaag te zetten op de plank.</li>
-                        <li>Klik op <strong>✕</strong> of ergens buiten het paneel om te sluiten.</li>
-                    </ul>
-                </div>
-
-                <div class="help-sectie">
-                    <div class="help-sectie-titel">📄 Exporteren</div>
-                    <ul>
-                        <li><strong>Downloaden als PDF</strong> — Maakt een nette PDF aan die je kan opslaan of delen.</li>
-                        <li><strong>Rechtstreeks afdrukken</strong> — Stuurt de preview naar je printer.</li>
-                        <li><strong>Alles wissen</strong> — Begint opnieuw met een leeg werkblad.</li>
-                    </ul>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
     <main id="preview">
         <div class="no-print" id="bladbalk"><button id="groter">⛶ Vergroot preview</button><span id="blokken"></span><button id="titelknop">✎ Titel aanpassen</button><button hidden disabled id="drukproef">Afdrukvoorbeeld</button><button id="sleutels">Toon oplossingen</button></div>
         <div id="werkblad" class="a4-page">
@@ -304,7 +216,7 @@
 <script src="../../geldrekenen/geld-extra.js?v=g36"></script>
 <script src="../../geldrekenen/derde-graad.js?v=g36"></script>
 <script src="../../geldrekenen/tweede-graad.js?v=g36"></script>
-<script src="../../geldrekenen/eerste-graad.js?v=g36"></script>
+<script src="../../geldrekenen/eerste-graad.js?v=g37"></script>
 <script src="../../geldrekenen/graden.js?v=g36"></script>
 <script src="../../geldrekenen/blad.js?v=g36"></script>
 

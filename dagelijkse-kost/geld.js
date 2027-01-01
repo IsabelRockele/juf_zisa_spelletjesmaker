@@ -29,7 +29,7 @@ const Geld=(()=>{
     #geldBedragen input,#geldTitel{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border-strong);border-radius:8px}
     </style></head><body>${geldSjabloon.html}
     <main id="preview"><div class="a4-page"><div id="secties-container"></div></div></main>
-    <script src="script.js?v=g36"></script><script src="geld-extra.js?v=g36"></script><script src="derde-graad.js?v=g36"></script><script src="tweede-graad.js?v=g36"></script><script src="eerste-graad.js?v=g36"></script><script src="graden.js?v=g36"></script><script>window.geldKeuze=GeldBasis;window.geldTab=()=>activeTab;</script>
+    <script src="script.js?v=g36"></script><script src="geld-extra.js?v=g36"></script><script src="derde-graad.js?v=g36"></script><script src="tweede-graad.js?v=g36"></script><script src="eerste-graad.js?v=g37"></script><script src="graden.js?v=g36"></script><script>window.geldKeuze=GeldBasis;window.geldTab=()=>activeTab;</script>
     <script>window.winkels=winkelData;window.geldEenheden=moneyConfig;window.resetBedragen=()=>gebruikteBedragen.clear()</script></body></html>`;
   let current,ready,doc,win,container;
   const get=id=>doc.getElementById(id);

@@ -107,14 +107,16 @@ const GeldBasis=(()=>{
      const pool=max===20?[3,4,6,7,8,9,11,12,15,20]:[12,15,21,22,25,30,40,51,52,60,70];
      const a=mix(pool).slice(0,3),b=pick([[a[1],a[2],a[0]],[a[2],a[0],a[1]],[a[2],a[1],a[0]]]);
      a.forEach((n,i)=>{
-       const y=8+i*65;
-       coins(pieces(l,n),0,y,247);
+       const y=15+i*88;
+       frame(2,y-13,240,74);
+       frame(438,y-13,240,74);
+       coins(pieces(l,n),6,y,232);
        const other=pieces(l,b[i]),first=other.shift();
        const half=first===50?[20,20,10]:first===5?[2,2,1]:[first/2,first/2];
-       coins([...half,...other],433,y,247);
-       for(const x of [266,414])put('dot',x-4,y+20,8,8);
-       put('line',266,y+24,148,(b.indexOf(n)-i)*65,{key:true});
-     });h=196;
+       coins([...half,...other],442,y,232);
+       for(const x of [256,424])put('dot',x-4,y+20,8,8);
+       put('line',256,y+24,168,(b.indexOf(n)-i)*88,{key:true});
+     });h=254;
    }
    if(t==='ruil'){
      const choices=v.flatMap(n=>v.filter(d=>n>d&&n%d===0&&n/d<=10).map(d=>[n,d]));
