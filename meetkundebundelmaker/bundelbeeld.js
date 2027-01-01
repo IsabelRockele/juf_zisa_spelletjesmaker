@@ -17,7 +17,7 @@
   toggle.textContent=full?'← Terug naar keuzes':'⛶ Vergroot preview';
   toggle.setAttribute('aria-expanded',String(full));
   layout.style.setProperty('--mg-head',hero.offsetHeight+'px');
-  const scale=Math.min(1,Math.max(.15,(pages.clientWidth-4)/(210*96/25.4)));
+  const scale=Math.min(full?1.25:1,Math.max(.15,(pages.clientWidth-4)/(210*96/25.4)));
   pages.style.setProperty('--mg-scale',scale);
   const total=pages.children.length;
   count.textContent=total+' '+(total===1?'pagina':'pagina’s');

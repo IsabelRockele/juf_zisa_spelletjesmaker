@@ -23,7 +23,7 @@
 #bladopties label{display:block;margin:14px 0}
 #bladopties :is(select,textarea,#bladtitel){width:100%;box-sizing:border-box;font:inherit;border:1px solid #acc1dc;border-radius:8px;margin-top:5px;padding:8px;background:white;color:#193954}
 #bladopties footer{position:sticky;bottom:0;background:white;padding:8px}
-@media screen{.groot-blad #dashboard{display:none}.groot-blad #preview{margin:0;width:100%}}
+@media screen{body.zt-dashboard.groot-blad{grid-template-columns:minmax(0,1fr)!important}.groot-blad #dashboard{display:none!important}.groot-blad #preview{margin:0;width:100%}}
 @media print{
  #bladbalk{display:none!important}
 

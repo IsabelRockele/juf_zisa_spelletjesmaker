@@ -92,6 +92,8 @@
     try { return window.parent!==window && apart.test(parent.location.pathname); } catch { return false; }
   })();
   function opdrachtStijlen() {
+    // De geldbundel heeft eigen instellingen voor titel, naam, datum en hulpkaders.
+    if(tool==='geldrekenen' && $('#bladopties') && $('#opmaak'))return;
     const targets = {
       bundel_getallen:['.title-row-inner','.exercise-title'],
       rekenmix:['.page .block > h3','.page .block > h3 > span:nth-child(2)'],
@@ -958,9 +960,9 @@
     top.className='zt-head zt-maker no-print';
     document.body.classList.add('zt-dashboard');
     const nav = dashboard.querySelector('.geld-nav');
-    const back = nav?.querySelector('a') || dashboard.querySelector('.keuzemenu-btn,.keuzemenu-btn-pro');
+    const back = nav?.querySelector('a') || dashboard.querySelector('.keuzemenu-btn,.keuzemenu-btn-pro,.terug-geld');
     const title = document.createElement('h1');
-    title.textContent = nav ? 'Geldbundel' : 'Blokkenbouwsels';
+    title.textContent = tool === 'geldrekenen' ? 'Geldrekenen' : 'Blokkenbouwsels';
     const badge = $('.zt-edition') || document.createElement('span');
     badge.className='zt-edition';
     badge.dataset.edition=edition;

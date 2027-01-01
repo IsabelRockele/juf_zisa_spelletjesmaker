@@ -1,3 +1,8 @@
+let grootBlad=false, oudeZoom=null;
+document.addEventListener('bladstand',({detail})=>{
+ if(detail){oudeZoom=zoom;zoom=null}else zoom=oudeZoom;
+ grootBlad=detail;fit();
+});
 // Losse acties blijven bij de oefening, ook in een afgeschermde preview.
 function mixVernieuw(wis,actie,afstand=27){
   if(answers)return;
@@ -210,7 +215,7 @@ $('answers').onclick=()=>{answers=true;render()};
 function fit(){
   const width=$('desk').clientWidth;
   const margin=innerWidth<=790?70:innerWidth<=1100?104:140;
-  const pct=zoom??Math.min(100,Math.floor(width*100/(794+margin)));
+  const pct=zoom??Math.min(grootBlad?125:100,Math.floor(width*100/(794+margin)));
   $('pages').style.zoom=pct+'%';
   $('scale').textContent=pct+'%';
   $('minus').disabled=pct<=35;

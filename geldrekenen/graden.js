@@ -128,7 +128,10 @@
  },true);
  const preview=el('preview');
  new ResizeObserver(()=>{
-   preview.style.setProperty('--schaal',Math.min(1,(preview.clientWidth-24)/(210*96/25.4)));
+   const css=getComputedStyle(preview);
+   const ruimte=preview.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
+   const maxZoom=document.body.classList.contains('groot-blad')?1.25:1;
+   preview.style.setProperty('--schaal',Math.min(maxZoom,Math.max(1,ruimte-2)/(210*96/25.4)));
  }).observe(preview);
  choose('1');
 })();

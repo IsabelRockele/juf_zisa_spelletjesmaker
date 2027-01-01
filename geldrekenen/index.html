@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="style.css?v=20261228-kader">
    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="/afdruk-voet.js?v=1"></script>
 <link rel="stylesheet" href="./geld-navigation.css"><style>@page{@bottom-center{content:"Gemaakt met Zisa Tools · www.jufzisa.be";font:8pt Arial,sans-serif;color:#595959;text-align:center;white-space:nowrap}}</style>
-<link rel="stylesheet" href="../zisa-pastel.css?v=4"><script defer src="../zisa-pastel.js?v=20261228-kader" data-tool="geldrekenen"></script><link rel="stylesheet" href="../zisa-uitleg.css?v=1"><script defer src="../zisa-uitleg.js?v=1"></script><link rel="stylesheet" href="./graden.css?v=g36"><link rel="stylesheet" href="./blad.css?v=g36"><script defer src="/rekenhulp.js?v=geld0101" data-rekenhulp="geld"></script></head>
+<link rel="stylesheet" href="../zisa-pastel.css?v=4"><script defer src="../zisa-pastel.js?v=geld38" data-tool="geldrekenen"></script><link rel="stylesheet" href="../zisa-uitleg.css?v=1"><script defer src="../zisa-uitleg.js?v=1"></script><link rel="stylesheet" href="./graden.css?v=g36"><link rel="stylesheet" href="./blad.css?v=g38"><script defer src="/rekenhulp.js?v=geld0101" data-rekenhulp="geld"></script></head>
 <body>
 
     <aside id="dashboard" class="no-print">
@@ -31,17 +31,7 @@
         <div class="dashboard-body">
 
             <button id="opmaak">Titel en opdrachtzinnen · A</button>
-            <dialog id="bladopties">
-              <form method="dialog">
-                <h2>Titel en opdrachtzinnen</h2>
-                <label>Titel op het werkblad<input id="bladtitel" maxlength="70"></label>
-                <label>Grote titel<select id="herhaal"><option value="first">Alleen op de eerste pagina</option><option value="all">Op elke pagina</option><option value="none">Geen titel</option></select></label>
-                <label><input id="naamdatum" type="checkbox" checked> Naam en datum op de eerste pagina</label>
-                <label>Opmaak opdrachtzinnen<select id="stijl"><option value="A">A · Zachtblauw kader</option><option value="B">B · Lijntje links</option><option value="C">C · Zachtlila kader</option><option value="D">D · Enkel een onderlijn</option><option value="E">E · Wit kader met fijne rand</option></select></label>
-                <label>Kleur hulpkaders<select id="hulpkleur"></select></label><div id="zinnen"></div>
-                <footer><button value="cancel">Annuleren</button><button value="ok">Toepassen</button></footer>
-              </form>
-            </dialog>
+
             <div class="graadkop">
               <strong>Kies je graad</strong>
               <div id="geld-graden" role="group" aria-label="Graad"></div>
@@ -182,6 +172,17 @@
     </aside>
 
     <!-- Help modal -->
+<dialog id="bladopties">
+              <form method="dialog">
+                <h2>Titel en opdrachtzinnen</h2>
+                <label>Titel op het werkblad<input id="bladtitel" maxlength="70"></label>
+                <label>Grote titel<select id="herhaal"><option value="first">Alleen op de eerste pagina</option><option value="all">Op elke pagina</option><option value="none">Geen titel</option></select></label>
+                <label><input id="naamdatum" type="checkbox" checked> Naam en datum op de eerste pagina</label>
+                <label>Opmaak opdrachtzinnen<select id="stijl"><option value="A">A · Zachtblauw kader</option><option value="B">B · Lijntje links</option><option value="C">C · Zachtlila kader</option><option value="D">D · Enkel een onderlijn</option><option value="E">E · Wit kader met fijne rand</option></select></label>
+                <label>Kleur hulpkaders<select id="hulpkleur"></select></label><div id="zinnen"></div>
+                <footer><button value="cancel">Annuleren</button><button value="ok">Toepassen</button></footer>
+              </form>
+            </dialog>
     <main id="preview">
         <div class="no-print" id="bladbalk"><button id="groter">⛶ Vergroot preview</button><span id="blokken"></span><button id="titelknop">✎ Titel aanpassen</button><button id="drukproef">Afdrukvoorbeeld</button><button id="sleutels">Toon oplossingen</button></div>
         <div id="werkblad" class="a4-page">
@@ -211,7 +212,7 @@
 <script src="./derde-graad.js?v=g36"></script>
 <script src="./tweede-graad.js?v=g36"></script>
 <script src="./eerste-graad.js?v=g37"></script>
-<script src="./graden.js?v=g36"></script>
+<script src="./graden.js?v=g38"></script>
 <script src="./blad.js?v=g36"></script>
 
 
