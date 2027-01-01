@@ -171,7 +171,7 @@ if (!GUARD_OFF) {
     try {
       await Promise.all([
         getAppCheckToken(appCheck, /*forceRefresh*/ false),
-        user.getIdToken(true)
+        user.getIdToken()
       ]);
 
       const getAccessStatus = httpsCallable(fns, "getAccessStatus");
