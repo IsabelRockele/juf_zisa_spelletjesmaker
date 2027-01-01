@@ -16,9 +16,9 @@ const Meetkunde=(()=>{
       };
       frame.srcdoc=meetSjabloon.replace('</head>',editing?`<style>
         html,body,.layout{height:100%;min-height:0;display:block;margin:0;background:white}
-        header.hero,.work,.panel>h2,.panel>h3,.panel>.row,.panel>.field,.panel>.tab-scroller,.add-selection{display:none!important}
+        .layout>.work,.meet-instellingen,.mg-tip,header.hero,.work,.panel>h2,.panel>h3,.panel>.row,.panel>.field,.panel>.tab-scroller,.add-selection{display:none!important}
         .panel>label:has(#pageNumbers){display:flex}
-        aside.panel{position:static;width:100%;max-height:none;height:100%;border:0;padding:4px 13px 15px;overflow:auto}
+        .layout>aside.panel{position:static;width:100%;max-height:none;height:100%;border:0;padding:4px 13px 15px;overflow:auto}
         .panel .group,.panel .group *{min-width:0}
         .group-title{overflow-wrap:anywhere}
         .panel .choose-intro{font-size:13px}
@@ -40,13 +40,16 @@ const Meetkunde=(()=>{
           defaults[key]=snapshot(editor,key);
         }
         css=new CSSStyleSheet();
-        css.replaceSync(all(engine.d,'style').map(s=>s.textContent).join('\n').replaceAll(':root',':host')+`
+        css.replaceSync(all(engine.d,'style').map(s=>s.textContent).join('\n').replaceAll('.page .page-content','.page-content').replaceAll(':root',':host')+`
           :host{display:block;color:var(--ink);font:400 16px Arial,sans-serif;cursor:default}
           .page-content{display:flow-root;width:178mm}
           .page-content>.exercise:last-child,.page-content>.space-assignment:last-child{margin-bottom:0;border-bottom:0;padding-bottom:0}
           .space-group-member{display:none}
           .compare-shapes-svg:has(svg[width="18cm"]){width:18cm;margin-inline:calc((100% - 18cm)/2)}
-          .editbar{z-index:3}
+          .page-content .compare:has(.cm-grid)>div>b{white-space:normal!important;line-height:1.3}
+          .page-content .compare:has(.cm-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm}
+          .page-content .mg-nummer{display:inline-grid;place-items:center;min-width:8mm;height:8mm;border:1px solid currentColor;background:white}
+          .page-content .editbar{z-index:3}
           @media print{.editbar,.no-print{display:none!important}}
         `);
       });
@@ -56,7 +59,7 @@ const Meetkunde=(()=>{
   const panel=(env,key)=>env.q('[data-panel="'+key+'"]');
   const controls=(env,key)=>all(panel(env,key),'input,select,textarea');
   function snapshot(env,key){
-    return controls(env,key).map(node=>[node.value,node.checked??null]);
+    return controls(env,key).map(node=>[node.value,node.checked??null,node.closest('.junior-picker')?.dataset.mode]);
   }
   function activate(env,key){
     if(!panel(env,key).classList.contains('active'))env.q('[data-tab="'+key+'"]').click();
@@ -64,15 +67,25 @@ const Meetkunde=(()=>{
   function restore(env,key,fields){
     activate(env,key);
     controls(env,key).forEach((node,j)=>{
-      const [v,checked]=fields[j];
+      if(!fields[j])return;
+      const [v,checked,mode]=fields[j];
       node.value=v;if(checked!==null)node.checked=checked;
       if(node.id==='spaceGrade')env.m.state.spaceGrade=Number(v);
       if(node.id.startsWith('count-')){
         const box=node.closest('.exercise-picker'),on=Number(v)>0;
+        if(!box)return;
+        if(mode!=null&&(on||box.dataset.mode!==mode))box.querySelector('[data-mode="'+mode+'"]')?.click();
         box.classList.toggle('selected',on);
         box.querySelector('.group-title').setAttribute('aria-expanded',String(on));
       }
     });
+  }
+  function grade(env){
+    return env.q('[data-g][aria-pressed=true]').dataset.g;
+  }
+  function context(env,source){
+    if(source?.grade && grade(env)!==source.grade)env.q('[data-g="'+source.grade+'"]').click();
+    if(source?.spaceGrade)env.d.querySelectorAll('.mg-directions button')[source.spaceGrade-1]?.click();
   }
   function select(key){
     menu.value=key;activate(editor,key);editor.q('aside').scrollTop=0;tip.textContent='';
@@ -87,10 +100,14 @@ const Meetkunde=(()=>{
     try{
       await init();if(session!==current)return;
       editor.m.state.exercises=[];editor.m.state.solutionMode=false;
+      session.grade=grade(editor);
+      if(grade(editor)!=='1')editor.q('[data-g="1"]').click();
       for(const [key,fields] of Object.entries(defaults))restore(editor,key,fields);
+      context(editor,b.source||{grade:session.grade||'1'});
+      editor.q('#meet-graden .tab:not([hidden])').click();
       editor.q('#pageNumbers').checked=state.pageNumbers!==false;
       editor.q('#compactPages').checked=b.source?.compact??true;
-      const key=b.source?.key||menu.options[0].value;
+      const key=b.source?.key||editor.q('.tab.active').dataset.tab;
       if(b.source)restore(editor,key,b.source.fields);
       select(key);
       if(b.source){
@@ -102,16 +119,25 @@ const Meetkunde=(()=>{
     }catch(err){tip.textContent=err.message;console.error(err)}
   }
   function apply(refresh){
-    const {b,index}=current,key=menu.value,fields=snapshot(editor,key);
+    const {b,index}=current,key=editor.q('.tab.active').dataset.tab,fields=snapshot(editor,key);
+    menu.value=key;
+    const level=grade(editor),spaceGrade=editor.m.state.spaceGrade;
     const compact=editor.q('#compactPages').checked;
-    const counts=controls(editor,key).flatMap((node,j)=>node.id.startsWith('count-')&&Number(node.value)>0?[j]:[]);
+    const counts=controls(editor,key).flatMap((node,j)=>node.id.startsWith('count-')&&!node.closest('.group[hidden]')&&Number(node.value)>0?[j]:[]);
+    for(const j of counts){
+      const box=controls(editor,key)[j].closest('.group');
+      const options=box.querySelectorAll('.line-options input,input.drawmode');
+      if(options.length&&![...options].some(opt=>opt.checked)){
+        tip.textContent='Vink bij ‘'+box.querySelector('.group-title').textContent.trim()+'’ eerst een keuze aan.';return;
+      }
+    }
     if(!counts.length){tip.textContent='Klik eerst op de titel van een oefening om ze te kiezen.';return}
     const blocks=[],previous=state.blocks.filter((item,j)=>item.type===8&&j!==index).flatMap(item=>item.source.exercises);
     try{
       for(const j of counts){
         const chosen=structuredClone(fields);
         for(const other of counts)if(other!==j)chosen[other][0]='0';
-        const same=b.source?.key===key&&JSON.stringify(b.source.fields)===JSON.stringify(chosen);
+        const same=b.source?.key===key&&b.source.grade===level&&b.source.spaceGrade===spaceGrade&&JSON.stringify(b.source.fields)===JSON.stringify(chosen);
         let exercises;
         if(same&&!refresh)exercises=b.source.exercises;
         else{
@@ -128,7 +154,7 @@ const Meetkunde=(()=>{
           }
           if(!exercises.length)throw Error(editor.q('.tab-panel.active [role=status]')?.textContent||editor.warning||'Geen andere oefening beschikbaar met deze keuzes.');
         }
-        const source={key,fields:chosen,countIndex:j,compact,exercises:structuredClone(exercises)};
+        const source={key,grade:level,spaceGrade,fields:chosen,countIndex:j,compact,exercises:structuredClone(exercises)};
         blocks.push({...b,count:exercises.length,task:menu.selectedOptions[0].textContent,newPage:!blocks.length&&el('meetPagina').checked,source});
       }
       const pos=index<0?state.blocks.length:index;
@@ -137,6 +163,7 @@ const Meetkunde=(()=>{
         state.blocks.splice(pos,index<0?0:1,...blocks);
       },pos,!refresh);
       if(!refresh){
+        for(const j of counts)fields[j][0]='0';
         restore(editor,key,fields);
         volgendeOpdracht('meet',current);
       }
@@ -153,13 +180,14 @@ const Meetkunde=(()=>{
     const exercises=structuredClone(s.exercises);
     const bind=()=>{
       m.onChange=null;
+      context(engine,s);
       restore(engine,s.key,s.fields);
       engine.q('#compactPages').checked=s.compact;
       engine.q('#spaceMode').value=({Compact:'compact',Normaal:'normal',Ruim:'roomy'})[state.space];
       m.state.exercises=exercises;m.state.solutionMode=answers;
     };
     bind();m.render();
-    const rows=all(d,'#pages .page-content > section');
+    const rows=all(d,'#pages .page-content > :is(section,.mg-vervolg)');
     if(!rows.length)throw Error('Geen meetkundeoefening gevonden.');
     const commit=()=>{
       const next=structuredClone(m.state.exercises);
@@ -180,6 +208,7 @@ const Meetkunde=(()=>{
       const fresh=m.desired().find(e=>e.type===ex.type);
       m.state.exercises=exercises;
       if(!fresh){if(!engine.warning)Bundel.notice('Er is geen andere oefening meer met deze keuzes.');return}
+      if(ex.zin&&ex.mode===fresh.mode)fresh.zin=ex.zin;
       if(ex.patternGroup!=null)fresh.patternGroup=ex.patternGroup;
       exercises.splice(index+(replace?0:1),replace?1:0,fresh);
       commit();
@@ -208,6 +237,10 @@ const Meetkunde=(()=>{
       }
       for(const heading of all(node,'h3')){
         const first=heading.firstChild;
+        if(first?.classList?.contains('mg-nummer')){
+          first.textContent=groups.length===1?String(i+1):(i+1)+'.'+(numbers.get(node.dataset.id)||rows.indexOf(node)+1);
+          first.style.width='auto';first.style.paddingInline='1.5mm';first.style.borderRadius='6mm';
+        }
         if(first?.nodeType===3)first.textContent=first.textContent.replace(/^\d+\.\s*/,groups.length===1?(i+1)+'. ':(i+1)+'.'+(numbers.get(node.dataset.id)||rows.indexOf(node)+1)+' ');
       }
     }
@@ -235,17 +268,6 @@ const Meetkunde=(()=>{
     let part=start();
     for(const row of rows){
       part.content.append(row);
-      for(const grid of row.querySelectorAll('.figure-object-grid'))grid.style.setProperty('grid-template-columns','repeat(3,minmax(0,1fr))','important');
-      for(const grid of row.querySelectorAll('div[style]')){
-        if(grid.style.gridTemplateColumns!=='1fr 1fr'||!grid.textContent.includes('Berekening'))continue;
-        grid.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
-        for(const node of grid.querySelectorAll('div,span')){
-          node.style.minWidth='0';
-          node.style.maxWidth='100%';
-          if(node.textContent.includes('omtrek'))node.style.whiteSpace='normal';
-        }
-      }
-      MixTekst.pasAan(row);
       if(volgensBlad(part.block.offsetTop+part.block.offsetHeight>1058&&(part.content.children.length>1||page.querySelector('.block')!==part.block))){
         row.remove();if(!part.content.children.length)part.block.remove();
         page=makePage();part=start();part.content.append(row);

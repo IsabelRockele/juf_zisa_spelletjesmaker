@@ -175,15 +175,30 @@
   document.head.append(pairStyle);
   const tab=document.createElement('button');tab.className='tab';tab.dataset.tab='space';tab.textContent='Plaats en richting';$('#tabs').prepend(tab);
   const panel=document.createElement('div');panel.className='tab-panel';panel.dataset.panel='space';
-  panel.innerHTML='<div class="choose-intro">Plaats benoemen, tekenen, routes en draaien met robot Robi. Elk aantal levert verschillende opgaven.</div><label class="field">Leerjaar<select id="spaceGrade"><option value="1">1ste leerjaar — schuin</option><option value="2">2de leerjaar — uitgebreide richtingen</option></select></label><p class="mini">Deze keuze geldt voor alle oefeningen plaats en richting in deze bundel.</p><label class="check"><input id="spaceHelp" type="checkbox" checked> Uitlegkader toevoegen</label>'+Object.entries(types).map(([type,[label,hint]])=>`<div class="group exercise-picker"><div class="group-title" role="button" tabindex="0" aria-expanded="false">${label}</div><div class="mini">${hint}</div><div class="type-count"><span>Aantal oefeningen</span><input id="count-${type}" aria-label="Aantal: ${label}" type="number" min="0" max="12" value="0"></div></div>`).join('');
+  panel.innerHTML='<label class="check"><input id="spaceHelp" type="checkbox" checked> Uitlegkader toevoegen</label>'+Object.entries(types).map(([type,[label,hint]])=>`<div class="group exercise-picker"><div class="group-title" role="button" tabindex="0" aria-expanded="false">${label}</div><div class="mini">${hint}</div><div class="type-count"><span>Aantal oefeningen</span><input id="count-${type}" aria-label="Aantal: ${label}" type="number" min="0" max="12" value="0"></div></div>`).join('');
   $('.add-selection').before(panel);
   state.spaceGrade=gradeOf();
-  $('#spaceGrade').value=String(state.spaceGrade);
-  $('#spaceGrade').onchange=()=>{
-    state.spaceGrade=Number($('#spaceGrade').value);
-    state.exercises.forEach(ex=>{if(types[ex.type]||ex.type==='spaceHelp'){ex.spaceGrade=state.spaceGrade;delete ex.spaceChoice;}});
-    render();
-  };
+  const wordPanel=document.createElement('div');
+  wordPanel.className='mg-directions';
+  wordPanel.innerHTML='<strong>Welke plaatswoorden wil je oefenen?</strong><div class="jr-modes" role="group" aria-label="Plaatswoorden"></div>';
+  panel.prepend(wordPanel);
+  for(const [i,label] of ['Schuin','Schuin met richting'].entries()){
+    const option=document.createElement('button');
+    option.type='button';
+    const spots=i?[2]:[0,2,6,8];
+    option.innerHTML='<small></small>'+
+      '<svg viewBox="0 0 90 90" aria-hidden="true">'+Array.from({length:9},(_,j)=>
+        '<rect x="'+(1+j%3*30)+'" y="'+(1+Math.floor(j/3)*30)+'" width="28" height="28" rx="4" fill="'+(spots.includes(j)?'#ffd478':'white')+'" stroke="#93adbf"/>'
+      ).join('')+'<path d="M45 34 L56 49 H49 V56 H41 V49 H34Z" fill="#14685f"/></svg>'+label;
+    option.querySelector('small').textContent=i?'2de leerjaar':'1ste leerjaar';
+    option.setAttribute('aria-pressed',String(state.spaceGrade===i+1));
+    option.onclick=()=>{
+      state.spaceGrade=i+1;
+      wordPanel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===option)));
+    };
+    wordPanel.lastElementChild.append(option);
+  }
+  wordPanel.insertAdjacentHTML('beforeend','<small>Voorbeeld met de pijl naar boven. Bij <b>schuin</b> passen alle vier de gele hoekvakjes. Bij <b>schuin rechts voor</b> past alleen het vakje rechtsboven.</small>');
   tab.onclick=()=>{$$('.tab,.tab-panel').forEach(el=>el.classList.remove('active'));tab.classList.add('active');panel.classList.add('active');tab.scrollIntoView({block:'nearest',inline:'nearest'});};
   panel.querySelectorAll('.group').forEach(group=>{const title=group.querySelector('.group-title'),input=group.querySelector('input');const toggle=()=>{const on=group.classList.toggle('selected');title.setAttribute('aria-expanded',on);input.value=on?1:0;};title.onclick=toggle;title.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();toggle();}};});
   Object.entries(types).forEach(([type,[label]])=>$('#addType').add(new Option(label,type)));
@@ -210,7 +225,7 @@
     }
     return candidates[0]||null;
   };
-  const baseDesired=desired;desired=function(){if(!panel.classList.contains('active'))return baseDesired();const out=[];for(const type of Object.keys(types)){const count=Math.min(12,Math.max(0,Math.floor(Number($('#count-'+type).value)||0)));for(let i=0;i<count;i++){const ex=makeUnique(type,{},[...state.exercises,...out]);if(ex)out.push(ex);}}if(out.length&&$('#spaceHelp').checked&&!state.exercises.some(e=>e.type==='spaceHelp'))out.unshift(make('spaceHelp'));return out;};
+  const baseDesired=desired;desired=function(){if(!panel.classList.contains('active'))return baseDesired();const out=[];for(const type of Object.keys(types)){const count=Math.min(12,Math.max(0,Math.floor(Number($('#count-'+type).value)||0)));for(let i=0;i<count;i++){const ex=makeUnique(type,{},[...state.exercises,...out]);if(ex)out.push(ex);}}if(out.length&&$('#spaceHelp').checked&&!state.exercises.some(e=>e.type==='spaceHelp'&&gradeOf(e)===gradeOf()))out.unshift(make('spaceHelp'));return out;};
   const baseTitle=titleFor;titleFor=t=>types[t]?.[0]||(t==='spaceHelp'?'Plaats en richting: uitleg':baseTitle(t));
   const baseRender=renderEx;renderEx=function(ex,index){if(!isSpace(ex.type))return baseRender(ex,index);const number=typeof meetkundeAssignmentGroups==='function'?meetkundeAssignmentGroups().findIndex(g=>g.includes(ex))+1:index+1;return `<section class="exercise space-exercise ${['spaceBoard','spaceDraw','spaceRoute','spaceWalls','spacePlace','spaceObjects'].includes(ex.type)?'space-compact':' '}" data-id="${ex.id}"><div class="editbar no-print"><button data-act="up">↑</button><button data-act="down">↓</button>${ex.type==='spaceHelp'?'':'<button data-act="replace">↻</button><button data-act="addsame">+ oefening</button><button data-space-clear>Tekening wissen</button>'}<button data-act="delete">${types[ex.type]?'Rij verwijderen':'✕'}</button></div><h3>${number||index+1}. ${escapeHtml(titleFor(ex.type))}</h3>${types[ex.type]?`<p class="prompt" contenteditable="${!state.solutionMode}" data-space-prompt>${escapeHtml(ex.spacePrompt||types[ex.type][1])}</p>`:''}${body(ex)}</section>`;};
   const baseBind=bindEdit;bindEdit=function(){baseBind();$$('#pages .space-exercise').forEach(section=>{const ex=state.exercises.find(e=>String(e.id)===section.dataset.id);if(!ex)return;const answer=section.querySelector('[data-answer]');if(answer)answer.oninput=()=>ex.spaceAnswer=answer.textContent;const prompt=section.querySelector('[data-space-prompt]');if(prompt)prompt.oninput=()=>ex.spacePrompt=prompt.textContent;const clear=section.querySelector('[data-space-clear]');if(clear)clear.onclick=()=>{ex.spacePaths={};render();};if(state.solutionMode)return;section.querySelectorAll('.space-ink').forEach(svg=>{if(ex.type==='spaceHelp')return;let points=null,line;const add=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());points.push(`${q.x.toFixed(1)},${q.y.toFixed(1)}`);line.setAttribute('points',points.join(' '));};svg.onpointerdown=e=>{e.preventDefault();points=[];line=document.createElementNS('http://www.w3.org/2000/svg','polyline');svg.append(line);svg.setPointerCapture(e.pointerId);add(e);};svg.onpointermove=e=>{if(points)add(e);};const finish=()=>{if(!points)return;ex.spacePaths??={};(ex.spacePaths[svg.dataset.grid]??=[]).push(points.join(' '));points=null;};svg.onpointerup=finish;svg.onpointercancel=finish;});});};
@@ -301,7 +316,7 @@
         };
       }
       const replace=section.querySelector('[data-act="replace"]');
-      if(replace)replace.onclick=()=>{const fresh=makeUnique(ex.type,{},state.exercises);if(fresh){state.exercises.splice(index,1,fresh);render();}};
+      if(replace)replace.onclick=()=>{const fresh=makeUnique(ex.type,{spaceGrade:gradeOf(ex)},state.exercises);if(fresh){state.exercises.splice(index,1,fresh);render();}};
       section.querySelectorAll('[data-space-choice]').forEach(option=>{
         if(state.solutionMode)return;
         option.tabIndex=0;option.setAttribute('role','button');
@@ -315,13 +330,11 @@
   // Keep the shared explanation once, including bundles restored with duplicates.
   const renderWithSpatialHelp=render;
   render=function(){
-    const savedGrade=state.exercises.find(ex=>isSpace(ex.type)&&ex.spaceGrade);
-    if(savedGrade){state.spaceGrade=gradeOf(savedGrade);$('#spaceGrade').value=String(state.spaceGrade);}
-    let hasHelp=false;
+    const shown=new Set();
     state.exercises=state.exercises.filter(ex=>{
       if(ex.type!=='spaceHelp')return true;
-      if(hasHelp)return false;
-      hasHelp=true;return true;
+      if(shown.has(gradeOf(ex)))return false;
+      shown.add(gradeOf(ex));return true;
     });
     return renderWithSpatialHelp();
   };
