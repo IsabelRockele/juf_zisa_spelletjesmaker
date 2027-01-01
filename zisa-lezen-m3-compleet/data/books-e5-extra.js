@@ -142,4 +142,149 @@
       applaus:'Het klappen waarmee het publiek laat merken dat het de muziek of voorstelling mooi vond.'
     }
   };
+
+  // E5 · Strand en zolder
+  const haven='e5-droge-haven', spook='e5-spookles';
+  const prent=(id,n)=>'https://zisa-leesprenten-2.pages.dev/images/'+id+'/'+String(n).padStart(2,'0')+'.png';
+  const vraag=(n,q,a,i,h)=>choice(q,a,i,h,n-1);
+  function leesboek(id,title,blurb,teksten,vragen,endTask){
+    const pages=teksten.map((tekst,i)=>page(tekst,prent(id,i+1),vragen[i+1]));
+    window.ZISA_BOOKS.push({id,level:'E5',title,blurb,cover:prent(id,1),pages,endTask});
+  }
+  leesboek(haven,'De haven zonder water','Otis wil zijn zeilboot laten varen. Zijn zus bouwt een prachtige haven, maar die heeft één klein gebrek.',[
+    'Zodra ze het strand bereiken, haalt Otis een houten zeilboot uit zijn tas. Het rode zeil heeft hij zelf gemaakt van een kapotte paraplu. ‘Waar kan ik hem te water laten, kapitein?’ vraagt hij. Zijn grote zus Lina wijst naar een leeg stuk strand.',
+    '‘Daar bouwen we een kasteel met een eigen haven.’ Lina vult de emmer met vochtig zand en stampt het stevig aan. Als ze de emmer omkeert, tikt Otis drie keer op de bodem. Voorzichtig tilt Lina de emmer op. De eerste toren staat!',
+    'Na een halfuur heeft het kasteel vier torens en een brede trap. Naast de trap heeft Lina een diepe kuil gegraven. Zodra Otis zijn boot erin zet, valt die op zijn kant. ‘Prachtige haven,’ zegt hij. ‘Vooral als je met de fiets komt.’',
+    'Lina loopt met haar emmer naar de waterkant. Op de terugweg klotst er zoveel water over de rand dat haar broek helemaal nat wordt. Toch blijft er genoeg over voor de eerste vaart. Otis geeft de boot een zacht duwtje. ‘Schip vertrekt!’',
+    'Nog voor het schip de overkant bereikt, loopt het vast. Verbaasd wijst Lina naar het laatste plasje. ‘Er zit ergens een lek!’ Lina kijkt naar de bodem. Tussen de zandkorrels zitten piepkleine ruimtes waar het water doorheen zakt.',
+    '‘We kunnen de hele middag met emmers blijven sjouwen,’ zucht Lina. Dan pakt ze een stokje. Van de haven tot aan de zee trekt ze een kronkelende lijn in het zand. Otis begrijpt meteen wat ze bedoelt. ‘We laten de zee naar ons komen!’',
+    'Ze verdelen het werk. Terwijl Otis met zijn blauwe schop vanaf de zee een geul graaft, begint Lina bij het kasteel. Ze spreken af dat ze elkaar halverwege zullen ontmoeten. Wie het eerst tot in het midden raakt, mag de kapitein zijn.',
+    'Lina graaft zo snel dat ze nauwelijks opkijkt. Opeens hoort ze iemand achter zich giechelen. Daar zit Otis, met zijn rug naar haar toe! Op een plek waar hun lijn onder een hoop zand verdween, zijn ze elkaar voorbijgegraven.',
+    '‘Volgens mij hebben we allebei gewonnen,’ besluit Otis. Met haar handen schept Lina het laatste stuk zand tussen de twee geulen weg. Nu loopt er één kanaal van de zee tot aan de haven. Aan de kant van de zee laat Otis de boot in het ondiepe water dobberen. ‘Nu maar wachten op een golf die ons tot aan het kasteel brengt.’',
+    'Een golf spoelt het kanaal in, maar het water trekt zich alweer terug voordat het de haven bereikt. ‘We hadden dichter bij de zee moeten bouwen,’ mompelt Otis. Hij wil het kasteel al afbreken om ergens anders opnieuw te beginnen. ‘Wacht even,’ zegt Lina.',
+    '‘Volgens mij komt het water telkens een beetje verder.’ Lina zet een witte schelp rechtop waar de laatste golf ophield. In haar schrift noteert ze hun plan. ‘Zet een schelp bij de waterlijn. Kijk een kwartier later opnieuw. Laat de schelp intussen staan.’',
+    'Na een kwartier staat de schelp midden in het water. Zelfs tussen twee golven valt de bodem van de geul daar niet meer droog. ‘Het wordt vloed,’ zegt Lina. ‘Daardoor stijgt het water.’ Otis wijst naar de haven. ‘Kijk, het is er bijna!’ Lina tilt het bootje op en samen lopen ze langs het kanaal terug naar de trap.',
+    'Zodra het water de haven binnenstroomt, laat Otis de zeilboot zakken. Een zuchtje wind blaast het rode zeil bol. Zonder dat iemand hem een duwtje geeft, vaart de boot langs de trap. Lina en Otis juichen alsof ze een wereldreis hebben gemaakt.',
+    'Dan slaat een golf over de laagste trede. Een van de torens zakt scheef en glijdt langzaam de haven in. Lina vist de boot uit het water. Terwijl ze naar hun handdoeken lopen, kijkt Otis nog één keer achterom. ‘En onze haven dan?’',
+    'Van de vier torens steekt alleen nog een stompje boven het water uit. ‘Weet je wat er mis was met onze haven?’ vraagt Lina. Otis knikt ernstig. ‘Toen we begonnen, hadden we een haven zonder zee.’ Hij grijnst. ‘En nu hebben we een zee zonder haven!’'
+  ],{
+    2:vraag(2,'Waarom tilt Lina de emmer voorzichtig op?',['Ze wil geen water morsen.','De toren moet heel blijven.','Het zeil zit vast.'],1,'Wat blijft er onder de emmer staan?'),
+    4:vraag(4,'Waardoor wordt de broek van Lina nat?',['Het water klotst uit de emmer.','Het begint te regenen.','Otis spat haar nat.'],0,'Wat gebeurt er onderweg naar de haven?'),
+    6:vraag(6,'Wat wil Lina doen met de lijn?',['De hoogte van een toren meten.','Een trap tekenen.','Aangeven waar ze moeten graven.'],2,'Waar begint de lijn en waar eindigt ze?'),
+    8:vraag(8,'Waarom graven ze langs elkaar heen?',['Ze beginnen allebei bij de zee.','Een deel van de lijn is bedekt.','Hun schoppen zijn te klein.'],1,'Waar ligt een hoop zand?'),
+    10:vraag(10,'Waarom wil Otis opnieuw beginnen?',['Hij denkt dat het water de haven niet zal bereiken.','De boot zit onder de trap.','Hij wil een hogere toren.'],0,'Wat zegt hij over de plek van het kasteel?'),
+    12:vraag(12,'Hoe merken ze dat het water gestegen is?',['De wind valt weg.','Er komt één hoge golf.','De schelp blijft ook tussen de golven in het water staan.'],2,'Let op wat er na een golf gebeurt.'),
+    14:vraag(14,'Wat doet Lina als een toren instort?',['Ze bouwt hem opnieuw.','Ze redt de boot.','Ze haalt de schelp.'],1,'Wat vist ze uit het water?')
+  },vraag(15,'Wat is de grap in de laatste zin?',['De zee en de haven zijn allebei verdwenen.','Otis heeft twee havens gebouwd.','Eerst ontbrak het water en nu ontbreekt de haven.'],2,'Vergelijk het begin met het einde.'));
+
+  leesboek(spook,'Spookles voor Pip','Pip kan prima spoken zolang niemand kijkt. Dan komt er een meisje op zolder dat precies weet wat hij nodig heeft.',[
+    'Elke avond om acht uur ging het luik van de zolder open. Dan klonk er een stem die vroeg of er iemand thuis was. En elke avond hield Pip zijn adem in tot het luik weer dichtviel. Want beneden woonde sinds kort een kind.',
+    'Pip had nog nooit een kind gezien. Volgens zijn opa hadden kinderen scherpe tanden en konden ze dwars door je heen kijken. Dat laatste vond Pip nogal logisch. Hij kon in de spiegel zelf ook door zijn buik heen de kast zien staan.',
+    'Die avond had hij net zijn paarse strik rechtgetrokken toen het luik openging. Dit keer verscheen er een rode schoen. Er zat nog een heel been aan vast! Pip dook achter de blauwe kist waarin hij overdag sliep. Als hij zich nu maar stilhield.',
+    'Een meisje scheen met een zaklamp langs de balken. ‘Hallo? Ik ben Fien. Ik heb je vannacht horen oefenen.’ Pip sloeg zijn handen voor zijn mond. Was zijn geboe dan toch door de vloer te horen geweest? ‘Ik heb een vraag,’ ging Fien verder.',
+    'Uit een oud kussen dwarrelde een veertje. Het landde precies op het puntje van Pips neus. Hij blies het weg, maar het kwam in een sierlijk boogje terug. Zijn neus kriebelde. Hij kneep zijn ogen dicht en probeerde aan iets anders te denken.',
+    '‘HATSJOE!’ Pip schoot boven de kist uit. Fien gaf een gil en liet haar zaklamp vallen. Daar schrok Pip zo van dat hij nog harder gilde. Even stonden ze elkaar met open mond aan te staren. ‘Wat heb jij veel tanden,’ fluisterde Pip.',
+    'Fien begon te lachen. ‘En jij hebt er geen enkele!’ Ze ging op het tapijt zitten. ‘Ik wilde vragen of je me eens flink kunt laten schrikken. Mijn broer zegt dat er hier geen spook woont.’ Pip zuchtte. ‘Ik ben zelf bang voor kinderen.’',
+    '‘Dan geef ik je spookles,’ stelde Fien voor. Op een vel papier tekende ze de zolder. Naast de tekening schreef ze drie opdrachten. ‘Eerst verschijn je onverwacht. Daarna laat je een griezelig geluid horen. Ten slotte doe je het allebei tegelijk.’ Pip wees naar de laatste regel. ‘Is dat voor gevorderden?’',
+    'Fien nam plaats op een krukje en telde tot tien. Bij zeven stak Pip zijn hoofd al om de hoek van een laken. ‘Mag ik nu al verschijnen of moet ik nog wachten?’ Fien klapte in haar handen. ‘Dat was beslist onverwacht!’',
+    'Voor de tweede opdracht haalde Pip zo diep adem dat hij bijna rond werd. Hij sperde zijn mond wijd open. ‘Boe,’ piepte hij. Fien boog naar voren en hield haar hand achter haar oor. ‘Zei je iets of kraakte die plank weer?’',
+    'Tussen de rollen inpakpapier vond Pip een kartonnen koker. Hij hield de smalle opening voor zijn mond en probeerde het opnieuw. Dit keer dreunde zijn geboe door de hele zolder. Zelfs het deksel van de mand naast de kist begon te bewegen.',
+    'Plotseling vloog het deksel omhoog. Een zwarte kat sprong met een luide miauw uit de mand. Fien en Pip vlogen tegelijk de lucht in. Alleen Fien kwam meteen weer naar beneden. Pip bleef zo hoog tussen de balken hangen dat Fien op het krukje moest klimmen om hem naar beneden te halen.',
+    'Terwijl ze de kat aaide, bekeek Fien haar lijstje. ‘Zonder één les heeft die kat alle opdrachten uitgevoerd.’ Pip knikte. ‘Ze wist precies wanneer ze moest springen.’ Fien keek hem aan. ‘Ik heb een idee. Weet je waar mijn broer elke avond voor het slapengaan zijn pyjama zoekt?’',
+    'Pip verstopte zich tussen de truien van haar broer. Na een tijdje opende Fien de kleerkast om te kijken of Pip klaar was. ‘BOE!’ brulde hij zo onverwacht dat ze op het bed plofte. Vanuit de gang riep haar broer dat hij zijn pyjama al aanhad. ‘Jammer,’ zei Fien. Maar Pip straalde.',
+    'Later kroop Pip in zijn kist. De kat rolde zich naast hem op. Onder zijn kussen vond hij een briefje. ‘Beste Pip, je bent geslaagd. Morgen om acht uur kom ik terug voor mijn eerste vliegles. Groetjes, Fien.’ Pip keek naar de slapende kat. ‘Hoe leg ik dát nu uit?’'
+  ],{
+    2:vraag(2,'Waarom vindt Pip het logisch dat kinderen door hem heen kunnen kijken?',['Zijn buik is doorzichtig.','Zijn opa draagt een bril.','Er zit een gat in de kast.'],0,'Wat ziet hij door zijn buik heen?'),
+    4:vraag(4,'Hoe weet Fien dat er iemand op zolder is?',['Ze zag een witte arm.','Haar broer vertelde het.','Ze heeft Pip gehoord.'],2,'Wat vertelt ze nadat ze haar naam heeft gezegd?'),
+    6:vraag(6,'Waardoor gilt Pip?',['Zijn neus kriebelt.','Hij schrikt van de gil van Fien.','De kist valt om.'],1,'Wat doet Fien meteen na de niesbui?'),
+    8:vraag(8,'Wat maakt de laatste opdracht moeilijker?',['Pip moet twee dingen tegelijk doen.','Pip moet kunnen schrijven.','Pip mag geen geluid maken.'],0,'Lees de opdracht die met ‘Ten slotte’ begint.'),
+    10:vraag(10,'Hoe weet je dat Pip erg stil klinkt?',['Hij wordt bijna rond.','Hij opent zijn mond.','Fien weet niet eens of ze hem hoorde.'],2,'Waarmee verwart ze zijn stem?'),
+    12:vraag(12,'Waarom komt alleen Fien meteen weer naar beneden?',['Fien zit op de mand.','Pip blijft boven tussen de balken zweven.','De kat houdt Fien vast.'],1,'Waar moeten ze Pip vandaan halen?'),
+    14:vraag(14,'Waarom straalt Pip terwijl Fien het jammer vindt?',['Hij heeft Fien echt laten schrikken.','Hij heeft de pyjama gevonden.','Haar broer is bang voor hem.'],0,'Wat gebeurt er wanneer de kast opengaat?')
+  },vraag(15,'Wie wil er morgen iets leren en van wie?',['Pip wil leren miauwen van de kat.','Fien wil van Pip leren vliegen.','Haar broer wil spookles van Fien.'],1,'Wie heeft het briefje geschreven?'));
+
+  const opdracht=(n,t,q,a,i,h,c)=>game(t,q,a,i,h,c,n?n-1:undefined);
+  const volgorde=items=>({type:'sequence',icon:'⏳',title:'Wat gebeurde eerst?',q:'Zet de gebeurtenissen in de juiste volgorde.',items,hint:'Zoek eerst het probleem en daarna de oplossing.'});
+  const bouw=(id,n,woorden)=>({type:'sentence',icon:'🧩',title:'Bouw de zin',q:'Zet de woordgroepen in de juiste volgorde.',image:prent(id,n),parts:woorden.map((text,i)=>({text,role:['wie','doet','wat','waar'][i]}))});
+  window.ZISA_LEVEL_GAMES[haven]=[
+    opdracht(null,'De hoofdgedachte','Waarover gaat dit verhaal vooral?',['Hoe je een zeil naait.','Hoe twee kinderen water in hun haven proberen te krijgen.','Hoe Otis zijn zus leert zwemmen.'],1,'Welk probleem proberen ze samen op te lossen?'),
+    volgorde(['Otis zet de boot in de droge haven.','Lina haalt een emmer water.','De kinderen graven een kanaal.','De zee spoelt een toren weg.']),
+    bouw(haven,11,['Lina','zet','een witte schelp','bij de waterlijn']),
+    opdracht(3,'Lees tussen de regels','Wat bedoelt Otis met zijn opmerking over de fiets?',['Er is geen water om te varen.','Hij wil een fiets huren.','Op de trap is een fietspad.'],0,'Wat gebeurt er met de boot?'),
+    opdracht(5,'Oorzaak en gevolg','Waarom verdwijnt het water uit de haven?',['Het wordt opgedronken.','Het waait weg.','Het zakt tussen de zandkorrels.'],2,'Kijk naar de bodem van de kuil.'),
+    opdracht(7,'Woordenschat','Wat is hier een geul?',['Een hoge berg zand.','Een lange smalle kuil.','Een stuk gereedschap.'],1,'Wat graaft Otis met zijn schop?'),
+    opdracht(8,'Verwijswoorden','Wie wordt bedoeld met haar in ‘met zijn rug naar haar toe’?',['Lina','de zee','de lijn'],0,'Wie hoort er iemand giechelen?'),
+    opdracht(11,'Een tekst in het verhaal','Wat schrijft Lina in haar schrift?',['Een uitnodiging.','Een verslag van wat er al is gebeurd.','Een stappenplan voor een proefje.'],2,'Let op de opdrachten in de tekst.','Zet een schelp bij de waterlijn. Kijk een kwartier later opnieuw. Laat de schelp intussen staan.'),
+    opdracht(12,'Bewijs zoeken','Waarom is één hoge golf geen bewijs dat het vloed wordt?',['Een golf is altijd even hoog.','Na die golf kan het water weer even ver teruggaan.','Alleen de wind kan het water laten stijgen.'],1,'Wat gebeurt er tussen twee golven?'),
+    opdracht(null,'De verleden tijd','Welke zin staat in de verleden tijd?',['Otis groef een geul.','Otis graaft een geul.','Otis zal een geul graven.'],0,'Wat deed Otis gisteren?'),
+    opdracht(null,'Het onderwerp','Wat is het onderwerp van de zin?',['Langs de trap','vaart','de houten boot'],2,'Wat vaart er?','Langs de trap vaart de houten boot.'),
+    opdracht(null,'De persoonsvorm','Wat is de persoonsvorm?',['de kinderen','wachten','op een golf'],1,'Zet de zin in de verleden tijd. Welk woord verandert?','Samen wachten de kinderen op een golf.'),
+    opdracht(null,'Een tegenstelling','Welk woord past op de lege plek?',['maar','omdat','want'],0,'Het water bereikt de haven nog niet.','Een golf komt dichterbij, … de haven blijft droog.'),
+    opdracht(15,'De afloop','Wat heeft zowel geholpen als iets stukgemaakt?',['de schop','de emmer','het stijgende water'],2,'Denk aan de boot en aan de torens.')
+  ];
+  window.ZISA_LEVEL_GAMES[spook]=[
+    opdracht(null,'De hoofdgedachte','Welke titel past ook bij dit verhaal?',['Een bang spook leert iemand te laten schrikken','Een kat zoekt een huis','De verdwenen pyjama'],0,'Waarvoor oefent Pip?'),
+    volgorde(['Pip ziet een rode schoen.','Een veertje laat Pip niezen.','Fien schrijft drie opdrachten op.','De kat springt uit de mand.']),
+    bouw(spook,8,['Fien','schrijft','drie opdrachten','op een vel papier']),
+    opdracht(1,'Lees tussen de regels','Waarom houdt Pip zijn adem in?',['Hij wil groter worden.','Hij oefent om te zwemmen.','Hij wil niet dat het kind hem hoort.'],2,'Waar is Pip bang voor?'),
+    opdracht(5,'Oorzaak en gevolg','Wat maakt het zo moeilijk om stil te blijven?',['Het kussen is te hard.','Een veertje kriebelt aan zijn neus.','De kat springt op hem.'],1,'Wat komt in een boogje terug?'),
+    opdracht(8,'Woordenschat','Wie zijn gevorderden?',['Mensen die al wat verder staan met leren.','Mensen die nooit oefenen.','Mensen die iets voor het eerst zien.'],0,'Waarom vraagt Pip dat bij de moeilijkste opdracht?'),
+    opdracht(9,'Humor','Waarom vindt Fien het verschijnen onverwacht?',['Pip komt helemaal niet tevoorschijn.','Pip zit in een mand.','Ze heeft nog niet tot tien geteld als hij iets vraagt.'],2,'Bij welk getal verschijnt Pip?'),
+    opdracht(11,'Het juiste hulpmiddel','Wat bereikt Pip met de koker?',['Zijn stem klinkt zachter.','Zijn geboe klinkt veel luider.','Hij wordt onzichtbaar.'],1,'Wat dreunt er door de zolder?'),
+    opdracht(12,'Twee opdrachten tegelijk','Hoe doet de kat de laatste opdracht voor?',['Ze springt plotseling op en miauwt luid.','Ze verstopt zich stil in de mand.','Ze kruipt bij Pip in de kist.'],0,'Let op de beweging en het geluid.'),
+    opdracht(null,'De verleden tijd','Welke zin staat in de verleden tijd?',['Fien schrijft een briefje.','Fien zal een briefje schrijven.','Fien schreef een briefje.'],2,'Wat deed ze gisteren?'),
+    opdracht(null,'Het onderwerp','Wat is het onderwerp van de zin?',['Uit de mand','de zwarte kat','springt'],1,'Wie springt er?','Uit de mand springt de zwarte kat.'),
+    opdracht(null,'De persoonsvorm','Wat is de persoonsvorm?',['vliegen','Pip en Fien','de lucht in'],0,'Wat verandert als alleen Pip het doet?','Van schrik vliegen Pip en Fien de lucht in.'),
+    opdracht(null,'Een oorzaak','Welk woord legt uit waardoor Pip niest?',['terwijl','hoewel','doordat'],2,'Zoek het woord dat de oorzaak aankondigt.','Pip niest … een veertje zijn neus kriebelt.'),
+    opdracht(15,'Het doel van een briefje','Wat wil Fien aan Pip laten weten?',['Dat hij zijn opdrachten moet herhalen.','Dat hij geslaagd is en zij nu les wil.','Dat de kat weg is.'],1,'Lees de twee boodschappen tussen de aanhef en de groet.')
+  ];
+  window.ZISA_SPEED_GAMES[haven]={words:'zeilboot paraplu kapitein vochtig voorzichtig halfuur haven waterkant terugweg zandkorrels kronkelende halverwege voorbijgegraven kanaal schelp waterlijn kwartier wereldreis'.split(' ')};
+  window.ZISA_SPEED_GAMES[spook]={words:'zolder adem logisch spiegel strik zaklamp oefenen sierlijk veertje opdrachten onverwacht gevorderden kartonnen koker plotseling pyjama geslaagd vliegles'.split(' ')};
+
+  const oefen=(title,q,focus,a,correct,good)=>({title,q,focus,a,correct,good});
+  window.ZISA_FLUENCY_BOOKS[haven]=[
+    oefen('Lees in woordgroepen','Welke verdeling leest het vlotst?','Terwijl Lina graaft, vult Otis de emmer.',['Terwijl Lina graaft / vult Otis / de emmer.','Terwijl / Lina graaft vult / Otis de emmer.','Terwijl Lina / graaft vult Otis de / emmer.'],0,'Pauzeer even bij de komma.'),
+    oefen('Samenstellingen','Uit welke woorden bestaat het woord?','waterlijn',['wat en erlijn','water en lijn','water en lijm'],1,'Water en lijn vormen samen waterlijn.'),
+    oefen('Lettergrepen','Hoe verdeel je het woord?','kapitein',['kap-i-tein','ka-pit-ein','ka-pi-tein'],2,'Juist, ka-pi-tein.'),
+    oefen('Leenwoorden','Welk woord eindigt op de klank oo?','paraplu, cadeau, menu',['paraplu','cadeau','menu'],1,'In cadeau klinkt eau als oo.'),
+    oefen('Lees met gevoel','Hoe klinkt de opmerking van Otis?','Prachtige haven. Vooral als je met de fiets komt.',['alsof hij de weg vraagt','alsof hij een grapje maakt','alsof hij moet huilen'],1,'Hij plaagt zijn zus omdat er geen water is.'),
+    oefen('Kijk nauwkeurig','Welk woord staat er precies?','voorbijgegraven',['voorbijgedragen','voorbijgereden','voorbijgegraven'],2,'Kijk naar het stukje graven.')
+  ];
+  window.ZISA_FLUENCY_BOOKS[spook]=[
+    oefen('Lees in woordgroepen','Welke verdeling leest het vlotst?','Toen het luik openging, dook Pip achter de kist.',['Toen het / luik openging dook / Pip achter de kist.','Toen het luik openging / dook Pip / achter de kist.','Toen het luik / openging dook Pip achter / de kist.'],1,'Adem even bij de komma.'),
+    oefen('Samenstellingen','Welke woorden zitten hierin?','zaklamp',['zaak en lamp','zak en land','zak en lamp'],2,'Je hoort zak en lamp.'),
+    oefen('Lettergrepen','Hoe verdeel je het woord?','kartonnen',['kar-ton-nen','kart-on-nen','kar-to-nnen'],0,'Juist, kar-ton-nen.'),
+    oefen('Leenwoorden','Hoe klinkt de y in dit woord?','pyjama',['als de ij in ijs','als de ie in fiets','als de a in kat'],1,'Je leest het begin als pie.'),
+    oefen('Lees met gevoel','Hoe klinkt Pip bij zijn eerste poging?','‘Boe,’ piepte hij.',['luid en dreigend','zingend','zacht en hoog'],2,'Het woord piepte geeft een aanwijzing.'),
+    oefen('Kijk nauwkeurig','Welk woord staat er precies?','onverwacht',['onverwacht','onverpakt','onbewaakt'],0,'Let op het woorddeel wacht.')
+  ];
+  const begrip=(text,id,naam)=>({text,image:prent(id,naam)});
+  window.ZISA_STORY_GLOSSARIES[haven]={
+    zeilboot:begrip('Een boot die vooruitgaat als de wind in het zeil blaast.',haven,'zeilboot'),
+    kapitein:'De persoon die de leiding heeft op een schip.',
+    haven:'Een plaats waar schepen kunnen aanleggen.',
+    emmer:begrip('Een bak met een hengsel waarmee je bijvoorbeeld water draagt.',haven,'emmer'),
+    vochtig:'Een beetje nat.',
+    klotst:'Beweegt met golfjes heen en weer.',
+    zandkorrels:'De piepkleine deeltjes waaruit zand bestaat.',
+    sjouwen:'Iets zwaars dragen.',
+    geul:'Een lange, smalle kuil waar water door kan stromen.',
+    halverwege:'Op de helft van de afstand.',
+    waterlijn:'De grens tussen het water en het droge strand.',
+    vloed:'De tijd waarin het water van de zee stijgt.'
+  };
+  window.ZISA_STORY_GLOSSARIES[spook]={
+    luik:begrip('Een soort deurtje in de vloer of het plafond.',spook,'luik'),
+    logisch:'Iets wat je goed kunt begrijpen omdat het klopt met wat je al weet.',
+    strik:begrip('Een lint dat met twee lussen is vastgemaakt. Pip draagt het om zijn hals.',spook,'strik'),
+    balken:'Dikke stukken hout die hier het dak steunen.',
+    dwarrelde:'Zweefde langzaam heen en weer naar beneden.',
+    sierlijk:'Met mooie, soepele bewegingen.',
+    onverwacht:'Zonder dat je het zag aankomen.',
+    gevorderden:'Mensen die al een tijdje oefenen en al heel wat kunnen.',
+    sperde:'Deed heel ver open.',
+    koker:'Een holle buis die hier van karton is gemaakt.',
+    dreunde:'Klonk zo hard en diep dat je het bijna kon voelen.',
+    geslaagd:'Je hebt de proef goed gedaan.'
+  };
 })();
