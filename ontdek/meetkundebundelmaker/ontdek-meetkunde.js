@@ -71,7 +71,7 @@ function start(){
         if(!user || user!==currentUser || !(result?.reserved || result?.pro))return;
         if(download){
           const {downloadPages}=await import('/zisa-pagina-pdf.js');
-          await downloadPages(pages,title,0,()=>user===currentUser);
+          await downloadPages(await meetAfdruk(pages),title,0,()=>user===currentUser);
         }else if(pages.every(page=>page.isConnected)){
           document.body.classList.add('ontdek-clean-output');
           document.title=title;

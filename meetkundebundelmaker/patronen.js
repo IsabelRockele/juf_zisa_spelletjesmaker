@@ -172,7 +172,12 @@
     for(let offset=0;offset<variantCount;offset++) {
       const ex=make(type,{...forced,gridVariant:(start+offset)%variantCount});
       const key=patternKey(ex);
-      if(!used.has(key)){seenPatterns.add(key);return ex;}
+      if(!used.has(key)){
+        // Een gewiste uitlegkaart mag opnieuw in de bundel. Een controle in
+        // Dagelijkse Kost mag geen varianten uit de voorraad halen.
+        if(type!=='patternHelp'&&!state.voorraadControle)seenPatterns.add(key);
+        return ex;
+      }
     }
     return null;
   };

@@ -1,0 +1,43 @@
+@media screen{
+ .mg-directions{font:14px/1.35 'Segoe UI',sans-serif;color:#193954;margin-bottom:12px}
+ .mg-directions svg{display:block;width:70px;margin:6px auto}
+ .mg-directions button{position:relative;display:flex;flex-direction:column;align-items:center;font-size:13px}
+ .mg-directions button[aria-pressed=true]::before{position:absolute;top:6px;right:7px}
+ .mg-directions small{font-size:13px}
+ .layout{display:grid;grid-template-columns:clamp(330px,37vw,390px) minmax(0,1fr);height:calc(100dvh - var(--mg-head,94px));min-height:0}
+ .layout>aside.panel,.layout>.work{position:relative;min-width:0;min-height:0;overflow:auto;max-height:none;scrollbar-gutter:stable}
+ .layout>aside.panel{border-right:1px solid var(--line);border-bottom:0}
+ .layout>.work{padding:0 12px 20px}
+ .layout.mg-full{grid-template-columns:minmax(0,1fr)}
+ .mg-full>aside,.mg-mobile{display:none}
+ .measure-host .page{transform:none;margin:0}
+ #pages .page-wrap{width:calc(210mm * var(--mg-scale,1));height:calc(297mm * var(--mg-scale,1));flex:none}
+ #pages .page{transform-origin:top left;transform:scale(var(--mg-scale,1));margin:0}
+ .work .toolbar{position:sticky;top:0;display:block;padding:10px;background:white;box-shadow:0 3px 12px #2239570b}
+ .toolbar>div:first-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .toolbar #previewTitle{font-size:16px;margin:0}
+ #previewText{display:none}
+ .mg-count{font:13px 'Segoe UI',sans-serif;color:#486381}
+ .mg-expand{margin-left:auto;background:#ddf4ec;color:#106358}
+ .toolbar .toolbar-actions{justify-content:flex-start;align-items:center;margin-top:8px;gap:6px}
+ .toolbar button,.mg-extra summary{font:600 13px 'Segoe UI',sans-serif;padding:8px 10px}
+ .mg-extra summary{cursor:pointer;background:#eef3f8;border-radius:9px}
+ .mg-extra>div{position:absolute;right:4px;top:100%;padding:12px;display:grid;gap:8px;background:white;border-radius:12px;box-shadow:0 3px 25px #17345133;width:min(330px,99%)}
+ .mg-extra select{min-width:0;width:100%}
+ @media(max-width:1150px){
+  .hero{padding:10px 14px}.hero h1{font-size:22px}.hero p{display:none}
+  .layout>aside.panel{padding:12px}
+  #meet-graden{top:-12px}
+  .mg-rij button{font-size:12px}.mg-rij small{font-size:10px}
+  .toolbar button,.mg-extra summary{font-size:12px;padding:8px}
+  .work .toolbar{padding:7px}
+  #pages .editbar button{font-size:15px;padding:4px 8px}
+ }
+ @media(max-width:719px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .layout:not(.mg-full)>.work{display:none}
+  .mg-mobile{display:block;margin-top:6px}
+  .hero h1{font-size:16px}.hero .menu-knop{font-size:12px;padding:5px}.hero{padding:8px}
+  .hero>span{display:none}
+ }
+}

@@ -30,7 +30,7 @@
   }
   function plan(scene){
     const places=[[200,50],[350,200],[200,350],[50,200]];
-    return `<svg class="viewpoint-plan" viewBox="0 0 400 400" role="img" aria-label="Bovenaanzicht met vier genummerde kijkplaatsen"><rect x="108" y="108" width="184" height="184" rx="12" fill="#f7faf8" stroke="#91ada5"/>${scene.positions.map(([x,y],i)=>{const c=scene.crops[i],size=scene.heights[i]*c[2]/c[3]*48/88;return sprite(scene,i,true,200+x*48-size/2,200+y*48-size/2,size,size);}).join('')}${places.map(([x,y],i)=>`${robot(i,x-30,y-45)}<circle cx="${x+(i===1?-43:43)}" cy="${y}" r="11" fill="white" stroke="#364b5c"/><text x="${x+(i===1?-43:43)}" y="${y+4}" text-anchor="middle" font-size="14" font-weight="bold">${i+1}</text>`).join('')}</svg>`;
+    return `<svg class="viewpoint-plan" viewBox="0 0 400 400" role="img" aria-label="Bovenaanzicht met vier genummerde kijkplaatsen"><rect x="108" y="108" width="184" height="184" rx="12" fill="#f7faf8" stroke="#91ada5"/>${scene.positions.map(([x,y],i)=>{const c=scene.crops[i],size=scene.heights[i]*c[2]/c[3]*48/88;return sprite(scene,i,true,200+x*48-size/2,200+y*48-size/2,size,size);}).join('')}${places.map(([x,y],i)=>`${robot(i,x-30,y-45)}<circle cx="${x+(i===1?-53:53)}" cy="${y}" r="19" fill="white" stroke="#364b5c"/><text x="${x+(i===1?-53:53)}" y="${y}" dy=".35em" text-anchor="middle" font-size="14" font-weight="bold">${i+1}</text>`).join('')}</svg>`;
   }
   const orders=[[2,0,3,1],[1,3,0,2],[3,2,1,0],[1,0,3,2]];
   function sceneFor(ex){return scenes[ex.sceneId||0];}

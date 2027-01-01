@@ -970,7 +970,8 @@ const DagKeuzes=(()=>{
       }
       if(!root.adoptedStyleSheets.includes(geometryLayout))root.adoptedStyleSheets.push(geometryLayout);
       // Meetopdrachten en constructies behouden hun gedrukte schaal.
-      if(content && !content.querySelector('[class*="measure"],[class*="perimeter"],[class*="construct"],[class*="length"],[class*="area"]')){
+      if(content?.querySelector('.compare-shapes-svg svg[width="18cm"]'))content.style.width='18cm';
+      else if(content && !content.querySelector('[class*="measure"],[class*="perimeter"],[class*="construct"],[class*="length"],[class*="area"]')){
         content.style.width='100%';
         for(const node of content.querySelectorAll('section[data-id]')){
           node.querySelector('[data-act=delete]')?.setAttribute('title','Verwijder deze oefening');
@@ -988,6 +989,11 @@ const DagKeuzes=(()=>{
           grid(row,145,4);
         }
         for(const node of content.querySelectorAll('.space-assignment-grid'))grid(node,275,2);
+        for(const row of content.querySelectorAll('.line-name-cards,.parallel-three'))grid(row,198,3);
+        for(const row of content.querySelectorAll('.figure-object-grid,.object-views'))grid(row,298,2);
+        for(const row of content.querySelectorAll('.parallel-statements:has(.property-box)')){
+          row.style.gridTemplateColumns=small?'minmax(0,1fr)':'';
+        }
         if(content.children.length>1&&[...content.children].every(n=>n.matches('.space-compact'))){
           grid(content,300,2);
         }
@@ -1397,7 +1403,10 @@ function heartControls(el,b,index){
           (b.dailyColumn==null && b.count>=3 && (!b.dailyExercisesPerRow||b.dailyExercisesPerRow===3))));
       const bredeKaart=Array.from(source.querySelector('.native')?.shadowRoot?.querySelectorAll('.bk-grid svg')||[])
         .some(svg=>svg.viewBox.baseVal.width>410);
-      const longAxis=bredeKaart||source.querySelector('.native')?.shadowRoot?.querySelector('.tot100-sprongen-grid') ||
+      // Eén doorlopende tekening met tekst of een rooster op schaal heeft de volle bladbreedte nodig.
+      const vasteTekening=b.type===8&&pair.some(item=>item.querySelector('.native')?.shadowRoot?.querySelector(
+        '.junior-task>svg:has(text),.mg-vervolg>svg,.cm-grid,.compare-shapes-svg,[style*="width:"][style*="cm"],.junior-task:has(> svg [data-mg-row])'));
+      const longAxis=vasteTekening||bredeKaart||source.querySelector('.native')?.shadowRoot?.querySelector('.tot100-sprongen-grid') ||
         b.source?.data?.oefeningen?.some(o=>o.hulpConfig?.tot100Hulp?.startsWith('sprongen'));
       let wide=!!(preferWide||longAxis);
       if(b.type===1&&(!first||!last)&&auto)wide=true;

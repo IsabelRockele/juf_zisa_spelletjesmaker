@@ -16,9 +16,9 @@ const Meetkunde=(()=>{
       };
       frame.srcdoc=meetSjabloon.replace('</head>',editing?`<style>
         html,body,.layout{height:100%;min-height:0;display:block;margin:0;background:white}
-        header.hero,.work,.panel>h2,.panel>h3,.panel>.row,.panel>.field,.panel>.tab-scroller,.add-selection{display:none!important}
+        .layout>.work,.meet-instellingen,.mg-tip,header.hero,.work,.panel>h2,.panel>h3,.panel>.row,.panel>.field,.panel>.tab-scroller,.add-selection{display:none!important}
         .panel>label:has(#pageNumbers){display:flex}
-        aside.panel{position:static;width:100%;max-height:none;height:100%;border:0;padding:4px 13px 15px;overflow:auto}
+        .layout>aside.panel{position:static;width:100%;max-height:none;height:100%;border:0;padding:4px 13px 15px;overflow:auto}
         .panel .group,.panel .group *{min-width:0}
         .group-title{overflow-wrap:anywhere}
         .panel .choose-intro{font-size:13px}
@@ -40,13 +40,16 @@ const Meetkunde=(()=>{
           defaults[key]=snapshot(editor,key);
         }
         css=new CSSStyleSheet();
-        css.replaceSync(all(engine.d,'style').map(s=>s.textContent).join('\n').replaceAll(':root',':host')+`
+        css.replaceSync(all(engine.d,'style').map(s=>s.textContent).join('\n').replaceAll('.page .page-content','.page-content').replaceAll(':root',':host')+`
           :host{display:block;color:var(--ink);font:400 16px Arial,sans-serif;cursor:default}
           .page-content{display:flow-root;width:178mm}
           .page-content>.exercise:last-child,.page-content>.space-assignment:last-child{margin-bottom:0;border-bottom:0;padding-bottom:0}
           .space-group-member{display:none}
           .compare-shapes-svg:has(svg[width="18cm"]){width:18cm;margin-inline:calc((100% - 18cm)/2)}
-          .editbar{z-index:3}
+          .page-content .compare:has(.cm-grid)>div>b{white-space:normal!important;line-height:1.3}
+          .page-content .compare:has(.cm-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm}
+          .page-content .mg-nummer{display:inline-grid;place-items:center;min-width:8mm;height:8mm;border:1px solid currentColor;background:white}
+          .page-content .editbar{z-index:3}
           @media print{.editbar,.no-print{display:none!important}}
         `);
       });
@@ -56,7 +59,7 @@ const Meetkunde=(()=>{
   const panel=(env,key)=>env.q('[data-panel="'+key+'"]');
   const controls=(env,key)=>all(panel(env,key),'input,select,textarea');
   function snapshot(env,key){
-    return controls(env,key).map(node=>[node.value,node.checked??null]);
+    return controls(env,key).map(node=>[node.value,node.checked??null,node.closest('.junior-picker')?.dataset.mode]);
   }
   function activate(env,key){
     if(!panel(env,key).classList.contains('active'))env.q('[data-tab="'+key+'"]').click();
@@ -64,15 +67,25 @@ const Meetkunde=(()=>{
   function restore(env,key,fields){
     activate(env,key);
     controls(env,key).forEach((node,j)=>{
-      const [v,checked]=fields[j];
+      if(!fields[j])return;
+      const [v,checked,mode]=fields[j];
       node.value=v;if(checked!==null)node.checked=checked;
       if(node.id==='spaceGrade')env.m.state.spaceGrade=Number(v);
       if(node.id.startsWith('count-')){
         const box=node.closest('.exercise-picker'),on=Number(v)>0;
+        if(!box)return;
+        if(mode!=null&&(on||box.dataset.mode!==mode))box.querySelector('[data-mode="'+mode+'"]')?.click();
         box.classList.toggle('selected',on);
         box.querySelector('.group-title').setAttribute('aria-expanded',String(on));
       }
     });
+  }
+  function grade(env){
+    return env.q('[data-g][aria-pressed=true]').dataset.g;
+  }
+  function context(env,source){
+    if(source?.grade && grade(env)!==source.grade)env.q('[data-g="'+source.grade+'"]').click();
+    if(source?.spaceGrade)env.d.querySelectorAll('.mg-directions button')[source.spaceGrade-1]?.click();
   }
   function select(key){
     menu.value=key;activate(editor,key);editor.q('aside').scrollTop=0;tip.textContent='';
@@ -87,10 +100,14 @@ const Meetkunde=(()=>{
     try{
       await init();if(session!==current)return;
       editor.m.state.exercises=[];editor.m.state.solutionMode=false;
+      session.grade=grade(editor);
+      if(grade(editor)!=='1')editor.q('[data-g="1"]').click();
       for(const [key,fields] of Object.entries(defaults))restore(editor,key,fields);
+      context(editor,b.source||{grade:session.grade||'1'});
+      editor.q('#meet-graden .tab:not([hidden])').click();
       editor.q('#pageNumbers').checked=state.pageNumbers!==false;
       editor.q('#compactPages').checked=b.source?.compact??true;
-      const key=b.source?.key||menu.options[0].value;
+      const key=b.source?.key||editor.q('.tab.active').dataset.tab;
       DagKeuzes.clear(editor.d,'meet');if(b.source)restore(editor,key,b.source.fields);
       select(key);
       if(b.source){
@@ -102,16 +119,25 @@ const Meetkunde=(()=>{
     }catch(err){tip.textContent=err.message;console.error(err)}
   }
   function apply(refresh){
-    const {b,index}=current,key=menu.value,fields=snapshot(editor,key);
+    const {b,index}=current,key=editor.q('.tab.active').dataset.tab,fields=snapshot(editor,key);
+    menu.value=key;
+    const level=grade(editor),spaceGrade=editor.m.state.spaceGrade;
     const compact=editor.q('#compactPages').checked;
-    const counts=controls(editor,key).flatMap((node,j)=>node.id.startsWith('count-')&&Number(node.value)>0?[j]:[]);
+    const counts=controls(editor,key).flatMap((node,j)=>node.id.startsWith('count-')&&!node.closest('.group[hidden]')&&Number(node.value)>0?[j]:[]);
+    for(const j of counts){
+      const box=controls(editor,key)[j].closest('.group');
+      const options=box.querySelectorAll('.line-options input,input.drawmode');
+      if(options.length&&![...options].some(opt=>opt.checked)){
+        tip.textContent='Vink bij ‘'+box.querySelector('.group-title').textContent.trim()+'’ eerst een keuze aan.';return;
+      }
+    }
     if(!counts.length){tip.textContent='Klik eerst op de titel van een oefening om ze te kiezen.';return}
     const blocks=[],previous=state.blocks.filter((item,j)=>item.type===8&&j!==index).flatMap(item=>item.source.exercises);
     try{
       for(const j of counts){
         const chosen=structuredClone(fields);
         for(const other of counts)if(other!==j)chosen[other][0]='0';
-        const same=b.source?.key===key&&JSON.stringify(b.source.fields)===JSON.stringify(chosen);
+        const same=b.source?.key===key&&b.source.grade===level&&b.source.spaceGrade===spaceGrade&&JSON.stringify(b.source.fields)===JSON.stringify(chosen);
         let exercises;
         if(same&&!refresh)exercises=b.source.exercises;
         else{
@@ -128,7 +154,7 @@ const Meetkunde=(()=>{
           }
           if(!exercises.length)throw Error(editor.q('.tab-panel.active [role=status]')?.textContent||editor.warning||'Geen andere oefening beschikbaar met deze keuzes.');
         }
-        const source={key,fields:chosen,countIndex:j,compact,exercises:structuredClone(exercises)};
+        const source={key,grade:level,spaceGrade,fields:chosen,countIndex:j,compact,exercises:structuredClone(exercises)};
         blocks.push({...b,count:exercises.length,task:menu.selectedOptions[0].textContent,newPage:!blocks.length&&el('meetPagina').checked,source});
       }
       const pos=index<0?state.blocks.length:index;
@@ -137,6 +163,7 @@ const Meetkunde=(()=>{
         state.blocks.splice(pos,index<0?0:1,...blocks);
       },pos,!refresh);
       if(!refresh){
+        for(const j of counts)fields[j][0]='0';
         restore(editor,key,fields);
         volgendeOpdracht('meet',current);
       }
@@ -153,13 +180,14 @@ const Meetkunde=(()=>{
     const exercises=structuredClone(s.exercises);
     const bind=()=>{
       m.onChange=null;
+      context(engine,s);
       restore(engine,s.key,s.fields);
       engine.q('#compactPages').checked=s.compact;
       engine.q('#spaceMode').value=({Compact:'compact',Normaal:'normal',Ruim:'roomy'})[state.space];
       m.state.exercises=exercises;m.state.solutionMode=answers;
     };
     bind();m.render();
-    const rows=all(d,'#pages .page-content > section');
+    const rows=all(d,'#pages .page-content > :is(section,.mg-vervolg)');
     if(!rows.length)throw Error('Geen meetkundeoefening gevonden.');
     const commit=()=>{
       const next=structuredClone(m.state.exercises);
@@ -181,15 +209,16 @@ const Meetkunde=(()=>{
           const alert=engine.w.alert;
           let fresh;
           try{
-            if(check)engine.w.alert=()=>{};
+            if(check){engine.w.alert=()=>{};m.state.voorraadControle=true}
             fresh=m.desired().find(e=>e.type===ex.type);
           }finally{
-            engine.w.alert=alert;
+            engine.w.alert=alert;delete m.state.voorraadControle;
             m.state.exercises=exercises;
           }
           if(check)return !!fresh;
       m.state.exercises=exercises;
       if(!fresh){if(!engine.warning)Bundel.notice('Er is geen andere oefening meer met deze keuzes.');return}
+      if(ex.zin&&ex.mode===fresh.mode)fresh.zin=ex.zin;
       if(ex.patternGroup!=null)fresh.patternGroup=ex.patternGroup;
       exercises.splice(index+(replace?0:1),replace?1:0,fresh);
       commit();
@@ -226,6 +255,10 @@ const Meetkunde=(()=>{
       }
       for(const heading of all(node,'h3')){
         const first=heading.firstChild;
+        if(first?.classList?.contains('mg-nummer')){
+          first.textContent=groups.length===1?String(i+1):(i+1)+'.'+(numbers.get(node.dataset.id)||rows.indexOf(node)+1);
+          first.style.width='auto';first.style.paddingInline='1.5mm';first.style.borderRadius='6mm';
+        }
         if(first?.nodeType===3)first.textContent=first.textContent.replace(/^\d+\.\s*/,groups.length===1?(i+1)+'. ':(i+1)+'.'+(numbers.get(node.dataset.id)||rows.indexOf(node)+1)+' ');
       }
     }
@@ -290,10 +323,6 @@ function dagMeetkunde(row, ex, sleutel) {
     box.style.position='relative';
     return add(box,'svg',{viewBox:'0 0 '+w+' '+h,style:'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'});
   }
-  function mark(box){
-    const layer=overlay(box,16,16);
-    line(layer,'M3 3L13 13M3 13L13 3',ink,3);
-  }
   function draw(){
     // De bron kiest anders opnieuw getallen bij elke render. Het id blijft
     // bij de oefening, ook als een andere oefening wordt weggehaald.
@@ -324,169 +353,5 @@ function dagMeetkunde(row, ex, sleutel) {
     label(10+5*w,8,w+' cm');label(21+10*w,11+5*h,h+' cm');
     if(!square&&['area','perimeter'].includes(mode))label(10+5*w,18+10*h,'Voorbeeld');
   }
-  // De stukken delen een even lange snijlijn. De oorspronkelijke schetsen
-  // hadden verschillende snijlengtes en konden niet worden samengelegd.
-  if(type==='pieceIdentify'||type==='pieceBuild'){
-    const build=type==='pieceBuild';
-    const polys=build?['48,134 148,44 148,134','374,44 419,134 374,134']:
-      ['20,100 110,20 110,100','158,20 220,100 158,100',
-       '15,27 115,27 85,93 15,93','168,27 238,27 238,93 138,93'];
-    all('polygon').forEach((p,i)=>p.setAttribute('points',polys[i]));
-    if(!sleutel)return;
-    const choices=build?[all('text')[2]]:all('.compare > div > div');
-    choices.forEach((choice,i)=>{
-      let index=0;
-      choice.innerHTML=choice.innerHTML.replace(/☐/g,()=>index++===(build?0:i)?(build?
-        '<tspan fill="'+ink+'">☒</tspan>':'<span style="color:'+ink+'">☒</span>'):'☐');
-    });
-    return;
-  }
   if(type==='draw')return draw();
-  if(type==='triangleSort'){
-    const group=one('.triangle-sort-figures svg g');
-    // Plaats de zes figuren in hetzelfde raster, met meetkundig exacte hoeken en zijden.
-    const points=['50,125 110,21.076951546 170,125','215,105 315,35 350,85',
-      '420,105 480,45 540,105','60,160 175,225 235,205',
-      '270,225 335,143 400,225','440,213 485,174 530,213'];
-    all('polygon',group).forEach((p,i)=>p.setAttribute('points',points[i]));
-    const cells=all('.triangle-sort-tables td');
-    const numbers=all('text',group).map((text,i)=>{
-      const [x,y]=[[110,93],[294,80],[480,90],[157,202],[335,207],[485,202]][i];
-      text.setAttribute('x',x);text.setAttribute('y',y);text.style.stroke='none';
-      return text.textContent;
-    });
-    if(sleutel)[[0,4],[1,2],[3,5],[1,3],[2,4,5],[0]].forEach((ids,i)=>{
-      const cell=cells[i];cell.style.position='relative';
-      const span=row.ownerDocument.createElement('span');
-      span.style.cssText='position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:'+ink+';font-weight:bold';
-      span.textContent=ids.map(j=>numbers[j]).join(', ');cell.append(span);
-    });
-    return;
-  }
-  if(type==='perpendicularFind'){
-    // Twee loodrechte vlaggenstokken, met het snijpunt op (60,45).
-    all('.parallel-scene:nth-child(2) line').forEach((n,i)=>{
-      n.setAttribute('x1',i?97:23);n.setAttribute('x2',i?23:97);
-    });
-  }
-  // Houd de letters vrij van de constructielijnen, ook in de sleutel.
-  if(type==='parallelThroughPoint')all('text').find(n=>n.textContent==='A').setAttribute('y',110);
-  if(type==='perpendicularThroughPoint'){
-    for(const n of all('text')){
-      const x={A:48,B:100,T:119}[n.textContent];
-      if(x)n.setAttribute('x',x);
-    }
-  }
-  if(type==='parallelStatements'){
-    const path=one('.parallel-diagram path');
-    path.setAttribute('d',path.getAttribute('d').replace('M95 190','M38 190'));
-  }
-  if(type==='perpendicularStatements'){
-    const path=one('.parallel-diagram path');
-    path.setAttribute('d',path.getAttribute('d').replace('140H205','140H305'));
-    // De onbenoemde horizontale rechte krijgt de letter e.
-    const e=all('text').find(n=>n.textContent==='e');
-    e.setAttribute('x',12);e.setAttribute('y',140);
-  }
-  if(!sleutel)return;
-  switch(type){
-    case 'parallelJudge':
-    case 'perpendicularJudge':
-      all('.yes-no').forEach((pair,i)=>mark(all('span',pair)[i===0?0:1].querySelector('i')));
-      break;
-    case 'parallelStatements':
-    case 'perpendicularStatements':
-      for(const i of type==='parallelStatements'?[1,3]:[2,3])mark(all('.property-box .box')[i]);
-      break;
-    case 'parallelDrawName':
-    case 'perpendicularDraw':
-      all('.cm-grid').forEach((grid,i)=>{
-        const layer=overlay(grid,160,100);
-        const kind=type==='parallelDrawName'?(i?'cross':'parallel'):(i?'parallel':'right');
-        const [d,x,y]=kind==='right'?['M14 66H146M80 10V90M80 56H90V66',86,19]:
-          kind==='cross'?['M14 27L146 77M14 77L146 27',146,20]:['M14 38L146 22M14 80L146 64',6,78];
-        line(layer,d);
-        [[6,kind==='right'?69:kind==='cross'?22:38],[x,y]].forEach(([x,y],j)=>
-          add(layer,'text',{x,y,style:'fill:'+ink+';font:bold 12px Arial'},'abcd'[2*i+j]));
-      });
-      break;
-    case 'parallelThroughLine':
-    case 'parallelThroughPoint':
-      for(const [x,y] of type==='parallelThroughLine'?[[45,107],[45,150]]:[[180,120],[430,125]]){
-        line(svg,'M45 '+(y+(x-45)*30/515)+'l515 -30');
-      }
-      if(type==='parallelThroughLine')line(svg,'M270 9L380 168');
-      break;
-    case 'perpendicularThroughPoint':
-      all('.parallel-card svg').forEach((s,i)=>{
-        const p=s.querySelector('circle'),x=+p.getAttribute('cx'),y=+p.getAttribute('cy');
-        const slope=i===1?55/135:0;
-        const t=((i===1?20+slope*(x-20):i===0?75:70)-y)/(1+slope*slope);
-        const g=add(s,'g',{transform:'translate('+(x-t*slope)+' '+(y+t)+') rotate('+(Math.atan(slope)*180/Math.PI)+')'});
-        line(g,i===1?'M0 -43V46M0 -9H9V0':'M0 -62V20M0 -9H9V0');
-      });
-      break;
-    case 'perpendicularFind':
-      all('.parallel-scene svg').forEach((s,i)=>line(s,[
-        'M60 8V82M8 45H112M60 35H70V45',
-        'M23 82L97 8M97 82L23 8M53 38L60 31L67 38',
-        'M55 8V82M8 25H112M55 15H65V25',
-        'M60 10V80M12 45H108M60 35H70V45'][i],ink,3));
-      break;
-    case 'oppositeMark':
-      for(const x of [10,110]){
-        const w=x===10?50:30;
-        const g=add(svg,'g',{transform:'translate('+x+' 10)'});
-        line(g,'M0 0h'+w+'M0 30h'+w,'#0071ba',1.2);
-        line(g,'M0 0V30M'+w+' 0V30','#c03161',1.2);
-        line(g,'M0 6A6 6 0 0 0 6 0M'+w+' 24a6 6 0 0 0 -6 6',ink,1.3);
-        line(g,'M0 24a6 6 0 0 1 6 6M'+w+' 6a6 6 0 0 1 -6 -6','#a35400',1.3);
-      }
-      break;
-    case 'angleRightMark':
-      for(const s of all('.corner-figures svg')){
-        // Lees de hoekpunten uit de M/L/H/V-paden van de bronfiguren.
-        const tokens=s.querySelector('path').getAttribute('d').match(/[MLHV]|\d+(?:\.\d+)?/g);
-        const pts=[];
-        let x=0,y=0;
-        for(let i=0;i<tokens.length;){
-          const cmd=tokens[i++];
-          if(cmd!=='V')x=Number(tokens[i++]);
-          if(cmd!=='H')y=Number(tokens[i++]);
-          pts.push([x,y]);
-        }
-        pts.forEach(([x,y],i)=>{
-          const unit=j=>{
-            const [px,py]=pts[(j+pts.length)%pts.length],len=Math.hypot(px-x,py-y);
-            return [(px-x)/len,(py-y)/len];
-          };
-          const [a,b]=unit(i-1),[c,d]=unit(i+1);
-          const right=Math.abs(a*c+b*d)<1e-8,r=right?10:14;
-          const start='M'+(x+r*a)+' '+(y+r*b);
-          const mid=right?'L'+(x+r*(a+c))+' '+(y+r*(b+d))+'L':'A14 14 0 0 '+(a*d>b*c?1:0)+' ';
-          line(s,start+mid+(x+r*c)+' '+(y+r*d),ink,2.4);
-        });
-      }
-      break;
-    case 'tetrisLine':{
-      const rects=all('rect',svg);
-      const gaps=rects.slice(48,56).filter(r=>r.getAttribute('fill')==='#fff').length;
-      // Elke kandidaat bestaat uit vier vakjes. Controleer alle rotaties
-      // zonder dat het blok een reeds ingevuld vakje overlapt.
-      for(let j=56;j<rects.length;j+=4){
-        const piece=rects.slice(j,j+4);
-        let points=piece.map(r=>[+r.getAttribute('x'),+r.getAttribute('y')]);
-        for(let turn=0;turn<4;turn++){
-          const bottom=Math.max(...points.map(p=>p[1]));
-          const xs=points.filter(p=>p[1]===bottom).map(p=>p[0]);
-          if(xs.length===gaps&&Math.max(...xs)-Math.min(...xs)===18*(gaps-1)){
-            piece.forEach(r=>r.setAttribute('fill','#74cd97'));
-            break;
-          }
-          points=points.map(([x,y])=>[-y,x]);
-        }
-      }
-      break;
-    }
-  }
 }

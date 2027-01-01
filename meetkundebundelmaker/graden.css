@@ -1,0 +1,37 @@
+aside.panel [hidden]{display:none!important}
+.exercise-picker .group-title[data-niveau]::before{flex-shrink:0}
+.exercise-picker .group-title[data-niveau]::after{content:attr(data-niveau);flex:none;margin-left:auto;padding:3px 7px;border-radius:6px;color:#24547a;background:#e3effb;font:600 12px/1.3 Arial,sans-serif}
+.exercise-picker .group-title[data-niveau="Herhaling"]::after{background:#e2f4ef;color:#186459}
+.exercise-picker .group-title[data-niveau="Uitdaging"]::after{background:#fff0cd;color:#794314}
+.meet-instellingen summary{list-style:none;background:#f4efff;border:1px solid #dfd1fe;color:#553d85;text-align:center;padding:10px;font-weight:700;border-radius:12px;cursor:pointer}
+.meet-instellingen summary::after{content:'  ▾'}
+.meet-instellingen[open] summary::after{content:'  ▴'}
+#meet-graden{background:white;padding:14px 0 2px;position:sticky;top:-18px;z-index:5;border-bottom:1px solid #dfe7ef;font-family:'Segoe UI',sans-serif}
+.mg-rij{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.mg-rij::before{content:'Kies je graad';grid-column:1/-1;font-weight:700;font-size:14px;color:#193954;margin-bottom:6px}
+.mg-rij button{position:relative;background:#edf2f7;--ink-g:#374f67;color:var(--ink-g);font:bold 13px 'Segoe UI',sans-serif;border:1px solid transparent;cursor:pointer;padding:9px 0;border-radius:11px}
+.mg-rij [data-g="1"]{--ink-g:#166453;background:#dff5ec}
+.mg-rij [data-g="2"]{--ink-g:#205f94;background:#e1f0ff}
+.mg-rij [data-g="3"]{--ink-g:#65429a;background:#efe5ff}
+.mg-rij small{display:block;font:500 11px 'Segoe UI',sans-serif;margin-top:3px}
+.mg-rij [aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.mg-rij [aria-pressed=true]::after{content:'✓';position:absolute;top:-8px;right:-2px;border-radius:50%;width:18px;height:18px;border:2px solid white;color:white;background:var(--ink-g);font:bold 12px/14px 'Segoe UI',sans-serif}
+.mg-mode{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:13px;font-weight:600;color:#425d76}
+.mg-mode span{padding:3px;border-radius:10px;background:#eff3f7}
+.mg-mode button{border:0;background:transparent;padding:5px 10px;border-radius:8px;font:600 12px 'Segoe UI',sans-serif;color:inherit;cursor:pointer}
+.mg-mode [aria-pressed=true]{background:white;box-shadow:0 1px 3px #38587933}
+#meet-graden .tab{border-radius:11px;border:2px solid transparent;outline:none;padding:9px;font-size:13px}
+#meet-graden .tab.active{border-color:currentColor;box-shadow:inset 0 -2px currentColor}
+#meet-graden .tab:focus-visible{outline:2px solid #174e7a}
+#meet-graden .tab-arrow:disabled{opacity:.35}
+#meet-graden .tab-scroller{margin:6px 0}
+#meet-graden.grid .tab-arrow{display:none}
+#meet-graden.grid .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:24vh;overflow:auto;gap:4px}
+#meet-graden.grid .tab{padding:6px 2px}
+.mg-tip{font:13px/1.45 'Segoe UI',sans-serif;color:#456178}
+aside #generate{border:1px solid #f1b34d;border-radius:13px;background:#ffe19b;color:#653909;font-weight:bold}
+@media(max-height:700px){#meet-graden{position:static}}
+#meet-graden.grid .tabs{max-height:none;overflow:visible}
+#meet-graden .tab[data-tab="space"].active{background:#cceee5;color:#175f55}
+@media(max-height:850px){#meet-graden.grid{position:static}}
+@media(max-width:420px){.mg-rij button{font-size:11px}.mg-rij small{font-size:10px}}
