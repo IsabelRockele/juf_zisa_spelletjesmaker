@@ -274,11 +274,62 @@
       Taakkaart: ['Takenbord'],
       Opdrachten: ['Zisa’s Digitale Missies']
     };
+    const tegelUitleg = {
+      "Bundel bewerkingen": "Oefen optellen, aftrekken, vermenigvuldigen en delen.",
+      "Tempotoetsen": "Oefen op tempo op het bord of op papier.",
+      "Bundel getalinzicht": "Laat leerlingen getallen splitsen, vergelijken en ordenen.",
+      "Werkblad cijferen": "Maak oefeningen om stap voor stap te cijferen.",
+      "Reken en kleur": "Reken uit en kleur de vakjes volgens de kleurcode.",
+      "Rekenspellen": "Maak een rekendoolhof, een rekenpad of een springpad.",
+      "Loopspel": "Laat leerlingen al lopend rekenopgaven oplossen.",
+      "Wiskanjers instructielessen2de leerjaar": "Oefen de tafels samen op het digibord.",
+      "Leeskaartjes per AVI": "Maak leeskaartjes met woorden op het gekozen AVI-niveau.",
+      "Handschrift": "Doe een schrijfbeweging voor en maak een oefenblad.",
+      "Woordzoeker": "Verstop woorden in een letterrooster.",
+      "Kruiswoordpuzzel": "Maak een puzzel met woorden en omschrijvingen.",
+      "Galgje": "Laat de klas letter voor letter een woord of zin raden.",
+      "Sudoku": "Maak sudoku’s met getallen of prenten.",
+      "Doolhof": "Zet één of meer doolhoven op een werkblad.",
+      "Zoek de verschillen": "Maak twee prenten met kleine verschillen.",
+      "Pijlenpuzzel": "Volg de pijlen en ontdek bij welk voorwerp je uitkomt.",
+      "Slangendoolhof": "Verbind sommen met uitkomsten of woorden die bij elkaar horen.",
+      "Pixelart": "Laat een tekening vakje voor vakje namaken.",
+      "Bouwplaten": "Teken een voorbeeld dat de klas kan nabouwen.",
+      "Zisa's tekenwereld": "Breng een ingekleurde tekening tot leven op het digibord.",
+      "Bingo": "Maak bingokaarten en speel samen met de klas.",
+      "Vier op een rij": "Verdien vakjes door te lezen of te rekenen.",
+      "Rad": "Draai aan het rad voor een naam, woord of opdracht.",
+      "Bordklok": "Zet de klok op het bord en oefen samen de tijd.",
+      "Bundel kloklezen": "Oefen de tijd op analoge en digitale klokken.",
+      "Bundel kalenders": "Oefen dagen en maanden op een echte kalender.",
+      "Timer": "Laat de klas zien hoeveel werktijd er nog is.",
+      "Stiltemeter": "Laat de klas zien hoe luid of stil het is.",
+      "Planbord": "Maak een visuele planning voor de klas.",
+      "Zisa Muziekatelier": "Speel op instrumenten, oefen ritmes en neem je eigen muziek op.",
+      "Pentomino Studio": "Maak bouwkaarten op maat of kies een figuur om online te puzzelen.",
+      "Verliefde harten": "Oefen getallenparen die samen een geheel vormen.",
+      "Geheime boodschap": "Maak een gecodeerde taalopdracht.",
+      "Lettercode": "Ontcijfer woorden met letters en symbolen.",
+      "Lettertetris": "Bouw woorden met vallende lettervormen.",
+      "Hexagonaal raster": "Maak opdrachten in een zeshoekig speelraster.",
+      "Schaduw": "Zoek of maak de passende schaduwvorm.",
+      "Punttekening": "Verbind punten tot een figuur.",
+      "Coderen": "Volg codes om een figuur te maken.",
+      "Blokkenbouwsels": "Bouw en bekijk constructies met blokken.",
+      "Plattegrond": "Oefen plaats, richting en ruimtelijk inzicht.",
+      "QR-generator": "Maak een QR-code voor tekst of een link.",
+      "Opvolging huistaken": "Volg gemaakte huistaken overzichtelijk op.",
+      "Takenbord": "Verdeel en toon klastaken."
+    };
     const tools = new Map();
     for (const link of main.querySelectorAll('a.img-link')) {
       const label=link.querySelector('.img-label');
       if (!label) continue;
       const naam=label.textContent.trim();
+      const eigenDemoUitleg = demo && (naam === 'Pentomino Studio' || naam === "Zisa's tekenwereld");
+      if (!eigenDemoUitleg && tegelUitleg[naam] && !link.querySelector('.tool-description, .wo-description, small')) {
+        link.append(make('span','tool-description',tegelUitleg[naam]));
+      }
       tools.set(naam,link);
       const titel=label.querySelector('br') ? link.querySelector('img')?.alt : naam;
       const soorten=Object.keys(vormen).filter(vorm=>vormen[vorm].includes(titel));
