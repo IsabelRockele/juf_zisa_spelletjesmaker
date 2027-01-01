@@ -140,4 +140,157 @@
       sterrenbeeld:'Een groep sterren die vanaf de aarde een herkenbaar patroon aan de hemel vormt.'
     }
   };
+
+  // M6 · Het hoorspel en de luchtpost
+  const storm='m6-storm', post='m6-eiland-nul';
+  const prent=(id,n)=>'https://zisa-leesprenten-2.pages.dev/images/'+id+'/'+String(n).padStart(2,'0')+'.png';
+  const vraag=(n,...args)=>({...choice(...args),type:'choice',reviewPage:n-1});
+  function leesboek(id,title,blurb,teksten,vragen,endTask){
+    const pages=teksten.map((tekst,i)=>page(tekst,prent(id,i+1),vragen[i+1]));
+    window.ZISA_BOOKS.push({id,level:'M6',title,blurb,cover:prent(id,1),pages,endTask});
+  }
+  leesboek(storm,'Een storm in een koekjesdoos','Hoe laat je een schip bijna vergaan in een droog klaslokaal? Imane en Vic hebben nog één middag om dat uit te zoeken.',[
+    'Imane schuift de rode koptelefoon over haar oren. ‘Schip in nood!’ roept ze in de microfoon. Haar eigen stem buldert zo hard dat ze bijna van haar stoel valt. Vic ligt dubbel van het lachen. ‘Als jij de kapitein speelt, hebben we geen storm meer nodig. Dan waaien de matrozen vanzelf overboord.’',
+    'Vrijdag zendt de schoolradio hun hoorspel uit. Het gaat over een kapitein die tijdens een storm iemand hoort kloppen op de deur van haar kajuit. Er is alleen een probleem. Op de laptop staat een opname van de zee, maar daarop hoor je vooral de meester die vraagt van wie de blauwe slippers zijn.',
+    '‘Dan maken we die storm toch zelf?’ stelt Vic voor. In de kast met knutselmateriaal ontdekt Imane een metalen koekjesdoos. Er rammelt nog iets in. Ze schudt de doos naast de microfoon en speelt het geluid af. Vic trekt een pijnlijk gezicht. ‘Ongeveer zo klinkt het als mijn vader de besteklade uit de kast trekt.’',
+    'Wanneer Imane het deksel optilt, vindt ze drie knopen en een verbogen paperclip. Vic haalt een zak gedroogde erwten uit de bak met knutselspullen. ‘Mijn oma heeft een muziekinstrument dat klinkt als regen. Als je het omdraait, vallen er kleine korreltjes naar beneden.’ Imane haalt de knopen en de paperclip eruit. Hij strooit een handvol erwten in de lege doos. ‘Als mijn oma dit ziet, wil ze straks haar instrument ruilen voor onze koekjesdoos.’',
+    'Eerst schudt Imane de doos zo hard dat er overal erwten rondvliegen. Daarna houdt ze de ene kant een klein beetje hoger dan de andere. De erwten rollen langzaam over het metaal. Door zijn koptelefoon hoort Vic een golf die over het strand spoelt. ‘Nog eens,’ fluistert hij. ‘Ik krijg al zand tussen mijn tenen.’',
+    'Voor de donder heeft Vic een groot vel karton gevonden. Hij pakt het aan twee kanten vast en wappert ermee. Het karton buigt heen en weer met een diep, rommelend geluid. ‘Uitstekend onweer,’ oordeelt Imane. ‘Alleen vind ik het een beetje vreemd dat het binnen zo hard waait en het zeil buiten niet beweegt.’',
+    'Ze proberen allerlei ideeën uit om het zeil van hun verzonnen schip te laten klapperen. Na verschillende mislukte pogingen pakt Imane de blauwe plastic zak waarin de erwten zaten. Ze kreukt hem voorzichtig vlak bij de microfoon. Vic doet zijn ogen dicht. ‘Ik zie het helemaal voor me. Dat zeil scheurt zo meteen!’',
+    'Intussen is Lotte aangekomen, die de stem van de kapitein inspreekt. Zodra ze haar eerste zin leest, barst het noodweer los. Vic wappert met het karton, terwijl Imane de doos laat kantelen en met haar vrije hand de zak kreukt. Lotte moet zelfs twee keer op de tafel kloppen voordat iemand het hoort.',
+    'Om te controleren of de scène spannend genoeg is, laten ze de opname aan Lotte horen. Ze luistert aandachtig en zet daarna de koptelefoon af. ‘Ik heb één vraag. Wat zei ik eigenlijk?’ Imane wil antwoorden, maar merkt dat ze het zelf evenmin weet. Ze heeft alleen onthouden dat het ontzettend slecht weer was.',
+    'Op de tafel spreiden ze het script uit. Imane omcirkelt de woorden die niemand mag missen. Dan schrijft ze er aanwijzingen bij. ‘DONDER in de verte. KAPITEIN zegt zachtjes dat ze alleen aan boord is. GOLVEN sterven weg. STILTE. Drie trage kloppen.’ Vic leest het nog eens. ‘Wacht even. Wie klopt er dan?’ Imane legt haar hand op de laatste bladzijde. ‘Dat verklap ik nog niet. Jij mag straks proberen te raden wie er achter die deur staat.’',
+    '‘Precies wat de luisteraars zich moeten afvragen,’ zegt Imane. Ze stuurt Vic met zijn karton naar het bord. Hoe verder hij van de microfoon staat, hoe minder zijn onweer de stem van Lotte overstemt. Zelf probeert ze uit hoe schuin ze de doos moet houden om de golven langzaam te laten verdwijnen.',
+    'Ze spreken af dat iedereen ophoudt zodra Imane haar vuist opsteekt. Lotte buigt zich naar de microfoon. Dit keer hoeft ze niet te schreeuwen. ‘Sinds de laatste matroos in de reddingsboot is gestapt, ben ik helemaal alleen op dit schip.’ Een laatste golf ruist voorbij. Imane balt haar vuist. In het lokaal wordt het zo stil dat Vic zijn eigen ademhaling hoort.',
+    'Net wanneer Lotte wil kloppen, ontsnapt er een erwt uit de doos. Hij stuitert over de houten tafel, vlak langs de microfoon. Tik, tik, tik. Imane probeert hem nog te grijpen, maar hij verdwijnt over de rand. ‘Daar gaat onze opname,’ zucht ze. Vic gebaart dat ze eerst even moet luisteren.',
+    'Op de opname klinkt het alsof iemand met een piepkleine hand op de deur tikt. ‘Een kleine verstekeling, zeker? Daar past dit veel beter bij dan dat harde gebonk,’ vindt Vic. Omdat de erwt zich moeilijk laat overtuigen om precies hetzelfde kunstje te herhalen, tikt Imane met haar vingernagel op het hout. Nu kan ze zelfs het ritme kiezen.',
+    'Vrijdag luistert de hele klas naar de uitzending. Na de derde tik schuiven de kinderen naar het puntje van hun stoel. De kapitein opent de deur. ‘Mama,’ klinkt een slaperig stemmetje, ‘is het al ochtend?’ Achteraan roept iemand verbaasd dat de dochter van de kapitein dus de hele tijd aan boord was.',
+    'Terwijl de klas applaudisseert, begint het opnieuw te ruisen. ‘Zet die storm eens uit,’ vraagt de meester. Vic laat zijn lege handen zien. Imane wijst naar de druppels die tegen het raam uiteenspatten. De meester luistert even en schudt zijn hoofd. ‘Ik weet het niet, hoor. Die van jullie klonk veel echter.’'
+  ],{
+    2:vraag(2,'Waarom is de opname van de zee ongeschikt?',['Het schip vaart te snel.','Je hoort er ook een vraag over slippers op.','De laptop heeft geen geluid.'],1,'Wat hoor je behalve de zee?'),
+    4:vraag(4,'Waar haalt Vic zijn idee voor de erwten vandaan?',['Bij het instrument van zijn oma.','Bij de knopen in de doos.','Bij een uitzending over koken.'],0,'Wat gebeurt er met de korreltjes?'),
+    6:vraag(6,'Hoe maakt Vic het geluid van de donder?',['Hij scheurt het karton.','Hij slaat op de doos.','Hij laat een vel karton heen en weer buigen.'],2,'Wat doet hij met beide handen?'),
+    8:vraag(8,'Waaraan merk je dat de geluiden te luid zijn?',['Vic gaat naar het bord.','Lotte moet opnieuw kloppen om gehoord te worden.','De zak scheurt.'],1,'Lees wat Lotte aan het einde doet.'),
+    10:vraag(10,'Welk raadsel ontdekt Vic in het script?',['Hoe kan er iemand kloppen als de kapitein alleen is?','Waarom heeft het schip een zeil?','Waar ligt de koptelefoon?'],0,'Vergelijk wat de kapitein zegt met wat er daarna klinkt.'),
+    12:vraag(12,'Waarom steekt Imane haar vuist op?',['Ze is boos op Vic.','Ze wil meer donder.','Ze geeft het teken om te stoppen.'],2,'Welke afspraak hebben ze gemaakt?'),
+    14:vraag(14,'Waarom gebruikt Imane uiteindelijk haar vingernagel?',['De tafel is kapot.','Zo kan ze zelf bepalen wanneer de tikken klinken.','De erwt klinkt te luid.'],1,'Wat lukt niet gemakkelijk met de erwt?')
+  },vraag(16,'Waarom is de laatste opmerking van de meester grappig?',['Hij vindt hun nagemaakte storm echter klinken dan de echte regen.','Hij denkt dat het buiten droog is.','Hij wil de doos mee naar huis nemen.'],0,'Waar komt het laatste geruis vandaan?'));
+
+  leesboek(post,'Een brief voor Eiland Nul','Op zijn eerste werkdag krijgt Mo een onbestelbare brief. Een tekening op de envelop brengt hem op het spoor van een bijzonder adres.',[
+    'Op de ochtend van zijn eerste vlucht als postbode had Mo de posttas al drie keer opengemaakt. Alles zat erin. Zeven pakjes, twaalf brieven en een kaart met de groeten uit een badplaats waar het kennelijk altijd regende. ‘Stap je nog in?’ vroeg piloot Ada. ‘Of wil je de post vandaag te voet bezorgen?’',
+    'Te voet kwam je niet ver in een land waar de eilanden hoog boven de wolken zweefden. Mo klom in de gondel van het luchtschip. Onder in zijn tas ontdekte hij nog een envelop. Naast een tekening van een blauw slakkenhuis stond in kinderletters het adres. ‘Voor oma Jet, Eiland Nul. Graag vóór haar verjaardag op woensdag.’',
+    'Vandaag was het dinsdag. Terwijl Ada het luchtschip naar het eerste eiland stuurde, bestudeerde Mo de kaart. Alle eilanden hadden een nummer, van één tot en met negenentachtig. Hij draaide de kaart om, voor het geval er achterop nog een stukje land verstopt zat. Met zijn vinger volgde hij de stippellijnen tussen de eilanden. Geen enkele lijn liep verder dan het laatste huisje op de kaart. ‘Geen nul,’ mompelde hij. ‘Zelfs geen halve.’',
+    'Tegen de middag hadden ze alle andere post bezorgd. Op het markteiland kocht Ada twee broodjes, terwijl Mo de bakker de envelop liet zien. ‘Jet? Die komt hier elke dinsdag zes rozijnenbroden halen. Vandaag heb ik haar nog niet gezien.’ Hij wees naar een lege plank. ‘Toch zijn de broden al weg.’ Mo keek naar de klok boven de toonbank. Als ze hier bleven wachten, kwamen ze misschien te laat.',
+    '‘Dan heeft iemand anders ze meegenomen?’ vroeg Mo. De bakker knikte. ‘Mijn dochter brengt ze soms naar de aanlegplaats bij de kromme boom. Onderweg verliest ze altijd wel een paar kruimels.’ Hij keek omhoog naar een groep krijsende meeuwen. ‘En er zijn er die haar route intussen beter kennen dan ik.’',
+    'Mo volgde de meeuwen met zijn verrekijker. Een eind verderop doken ze omlaag naar een piepklein eilandje. Er stond maar één boom, die zo scheef groeide dat zijn takken bijna het gras raakten. Ada veranderde van koers. ‘Als dit Eiland Nul is,’ zei ze, ‘woont oma Jet wel erg klein.’',
+    'Behalve de boom vonden ze er een bankje en een blauwe mok. Van een huis was geen spoor te bekennen. Mo legde zijn hand tegen de mok. De thee was nog warm. ‘Wie hier ook zat, die kan nooit ver weg zijn.’ Hij keek achter de boom, hoewel daar nauwelijks een kleuter kon schuilen.',
+    'In de vochtige grond naast het bankje liepen twee smalle wielsporen. Ze eindigden allebei aan de rand van het eiland. Mo hurkte neer. Het ene spoor was veel dieper dan het andere. ‘Een wagen met twee wielen en een bijzonder zware passagier aan één kant?’ opperde hij. Ada trok een wenkbrauw op.',
+    'Aan een lage tak hing een koperen bel met een touw. Op een verweerd bordje las Mo de instructies. ‘Voor een overtocht trekt u tweemaal aan het touw. Wacht op antwoord. Bij dichte mist kan de overtocht langer duren.’ Mo trok twee keer. Het geluid galmde over de wolken en stierf langzaam weg.',
+    'Een tijdje gebeurde er niets. Toen klonk ergens in de mist een bel. Twee heldere slagen, net als daarnet. ‘Een echo,’ dacht Mo hardop. Hij trok nog eens aan het touw, nu drie keer. Deze keer antwoordde de andere bel met één kort, ongeduldig klingeltje. ‘Een echo met een eigen mening,’ zei Ada.',
+    'Ze stapten weer in het luchtschip om boven de mist uit te kijken. Vlak onder hen verscheen eerst de top van een appelboom. Daarna volgden een rood dak, een moestuin en drie wapperende lakens. Pas toen de mist helemaal optrok, zag Mo dat de tuin op het dek van een enorm zeilschip lag.',
+    'Een vrouw met zilvergrijze krullen zwaaide naar hen. ‘Wie heeft er zo’n haast? Ik was nog maar net vertrokken!’ Vooraan op de boeg van haar schip herkende Mo het blauwe slakkenhuis van de envelop. Ineens begreep hij waarom iemand juist dat dier had getekend. ‘U neemt uw huis overal mee naartoe!’ riep hij.',
+    'Nadat Ada de gondel naast het dek had gestuurd, mocht Mo aan boord. ‘Een brief voor oma Jet, op Eiland Nul.’ De vrouw nam de envelop aan. ‘Zo noemt mijn kleindochter dit schip. Toen ze leerde tellen, vond ze het oneerlijk dat alle eilanden een nummer hadden en mijn tuin niet.’',
+    'Uit de envelop haalde Jet een tekening van haar schip. Naast de appelboom had haar kleindochter een kleinere boom getekend, met daarop één reusachtige peer. Onderaan stond een vraag. ‘Lieve oma, is er nog plaats voor de perenboom die we samen geplant hebben?’ Jet lachte. ‘Ga maar eens achter het huis kijken. Mijn kleindochter is blijkbaar niet de enige die me wil verrassen.’',
+    'Daar stond een kruiwagen met één wiel en een jong boompje erin. Aan het handvat hing de blauwe mok die Jet bij het aanleggen vlug had opgehaald. ‘Daarnet reed ik met de lege kruiwagen naar het bankje,’ vertelde ze. ‘Daar stonden mijn brood en deze zware pot klaar. Mijn zoon had het boompje in het geheim laten bezorgen.’ Nu begreep Mo ook de twee ongelijke sporen.',
+    'Op de terugweg tekende Mo een klein zeilschip in de hoek van zijn kaart. Hij zette er geen stip bij, want morgen lag Eiland Nul misschien aan de andere kant van het land. Wel schreef hij er een aanwijzing onder voor de volgende postbode. ‘Bel tweemaal bij de kromme boom. Eén keer extra vindt ze vervelend.’'
+  ],{
+    2:vraag(2,'Waaraan merkt Mo dat hij de brief snel moet bezorgen?',['De envelop is blauw.','Ada roept hem.','De brief moet er vóór de verjaardag op woensdag zijn.'],2,'Lees het verzoek onder het adres.'),
+    4:vraag(4,'Wat weet de bakker zeker?',['De broden voor Jet zijn al weg.','Jet heeft de broden zelf opgehaald.','Jet woont op het markteiland.'],0,'Wat kan hij aan de plank zien?'),
+    6:vraag(6,'Waaraan herkent Mo de plek die de bakker bedoelde?',['Aan een rood dak.','Aan een boom die erg scheef groeit.','Aan een groot huis.'],1,'Wat valt op aan de takken?'),
+    8:vraag(8,'Welk verschil tussen de sporen probeert Mo te verklaren?',['Hun kleur.','Hun lengte.','Hun diepte.'],2,'Waarom denkt hij aan een zware passagier?'),
+    10:vraag(10,'Waarom kan het tweede antwoord geen gewone echo zijn?',['Er klinkt maar één slag na drie slagen.','Het is mistig.','Ada hoort de bel ook.'],0,'Vergelijk hoe vaak Mo belt met wat hij terughoort.'),
+    12:vraag(12,'Waarom past een slakkenhuis bij het schip?',['Het schip is langzaam.','De bewoonster neemt haar huis met zich mee.','Er wonen slakken in de moestuin.'],1,'Wat roept Mo naar de vrouw?'),
+    14:vraag(14,'Wat wil de kleindochter graag weten?',['Of de appels rijp zijn.','Of oma haar verjaardag viert.','Of haar perenboom op het schip past.'],2,'Lees het zinnetje onder de tekening.')
+  },vraag(16,'Waarom is de aanwijzing op de kaart nuttiger dan een stip?',['De boom is blauw.','Het schip verplaatst zich, maar bij de boom kun je het oproepen.','Mo kan nog geen stip tekenen.'],1,'Wat kan morgen anders zijn?'));
+
+  const opdracht=(n,t,q,a,i,h,c)=>({...game(t,q,a,i,h,c),...(n?{reviewPage:n-1}:{})});
+  const volgorde=items=>({type:'sequence',icon:'⏳',title:'Wat gebeurde eerst?',q:'Zet de gebeurtenissen in de juiste volgorde.',items,hint:'Zoek eerst het probleem en daarna de oplossing.'});
+  const bouw=(id,n,woorden)=>({type:'sentence',icon:'🧩',title:'Bouw de zin',q:'Zet de woordgroepen in de juiste volgorde.',image:prent(id,n),parts:woorden.map((text,i)=>({text,role:['wie','doet','wat','waar'][i]}))});
+  window.ZISA_LEVEL_GAMES[storm]=[
+    opdracht(null,'De hoofdgedachte','Welke zin vat het verhaal het best samen?',['Imane ontdekt een doos met knopen.','De kinderen zoeken uit hoe geluid hun hoorspel spannend en verstaanbaar maakt.','De kapitein redt alle matrozen.'],1,'Denk aan de eerste proef én de laatste uitzending.'),
+    volgorde(['De zeeopname blijkt onbruikbaar.','Vic haalt gedroogde erwten.','Lotte verstaat haar eigen tekst niet.','Een erwt brengt de kinderen op een idee.']),
+    bouw(storm,4,['Vic','strooit','een handvol erwten','in de lege doos']),
+    opdracht(2,'Betrouwbaar luisteren','Wat moet je controleren voor je de zeeopname gebruikt?',['Of de meester kan zwemmen.','Wie de slippers heeft meegenomen.','Of er ook geluiden op staan die niet in het verhaal passen.'],2,'De meester zei iets wat een matroos niet verwacht.'),
+    opdracht(5,'Figuurlijk taalgebruik','Wat bedoelt Vic als hij zand tussen zijn tenen krijgt?',['Hij waant zich aan zee.','Er zit zand in de doos.','Hij wil zijn schoenen uittrekken.'],0,'Waar is Vic werkelijk?'),
+    opdracht(7,'Een verwijswoord','Waarnaar verwijst hem in het fragment?',['het schip','de plastic zak','de microfoon'],1,'Wat kan Imane kreuken?','Imane pakt de blauwe plastic zak. Ze kreukt hem voorzichtig vlak bij de microfoon.'),
+    opdracht(9,'Lees tussen de regels','Wat maakt de vraag van Lotte zo opvallend?',['Ze heeft het script niet gezien.','Ze heeft de uitzending gemist.','Ze heeft de woorden zelf ingesproken.'],2,'Wie speelt de kapitein?'),
+    opdracht(10,'Een tekst in de tekst','Voor wie zijn de aanwijzingen in hoofdletters vooral bedoeld?',['Voor de makers van het hoorspel.','Voor de matrozen op zee.','Voor de luisteraars thuis.'],0,'Wie moet weten wanneer het stil wordt?','DONDER in de verte. GOLVEN sterven weg. STILTE. Drie trage kloppen.'),
+    opdracht(11,'Een proefje','Hoe kan Vic onderzoeken wat de afstand tot de microfoon verandert?',['Tegelijk harder wapperen en verder gaan staan.','Even hard wapperen op twee verschillende afstanden.','Karton en plastic op dezelfde plek testen.'],1,'Verander alleen de afstand.'),
+    opdracht(null,'Feit of mening','Welke zin geeft een mening weer?',['Er zitten drie knopen in de doos.','De schoolradio zendt het hoorspel uit.','Het geluid van de golven is prachtig.'],2,'Waarover kan een luisteraar anders denken?'),
+    opdracht(null,'Onderwerp','Wat is het onderwerp van deze zin?',['een erwt','vlak langs de microfoon','over de tafel'],0,'Wat stuitert er?','Vlak langs de microfoon stuitert een erwt over de tafel.'),
+    opdracht(null,'Persoonsvormen','Welke twee woorden zijn persoonsvormen?',['Vic en Imane','wappert en kantelt','karton en doos'],1,'Zet de hele zin in de verleden tijd.','Terwijl Vic met het karton wappert, kantelt Imane de doos.'),
+    opdracht(null,'Verbanden','Welk woord kondigt een gevolg aan?',['hoewel','voordat','waardoor'],2,'De stem verdwijnt door de luide storm.','De storm klinkt te hard, … de stem van Lotte verdwijnt.'),
+    opdracht(15,'Spanning','Welk detail verklaart achteraf waarom zacht getik zo goed past?',['Een kind staat voor de deur.','De kapitein is buiten.','De meester stelt een vraag.'],0,'Wie noemt de kapitein mama?')
+  ];
+  window.ZISA_LEVEL_GAMES[post]=[
+    opdracht(null,'De hoofdgedachte','Wat is het belangrijkste probleem voor Mo?',['Hij is zijn tas kwijt.','Hij kan het luchtschip niet besturen.','Hij moet een brief bezorgen op een adres dat hij niet op de kaart vindt.'],2,'Welke opdracht blijft na de middag over?'),
+    volgorde(['Mo ontdekt een extra envelop.','De bakker vertelt over zijn dochter.','Mo vindt twee wielsporen.','Jet laat de tekening zien.']),
+    bouw(post,13,['Jet','opent','de envelop','op het dek']),
+    opdracht(3,'Tijd afleiden','Hoeveel tijd heeft Mo nog om de brief vóór woensdag te bezorgen?',['Alleen de rest van dinsdag.','Tot woensdagavond.','Nog een hele week.'],0,'Welke dag is het tijdens de vlucht?'),
+    opdracht(5,'Een aanwijzing','Waarom kennen de meeuwen de route van de dochter?',['Ze heeft een luide bel.','Ze laat onderweg kruimels vallen.','Ze draagt een blauwe mok.'],1,'Wat kunnen de vogels onderweg vinden?'),
+    opdracht(7,'Feit en vermoeden','Welke uitspraak is een vermoeden van Mo?',['Er staat een bankje.','De thee is warm.','De eigenaar van de mok is vlakbij.'],2,'Wat kan hij niet zelf zien of voelen?'),
+    opdracht(9,'Een tekst in de tekst','Wat is het doel van het bordje?',['Uitleggen hoe je een overtocht aanvraagt.','Reclame maken voor thee.','Vertellen wie de bel gemaakt heeft.'],0,'Wat moet de lezer na het lezen kunnen doen?','Voor een overtocht trekt u tweemaal aan het touw. Wacht op antwoord.'),
+    opdracht(10,'Humor','Wat bedoelt Ada met een echo met een eigen mening?',['De mist maakt haar stem luider.','Er geeft iemand antwoord die zelf kiest hoe vaak de bel klinkt.','Mo heeft verkeerd geteld.'],1,'Waarom lijkt het eerste antwoord wel op een echo?'),
+    opdracht(12,'Woordenschat','Waar bevindt zich de boeg?',['Achter het huis.','Boven in de mast.','Vooraan op het schip.'],2,'Zoek het woord voor de voorkant van een schip.'),
+    opdracht(null,'Verwijswoorden','Naar wie verwijst haar?',['de dochter van de bakker','de piloot','oma Jet'],0,'Wie gaat naar de aanlegplaats?','De dochter van de bakker brengt brood. De meeuwen kennen haar route.'),
+    opdracht(null,'Verleden tijd','Welke zin staat volledig in de verleden tijd?',['Mo trekt aan het touw en luisterde.','Mo trok aan het touw en luisterde.','Mo trok aan het touw en luistert.'],1,'Controleer beide persoonsvormen.'),
+    opdracht(null,'Onderwerp','Wat is het onderwerp?',['boven de wolken','verscheen','de top van een appelboom'],2,'Wat verscheen er?','Boven de wolken verscheen de top van een appelboom.'),
+    opdracht(null,'Verbanden','Welk verband geeft hoewel aan?',['een tegenstelling','een oorzaak','een volgorde'],0,'Wat zou je normaal verwachten als er zo weinig ruimte is?','Mo keek achter de boom, hoewel daar nauwelijks een kleuter kon schuilen.'),
+    opdracht(15,'Een verklaring toetsen','Hoe kon één wiel twee ongelijke sporen maken?',['Het wiel was vierkant.','De kruiwagen ging leeg heen en zwaar beladen terug.','Er zaten twee mensen in de kruiwagen.'],1,'Vergelijk de heenweg met de terugweg.')
+  ];
+
+  window.ZISA_SPEED_GAMES[storm]={words:'koptelefoon microfoon kapitein matrozen schoolradio hoorspel kajuit laptop koekjesdoos muziekinstrument onweer pogingen scène aandachtig aanwijzingen reddingsboot ademhaling vingernagel'.split(' ')};
+  window.ZISA_SPEED_GAMES[post]={words:'postbode piloot gondel luchtschip envelop kinderletters bestudeerde rozijnenbroden aanlegplaats route verrekijker wielsporen instructies overtocht ongeduldig moestuin kleindochter kruiwagen'.split(' ')};
+  const oefen=(title,q,focus,a,correct,good)=>({title,q,focus,a,correct,good});
+  window.ZISA_FLUENCY_BOOKS[storm]=[
+    oefen('Woordgroepen','Welke verdeling helpt je de zin te begrijpen?','Wanneer de golven verdwijnen, hoor je drie tikken.',['Wanneer de / golven verdwijnen hoor / je drie tikken.','Wanneer de golven verdwijnen / hoor je drie tikken.','Wanneer de golven / verdwijnen hoor je drie / tikken.'],1,'De eerste groep zegt wanneer je de tikken hoort.'),
+    oefen('Leenwoorden','Welke klank hoor je vooraan?','scène',['een s','een k','een sj'],0,'Scène begint met een s-klank.'),
+    oefen('Het trema','Waarom staan er puntjes op de tweede e?','ideeën',['De e valt weg.','Beide letters vormen één klank.','Er begint een nieuwe lettergreep.'],2,'Je leest i-dee-en, met een nieuwe klank na idee.'),
+    oefen('Samenstellingen','Welke delen herken je?','reddingsboot',['red en dinsboot','redding en boot met een tussen-s','redder en boot'],1,'Je hoort redding, een s en boot.'),
+    oefen('Leestekens','Hoe lees je de tweede zin?','Ik ben alleen. Wie klopt daar?',['als een ongeruste vraag','als een vrolijke groet','als een bevel'],0,'De kapitein verwacht niemand.'),
+    oefen('Nauwkeurig lezen','Welk woord staat er precies?','vingernagel',['vingerhoed','vingernagels','vingernagel'],2,'Let ook op het enkelvoud.')
+  ];
+  window.ZISA_FLUENCY_BOOKS[post]=[
+    oefen('Woordgroepen','Welke verdeling leest vlot?','Om boven de mist uit te kijken, stapten ze in het luchtschip.',['Om boven de mist uit te kijken / stapten ze in het luchtschip.','Om boven / de mist uit te kijken stapten / ze in het luchtschip.','Om boven de mist uit te / kijken stapten ze in / het luchtschip.'],0,'Pauzeer kort na kijken.'),
+    oefen('Leenwoorden','Hoe klinkt de ou hier?','route',['zoals in hout','zoals in boot','zoals de oe in boek'],2,'Je hoort roe aan het begin.'),
+    oefen('Lettergrepen','Hoe lees je dit woord in delen?','verrekijker',['ver-rek-ij-ker','ver-re-kij-ker','ve-rre-kijk-er'],1,'Juist, ver-re-kij-ker.'),
+    oefen('Woorddelen','Welke twee woorden vormen dit woord?','aanlegplaats',['aanleg en plaats','aan en legplank','aanleg en plaat'],0,'Je leest aanleg en plaats.'),
+    oefen('Met gevoel','Welke toon past bij Ada?','Een echo met een eigen mening.',['woedend','plagerig','verdrietig'],1,'Ada maakt een grap over de bel.'),
+    oefen('Nauwkeurig lezen','Welk woord staat er precies?','overtocht',['overzicht','onderzocht','overtocht'],2,'Lees het tweede deel, tocht.')
+  ];
+  const begrip=(text,id,naam)=>({text,image:prent(id,naam)});
+  window.ZISA_STORY_GLOSSARIES[storm]={
+    koptelefoon:begrip('Twee kleine luidsprekers die je over je oren zet.',storm,'koptelefoon'),
+    microfoon:begrip('Een toestel dat geluid opvangt, bijvoorbeeld om het op te nemen.',storm,'microfoon'),
+    buldert:'Klinkt heel luid en diep.',
+    matrozen:'Mensen die aan boord van een schip werken.',
+    hoorspel:'Een verhaal dat je beleeft door naar stemmen en geluiden te luisteren.',
+    kajuit:'Een kamer op een schip.',
+    opname:'Geluid of beeld dat je bewaart om later af te spelen.',
+    kantelen:'Schuin houden of opzij laten hellen.',
+    scène:'Een stukje van een verhaal dat zich op een bepaalde plaats en tijd afspeelt.',
+    evenmin:'Ook niet.',
+    script:'De tekst met de zinnen en aanwijzingen voor de makers van een voorstelling of hoorspel.',
+    overstemt:'Klinkt zo luid dat je iets anders nauwelijks meer hoort.',
+    verstekeling:'Iemand die stiekem meereist.',
+    ritme:'De manier waarop geluiden en pauzes elkaar afwisselen.',
+    applaudisseert:'Klapt in de handen om te laten horen dat iets goed was.'
+  };
+  window.ZISA_STORY_GLOSSARIES[post]={
+    piloot:'Iemand die een toestel in de lucht bestuurt.',
+    gondel:'Het gedeelte onder een luchtballon of luchtschip waarin de mensen zitten.',
+    luchtschip:begrip('Een bestuurbaar luchtvaartuig met een grote ballon en een motor.',post,'luchtschip'),
+    envelop:'Een papieren omslag waarin je een brief verstuurt.',
+    aanlegplaats:'Een plek waar een schip kan stoppen om mensen of spullen aan boord te nemen.',
+    route:'De weg die je volgt om ergens te komen.',
+    verrekijker:begrip('Een kijker waardoor je iets in de verte van dichtbij lijkt te zien.',post,'verrekijker'),
+    koers:'De richting waarin je vaart of vliegt.',
+    opperde:'Stelde een idee voor om er samen over na te denken.',
+    verweerd:'Door zon, wind of regen aangetast.',
+    instructies:'Aanwijzingen die vertellen wat je moet doen.',
+    overtocht:'Een reis van de ene kant naar de andere.',
+    echo:'Geluid dat terugkaatst, zodat je het opnieuw hoort.',
+    boeg:'De voorkant van een schip.',
+    dek:'De vloer aan de buitenkant van een schip waarop je kunt lopen.'
+  };
 })();
