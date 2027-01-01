@@ -57,7 +57,7 @@ const Meetkunde=(()=>{
     return ready;
   }
   const panel=(env,key)=>env.q('[data-panel="'+key+'"]');
-  const controls=(env,key)=>all(panel(env,key),'input,select,textarea');
+  const controls=(env,key)=>env.m.fields.get(key);
   function snapshot(env,key){
     return controls(env,key).map(node=>[node.value,node.checked??null,node.closest('.junior-picker')?.dataset.mode]);
   }
@@ -67,7 +67,7 @@ const Meetkunde=(()=>{
   function restore(env,key,fields){
     activate(env,key);
     controls(env,key).forEach((node,j)=>{
-      if(!fields[j])return;
+      if(!fields[j]){if(node.id==='spaceCount')node.value='0';return;}
       const [v,checked,mode]=fields[j];
       node.value=v;if(checked!==null)node.checked=checked;
       if(node.id==='spaceGrade')env.m.state.spaceGrade=Number(v);
@@ -85,7 +85,10 @@ const Meetkunde=(()=>{
   }
   function context(env,source){
     if(source?.grade && grade(env)!==source.grade)env.q('[data-g="'+source.grade+'"]').click();
-    if(source?.spaceGrade)env.d.querySelectorAll('.mg-directions button')[source.spaceGrade-1]?.click();
+    if(source?.key==='space'){
+      const input=controls(env,'space')[source.countIndex];
+      input?.closest('.exercise-picker')?.querySelectorAll('.mg-directions button')[(source.spaceGrade||1)-1]?.click();
+    }
   }
   function select(key){
     menu.value=key;activate(editor,key);editor.q('aside').scrollTop=0;tip.textContent='';
@@ -121,7 +124,7 @@ const Meetkunde=(()=>{
   function apply(refresh){
     const {b,index}=current,key=editor.q('.tab.active').dataset.tab,fields=snapshot(editor,key);
     menu.value=key;
-    const level=grade(editor),spaceGrade=editor.m.state.spaceGrade;
+    const level=grade(editor);
     const compact=editor.q('#compactPages').checked;
     const counts=controls(editor,key).flatMap((node,j)=>node.id.startsWith('count-')&&!node.closest('.group[hidden]')&&Number(node.value)>0?[j]:[]);
     for(const j of counts){
@@ -135,6 +138,8 @@ const Meetkunde=(()=>{
     const blocks=[],previous=state.blocks.filter((item,j)=>item.type===8&&j!==index).flatMap(item=>item.source.exercises);
     try{
       for(const j of counts){
+        const directions=controls(editor,key)[j].closest('.exercise-picker').querySelectorAll('.mg-directions button');
+        const spaceGrade=directions[1]?.getAttribute('aria-pressed')==='true'?2:1;
         const chosen=structuredClone(fields);
         for(const other of counts)if(other!==j)chosen[other][0]='0';
         const same=b.source?.key===key&&b.source.grade===level&&b.source.spaceGrade===spaceGrade&&JSON.stringify(b.source.fields)===JSON.stringify(chosen);
@@ -142,7 +147,7 @@ const Meetkunde=(()=>{
         if(same&&!refresh)exercises=b.source.exercises;
         else{
           restore(editor,key,chosen);
-          const base=structuredClone([...previous,...blocks.flatMap(item=>item.source.exercises)].filter(ex=>ex.type!=='spaceHelp'||ex.spaceGrade===editor.m.state.spaceGrade));
+          const base=structuredClone([...previous,...blocks.flatMap(item=>item.source.exercises)].filter(ex=>ex.type!=='spaceHelp'||ex.spaceGrade===spaceGrade));
           if(refresh&&same)base.push(...structuredClone(b.source.exercises));
           const ids=new Set(base.map(e=>e.id));
           editor.m.state.exercises=base;editor.warning='';

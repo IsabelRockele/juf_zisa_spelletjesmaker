@@ -154,7 +154,23 @@
     if(ex.type==='spaceBirds') return `<div class="space-birds">${m.birds.map((right,i)=>`<span><svg viewBox="0 0 70 70" role="img" aria-label="Vogel">${art(5,5,5,60,60,!!right)}${solved?`<ellipse cx="35" cy="35" rx="33" ry="32" fill="none" stroke="${right?'#bd2929':'#205bba'}" stroke-width="2"/>`:''}</svg></span>`).join('')}</div>`+grid({},ex,'birdAnswer').replace('class="space-grid"','class="space-grid space-bird-work"')+`<p class="space-note">${solved?'Van links naar rechts: '+m.birds.map(r=>r?'rechts (rood)':'links (blauw)').join(' · '):'Gebruik kleurpotloden op je afdruk.'}</p>`;
     if(ex.type==='spaceWalls') return board({[m.a]:[1,3,0,2][m.facing],[m.b]:4},ex,'walls',null,m.walls,solved?m.path:[])+`<p class="space-note">${solved?'De route naar de schatkist is getekend.':'Loop om de muurtjes heen. Vertel je buur welke stappen je zet.'}</p>`;
 
-    if(ex.type==='spacePlace')return grid({4:robot(m.facing),[m.first]:sprite('ball')},ex)+`<div class="space-options">${(gradeOf(ex)===1?[...relative.slice(0,4),'schuin']:relative).map((word,i)=>`<span data-space-choice="${i}" class="${(solved?i===(gradeOf(ex)===1&&m.rel>=4?4:m.rel):i===ex.spaceChoice)?'space-correct':''}">${word}</span>`).join('')}</div><p class="space-note">Ten opzichte van de robot. Kijk naar welke kant de robot gericht staat.</p>`;
+    if(ex.type==='spacePlace'){
+      const simple=gradeOf(ex)===1, answer=simple&&m.rel>=4?4:m.rel;
+      const all=simple?[0,2,3,1,4]:[0,2,3,1,4,5,6,7];
+      if(writes(ex))return grid({4:robot(m.facing),[m.first]:sprite('ball')},ex)+
+        `<div class="ball-line" data-answer="true" contenteditable="${!solved}">${escapeHtml(solved?ballWord(ex):ex.spaceAnswer||'')}</div>`;
+      let choices=all;
+      if(ex.spaceCount===3){
+        const others=all.filter(i=>i!==answer&&(simple||(i<4)===(answer<4)));
+        const seed=ex.spaceVariant||0;
+        choices=[others[seed%others.length],others[(seed+1)%others.length]];
+        choices.splice((seed+Math.floor(seed/4))%3,0,answer);
+      }
+      return grid({4:robot(m.facing),[m.first]:sprite('ball')},ex)+`<div class="space-options space-ball ${choices.length===3?'space-short':''}">${choices.map(i=>{
+        const text=simple&&i===4?'schuin':relative[i];
+        return `<span data-space-choice="${i}" class="${i===(solved?answer:ex.spaceChoice)?'space-correct':''}">${choices.length===3?text:text.replace('schuin ','schuin<br>')}</span>`;
+      }).join('')}</div>`;
+    }
     if(ex.type==='spaceDraw')return `<p>Teken een cirkel ${relation(ex,m.rel)} de robot en een kruis ${relation(ex,m.other)} de robot.</p>`+grid({4:robot(m.facing),...(solved?drawingAnswers(m):{})},ex)+drawingNote(ex,m);
     if(ex.type==='spaceObjects')return grid({[m.a]:sprite('bag'),[m.b]:sprite('ball')},ex)+`<p class="space-note">${gradeOf(ex)===1?'Kies uit: boven, onder, links van, rechts van, schuin van.':'Kies uit: boven, onder, links van, rechts van, schuin linksboven, rechtsboven, linksonder of rechtsonder.'}</p><div class="space-response"><span class="space-response-start">De bal ligt</span><span class="space-answer" contenteditable="${!solved}" data-answer="true">${escapeHtml(solved?m.answer:ex.spaceAnswer||'')}</span><span class="space-response-end">de rugzak.</span></div>`;
     if(ex.type==='spaceRoute') {
@@ -177,34 +193,44 @@
   const panel=document.createElement('div');panel.className='tab-panel';panel.dataset.panel='space';
   panel.innerHTML='<label class="check"><input id="spaceHelp" type="checkbox" checked> Uitlegkader toevoegen</label>'+Object.entries(types).map(([type,[label,hint]])=>`<div class="group exercise-picker"><div class="group-title" role="button" tabindex="0" aria-expanded="false">${label}</div><div class="mini">${hint}</div><div class="type-count"><span>Aantal oefeningen</span><input id="count-${type}" aria-label="Aantal: ${label}" type="number" min="0" max="12" value="0"></div></div>`).join('');
   $('.add-selection').before(panel);
+  const placeGroup=panel.querySelector('#count-spacePlace').closest('.group');
+  placeGroup.querySelector('.type-count').insertAdjacentHTML('beforebegin','<label class="mini">Hoe antwoorden de kinderen?<select id="spaceCount"><option value="3">Omringen · 3 keuzes per rooster</option><option value="1">Schrijven met een woordenrij</option><option value="2">Zelf schrijven zonder hulp</option><option value="0">Omringen · alle richtingen</option></select></label>');
   state.spaceGrade=gradeOf();
-  const wordPanel=document.createElement('div');
-  wordPanel.className='mg-directions';
-  wordPanel.innerHTML='<strong>Welke plaatswoorden wil je oefenen?</strong><div class="jr-modes" role="group" aria-label="Plaatswoorden"></div>';
-  panel.prepend(wordPanel);
-  for(const [i,label] of ['Schuin','Schuin met richting'].entries()){
-    const option=document.createElement('button');
-    option.type='button';
-    const spots=i?[2]:[0,2,6,8];
-    option.innerHTML='<small></small>'+
-      '<svg viewBox="0 0 90 90" aria-hidden="true">'+Array.from({length:9},(_,j)=>
-        '<rect x="'+(1+j%3*30)+'" y="'+(1+Math.floor(j/3)*30)+'" width="28" height="28" rx="4" fill="'+(spots.includes(j)?'#ffd478':'white')+'" stroke="#93adbf"/>'
-      ).join('')+'<path d="M45 34 L56 49 H49 V56 H41 V49 H34Z" fill="#14685f"/></svg>'+label;
-    option.querySelector('small').textContent=i?'2de leerjaar':'1ste leerjaar';
-    option.setAttribute('aria-pressed',String(state.spaceGrade===i+1));
-    option.onclick=()=>{
-      state.spaceGrade=i+1;
-      wordPanel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===option)));
-    };
-    wordPanel.lastElementChild.append(option);
+  const wordGrades={};
+  const wordTypes=['spaceBoard','spacePlace','spaceDraw','spaceObjects'];
+  for(const type of wordTypes){
+    const wordPanel=document.createElement('div');
+    wordPanel.className='mg-directions';
+    wordPanel.innerHTML='<strong>Welke plaatswoorden wil je oefenen?</strong><div class="jr-modes" role="group" aria-label="Plaatswoorden"></div>';
+    const group=panel.querySelector('#count-'+type).closest('.group');
+    group.querySelector('.mini').after(wordPanel);
+    for(const [i,label] of ['Schuin','Schuin met richting'].entries()){
+      const option=document.createElement('button');
+      option.type='button';
+      const spots=i?[2]:[0,2,6,8];
+      option.innerHTML='<small></small>'+
+        '<svg viewBox="0 0 90 90" aria-hidden="true">'+Array.from({length:9},(_,j)=>
+          '<rect x="'+(1+j%3*30)+'" y="'+(1+Math.floor(j/3)*30)+'" width="28" height="28" rx="4" fill="'+(spots.includes(j)?'#ffd478':'white')+'" stroke="#93adbf"/>'
+        ).join('')+'<path d="M45 34 L56 49 H49 V56 H41 V49 H34Z" fill="#14685f"/></svg>'+label;
+      option.querySelector('small').textContent=i?'2de leerjaar':'1ste leerjaar';
+      option.setAttribute('aria-pressed',String(state.spaceGrade===i+1));
+      option.onclick=()=>{
+        wordGrades[type]=i+1;
+        wordPanel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===option)));
+      };
+      wordPanel.lastElementChild.append(option);
+    }
+    const example=type==='spaceObjects'?'schuin rechtsboven':type==='spaceBoard'?'schuin rechts achter':'schuin rechts voor';
+    wordPanel.insertAdjacentHTML('beforeend',`<small>In het 1ste leerjaar volstaat <b>schuin</b>. In het 2de leerjaar komt de richting erbij, bijvoorbeeld <b>${example}</b>.</small>`);
   }
-  wordPanel.insertAdjacentHTML('beforeend','<small>Voorbeeld met de pijl naar boven. Bij <b>schuin</b> passen alle vier de gele hoekvakjes. Bij <b>schuin rechts voor</b> past alleen het vakje rechtsboven.</small>');
   tab.onclick=()=>{$$('.tab,.tab-panel').forEach(el=>el.classList.remove('active'));tab.classList.add('active');panel.classList.add('active');tab.scrollIntoView({block:'nearest',inline:'nearest'});};
   panel.querySelectorAll('.group').forEach(group=>{const title=group.querySelector('.group-title'),input=group.querySelector('input');const toggle=()=>{const on=group.classList.toggle('selected');title.setAttribute('aria-expanded',on);input.value=on?1:0;};title.onclick=toggle;title.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();toggle();}};});
   Object.entries(types).forEach(([type,[label]])=>$('#addType').add(new Option(label,type)));
   const isSpace=type=>!!types[type]||type==='spaceHelp';
-  const baseMake=make;make=function(type,forced={}){if(!isSpace(type))return baseMake(type,forced);return {id:uid(),type,spaceVariant:n(0,31),spaceGrade:gradeOf(),...forced};};
+  const baseMake=make;make=function(type,forced={}){if(!isSpace(type))return baseMake(type,forced);return {id:uid(),type,spaceVariant:n(0,31),spaceGrade:wordGrades[type]??gradeOf(),...(type==='spacePlace'?{spaceCount:Number($('#spaceCount').value)}:{}),...forced};};
   const key=ex=>{const m=model(ex);if(ex.type==='spaceRoute')delete m.facing;return JSON.stringify([ex.type,gradeOf(ex),m]);};
+  const previousChoices=zelfdeKeuzes;
+  zelfdeKeuzes=ex=>types[ex.type]?{spaceGrade:gradeOf(ex),spaceCount:ex.spaceCount}:previousChoices(ex);
   const baseUnique=makeUnique;makeUnique=function(type,forced={},existing=state.exercises){
     if(!isSpace(type))return baseUnique(type,forced,existing);
     if(type==='spaceHelp')return existing.some(e=>e.type===type)?null:make(type);
@@ -225,7 +251,16 @@
     }
     return candidates[0]||null;
   };
-  const baseDesired=desired;desired=function(){if(!panel.classList.contains('active'))return baseDesired();const out=[];for(const type of Object.keys(types)){const count=Math.min(12,Math.max(0,Math.floor(Number($('#count-'+type).value)||0)));for(let i=0;i<count;i++){const ex=makeUnique(type,{},[...state.exercises,...out]);if(ex)out.push(ex);}}if(out.length&&$('#spaceHelp').checked&&!state.exercises.some(e=>e.type==='spaceHelp'&&gradeOf(e)===gradeOf()))out.unshift(make('spaceHelp'));return out;};
+  const baseDesired=desired;desired=function(){if(!panel.classList.contains('active'))return baseDesired();const out=[];for(const type of Object.keys(types)){const count=Math.min(12,Math.max(0,Math.floor(Number($('#count-'+type).value)||0)));for(let i=0;i<count;i++){const ex=makeUnique(type,{},[...state.exercises,...out]);if(ex)out.push(ex);}}
+    if($('#spaceHelp').checked){
+      const levels=new Set(out.filter(e=>wordTypes.includes(e.type)).map(gradeOf));
+      if(!levels.size&&out.length)levels.add(gradeOf());
+      for(const spaceGrade of levels){
+        if(state.exercises.some(e=>e.type==='spaceHelp'&&gradeOf(e)===spaceGrade))continue;
+        out.splice(out.findIndex(e=>gradeOf(e)===spaceGrade),0,make('spaceHelp',{spaceGrade}));
+      }
+    }
+    return out;};
   const baseTitle=titleFor;titleFor=t=>types[t]?.[0]||(t==='spaceHelp'?'Plaats en richting: uitleg':baseTitle(t));
   const baseRender=renderEx;renderEx=function(ex,index){if(!isSpace(ex.type))return baseRender(ex,index);const number=typeof meetkundeAssignmentGroups==='function'?meetkundeAssignmentGroups().findIndex(g=>g.includes(ex))+1:index+1;return `<section class="exercise space-exercise ${['spaceBoard','spaceDraw','spaceRoute','spaceWalls','spacePlace','spaceObjects'].includes(ex.type)?'space-compact':' '}" data-id="${ex.id}"><div class="editbar no-print"><button data-act="up">↑</button><button data-act="down">↓</button>${ex.type==='spaceHelp'?'':'<button data-act="replace">↻</button><button data-act="addsame">+ oefening</button><button data-space-clear>Tekening wissen</button>'}<button data-act="delete">${types[ex.type]?'Rij verwijderen':'✕'}</button></div><h3>${number||index+1}. ${escapeHtml(titleFor(ex.type))}</h3>${types[ex.type]?`<p class="prompt" contenteditable="${!state.solutionMode}" data-space-prompt>${escapeHtml(ex.spacePrompt||types[ex.type][1])}</p>`:''}${body(ex)}</section>`;};
   const baseBind=bindEdit;bindEdit=function(){baseBind();$$('#pages .space-exercise').forEach(section=>{const ex=state.exercises.find(e=>String(e.id)===section.dataset.id);if(!ex)return;const answer=section.querySelector('[data-answer]');if(answer)answer.oninput=()=>ex.spaceAnswer=answer.textContent;const prompt=section.querySelector('[data-space-prompt]');if(prompt)prompt.oninput=()=>ex.spacePrompt=prompt.textContent;const clear=section.querySelector('[data-space-clear]');if(clear)clear.onclick=()=>{ex.spacePaths={};render();};if(state.solutionMode)return;section.querySelectorAll('.space-ink').forEach(svg=>{if(ex.type==='spaceHelp')return;let points=null,line;const add=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());points.push(`${q.x.toFixed(1)},${q.y.toFixed(1)}`);line.setAttribute('points',points.join(' '));};svg.onpointerdown=e=>{e.preventDefault();points=[];line=document.createElementNS('http://www.w3.org/2000/svg','polyline');svg.append(line);svg.setPointerCapture(e.pointerId);add(e);};svg.onpointermove=e=>{if(points)add(e);};const finish=()=>{if(!points)return;ex.spacePaths??={};(ex.spacePaths[svg.dataset.grid]??=[]).push(points.join(' '));points=null;};svg.onpointerup=finish;svg.onpointercancel=finish;});});};
@@ -234,7 +269,20 @@
   const spatialRows=new Map();
   const sharedDrawingType=type=>['spaceBoard','spaceDraw'].includes(type);
   const pairedType=type=>['spaceTurn','spaceOpposite','spaceBirds'].includes(type);
-  const sameAssignment=(a,b)=>a.type===b.type&&gradeOf(a)===gradeOf(b)&&(!sharedDrawingType(a.type)||(model(a).rel===model(b).rel&&model(a).other===model(b).other));
+  const writes=e=>e.type==='spacePlace'&&[1,2].includes(e.spaceCount);
+  const ballWord=e=>gradeOf(e)===1&&model(e).rel>=4?'schuin':relative[model(e).rel];
+  function wordBank(items){
+    const first=items[0];
+    if(first.type!=='spacePlace'||first.spaceCount!==1)return '';
+    const words=new Set(items.map(ballWord));
+    const pool=gradeOf(first)===1?[...relative.slice(0,4),'schuin']:relative;
+    const seed=first.spaceVariant||0;
+    for(let i=0;words.size<3;i++)words.add(pool[(seed+i)%pool.length]);
+    const sorted=[...words].sort((a,b)=>pool.indexOf(a)-pool.indexOf(b));
+    sorted.push(...sorted.splice(0,seed%3));
+    return '<div class="ball-bank">'+sorted.map(w=>'<span>'+w+'</span>').join('')+'</div>';
+  }
+  const sameAssignment=(a,b)=>a.type===b.type&&(a.type!=='spacePlace'||a.spaceCount===b.spaceCount)&&gradeOf(a)===gradeOf(b)&&(!sharedDrawingType(a.type)||(model(a).rel===model(b).rel&&model(a).other===model(b).other));
   renderEx=function(ex,index){
     if(!types[ex.type])return singleSpatialRender(ex,index);
     const row=spatialRows.get(ex)||{members:[ex],showHeader:true};
@@ -247,9 +295,9 @@
       .replace(/<p>Teken een cirkel [\s\S]*?<\/p>/,'')
       .replace(/<p>De schatkist staat in het midden\.[\s\S]*?<\/p>/,'')
       .replace(/<p>(?:Eén mogelijke route:|Ga eerst langs de paarse stip)[\s\S]*?<\/p>/,'')).join('');
-    const instruction=ex.type==='spaceBoard'?`Teken een cirkel ${relation(ex,m.rel)} de schatkist en een kruis ${relation(ex,m.other)} de schatkist, telkens gezien vanuit de robot.`:ex.type==='spaceDraw'?`Teken een cirkel ${relation(ex,m.rel)} de robot en een kruis ${relation(ex,m.other)} de robot. Kijk telkens vanuit de robot.`:types[ex.type][1]+(ex.type==='spaceTurn'?' Gebruik dezelfde kleuren.':'');
+    const instruction=writes(ex)?'Kijk vanuit de robot. Schrijf onder elk rooster waar de bal ligt.'+(ex.spaceCount===1?' Kies uit de woorden boven de roosters. Je mag een antwoord vaker gebruiken.':''):ex.type==='spaceBoard'?`Teken een cirkel ${relation(ex,m.rel)} de schatkist en een kruis ${relation(ex,m.other)} de schatkist, telkens gezien vanuit de robot.`:ex.type==='spaceDraw'?`Teken een cirkel ${relation(ex,m.rel)} de robot en een kruis ${relation(ex,m.other)} de robot. Kijk telkens vanuit de robot.`:types[ex.type][1]+(ex.type==='spaceTurn'?' Gebruik dezelfde kleuren.':'');
     const heading=row.showHeader?`<h3>${types[ex.type][0]}</h3><p class="prompt">${instruction}</p>${sharedDrawing?drawingNote(ex,m):''}`:'';
-    return `<section class="space-assignment" data-space-row="true">${heading}<div class="space-assignment-grid ${pairedType(ex.type)?'space-paired-grids':''}">${cards}</div></section>`;
+    return `<section class="space-assignment" data-space-row="true">${heading}${wordBank(row.members)}<div class="space-assignment-grid ${pairedType(ex.type)?'space-paired-grids':''}">${cards}</div></section>`;
   };
   const paginateWithoutSpatialRows=paginate;
   paginate=function(){
@@ -288,6 +336,22 @@
   };
 
   pairStyle.textContent+=`.space-assignment{break-inside:avoid;margin-bottom:10mm}.space-assignment>h3{font-size:12pt;margin:0 0 3mm}.space-assignment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm 3mm}.space-assignment-grid .space-exercise{margin:0;padding:0;border:0}.space-assignment-grid .editbar{min-height:0;align-items:center;justify-content:center;gap:3px;margin-bottom:2mm}.space-assignment-grid .space-board{height:76mm;aspect-ratio:auto}.space-assignment-grid .space-wall-board{height:60mm}.space-assignment-grid .space-board>svg{position:absolute;inset:0}.space-group-member{display:none!important}.space-paired-grids{grid-template-columns:1fr}.space-assignment-grid .space-pair .space-grid{width:53mm;height:53mm}.space-assignment-grid .space-pair .space-sprite{width:16mm;height:16mm}.space-assignment-grid .space-options{font-size:11.5pt;line-height:1.35}.space-assignment-grid .space-options span{display:flex;align-items:center;justify-content:center;min-height:12mm;padding:2mm 1mm;overflow-wrap:normal}.space-assignment-grid .space-response{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;column-gap:2mm;row-gap:2mm;width:70mm;max-width:100%;margin:4mm auto 0;font-size:11pt;line-height:1.35}.space-response-start{white-space:nowrap}.space-response-end{grid-column:1/-1}.space-assignment-grid .space-answer{display:block;min-width:0;width:auto;height:4mm;min-height:4mm;box-sizing:content-box;border:0;border-top:0.25mm solid #65717a;border-bottom:0.25mm solid #65717a;padding:0 1mm;line-height:4mm;font-size:10pt;white-space:nowrap}`;
+  pairStyle.textContent+=`
+    .space-exercise .space-options.space-ball{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2mm;margin:4mm 1mm 0;align-items:stretch}
+    .space-exercise .space-ball span{display:flex;align-items:center;justify-content:center;min-height:10mm;line-height:1.24;font-size:14pt;padding:1.5mm 1mm;text-wrap:balance}
+    .space-ball span:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:49%}
+    .space-exercise .space-ball.space-short{grid-template-columns:1fr;gap:1mm;margin-top:3mm}
+    .space-exercise .space-ball.space-short span{width:fit-content;justify-self:center;grid-column:1;padding:1mm 4mm;min-height:9mm}
+    .space-ball .space-correct{outline:.55mm solid #16765f;outline-offset:-.3mm}
+    .space-assignment-grid:has(.space-ball){column-gap:6mm;background:linear-gradient(#c8d8df,#c8d8df) center / .25mm 100% no-repeat}
+    .space-assignment-grid:has(.space-ball):has(> :only-child){background:none}
+  `;
+  pairStyle.textContent+=`
+    .ball-bank{display:flex;align-items:center;justify-content:space-evenly;gap:2mm;flex-wrap:wrap;font-size:14pt;padding:2mm 0;border-block:1px solid #bfdbd8;margin:2mm auto}
+    .ball-line{width:70mm;height:12mm;margin:1mm auto 0;border-bottom:1px solid #53667c;font:14pt/15mm Arial;text-align:center;color:#156c58;white-space:nowrap}
+    .exercise-picker.selected:has(#spaceCount) label.mini{display:block;font-weight:bold;margin-top:12px}
+    #spaceCount{display:block;width:100%;margin:7px 0 10px;font-size:14px}
+  `;
   const bindSpatial=bindEdit;
   let removedRow=null;
   const restoreRow=document.createElement('button');
@@ -316,7 +380,7 @@
         };
       }
       const replace=section.querySelector('[data-act="replace"]');
-      if(replace)replace.onclick=()=>{const fresh=makeUnique(ex.type,{spaceGrade:gradeOf(ex)},state.exercises);if(fresh){state.exercises.splice(index,1,fresh);render();}};
+      if(replace)replace.onclick=()=>{const fresh=makeUnique(ex.type,{spaceGrade:gradeOf(ex),spaceCount:ex.spaceCount},state.exercises);if(fresh){state.exercises.splice(index,1,fresh);render();}};
       section.querySelectorAll('[data-space-choice]').forEach(option=>{
         if(state.solutionMode)return;
         option.tabIndex=0;option.setAttribute('role','button');

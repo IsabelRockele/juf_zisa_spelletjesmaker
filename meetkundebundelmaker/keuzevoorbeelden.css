@@ -1,0 +1,33 @@
+.mg-example,.exercise-picker .junior-demo{background:#edf8f5;border:1px solid #cfe7df;border-radius:12px;padding:10px;color:#173b53;margin:12px 0;font:14px/1.4 'Segoe UI',sans-serif}
+.mg-example>strong,.junior-demo>strong,.mg-mode-label{color:#145f54;font:700 14px/1.4 'Segoe UI',sans-serif}
+.mg-example>p{margin:6px 0}
+.mg-example>p:empty{display:none}
+.mg-example>div{background:white;border-radius:7px;margin:9px 0;overflow:hidden}
+.mg-paper{width:178mm;box-sizing:border-box;font:14pt/1.35 Arial,sans-serif;color:#17233a;text-align:left;background:white;padding:2mm}
+.mg-paper .exercise{margin:0;padding:0;border:none}
+.mg-paper .space-assignment-grid{display:block;background:none}
+.mg-paper .space-exercise.space-compact{width:86mm;margin:auto}
+.mg-example button,.mg-example-dialog button,.exercise-picker .junior-demo button{background:white;color:#106457;padding:8px 10px;border:1px solid #b5dad1;border-radius:9px;cursor:pointer;font:600 14px 'Segoe UI',sans-serif}
+.mg-example button,.exercise-picker .junior-demo button{width:100%}
+.mg-example-dialog{width:min(780px,94vw);max-height:90vh;padding:20px;border:0;border-radius:18px;color:#193954}
+.mg-example-dialog::backdrop{background:#12314866}
+.mg-example-dialog form{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:white;z-index:2}
+.mg-example-dialog>div{max-width:178mm;margin:auto}
+.exercise-picker.selected>.mini,.exercise-picker.selected .type-count,.exercise-picker.selected .type-count .mini{font:14px/1.42 'Segoe UI',sans-serif;color:#234260}
+.exercise-picker.selected>.type-count{margin:10px 0 0;align-items:center}
+.exercise-picker.selected .type-count input[type=number]{font-size:15px;border:1px solid #b2c7dc;border-radius:9px;padding:8px;width:75px}
+@media print{.mg-example-dialog{display:none}}
+.mg-select-hint{margin:8px 0;color:#234260;font:600 14px/1.35 'Segoe UI',sans-serif}
+.exercise-picker.selected label.check:has(input[type=checkbox]):not([hidden]){border-radius:8px;padding:6px;cursor:pointer;font:14px/1.3 'Segoe UI',sans-serif}
+.exercise-picker.selected label.check:has(input:checked){background:#e2f5ee;color:#12534a;box-shadow:inset 0 0 0 1px #8fcbbc}
+.exercise-picker.selected label.check input[type=checkbox]{flex-shrink:0;width:16px;height:16px;accent-color:#147365}
+.mg-example>div[hidden],.mg-example>button[hidden]{display:none}
+.exercise-picker.selected>.mg-directions{margin:12px 0;padding:10px 0;border-block:1px solid #d5e4ec}
+.mg-directions>small{display:block;margin-top:8px}
+[data-panel="space"] label[hidden]{display:none!important}
+.mg-teaching{margin:16px 0 6px;border-top:1px solid #d5e4ec;color:#234260;font:14px/1.45 'Segoe UI',sans-serif}
+.mg-teaching summary{padding:12px 2px;color:#186459;font-weight:600;cursor:pointer}
+.mg-teaching>div{background:#eff8f6;padding:12px;border-radius:10px}
+.mg-teaching p{margin:3px 0 12px}
+.mg-teaching p:last-child{margin-bottom:0}
+.exercise-picker .group-title::before{flex-shrink:0}

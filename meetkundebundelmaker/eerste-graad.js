@@ -223,7 +223,7 @@
  for(const [type,def] of Object.entries({...extra.modes,...work.modes})){
   const [,info,catalog]=grades[Number(def[5][0])-1];
   catalog[type]=def;
-  info[def[0]]??=({solids:'Wijs bij een voorwerp het platte vlak aan. Hoe ziet dat vlak eruit?',angles:'Vergelijk de opening van de hoeken, ook als de benen niet even lang zijn.',flat:'Gebruik de zeven stukken van een tangram. Draai of keer een stuk tot het past.',views:'Bekijk je klas van bovenaf. Teken het bord eerst en hou het plan in dezelfde richting.',motion:'Leg de figuur na met papier. Probeer te schuiven, draaien of om te keren.',sort:'Zoek samen een voorbeeld dat de uitspraak weerlegt.',area:'Verbind het middelpunt met alle hoekpunten.'})[def[0]];
+  info[def[0]]??=({perimeter:'Laat een kind met een vinger langs de rand gaan. Begin bij een hoekpunt en stop zodra je daar weer bent. Tel elke zijde één keer mee.',lines:'Leg de nul van de meetlat op het beginpunt van het lijnstuk. Lees bij het eindpunt eerst de centimeters en dan de extra millimeters af.',patterns:'Laat de kinderen het stukje dat zich herhaalt omringen en hardop zeggen voor ze verder tekenen.',solids:'Wijs bij een voorwerp het platte vlak aan. Hoe ziet dat vlak eruit?',angles:'Vergelijk de opening van de hoeken, ook als de benen niet even lang zijn.',flat:'Gebruik de zeven stukken van een tangram. Draai of keer een stuk tot het past.',views:'Bekijk je klas van bovenaf. Teken het bord eerst en hou het plan in dezelfde richting.',motion:'Leg de figuur na met papier. Probeer te schuiven, draaien of om te keren.',sort:'Zoek samen een voorbeeld dat de uitspraak weerlegt.',area:'Verbind het middelpunt met alle hoekpunten.'})[def[0]];
  }
  Object.assign(modes,...grades.map(g=>g[2]));
  for(const [level,info,catalog] of grades)for(const [key,tip] of Object.entries(info)){
@@ -279,7 +279,7 @@
    };
    $('#addType').add(new Option(label,type))
   }
-  start.insertAdjacentHTML('beforeend',`<details><summary>Tip voor in de klas</summary>${tip}</details>`)
+  if(tip)start.dataset.tip=tip;
  }
  const prevMake=make,prevKey=exerciseKey,prevDesired=desired,prevTitle=titleFor,prevRender=renderEx,prevBind=bindEdit;
  make=function(type,forced={}){return owns(type)?create(type,forced.mode!==undefined?forced:undefined):prevMake(type,forced)};
