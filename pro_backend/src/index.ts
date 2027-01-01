@@ -34,7 +34,7 @@ const db   = getFirestore();
 const auth = getAuth();
 
 // ------------------------------ Config ---------------------------------------
-const FRONTEND_REPO   = "https://isabelrockele.github.io/juf_zisa_spelletjesmaker";
+const FRONTEND_REPO   = "https://tools.jufzisa.be";
 const APP_INDEX_URL   = `${FRONTEND_REPO}/pro/index.html`;
 const THANKYOU_URL    = `${FRONTEND_REPO}/pro/bedankt.html`;
 
@@ -2425,7 +2425,7 @@ export const adminGrantSchoolLicense = onCall(
              <li>Je nieuwe vervaldatum is <strong>${expiresAt.toDate().toLocaleDateString('nl-BE', { day: '2-digit', month: '2-digit', year: 'numeric' })}</strong>.</li>
              <li>Je hoeft niets te doen — log gewoon verder in zoals voorheen.</li>
            </ul>
-           <p style="margin-top:18px"><a href="https://isabelrockele.github.io/juf_zisa_spelletjesmaker/pro/app.html" style="display:inline-block;padding:12px 22px;background:#6B4E9B;color:#fff;text-decoration:none;border-radius:10px;font-weight:700">Open Zisa Tools PRO</a></p>
+           <p style="margin-top:18px"><a href="${FRONTEND_REPO}/pro/app.html" style="display:inline-block;padding:12px 22px;background:#6B4E9B;color:#fff;text-decoration:none;border-radius:10px;font-weight:700">Open Zisa Tools PRO</a></p>
            <p>Met vriendelijke groet,<br>juf Zisa 🦓<br>${SELLER_EMAIL}</p>`
         );
         mailSent = true;

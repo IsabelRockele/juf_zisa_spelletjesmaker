@@ -15,7 +15,7 @@ const DEVICE_LIMIT = 2;
 const PRODUCT_ID_PRO = "zisa-pro-jaarlijks";
 const PRICE_EUR_KOOP = "40.00";      // koop.html
 const PRICE_EUR_WAITLIST = "35.00";  // koop_wachtlijst.html
-const APP_URL = "https://isabelrockele.github.io/juf_zisa_spelletjesmaker/pro/index.html";
+const APP_URL = "https://tools.jufzisa.be/pro/index.html";
 
 // ====== Mollie client (robust import, compatibel met ESM/CJS) ======
 import mollieImport from "@mollie/api-client";
