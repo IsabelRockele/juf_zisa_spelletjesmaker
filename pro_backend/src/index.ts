@@ -2068,22 +2068,24 @@ function emailHtmlSchool(opts: {
   passwordLink: string;
   schoolName: string;
 }) {
-  const { email, passwordLink, schoolName } = opts;
+  const { passwordLink } = opts;
+  const safe = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const school = opts.schoolName && opts.schoolName !== "je school" ? "<strong>" + safe(opts.schoolName) + "</strong>" : "Je school";
   const btn = (href: string, label: string) =>
     `<a href="${href}" style="display:inline-block;padding:12px 20px;background:#6B4E9B;color:#fff;text-decoration:none;border-radius:10px;font-weight:700;font-family:Arial,Helvetica,sans-serif">${label}</a>`;
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#0f172a;max-width:560px">
     <p>Dag,</p>
     <p>Welkom bij <strong>Zisa Tools PRO</strong>! 🦓</p>
-    <p>Jouw school <strong>${schoolName}</strong> heeft voor jou een jaarabonnement op Zisa Tools PRO aangevraagd. Je account is klaar om in gebruik te nemen.</p>
+    <p>${school} heeft je e-mailadres aan mij doorgegeven. Zo kan ik je toegang geven tot het schoolabonnement.</p>
+    <p>Je meldt je aan met <strong style="overflow-wrap:anywhere">${safe(opts.email)}</strong>.</p>
     <p style="margin-top:18px"><strong>Stap 1 — Stel je wachtwoord in:</strong></p>
     <p>${btn(passwordLink, "Mijn wachtwoord instellen")}</p>
     <p style="margin-top:18px"><strong>Stap 2 — Open Zisa Tools PRO:</strong></p>
     <p>${btn(APP_INDEX_URL, "Open Zisa Tools PRO")}</p>
-    <p style="margin-top:18px;font-size:14px;color:#5E5E5E">
-      Je logt in met dit e-mailadres: <code>${email}</code><br>
-      Het abonnement loopt 12 maanden vanaf vandaag.<br>
-      Tip: bewaar deze mail voor later — als je je wachtwoord ooit kwijt bent, kan je via de inlogpagina een nieuw wachtwoord aanvragen.
+    <p style="margin-top:18px;font-size:14px;color:#5E5E5E">Wachtwoord vergeten? Via het aanmeldscherm kun je een nieuw wachtwoord aanvragen.</p>
+    <p style="margin-top:18px">Wil je weten welke gegevens ik bewaar en wat je school kan zien?<br>
+      <a style="color:#165952;text-decoration:underline" href="${FRONTEND_REPO}/juridisch#privacy-pro-2">Lees de privacyverklaring van PRO</a>.
     </p>
     <p style="margin-top:20px">Veel plezier met de tools!</p>
     <p>Warme groeten,<br>juf Zisa 🦓<br>${SELLER_EMAIL}</p>
