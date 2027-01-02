@@ -160,8 +160,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  const tweede=maakTweedeGraad({list,rand,pick,shuffle,fmt,blue,ink,svg,path,text,shape,sol,box,row,many,gauge});
  const derde=maakDerdeGraad({rand,pick,shuffle,list,box,row,svg,text,path,sol,blue,ink,getal:tweede.getal});
- Object.assign(sets,tweede.sets,derde.sets);
+ const denk=maakDenkwerk({rand,pick,shuffle,list,box});
+ Object.assign(sets,tweede.sets,derde.sets,denk.sets);
  function render(o,i){
+  if(denk.types.has(o.type))return denk.render(o,i);
   if(derde.types.has(o.type))return '<div class="t-oefening d-oefening">'+derde.render(o,i)+'</div>';
   if(tweede.types.has(o.type))return '<div class="t-oefening">'+tweede.render(o,i)+'</div>';
   const {type:t,max,goal,zero}=o;
@@ -280,7 +282,32 @@ document.addEventListener('DOMContentLoaded',()=>{
     parent.lastChild.append(b);
    }
   }
-  if(tweede.types.has(type)||derde.types.has(type)){
+  if(denk.types.has(type)){
+   panel.querySelector('.sectie-titel').textContent='★ Verdieping · Denkwerk voor de '+['','1ste','2de','3de'][denk.types.get(type).g]+' graad';
+   if(!st.aantalGekozen)$('#j-count').value=st.count=denk.breedtes[type]<=200?3:2;
+   const keuzes=panel.querySelector('.j-types');
+   keuzes.classList.add('dk-keuzes');
+   const onderdelen={wissel:'Plaatswaarde',kaarten:'Cijferkaartjes',speur:'Speuren en verklaren',verander:'Getallen en sprongen'};
+   const kies=document.createElement('select');kies.id='dk-groep';kies.setAttribute('aria-label','Soort denkwerk');
+   let groep;
+   for(const knop of keuzes.children){
+    const id=denk.types.get(knop.dataset.type).id;
+    if(onderdelen[id]){groep=id;kies.add(new Option(onderdelen[id],id))}
+    knop.dataset.groep=groep;
+    if(knop.dataset.type===type)kies.value=groep;
+   }
+   keuzes.before(kies);
+   for(const knop of keuzes.children)knop.hidden=knop.dataset.groep!==kies.value;
+   kies.onchange=()=>keuzes.querySelector('[data-groep="'+kies.value+'"]').click();
+   if(type.endsWith('_verander')){
+    const label=document.createElement('label');
+    label.innerHTML='<input id="dk-brug" type="checkbox"> Met rangoverschrijding';
+    keuzes.after(label);
+    label.firstChild.checked=!!st.brug;
+    label.firstChild.onchange=e=>{st.brug=e.target.checked;sample()};
+   }
+  }
+  if(denk.types.has(type)||tweede.types.has(type)||derde.types.has(type)){
    panel.querySelectorAll('[data-max]').forEach(b=>b.textContent=tweede.getal(+b.dataset.max));
    $('#jong .j-preview p').textContent=['open','bedenk','schat','ruw','symbolen','heel','deelgetal','ontbreekt','snede'].includes(type)?'Blauw toont een mogelijk antwoord.':'Wat blauw is, vullen de kinderen zelf in of duiden ze aan.';
    const opdracht=document.createElement('p');opdracht.className='t-vraag';opdracht.textContent=st.title;
@@ -328,7 +355,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    $('#j-goal').onchange=e=>{st.goal=e.target.value;sample()};
    $('#j-zero').onchange=e=>st.zero=e.target.checked;
   }
-  $('#j-count').onchange=e=>e.target.value=st.count=Math.min(24,Math.max(1,Math.floor(+e.target.value)||1));
+  $('#j-count').onchange=e=>{st.aantalGekozen=true;e.target.value=st.count=Math.min(24,Math.max(1,Math.floor(+e.target.value)||1));};
   $('#j-tip').onchange=e=>st.tip=e.target.checked;
   $('#j-voorbeeld').onchange=e=>st.example=e.target.checked;
   $('#j-title').oninput=e=>{st.title=e.target.value;st.eigenTitel=!!e.target.value.trim()};
@@ -348,10 +375,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  for(const name of Object.keys(sets)){
   const tab=document.createElement('button');tab.className='sidebar-tab';tab.textContent=name;tab.dataset.jong=name;
+  if(denk.sets[name])tab.dataset.denk=denk.types.get(sets[name][0][0]).g;
   if(derde.sets[name])tab.dataset.derde='1';
   if(tweede.sets[name])tab.dataset.tweede='1';
   tab.onclick=()=>{build(name);panel.scrollTop=0};
-  $('#sidebarTabs .tab-sprongen').before(tab);
+  if(tab.dataset.denk)$('#sidebarTabs').append(tab);else $('#sidebarTabs .tab-sprongen').before(tab);
  }
  const routes={
   getalbeelden:['Tellen','veld','Tienvelden tot 5, 6 of 10'],
@@ -387,6 +415,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const api=window.GI_BasisBridge,key='jong_'+ ++serial;
   api.title(sheet,key,o.title);
   const head=sheet.querySelector('[data-title-key="'+key+'"]').closest('.title-row');
+  if(denk.types.has(o.type))head.classList.add('dk-titel');
   const block=document.createElement('div');block.className='basis-block j-block';block.dataset.titleKey=key;
   if(o.tip){
    const note=document.createElement('div');note.className='j-tip';note.textContent=o.help;
@@ -394,7 +423,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   const grid=document.createElement('div');grid.className='j-grid';block.append(grid);sheet.append(block);
   grid.dataset.vormtype=o.type;grid.dataset.hulp=o.hulp||0;
-  const breedtes={...derde.breedtes,
+  const breedtes={...derde.breedtes,...denk.breedtes,
    tel:202,veld:198,teken:204,paar:204,bij:204,weg:204,beeld:204,beeldvgl:204,gelijk:144,tekenvgl:144,
    bundel:244,beschrijf:275,lager:204,soort:275,leesturf:204,turven:204,lift:174,temp:196,kou:234,
    zoek:204,kenmerk:249,deel:275,functie:204,zelfde:326,bedenk:342,symbolen:204,open:204,
@@ -406,6 +435,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    grid.classList.add('j-groot-getal','j-twee');
    breedtes[o.type]=310;
   }
+  if(denk.types.has(o.type)&&breedtes[o.type]>200)grid.classList.add('j-twee');
   grid.style.setProperty('--vak-min',(breedtes[o.type]||306)+'px');
   if(['tel','teken','bij','weg','paar','bundel','beschrijf','soort','zelfde','bedenk','schat','ruw','deelgetal','heel','verhouding','koppel','tabel','staaf','aflees','aanvul'].includes(o.type))grid.classList.add('j-twee');
   const sync=()=>{window.GI_Toets.scanEnVoeg();window.GI_Toets.updateScoreVakken()};

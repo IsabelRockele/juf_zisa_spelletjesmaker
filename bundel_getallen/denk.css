@@ -1,0 +1,65 @@
+.j-card .dk-werk{font:14pt/1.36 Arial,sans-serif;color:#183a54;width:100%;display:grid;gap:12px;min-width:0;align-content:center;justify-items:stretch}
+.dk-regel,.dk-kop,.dk-kaarten,.dk-mab,.dk-mab>div{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.dk-regel{min-height:40px}
+.dk-regel>span{white-space:nowrap}
+.dk-kop{border-radius:11px;background:#e6f5f2;color:#11655f;padding:6px;min-height:30px}
+.dk-kop img{object-fit:contain}
+.dk-fout .dk-kop{background:#fff1dd;color:#80400d}
+.dk-werk ul{padding:0 6px 0 25px;margin:0;text-align:left}
+.dk-werk li+li{margin-top:5px}
+.dk-werk li::marker{color:#097872}
+.dk-kaarten{padding-block:3px 6px}
+.dk-kaarten b{display:grid;place-items:center;width:43px;height:53px;font:bold 20pt Arial;border-radius:9px;color:#18445b;background:#d7f0ed;border:1.5px solid #68aca8;box-shadow:0 3px #68aca8}
+.dk-kaarten b:nth-child(2){background:#ffedc5;border-color:#dfa448;box-shadow:0 3px #dfa448}
+.dk-kaarten b:nth-child(3){background:#eee5fd;border-color:#af98da;box-shadow:0 3px #af98da}
+.dk-kaarten b:nth-child(4){background:#ffe5e1;border-color:#dc948a;box-shadow:0 3px #dc948a}
+.dk-werk table{width:100%;border-collapse:collapse;table-layout:fixed;font:inherit}
+.dk-werk :is(th,td){border:1px solid #91adbf;padding:4px 1px;text-align:center;height:36px;font-size:14pt}
+.dk-werk th{background:#e2f1f8}
+.dk-werk .j-box{min-height:39px}
+.dk-werk .dk-schrijf{padding:12px 0 3px;border-bottom:1px solid #688499}
+.dk-waar .dk-regel>span{border:2px solid transparent;border-radius:22px;padding:4px 9px}
+.dk-mab,.dk-mab>div{align-items:flex-end;gap:4px}
+.dk-mab i{display:block;width:8px;height:8px;background:#ffd380;border:1px solid #73552a;box-sizing:border-box}
+.dk-mab i{display:grid;grid-template-columns:repeat(1,8px);border:0}
+.dk-mab .dk-m1,.dk-mab .dk-m2{height:80px;background:#a1e2d7}
+.dk-mab .dk-m2{width:80px;background:#c9e6fa;grid-template-columns:repeat(10,8px)}
+.dk-mab s{box-sizing:border-box;width:8px;height:8px;border:0.6px solid #386775}
+.dk-werk .j-box .j-sol{position:relative;z-index:1}
+.dk-fout .dk-regel>span,.dk-tabel td .j-box{display:inline-flex;align-items:center;gap:4px}
+.j-example>.dk-werk:before{content:"Voorbeeld";justify-self:start;color:#744008;background:#ffe4a8;padding:3px 12px;border-radius:7px;font-weight:bold}
+#j-sample .dk-werk:before,.j-dialog .dk-werk:before{display:none}
+.dk-werk *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.dk-wissel .dk-regel,.dk-terug .dk-regel{gap:5px}
+.dk-fout .dk-regel{gap:5px}
+#jong .dk-keuzes{display:grid;grid-template-columns:1fr 1fr}
+#jong .dk-keuzes button{min-width:0;white-space:normal;line-height:1.25}
+#jong .dk-keuzes strong{grid-column:1/-1;text-align:left;margin-top:8px}
+#jong #dk-groep{width:100%;max-width:none;padding:10px;font:inherit;color:#154759;border:1px solid #97c4c0;background:#f2fbf9;border-radius:9px} #jong .dk-keuzes [hidden]{display:none!important}
+.dk-titel .exercise-title:before{content:"★ Verdieping";display:inline-block;font:700 14pt/1.3 Arial;color:#70431a;background:#ffe5a7;border-radius:12px;padding:2px 9px;margin:0 10px 3px 0;vertical-align:middle}
+.dk-werk{--inkt:#106658;--licht:#daf4ec;--rand:#66b9a2}
+.j-card:nth-child(3n+2)>.dk-werk{--inkt:#64409c;--licht:#f0e9fc;--rand:#b09add}
+.j-card:nth-child(3n+3)>.dk-werk{--inkt:#904018;--licht:#ffecdb;--rand:#eeac7c}
+.dk-werk .dk-kop{background:var(--licht);color:var(--inkt)}
+.dk-werk .dk-regel b,.dk-ontbreekt .dk-kop{background:var(--licht);color:var(--inkt);padding:5px 8px;border-radius:10px;border-bottom:3px solid var(--rand);white-space:nowrap}
+.dk-ontbreekt .dk-kop{justify-self:center;min-width:55px;font-weight:bold}
+.dk-werk .dk-regel strong{color:var(--inkt);font-size:23pt}
+.dk-werk .dk-kaarten .dk-zoek{border:2px dashed #aa5a0b;color:#944200;background:#fff2ce;box-shadow:none}
+.dk-mogelijk .dk-kaarten strong{font-size:16pt;margin-left:4px}
+.dk-werk.dk-mogelijk .dk-schrijf,.dk-waar .dk-schrijf{margin-top:5px}
+.dk-werk.dk-mogelijk .dk-kaarten b,.dk-g3 .dk-kaarten b{width:37px;height:47px}
+.dk-werk .dk-kaarten b{border-radius:8px 8px 14px 8px}
+.dk-g1.dk-anders .dk-regel,.dk-midden .dk-regel:first-child{gap:4px}
+.dk-g1.dk-anders .dk-regel b,.dk-midden .dk-regel b{padding-inline:4px}
+.dk-werk:is(.dk-ruil,.dk-kaarten,.dk-pariteit,.dk-verander,.dk-rond) .dk-regel{justify-content:space-between;width:100%;max-width:250px;justify-self:center}
+.dk-werk:is(.dk-ruil,.dk-kaarten,.dk-pariteit,.dk-verander,.dk-rond) .dk-regel+.dk-regel{padding-top:8px;border-top:1px dashed #c3d5df}
+.dk-werk.dk-fout .dk-zin{font-weight:bold;letter-spacing:.03em}
+.dk-werk.dk-fout .dk-kop img{width:auto;height:44px;flex:none}
+.dk-werk.dk-speur .dk-kop img{width:auto;height:52px;flex:none}
+.dk-werk.dk-speur li::marker{color:var(--inkt)}
+.dk-werk.dk-rond .dk-zin{font-weight:bold}
+.j-grid[data-vormtype^="denk"] .j-card{border-color:#b9cddd}
+.j-grid[data-vormtype^="denk"] .j-card.j-example{border-color:#dd971e}
+.dk-werk .dk-regel{word-break:normal}
+.dk-werk.dk-as .dk-regel:last-child{gap:5px}
+.dk-werk.dk-g3.dk-plaats .dk-kaarten{gap:6px}

@@ -67,6 +67,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById("gi4Level").closest('label').hidden=!!g;
   const laag=lower.filter(t=>{
    if(!g)return true;
+   if(t.dataset.denk)return +t.dataset.denk===g;
    if(g===3)return !!t.dataset.derde;
    if(t.dataset.derde)return false;
    if(g===1)return !t.dataset.tweede;
@@ -75,6 +76,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
   const hoog=g===1?[]:upper.filter(t=>!g||t.dataset.levels.includes('grade'+(g===2?4:5))||g===3&&(t.dataset.levels.includes('grade6')||key(t)==='negatief'));
   const lijst=g===3?hoog.slice(0,3).concat(laag.slice(0,2),hoog.slice(3),laag.slice(2)):laag.concat(hoog);rij.replaceChildren();rij.scrollLeft=0;
+  // Houd de opgeslagen tabposities in gemengde bundels intact.
+  lijst.sort((a,b)=>Number(!!a.dataset.denk)-Number(!!b.dataset.denk));
   const start=lijst.includes(actief)?actief:lijst[0];
   lijst.forEach(t=>{
    const b=document.createElement('button');b.type='button';b.textContent=label(t);
@@ -85,7 +88,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(key(t)==='breuken5')sub='5de en 6de';
    if(key(t)==='sprongen'&&hoog.length)sub=hoog.includes(t)?'tot 10 000':'tot 1 000';
    if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s)}
-   b.onclick=()=>kies(t,b);rij.append(b);
+   if(g&&t.dataset.denk)b.style.order='-1';if(t===lijst[0])b.style.order='-2';b.onclick=()=>kies(t,b);rij.append(b);
   });
   kies(start,rij.children[lijst.indexOf(start)]);
  }

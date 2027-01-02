@@ -54,7 +54,7 @@ const Getalinzicht=(()=>{
       if(el.matches('img[src]'))el.src=new URL(el.getAttribute('src'),doc.baseURI).href;
     });
     const first=sheet.querySelector('.exercise-title');
-    const task=first?.textContent.trim()||(sheet.querySelector('.exercise svg')?'Getallenlijn':'Getalinzicht');
+    const task=first?.textContent.trim() && (first.closest('.dk-titel')?'★ Verdieping · ':'')+first.textContent.trim()||(sheet.querySelector('.exercise svg')?'Getallenlijn':'Getalinzicht');
     if(first&&!doc.body.classList.contains('modus-toets'))(first.closest('.title-row')||first).remove();
     return {classes:doc.body.className,html:sheet.outerHTML,task:doc.body.classList.contains('modus-toets')?'Getalinzicht · Toets':task};
   }
