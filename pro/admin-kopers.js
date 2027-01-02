@@ -150,7 +150,8 @@ export function setupBuyers(loadBuyers, loadInvoice) {
       status.textContent = "Kopiëren is niet gelukt. Probeer opnieuw.";
     }
   });
-  showSection(location.hash !== "#schoolabonnementen");
+  if (document.getElementById("toon-ontdek")) setupOntdek(loadBuyers, showSection);
+  else showSection(location.hash !== "#schoolabonnementen");
 }
 
 function matchesPlan(buyer, selection, now) {
@@ -267,4 +268,103 @@ function invoiceButtons(item, purchase, buyer, loadInvoice) {
   button('Factuur bekijken',true);
   button('Factuur downloaden',false);
   item.append(actions,notice);
+}
+
+
+function setupOntdek(loadBuyers, showSection) {
+  const section=document.getElementById('ontdek-statistieken');
+  const button=document.getElementById('toon-ontdek');
+  const $=name=>section.querySelector('[data-stat="'+name+'"]');
+  const date=$('datum'), metric=$('keuze');
+  const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const day=ms=>fmt.format(ms).slice(0,10);
+  const shift=(d,n)=>new Date(Date.parse(d+'T00:00Z')+n*86400000).toISOString().slice(0,10);
+  const label=d=>d.split('-').reverse().join('/');
+  let data,days,today,loading=false;
+  function show(selected) {
+    section.hidden=!selected;
+    button.setAttribute('aria-pressed',String(selected));
+    if(!selected)return;
+    for(const id of ['kopers','schoolabonnementen'])document.getElementById(id).hidden=true;
+    for(const id of ['toon-kopers','toon-scholen']){
+      document.getElementById(id).setAttribute('aria-pressed','false');
+      document.getElementById(id).classList.remove('active');
+    }
+    history.replaceState(null,'','#ontdek-statistieken');
+    if(!data||Date.now()-data.asOf>60000)refresh();
+  }
+  function draw(){
+    if(!data||!date.value||!date.validity.valid)return;
+    const d=date.value, idx=Number(metric.value);
+    const start=day(data.started);
+    const count=(key,j)=>days[key]?.total[j]||0;
+    const known=key=>idx!==0||key>=start;
+    const val=key=>known(key)?count(key,idx):'–';
+    const monday=shift(today,-((new Date(today+'T12:00Z').getUTCDay()+6)%7));
+    const sum=(j,from='')=>Object.keys(days).reduce((a,k)=>a+(k>=from?count(k,j):0),0);
+    $('today').textContent=count(today,0);
+    $('yesterday').textContent=shift(today,-1)<start?'–':count(shift(today,-1),0);
+    $('week').textContent=sum(0,monday);
+    $('registrations').textContent=sum(0);
+    $('trials').textContent=sum(1);
+    $('paid').textContent=sum(2);
+    $('next').disabled=d>=today;
+    $('dayTitle').textContent=label(d)+' · '+metric.selectedOptions[0].textContent+' ('+val(d)+')';
+    const week=Array.from({length:7},(_,i)=>shift(d,i-6));
+    const max=Math.max(1,...week.map(k=>count(k,idx)));
+    $('days').replaceChildren(...week.map(k=>{
+      const b=document.createElement('button');
+      b.type='button'; b.setAttribute('aria-pressed',String(k===d));
+      b.setAttribute('aria-label',label(k)+' · '+(known(k)?val(k):'geen meting'));
+      const bar=document.createElement('span'),number=document.createElement('b');
+      number.textContent=val(k);
+      bar.style.height=(count(k,idx)*76/max+3)+'px';
+      b.append(number,bar,label(k).slice(0,5));
+      b.onclick=()=>{date.value=k;draw()};
+      return b;
+    }));
+    const current=Number(fmt.format(data.asOf).slice(11,13));
+    const firstHour=Number(fmt.format(data.started).slice(11,13));
+    $('hours').replaceChildren(...Array.from({length:24},(_,h)=>{
+      const cell=document.createElement('div'),num=document.createElement('b');
+      const n=days[d]?.hours[h]?.[idx]||0;
+      const available=known(d)&&!(d===today&&h>current)&&!(idx===0&&d===start&&h<firstHour);
+      num.textContent=available?n:'–';if(n)cell.className='has-count';
+      cell.append(String(h).padStart(2,'0')+' u',num);
+      return cell;
+    }));
+  }
+  async function refresh(){
+    if(loading)return;
+    loading=true;$('refresh').disabled=true;$('status').textContent='Cijfers ophalen…';
+    try{
+      const answer=(await loadBuyers({ontdekStats:true})).data;
+      if(!answer?.hours||!answer.asOf||!answer.started)throw Error();
+      const next={};
+      for(const [key,counts] of Object.entries(answer.hours)){
+        const time=fmt.format(Date.parse(key+':00:00Z')),d=time.slice(0,10),h=Number(time.slice(11,13));
+        const bucket=next[d]||={total:[0,0,0],hours:{}};
+        bucket.hours[h]||=[0,0,0];
+        counts.forEach((v,i)=>{bucket.total[i]+=v;bucket.hours[h][i]+=v});
+      }
+      days=next;data=answer;
+      const follow=!date.value||date.value===today;
+      today=day(data.asOf);date.max=today;if(follow)date.value=today;
+      $('status').textContent='Bijgewerkt om '+fmt.format(data.asOf).slice(11)+' · Belgische tijd';
+      $('start').textContent=label(day(data.started));
+      $('body').hidden=false;draw();
+    }catch{
+      $('status').textContent='Cijfers niet opgehaald. Probeer opnieuw via Vernieuwen.';
+      $('body').hidden=true;data=null;
+    }finally{loading=false;$('refresh').disabled=false}
+  }
+  $('refresh').onclick=refresh;
+  $('prev').onclick=()=>{date.value=shift(date.value||today,-1);draw()};
+  $('next').onclick=()=>{date.value=shift(date.value||today,1);draw()};
+  $('now').onclick=()=>{date.value=today;draw()};
+  date.onchange=()=>{if(!date.value||!date.validity.valid)date.value=today;draw()};
+  metric.onchange=draw;
+  button.onclick=()=>show(true);
+  for(const id of ['toon-kopers','toon-scholen'])document.getElementById(id).addEventListener('click',()=>show(false));
+  if(location.hash==='#ontdek-statistieken')show(true);else showSection(location.hash!=='#schoolabonnementen');
 }

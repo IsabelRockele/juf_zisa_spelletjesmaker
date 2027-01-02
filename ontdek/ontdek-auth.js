@@ -2,6 +2,7 @@ import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebase
 import {
   createUserWithEmailAndPassword,
   getAuth,
+  getAdditionalUserInfo,
   GoogleAuthProvider,
   onAuthStateChanged,
   sendPasswordResetEmail,
@@ -52,6 +53,12 @@ if (!['localhost', '127.0.0.1'].includes(location.hostname)) {
 const getAccessStatus = httpsCallable(functions, 'getAccessStatus');
 const getDiscoverStatus = httpsCallable(functions, 'getDiscoverStatus');
 const googleProvider = new GoogleAuthProvider();
+function telNieuweRegistratie(result) {
+  if (getAdditionalUserInfo(result)?.isNewUser) {
+    // De statistiek mag het aanmelden nooit ophouden.
+    void getDiscoverStatus({ontdekRegistration:true}).catch(()=>{});
+  }
+}
 
 function fouttekst(error) {
   const code = String(error?.code || '');
@@ -117,7 +124,7 @@ export function startOntdekAuth({ onState } = {}) {
     feedback.textContent = 'Even controleren…';
     try {
       if (modus === 'registreren') {
-        await createUserWithEmailAndPassword(auth, email.value.trim(), password.value);
+        telNieuweRegistratie(await createUserWithEmailAndPassword(auth, email.value.trim(), password.value));
       } else {
         await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
       }
@@ -128,7 +135,7 @@ export function startOntdekAuth({ onState } = {}) {
   });
   dialoog.querySelector('#ontdekGoogle').addEventListener('click', async () => {
     try {
-      await signInWithPopup(auth, googleProvider);
+      telNieuweRegistratie(await signInWithPopup(auth, googleProvider));
       dialoog.close();
     }
     catch (error) { feedback.textContent = fouttekst(error); }

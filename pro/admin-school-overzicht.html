@@ -541,8 +541,49 @@
 
       <nav class="beheer-knoppen" aria-label="Beheeronderdelen">
         <button type="button" class="beheer-knop" id="toon-kopers" aria-controls="kopers" aria-pressed="true">Kopers</button>
+        <button type="button" class="beheer-knop" id="toon-ontdek" aria-controls="ontdek-statistieken" aria-pressed="false">Ontdek · Statistieken</button>
         <button type="button" class="beheer-knop" id="toon-scholen" aria-controls="schoolabonnementen" aria-pressed="false">Schoolaccounts</button>
       <button type="button" class="beheer-knop" id="sa-open" aria-haspopup="dialog">Schoolaanvragen</button></nav>
+
+      <section class="card" id="ontdek-statistieken" hidden aria-labelledby="os-title">
+  <style>
+  #ontdek-statistieken{color:#30464c;line-height:1.55}
+  #ontdek-statistieken [hidden],#ontdek-statistieken[hidden]{display:none!important}
+  #ontdek-statistieken .os-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  #ontdek-statistieken :is(input,select){max-width:100%;border:1px solid #c9c1db;border-radius:10px;padding:9px;font:inherit;color:inherit;background:white}
+  #ontdek-statistieken .os-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  .os-grid div{background:#e2f5ee;padding:13px;border-radius:14px;font-weight:600}
+  .os-grid div:nth-child(n+4){background:#fff1d2}
+  .os-grid b{display:block;color:#194e50;font-size:26px}
+  #ontdek-statistieken p{margin:12px 0 20px}
+  .os-days,.os-hours{display:grid;gap:6px;margin:14px 0}
+  .os-days{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .os-days button{display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;background:#faf7ff;border:1px solid transparent;color:#4f3968;font:inherit;font-size:14px;cursor:pointer;border-radius:12px;padding:10px 0}
+  .os-days button[aria-pressed=true],.os-days button:hover{border-color:var(--paars);background:#eee5ff}
+  .os-days span{background:#8563b0;width:58%;border-radius:6px}
+  .os-hours{grid-template-columns:repeat(12,1fr)}
+  .os-hours div{border-radius:9px;background:#f4f4f6;padding:6px 0;color:#505565;text-align:center;font-size:14px}
+  .os-hours b{display:block;font-size:18px}
+  .os-hours .has-count{background:#14665e;color:white}
+  @media(max-width:750px){.os-hours{grid-template-columns:repeat(6,1fr)}#ontdek-statistieken .os-grid{grid-template-columns:1fr 1fr}#ontdek-statistieken{padding:12px}.os-days{gap:2px}.os-days button{font-size:11px}.os-grid div{padding:9px;font-size:14px}}
+  </style>
+  <div class="os-row"><h2 id="os-title">Ontdek · Statistieken</h2><button class="beheer-knop" data-stat="refresh">Vernieuwen</button><small role="status" data-stat="status"></small></div>
+  <div data-stat="body" hidden>
+    <h3>Nieuwe accounts via Ontdek</h3>
+    <div class="os-grid">
+      <div>Vandaag<b data-stat="today"></b></div><div>Gisteren<b data-stat="yesterday"></b></div><div>Deze week vanaf maandag<b data-stat="week"></b></div>
+      <div>Nieuwe accounts sinds de start van de telling<b data-stat="registrations"></b></div><div>Ooit gratis gedownload of afgedrukt<b data-stat="trials"></b></div><div>Daarna PRO gekocht<b data-stat="paid"></b></div>
+    </div>
+    <p>Nieuwe accounts tellen mee vanaf de invoering op <span data-stat="start"></span>. De eerste gratis download of afdruk kennen we ook voor oudere accounts. Een overstap telt één keer, bij de eerste persoonlijke PRO-aankoop met hetzelfde e-mailadres na het gratis gebruik.</p>
+    <h3>Wanneer was het druk?</h3>
+    <div class="os-row"><select aria-label="Wat wil je bekijken?" data-stat="keuze"><option value="0">Nieuwe accounts</option><option value="1">Eerste gratis gebruik</option><option value="2">Overgestapt naar PRO</option></select>
+    <button class="beheer-knop" data-stat="prev" aria-label="Vorige dag">←</button><input type="date" data-stat="datum" aria-label="Datum"><button class="beheer-knop" data-stat="next" aria-label="Volgende dag">→</button><button class="beheer-knop" data-stat="now">Vandaag</button></div>
+    Kies een dag om de aantallen per uur te zien.
+    <div class="os-days" data-stat="days"></div>
+    <h3 data-stat="dayTitle"></h3><div class="os-hours" data-stat="hours"></div>
+    <small>14 u betekent van 14.00 tot 15.00 uur. Een streepje betekent dat er nog geen meting is. De cijfers tonen wanneer iemand startte, niet via welk bericht.</small>
+  </div>
+</section>
 
       <section class="card" id="kopers" hidden aria-labelledby="kopers-titel">
         <h2 id="kopers-titel">Kopers</h2>
@@ -764,7 +805,7 @@ function koppelSchoolaanvragen(call){
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
     import { setupRegister } from "./pro-klasregister.js?v=2";
-    import { setupBuyers } from "./admin-kopers.js?v=10";
+    import { setupBuyers } from "./admin-kopers.js?v=11-ontdek";
 
     let alleSchoolData = []; // bewaar volledige dataset voor zoeken
 

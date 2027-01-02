@@ -1184,7 +1184,11 @@ export const getDiscoverStatus = onCall({ region: REGION, enforceAppCheck: true 
   if (!req.auth) throw new HttpsError("unauthenticated", "Login vereist.");
   const uid = req.auth.uid;
   const pro = Boolean(await activePlayLicense(uid));
-  const snap = await db.collection("discoverTrials").doc(uid).get();
+  if (req.data?.ontdekRegistration === true && !pro) {
+      try { await require("../ontdek-statistiek.cjs").register(db, auth, uid); }
+      catch { console.warn("Ontdek-telling niet bijgewerkt"); }
+    }
+    const snap = await db.collection("discoverTrials").doc(uid).get();
   return { pro, ...discoverPayload(snap.exists ? snap.data() : {}) };
 });
 
@@ -2653,6 +2657,9 @@ export const adminListBuyers = onCall(
       throw new HttpsError("permission-denied", "Geen toegang tot het kopersoverzicht.");
     }
 
+    if (req.data?.ontdekStats === true) {
+      return require("../ontdek-statistiek.cjs").overview(db, ORDER_COLLECTIONS);
+    }
     if (req.data?.schoolRequests) return schoolIntake.manage(req);
     if (req.data?.proRegister) {
       try {
