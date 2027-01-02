@@ -1,6 +1,7 @@
 import { startOntdekAuth } from './ontdek-auth.js?v=privacy1';
 // Alleen vaste tellercodes, zonder bezoekerscode of browseropslag.
 const telcodes = new Map(Object.entries({
+  "Dagelijkse Kost": "t_dagelijkse_kost",
   "Zisa’s Rekenmix": "t_zisa_s_rekenmix",
   "Bundel bewerkingen": "t_bundel_bewerkingen",
   "Tempotoetsen": "t_tempotoetsen",
@@ -93,6 +94,7 @@ const BESCHIKBAAR = new Map([
   ['Onze wereldbol', '../wereldbol/index.html?edition=ontdek&v=20261205-8'],
   ['Zon en planeten', '../zon-en-planeten/index.html?edition=ontdek&v=20261205-8'],
   ["Zisa's tekenwereld", "../tekenwereld/index.html?editie=ontdek"],
+  ['Dagelijkse Kost', './dagelijkse-kost/index.html'],
   ['Zisa’s Rekenmix', './rekenmix/index.html'],
   ['Bundel bewerkingen', './rekenbundel/index.html'],
   ['Tempotoetsen', './tempotoetsen/index.html'],
@@ -171,6 +173,7 @@ const toolDescriptions = {
 
 const DOWNLOAD_TOOL_IDS = new Map([
   ['Bingo', 'bingo'], ['Pentomino Studio', 'pentomino'],
+  ['Dagelijkse Kost', 'dagelijkse-kost'],
   ['Zisa’s Rekenmix', 'rekenmix'],
   ['Bundel bewerkingen', 'rekenbundel'], ['Tempotoetsen', 'tempotoetsen'],
   ['Bundel getalinzicht', 'getalinzicht'], ['Werkblad cijferen', 'cijferen'],

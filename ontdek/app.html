@@ -572,7 +572,7 @@ body.bovenmenu:has(.boven-keuze .cat-overview) #categoryBack{display:none!import
 </script>
 <script defer src="../startintro.js"></script><script defer src="../startmenu.js?v=tegeltekst1"></script>
 <link rel="stylesheet" href="../startinfo.css?v=1">
-<script defer src="/zisa-venster.js?v=1"></script></head>
+<script defer src="/zisa-venster.js?v=1"></script><style>.cat-vakover{--c:#bfe7df}.nav-btn.active.cat-vakover{background:#08796e}.cat-vakover .nav-icon{background:url("https://dagelijkse-kost.zisa-startprenten.pages.dev/zebra-kok.png") center/contain no-repeat!important;font-size:0}</style></head>
 <body>
 
 <!-- ═══ ZIJBALK ═══ -->
@@ -592,6 +592,7 @@ body.bovenmenu:has(.boven-keuze .cat-overview) #categoryBack{display:none!import
   <button class="nav-btn cat-overview active" data-target="overview">
     <span class="nav-icon">⌂</span> Overzicht
   </button>
+  <button class="nav-btn cat-vakover" data-target="vakover"><span class="nav-icon">🎒</span> Vakoverschrijdend</button>
   <button class="nav-btn cat-reken" data-target="reken">
     <span class="nav-icon">📐</span> Reken-oefeningen
   </button>
@@ -751,7 +752,13 @@ body.bovenmenu:has(.boven-keuze .cat-overview) #categoryBack{display:none!import
   </section>
 
   <!-- REKEN-OEFENINGEN -->
-   <div class="section-panel" id="panel-reken">
+   <div class="section-panel" id="panel-vakover" style="--tint:#bfe7df">
+    <div class="section-header"><span class="section-icon">🎒</span><h2>Vakoverschrijdend</h2><div class="section-bar" style="background:#08796e"></div></div>
+    <div class="button-grid">
+      <a class="img-link" href="./dagelijkse-kost/index.html"><img alt="Dagelijkse Kost" class="drukknop-afbeelding" src="https://dagelijkse-kost.zisa-startprenten.pages.dev/dagelijkse-kost-tegel.png" loading="eager"/><span class="img-label" data-vormen="Werkblad · Bundel">Dagelijkse Kost</span><span class="tool-labels"><span>Werkblad</span><span>Bundel</span></span><span class="tool-description">Combineer rekenen, taal, dictee en WO-woordenschat voor één dag of een hele week.</span></a>
+    </div>
+  </div>
+  <div class="section-panel" id="panel-reken">
     <div class="section-header">
       <span class="section-icon">📐</span>
       <h2>Reken-oefeningen</h2>
@@ -1048,7 +1055,7 @@ body.bovenmenu:has(.boven-keuze .cat-overview) #categoryBack{display:none!import
   })();
 </script>
 
-<script type="module" src="./ontdek-menu.js?v=jur1"></script>
+<script type="module" src="./ontdek-menu.js?v=wo8"></script>
 <script src="../pro/updates.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<style id="proWait">body>header,body>main,body>dialog{display:none!important}</style>
+<script>window.onProReady=()=>{document.getElementById("proWait")?.remove();requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")))}</script>
+<script src="../device-id.js"></script>
+<script type="module" src="../guard.js"></script>
+<base href="../../dagelijkse-kost/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dagelijkse Kost</title>
+<link rel="stylesheet" href="../rekenmix/stijl.css?v=schrijfruimte1">
+<script defer src="../rekenbundel/modules/optellen-tot20.js"></script>
+<script defer src="../rekenbundel/modules/aftrekken-tot20.js"></script>
+<script defer src="../rekenbundel/modules/optellen-tot100.js"></script>
+<script defer src="../rekenbundel/modules/aftrekken-tot100.js"></script>
+<script defer src="../rekenbundel/modules/optellen-tot1000.js"></script>
+<script defer src="../rekenbundel/modules/aftrekken-tot1000.js"></script>
+<script defer src="../rekenbundel/modules/optellen-tot10000.js"></script>
+<script defer src="../rekenbundel/modules/aftrekken-tot10000.js"></script>
+<script defer src="../rekenbundel/modules/tafels.js"></script>
+<script defer src="rekenen.js"></script>
+<script defer src="../rekenmix/voorbeelden.js"></script>
+<script defer src="../rekenmix/keuzeblad.js?v=cij-notatie1"></script>
+<script defer src="bundel.js?v=rekentaal2"></script>
+<script defer src="../rekenmix/graden-sjabloon.js?v=denk1"></script>
+<script defer src="getallen-sjabloon.js"></script>
+<script defer src="../rekenmix/getalmenu.js?v=gi-graden1"></script>
+<script defer src="getalinzicht.js?v=denk1"></script>
+<script defer src="../rekenmix/geld-sjabloon.js?v=g36"></script>
+<script defer src="geld.js?v=g37"></script>
+<script defer src="../rekenmix/klok-sjabloon.js?v=stijlrij3012a"></script>
+<script defer src="klok.js?v=klokpad2"></script>
+<script defer src="driehoek-generator.js"></script>
+<script defer src="driehoek-preview.js"></script>
+<script defer src="../rekenmix/puzzel-bron.js"></script>
+<script defer src="puzzels.js?v=dag14pt-1"></script>
+<script defer src="../rekenmix/startblad.js"></script>
+<script defer src="../rekenmix/werk-bron.js"></script>
+<link rel="stylesheet" href="../rekenmix/spel-bron.css">
+<link rel="stylesheet" href="../rekenmix/spellen.css">
+<script defer src="../rekenmix/spel-bron.js"></script>
+<script defer src="../rekenmix/spellen.js"></script>
+<link rel="stylesheet" href="../rekenmix/kleur.css">
+<script defer src="../kleurplaten/catalogus-data.js"></script>
+<script defer src="../rekenmix/kleur-bron.js"></script>
+<script defer src="../rekenmix/kleur.js?v=keuze1"></script>
+<script defer src="werkvormen.js?v=los1"></script>
+<script defer src="../rekenmix/meetkunde-sjabloon.js?v=mg63"></script>
+<script defer src="meetkunde.js?v=mg63"></script>
+<link rel="stylesheet" href="/rekenmix/meten-mix.css?v=meten2">
+<script defer src="meten.js?v=schaal2"></script><script defer src="/kloklezen/toestellen.js?v=meten2"></script><script defer src="/rekenmix/meten-tweede.js?v=meten2"></script><script defer src="/rekenmix/meten-derde.js?v=meten3"></script><script defer src="/rekenmix/meten-leerplan.js?v=meten2"></script><script defer src="/rekenmix/meten-eerste.js?v=meten2"></script><script defer src="/rekenmix/meten-app.js?v=lijnvak1"></script>
+<script defer src="kalender-sjabloon.js?v=prenten3012"></script>
+<script defer src="kalender.js?v=dagkeuze2"></script>
+<script defer src="../rekenmix/vraagstukken-sjabloon.js?v=vraagsoorten-2"></script>
+<script defer src="../rekenmix/vraagstukken-lokaal.js?v=bw-cijfer-3012b"></script>
+<script defer src="vraagstukken.js?v=bw-cijfer-3012b"></script>
+<script defer src="app.js?v=wo8"></script>
+<script defer src="../leesbooster/vendor/jspdf.umd.min.js"></script>
+
+<script type="module" src="download.js?v=cij-notatie1"></script>
+<link rel="stylesheet" href="../zisa-pastel.css?v=gi-graden1"><script defer src="../zisa-pastel.js?v=gi-graden1" data-tool="rekenmix"></script><link rel="stylesheet" href="week.css?v=bw-cijfer-3012b"><script defer src="taal.js?v=wo8"></script><script defer src="week.js?v=wo8"></script><style>#chapter option[value="optellen"],#chapter:has(option[value="optellen"]:checked){background-color:#dff4e9!important;color:#155443!important}
+#chapter option[value="aftrekken"],#chapter:has(option[value="aftrekken"]:checked){background-color:#f3dfeb!important;color:#7a3b63!important}
+#chapter option[value="gemengd"],#chapter:has(option[value="gemengd"]:checked){background-color:#fce4d2!important;color:#804220!important}
+#chapter option[value="maal"],#chapter:has(option[value="maal"]:checked){background-color:#eee4fb!important;color:#5b3685!important}
+#chapter option[value="deel"],#chapter:has(option[value="deel"]:checked){background-color:#fff0c7!important;color:#795419!important}
+#chapter option[value="brug"],#chapter:has(option[value="brug"]:checked){background-color:#d7eff8!important;color:#205870!important}
+#chapter option[value="splits"],#chapter:has(option[value="splits"]:checked){background-color:#f9deda!important;color:#823c3b!important}
+#chapter option[value="halveren"],#chapter:has(option[value="halveren"]:checked){background-color:#e8f4cd!important;color:#416124!important}
+#chapter option[value="rekenrelaties"],#chapter:has(option[value="rekenrelaties"]:checked){background-color:#ffe6b6!important;color:#754914!important}
+#chapter option[value="komma"],#chapter:has(option[value="komma"]:checked){background-color:#dfefff!important;color:#275d85!important}
+#chapter option[value="schatten"],#chapter:has(option[value="schatten"]:checked){background-color:#f9d7bb!important;color:#733c1e!important}
+#chapter option[value="breuken"],#chapter:has(option[value="breuken"]:checked){background-color:#cbefe9!important;color:#135e58!important}
+#chapter option[value="percentages"],#chapter:has(option[value="percentages"]:checked){background-color:#f7dbf7!important;color:#713774!important}
+#chapter option[value="rekentaal"],#chapter:has(option[value="rekentaal"]:checked){background-color:#e0e2fc!important;color:#43427e!important}
+#chapter option[value="tafels"],#chapter:has(option[value="tafels"]:checked){background-color:#e8dcfa!important;color:#5b3685!important}
+#chapter option[value="tafels-inzicht"],#chapter:has(option[value="tafels-inzicht"]:checked){background-color:#ffefb9!important;color:#795419!important}
+#mixGraad option[value="1"],#mixGraad:has(option[value="1"]:checked){background-color:#dff4e9!important;color:#155443!important}
+#mixGraad option[value="2"],#mixGraad:has(option[value="2"]:checked){background-color:#dfefff!important;color:#275d85!important}
+#mixGraad option[value="3"],#mixGraad:has(option[value="3"]:checked){background-color:#eee4fb!important;color:#5b3685!important}
+#mixGraad option[value="0"],#mixGraad:has(option[value="0"]:checked){background-color:#f0f3f6!important;color:#304e61!important}
+#getalOnderdeel,#getalDeel{flex:1;min-width:0;font-weight:800}
+#getalDeel:has([value="onder"]:checked),#getalDeel option[value="onder"]{background:#dff4e9;color:#155443}
+#getalDeel:has([value="boven"]:checked),#getalDeel option[value="boven"]{background:#dfefff;color:#275d85}
+#mixGraad{font-weight:800}#mixGraad option:disabled{opacity:.55}
+@supports (appearance:base-select){
+ :is(#chapter,#mixGraad,#getalOnderdeel),:is(#chapter,#mixGraad,#getalOnderdeel)::picker(select){appearance:base-select}
+ :is(#chapter,#mixGraad,#getalOnderdeel){align-items:center;text-align:left;line-height:1.35;white-space:normal}
+ :is(#chapter,#mixGraad,#getalOnderdeel)::picker(select){padding:5px;border:1px solid #cbdce5;border-radius:13px;background:white;box-shadow:0 6px 20px #16385822;max-height:min(65vh,520px);overflow-y:auto}
+ :is(#chapter,#mixGraad,#getalOnderdeel) option{border-radius:8px;padding:8px 10px;font-weight:700;line-height:1.35;white-space:normal}
+ :is(#chapter,#mixGraad,#getalOnderdeel) option+option{margin-top:3px}
+ :is(#chapter,#mixGraad,#getalOnderdeel) option:checked{box-shadow:inset 0 0 0 2px currentColor}
+ :is(#chapter,#mixGraad,#getalOnderdeel) option:is(:hover,:focus-visible){outline:2px solid currentColor;outline-offset:-2px;filter:brightness(.96)}
+ :is(#chapter,#mixGraad,#getalOnderdeel) option::checkmark{order:1;margin-left:auto}
+}
+</style><style>#getalDeel:has([value="g1"]:checked),#getalDeel option[value="g1"]{background:#dff4e9;color:#155443}#getalDeel:has([value="g2"]:checked),#getalDeel option[value="g2"]{background:#dfefff;color:#275d85}#getalDeel:has([value="g3"]:checked),#getalDeel option[value="g3"]{background:#eee4fb;color:#5b3685}#getalDeel:has([value="g0"]:checked),#getalDeel option[value="g0"]{background:#eef2f6;color:#193553}</style><script defer src="/rekenhulp.js?v=geld0101" data-rekenhulp="dag"></script>
+<link rel="stylesheet" href="/graadkeuze.css?v=3012d"><script defer src="/graadkeuze.js?v=3012d"></script><script src="/rekenbundel/notatie.js?v=cij-notatie1"></script><script defer data-view="mix" src="/blad-preview.js?v=1"></script>
+<link rel="stylesheet" href="extra.css?v=wo8"><script defer src="../spelling/schrijflijnen.js"></script><script defer src="extra.js?v=wo8"></script></head>
+<body>
+<header>
+  <div class="brand"><a id="naarTools" data-icon="back" href="../pro/app.html#vakover">Vakoverschrijdend</a><img src="https://dagelijkse-kost.zisa-startprenten.pages.dev/zebra-kok.png" alt=""><h1>Zisa’s <span>Dagelijkse Kost</span></h1></div>
+  <div class="name"><input id="title" maxlength="46" aria-label="Titel van het werkblad"><label for="title" data-icon="edit"></label></div>
+  <select id="titelPlaats" aria-label="Titel tonen"><option value="all">Titel op elke pagina</option><option value="first">Titel enkel op pagina 1</option><option value="headFirst">Alles enkel op pagina 1</option><option value="none">Geen titel, naam of datum</option></select>
+  <nav>
+    <button id="undo" data-icon="undo" title="Ongedaan maken"></button>
+    <button id="redo" data-icon="redo" title="Opnieuw uitvoeren"></button>
+    <button id="empty" data-icon="plus">Nieuw</button>
+    <button id="print" class="primary" data-icon="print" aria-haspopup="dialog">Downloaden</button>
+  </nav>
+</header>
+<main>
+<aside>
+  <div class="intro"><strong>Wat wil je oefenen?</strong><small>Kies het niveau per onderdeel.</small></div>
+  <div id="library">
+    <div id="tiles"></div>
+    <button id="sample" data-icon="refresh">Voorbeeldblad laden</button>
+    <small class="note">Je wijzigingen blijven tot je de pagina sluit of vernieuwt.</small>
+  </div>
+  <form hidden id="settings"></form>
+  <div id="getallen" hidden>
+    <div class="bundle-nav">
+      <button id="getalTerug" data-icon="back">Alle onderdelen</button>
+      <strong>Getalinzicht</strong>
+    </div>
+    <label class="bundle-label">Graad
+      <select id="getalDeel"><option value="g1">1ste graad · leerjaar 1 en 2</option><option value="g2">2de graad · leerjaar 3 en 4</option><option value="g3">3de graad · leerjaar 5 en 6</option><option value="g0">Alle graden</option></select>
+    </label>
+    <label class="bundle-label">Onderdeel<select id="getalOnderdeel" disabled></select></label>
+    <label class="page-choice"><input id="getalPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div id="getalTip" role="status"></div>
+    <div id="getalEditor"></div>
+  </div>
+  <div id="bundle" hidden>
+    <div class="bundle-nav">
+      <button id="leaveBundle" data-icon="back">Alle onderdelen</button>
+      <strong id="cijferTitel" hidden>🧮 Cijferen</strong>
+      <button id="quick">Snelle keuze</button>
+    </div>
+    <label class="bundle-label">Kies je graad<select id="mixGraad"><option value="1">1ste graad · leerjaar 1 en 2</option><option value="2">2de graad · leerjaar 3 en 4</option><option value="3">3de graad · leerjaar 5 en 6</option><option value="0">Alle graden</option></select></label><label class="bundle-label">Onderdeel<select id="chapter"></select></label>
+    <label class="page-choice"><input type="checkbox" id="startPage"> Begin op een nieuwe pagina</label>
+    <div id="bundleError" role="alert"></div>
+    <div id="editor"></div>
+  </div>
+  <div id="meetPaneel" hidden>
+    <div class="bundle-nav"><button id="meetTerug" data-icon="back">Alle onderdelen</button><strong>📐 Meetkunde</strong></div>
+    <label style="display:none">Onderdeel<select id="meetOnderdeel"></select></label>
+    <label class="page-choice"><input id="meetPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div role="alert" id="meetTip" class="fout"></div>
+    <iframe id="meetEditor" title="Keuzes uit Bundel meetkunde"></iframe>
+    <button class="primary" id="meetKlaar" disabled>＋ Voeg toe aan werkblad</button>
+  </div>
+  <div id="klokPaneel" hidden>
+    <div class="bundle-nav"><button id="klokTerug" data-icon="back">Alle onderdelen</button><strong>🕐 Kloklezen</strong></div>
+    <label class="bundle-label">Onderdeel<select id="klokOnderdeel"></select></label>
+    <label class="page-choice"><input id="klokPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div id="klokTip" role="alert" class="fout"></div>
+    <iframe id="klokEditor" title="Keuzes voor Kloklezen"></iframe>
+    <button class="primary" id="klokKlaar" disabled></button>
+  </div>
+  <div id="kalPaneel" hidden>
+    <div class="bundle-nav"><button id="kalTerug" data-icon="back">Alle onderdelen</button><strong>📅 Kalender</strong></div>
+    <label class="bundle-label">Onderdeel<select id="kalOnderdeel"></select></label>
+    <label class="page-choice"><input id="kalPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div id="kalTip" role="alert" class="fout"></div>
+    <iframe id="kalEditor" title="Keuzes voor Kalender"></iframe>
+    <button class="primary" id="kalKlaar" disabled></button>
+  </div>
+  <div id="vsPaneel" hidden>
+    <div class="bundle-nav"><button id="vsTerug" data-icon="back">Alle onderdelen</button><strong>📖 Vraagstukken</strong></div>
+    <label class="page-choice"><input id="vsPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div id="vsTip" role="alert" class="fout"></div>
+    <iframe id="vsEditor" title="Keuzes voor Vraagstukken"></iframe>
+    <button class="primary" id="vsKlaar" disabled></button>
+  </div>
+  <div id="geldPaneel" hidden>
+    <div class="bundle-nav">
+      <button id="geldTerug" data-icon="back">Alle onderdelen</button>
+      <strong>💰 Geld</strong>
+    </div>
+    <label class="page-choice"><input id="geldPagina" type="checkbox"> Begin op een nieuwe pagina</label>
+    <div id="geldTip" role="alert"></div>
+    <iframe id="geldEditor" title="Keuzes voor Geld"></iframe>
+    <button class="primary" id="geldKlaar" disabled></button>
+  </div>
+</aside>
+<section>
+  <div class="toolbar">
+    <div class="switch"><button id="sheet" data-icon="paper">Werkblad</button><button id="answers" data-icon="check">Oplossingen</button></div>
+    <label>Witruimte <select id="space"><option>Compact</option><option>Normaal</option><option>Ruim</option></select></label>
+    <div class="zoom"><button id="minus" aria-label="Uitzoomen">−</button><button id="scale" title="Passend maken"></button><button id="plus" aria-label="Inzoomen">+</button></div>
+  </div>
+  <div id="desk"><div id="pages"></div></div>
+  <footer><span id="status" aria-live="polite"></span><span>Klik op een oefening om ze aan te passen.</span></footer>
+</section>
+</main>
+<div id="melding" role="status" hidden></div>
+<dialog id="confirm"><form method="dialog"><h2></h2><p>Je kunt deze stap ongedaan maken.</p><button value="cancel">Annuleren</button> <button class="primary" value="ok">Doorgaan</button></form></dialog>
+<dialog id="downloadMenu" aria-labelledby="downloadTitel">
+  <h2 id="downloadTitel">Wat wil je downloaden?</h2>
+  <form method="dialog" style="display:grid;gap:12px;margin-top:18px">
+    <button type="button" class="primary" data-file="sheet">Werkblad (PDF)</button>
+    <button type="button" data-file="answers">Oplossingen (PDF)</button>
+    <button type="button" data-file="zip">Werkblad + oplossingen (ZIP)</button>
+    <button value="close">Annuleren</button>
+  </form>
+</dialog>
+</body></html>

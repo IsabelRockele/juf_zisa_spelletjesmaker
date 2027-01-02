@@ -311,6 +311,7 @@ const DagelijkseTaal = (() => {
       template.innerHTML=node.dataset.dkAnswer||'<span></span>';
       const answer=template.content.firstElementChild;
       if(!answer)continue;
+      if(node.matches('.to-tekens > small') && answer.matches('small')){node.textContent=answer.textContent;node.style.cssText+=';display:block;white-space:normal;overflow-wrap:anywhere';continue}
       const lines=[...node.querySelectorAll('img[data-line-copy]')];
       answer.querySelectorAll('canvas').forEach((canvas,i)=>{
         if(lines[i])canvas.replaceWith(lines[i].cloneNode());

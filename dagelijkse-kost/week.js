@@ -771,6 +771,12 @@ const DagKeuzes=(()=>{
         el.prepend(header);
       }
     }
+    if(!el.querySelector(':scope > h3 .num')){
+      const kop=el.querySelector(':scope > h3')||document.createElement('h3');
+      const name=kop.textContent||b.task||'Opdracht';
+      kop.innerHTML='<span class="num"></span><span></span>';
+      kop.firstChild.textContent=i+1;kop.lastChild.textContent=name;el.prepend(kop);
+    }
     const h=el.querySelector(':scope > h3');
     const badge=h?.querySelector('.num');
     if(badge){
@@ -1455,7 +1461,8 @@ function heartControls(el,b,index){
       // Een laatste reeks losse sommen mag beide vrije kolommen benutten.
       const laatsteSommen=auto&&j===work.length-1&&y[0]===y[1]&&!holes.length&&
         !b.dailyExercisesPerRow&&source.querySelector(':scope > .exercises .line');
-      let wide=!!(preferWide||longAxis||laatsteSommen||(auto&&b.type===4));
+      const halfGekozen=b.dailyWidth==='narrow'||(!b.dailyWidth&&b.dailyColumn!=null);
+      let wide=!halfGekozen&&!!(preferWide||longAxis||laatsteSommen||(auto&&b.type===4));
       if(b.type===1&&(!first||!last)&&auto)wide=true;
       let box=size(wide?710:348);
       if(!vasteMaat&&!bredeKaart&&auto&&first&&last&&wide&&[3,6,7,9].includes(b.type)&&source.dayGrids.length){
@@ -1467,7 +1474,7 @@ function heartControls(el,b,index){
       const colChoice=b.dailyColumn??Number(y[1]<y[0]);
       const lower=Math.max(...y);
       let hole=null;
-      if(!wide && (box.height>bottom-150 || box.extra>2 && !source.classList.contains('daily-clocks'))){
+      if(!halfGekozen && !wide && (box.height>bottom-150 || box.extra>2 && !source.classList.contains('daily-clocks'))){
         wide=true;
         box=size(710);
       }
@@ -1496,6 +1503,41 @@ function heartControls(el,b,index){
       // Verkort bij een volle pagina eerst marges en afbeeldingen. Meet
       // de letters opnieuw in de effectieve schaal, voor beide bladen.
       const bodies=pair.map(el=>el.querySelector(':scope > .daily-language-body,:scope > .native,:scope > .exercises'));
+      if(halfGekozen){
+        // Eerst herschikken, dan alleen de inhoud passend maken. De kop mag vrij doorlopen.
+        const content=pair.map(el=>el.querySelector(':scope > .daily-language-body,:scope > .native,:scope > .exercises,:scope > .ex-body'));
+        for(const n of content){
+          if(!n)continue;
+          const root=n.shadowRoot||n;
+          for(const row of root.querySelectorAll('.j-grid,.dk-regel,.dk-kaarten,.article-grid,.picture-pair,.rewrite-grid,.ov08-rooster,.mixed-grid,.puzzelRij')){
+            const style=getComputedStyle(row);
+            if(style.display==='grid'&&(row.scrollWidth>row.clientWidth+1||row.matches('.j-grid,.article-grid,.rewrite-grid')))row.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
+            if(style.display==='flex')row.style.setProperty('flex-wrap','wrap','important');
+          }
+        }
+        // Meet na het omschikken opnieuw, ook bij sterk afwijkende oplossingen.
+        let factor=1;
+        const widths=content.map((n,k)=>n?Math.min(n.clientWidth,pair[k].clientWidth-24):0);
+        const zooms=content.map(n=>Number(n?.style.zoom)||1);
+        for(let pass=0;pass<6;pass++){
+          const ratio=Math.min(1,...content.map((n,k)=>{
+            if(!n||!widths[k])return 1;
+            const size=Math.max(n.scrollWidth,n.offsetWidth)*factor*zooms[k];
+            const extra=pair[k].scrollWidth-pair[k].clientWidth;
+            return Math.min(extra>1?widths[k]/(widths[k]+extra+3):1,size>widths[k]+1?(widths[k]-2)/size:1);
+          }));
+          if(ratio>=.999)break;
+          factor*=ratio;
+          content.forEach((n,k)=>{
+            if(!n||!widths[k])return;
+            n.style.setProperty('width',Math.floor(widths[k]/(factor*zooms[k]))+'px','important');
+            n.style.zoom=factor*zooms[k];
+          });
+        }
+        box.height=Math.max(...pair.map(n=>n.offsetHeight));
+        box.extra=0;
+        if(factor<.83||box.height>bottom-150||((vasteTekening||vasteMaat)&&factor<.999))current.dataset.pasOp=vasteTekening||vasteMaat?'maat':'klein';
+      }
       if(wide && bodies.every(Boolean)){
         const room=bottom-(page.querySelector('.day-slot')?150:Math.max(...y))-2;
         const widths=bodies.map(n=>n.offsetWidth);
@@ -1647,6 +1689,12 @@ function heartControls(el,b,index){
       warning.textContent=problems.includes(active)?
         (state.sides===2?'Beide kanten zijn vol. Verplaats of verklein een vak.':'De voorkant is vol. Kies voor- en achterkant of verklein een vak.')+' Alles blijft zichtbaar.':
         'Pas eerst de indeling aan op '+problems.map(i=>names[i].toLowerCase()).join(', ')+'.';
+    }
+    const smal=[...sheets.querySelectorAll('[data-pas-op]')];
+    if(smal.length){
+      const ids=[...new Set(smal.map(n=>n.querySelector('.num')?.textContent||Number(n.dataset.block)+1))];
+      warning.textContent=(warning.hidden?'':warning.textContent+' ')+'Vak '+ids.join(', ')+': '+(smal.some(n=>n.dataset.pasOp==='maat')?'kies Bladbreed om de meetmaat te behouden.':'de inhoud wordt klein. Kies eventueel Bladbreed of minder oefeningen.');
+      warning.hidden=false;
     }
     $('print').disabled=!filled||!!problems.length;
     copy.disabled=!count;

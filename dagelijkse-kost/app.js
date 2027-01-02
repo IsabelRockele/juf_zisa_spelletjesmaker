@@ -6,8 +6,8 @@ document.addEventListener('bladstand',({detail})=>{
 const $=id=>document.getElementById(id);
 function toolsOverzicht(){
   const url=new URL(location.href),args=url.searchParams;
-  const versie=url.pathname.match(/\/(pro|ontdek)\/rekenmix\//)?.[1]||'gratis';
-  const base=new URL(/\/(pro|ontdek)\/rekenmix\//.test(url.pathname)?'../../':'../',url);
+  const versie=url.pathname.match(/\/(pro|ontdek)\/dagelijkse-kost\//)?.[1]||'gratis';
+  const base=new URL(/\/(pro|ontdek)\/dagelijkse-kost\//.test(url.pathname)?'../../':'../',url);
   const target=new URL(versie==='pro'?'pro/app.html':versie==='ontdek'?'ontdek/app.html':'index.html',base);
   target.hash='vakover'; $('naarTools').href=target.href; $('naarTools').textContent='Vakoverschrijdend'; $('naarTools').title='Terug naar Vakoverschrijdend';
 }
@@ -56,6 +56,7 @@ document.querySelectorAll('#tiles img').forEach((img,i)=>{
 $('tiles').children[7].querySelector('img').outerHTML=Meten.icon();
 document.querySelectorAll('#tiles button').forEach((el,i)=>el.onclick=()=>configure(block(i)));
 function configure(b,index=-1,quick=false,refresh=false){
+  if(b.extra)return DagExtra.open(b,index,refresh);
   if(refresh&&[12,13].includes(b.type)&&selected<0)return Werkvormen.open(b,index,true);
   library();
   selected=index;
@@ -327,6 +328,7 @@ function tekenBundel(){
   let page=makePage();
   if(!state.blocks.length)page.insertAdjacentHTML('beforeend','<div class="blank"><img src="../pro/zisa-welkom-modern.png" alt="">Kies links je eerste oefening.</div>');
   state.blocks.forEach((b,i)=>{
+    if(b.extra){page=DagExtra.place(b,i,page);return}
     if(b.dailyLanguage){page=DagelijkseTaal.place(b,i,page);return}
     if(b.source){
       page=(b.type===9?Vraagstukken:b.type===6?Kalender:b.type===7?Meten:b.type===8?Meetkunde:[11,12,13].includes(b.type)?Werkvormen:b.type===0?Getalinzicht:b.type===4?Geld:b.type===5?Klok:b.type===10?Puzzels:Bundel).place(b,i,page);
