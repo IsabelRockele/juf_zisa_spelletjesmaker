@@ -321,7 +321,7 @@ const DagKeuzes=(()=>{
 
   function select(index) {
     if (!visible().includes(index) || index===active) return;
-    days[active] = { sheet: state, past: past.splice(0), future: future.splice(0) };
+    days[active] = { ...days[active], sheet: state, past: past.splice(0), future: future.splice(0) };
     active=index;
     state=days[index].sheet;
     past.push(...days[index].past);
@@ -610,9 +610,14 @@ const DagKeuzes=(()=>{
     .oefening-item [data-antwoord],.oefening-item .schrijflijn,.splits-vak,.splits-vak-groot,
     .sh-dak-getal,.sh-vakje,.sh-kamer-getal,.rr-rooster :is(td,th,span),
     .rt-oef-zin,.rt-oef-lijn,.dag-getal {font-size:14pt!important}
+    .oefeningen-grid:has(.oef-tekst,.antwoord-vak){row-gap:5mm!important}
+    .oefening-item .antwoord-vak{min-height:9mm!important}
     .antwoord-vak,.sh-vakje,.splits-vak,.splits-vak-groot {min-height:25px;line-height:1.15!important}
     .oef-tekst {white-space:nowrap}
     .rr-rooster td span {min-width:2ch;min-height:24px;line-height:1.15}
+    .komma-oef.komma-kort>span:first-child{white-space:nowrap}
+    .rt-oef-rij{min-height:14mm;align-items:center}
+    .rt-invulhokje{min-width:12mm!important;min-height:9mm!important;vertical-align:middle}
     .komma-rooster-oef th {padding-inline:1px!important}
     .komma-oef .komma-schijf {min-width:2.35em;min-height:2.35em}
     .komma-schijf.weg::after {top:50%!important}
@@ -1026,6 +1031,26 @@ const DagKeuzes=(()=>{
       }
     }
     if(b.type===9&&root){
+      for(const zone of root.querySelectorAll('.vs-schema-zone')){
+        const left=zone.querySelector('.vs-schema-links'),right=zone.querySelector('.vs-schema-rechts');
+        const calc=zone.querySelector('.vs-bewerking-blok');
+        if(!left?.querySelector('.vs-rooster')||!right||!calc||right.querySelector(':scope > :not(.vs-bewerking-blok)'))continue;
+        if(!right.contains(calc))right.append(calc);
+        zone.style.cssText='display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start;width:100%;max-width:none';
+        left.style.flex='0 0 auto';
+        left.querySelector('.vs-rooster').style.width='fit-content';
+        const title=left.querySelector('.vs-schema-label');
+        if(title)title.style.cssText='font:600 14pt/1.35 Arial;color:#222;text-transform:none;margin-bottom:6px';
+        right.style.cssText='flex:1 1 255px;min-width:0;width:auto';
+        calc.style.cssText='width:100%;max-width:none;margin:0';
+        calc.querySelector('.vs-bew-label')?.style.setProperty('margin-bottom','0');
+        for(const line of calc.querySelectorAll('.vs-bew-lijn'))
+          line.style.cssText='width:100%;height:auto;min-height:12mm;margin:0;display:flex;align-items:flex-end;font-size:14pt;line-height:1.35';
+      }
+      for(const sentence of root.querySelectorAll('.vs-antwoordzin-rij')){
+        sentence.style.maxWidth='none';
+        sentence.style.width='100%';
+      }
       for(const label of root.querySelectorAll('.vs-bew-label,.vs-antw-label,.vs-antw-tekst')){
         label.style.setProperty('font-size','14pt','important');
         label.style.setProperty('line-height','1.35','important');
@@ -1060,7 +1085,21 @@ const DagKeuzes=(()=>{
       const row=rows[0];
       for(const other of rows.slice(1)){row.append(...other.children);other.remove()}
       const mode=b.source.cfg?.mode||[...row.classList].find(c=>c.startsWith('meet-'))?.slice(5);
-      if(row.dataset.cols){
+      if(mode==='measure'){
+        // Behoud de fysieke lengte. Alleen opeenvolgende korte stukken delen een rij.
+        const cells=[...row.children];
+        const pair=available>=620&&b.dailyExercisesPerRow!==1;
+        row.style.display='grid';
+        row.style.gridTemplateColumns=pair?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)';
+        row.style.gap='8px 10px';
+        const short=cell=>parseFloat(cell?.querySelector('.meetLengte > span')?.style.width)<=45;
+        for(let i=0;i<cells.length;i++){
+          if(pair&&short(cells[i])&&short(cells[i+1])){
+            cells[i].style.gridColumn=cells[i+1].style.gridColumn='auto';
+            i++;
+          }else cells[i].style.gridColumn='1/-1';
+        }
+      }else if(row.dataset.cols){
         const cols=Number(row.dataset.cols);
         grid(row,cols===4?155:cols===2?310:available,cols);
       }else if(['read','color'].includes(mode))grid(row,141,4);
@@ -1234,7 +1273,7 @@ function heartControls(el,b,index){
           }
         }
       }
-      const schema=b.type===1 && sums.matches('.percentage-grid,.komma-getallen-grid:not(.komma-kort):not(.komma-aftrek-kort)');
+      const schema=b.type===1 && sums.matches('.percentage-grid,.komma-getallen-grid');
       const max=sums.matches('.korte-lijnen')?Math.max(1,Math.min(3,Math.floor((width+16)/201))):sums.querySelector('.breuk-vraagstuk')?1:sums.matches('.tot100-sprongen-grid,.mg-grid,.komma-vermenigvuldigen-factoren')?1:
         width<400?(large||schema?1:2):large||schema?2:4;
       let n=Math.min(max,b.dailyExercisesPerRow||max,sums.children.length);
@@ -1287,7 +1326,7 @@ function heartControls(el,b,index){
         }
       }
     }
-    if(width<400&&b.type===1&&root?.querySelector('.hv-uitleg'))return 4;
+    if(width<400&&b.type===1&&root?.querySelector('.hv-uitleg,.rt-oefeningen-lijst'))return 4;
     if(width<400&&sums&&(sums.matches('.gl-grid,.mg-grid,.komma-aftrek-brug-splitsen,.komma-transformeren-honderdsten')||
        sums.querySelector('.scht-t-col4,.scht-lijn')))return 4;
     if(b.type===0&&host?.style.overflow==='hidden'&&single){
@@ -1383,6 +1422,7 @@ function heartControls(el,b,index){
         for(const el of pair){
           const inner=el.querySelector('.native,.daily-language-body')?.shadowRoot;
           lettermaat(inner||el,true);
+          if(b.dailyLanguage&&inner)DagelijkseTaal.reserveKey(inner);
           if(b.type===5){
             for(const svg of el.querySelectorAll('.klokRij svg')){
               const lines=new Map();
@@ -1412,10 +1452,13 @@ function heartControls(el,b,index){
       const vasteMaat=b.type===7&&['length','area'].includes(b.source?.cfg?.topic);
       const longAxis=vasteMaat||vasteTekening||bredeKaart||source.querySelector('.native')?.shadowRoot?.querySelector('.tot100-sprongen-grid') ||
         b.source?.data?.oefeningen?.some(o=>o.hulpConfig?.tot100Hulp?.startsWith('sprongen'));
-      let wide=!!(preferWide||longAxis);
+      // Een laatste reeks losse sommen mag beide vrije kolommen benutten.
+      const laatsteSommen=auto&&j===work.length-1&&y[0]===y[1]&&!holes.length&&
+        !b.dailyExercisesPerRow&&source.querySelector(':scope > .exercises .line');
+      let wide=!!(preferWide||longAxis||laatsteSommen||(auto&&b.type===4));
       if(b.type===1&&(!first||!last)&&auto)wide=true;
       let box=size(wide?710:348);
-      if(!vasteMaat&&!bredeKaart&&auto&&first&&last&&wide&&[3,4,6,7,9].includes(b.type)&&source.dayGrids.length){
+      if(!vasteMaat&&!bredeKaart&&auto&&first&&last&&wide&&[3,6,7,9].includes(b.type)&&source.dayGrids.length){
         const half=size(348);
         if(half.extra<=2&&half.height<=box.height*1.12){
           wide=false;box=half;
@@ -1640,8 +1683,8 @@ function heartControls(el,b,index){
     const day=active,clock=await Klok.example();
     if(day!==active)return;
     clock.count=clock.source.data.tijden.length;
-    const sums={...block(1,2),count:4};
-    replace({...state,title:'Dagelijkse Kost',blocks:[sums,clock,{...block(2,2),count:6,dailyWidth:'wide'}]},'Voorbeeld laden op '+names[active].toLowerCase()+'?');
+    const sums={...block(1,2),count:6,dailyWidth:'wide'};
+    replace({...state,title:'Dagelijkse Kost',blocks:[sums,{...clock,dailyWidth:'wide'},{...block(2,2),count:8,dailyWidth:'wide'}]},'Voorbeeld laden op '+names[active].toLowerCase()+'?');
   };
   state=days[0].sheet;
   render();

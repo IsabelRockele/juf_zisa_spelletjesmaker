@@ -62,6 +62,17 @@ const Kalender=(()=>{
       const {task,form}=source;
       const settings=f=>Object.entries(f).filter(([k])=>!k.startsWith('opdrachtzin')&&k!=='tijdOpdracht');
       if(!refresh&&b.source?.data.type===key&&JSON.stringify(settings(form))===JSON.stringify(settings(b.source.form)))source.data=b.source.data;
+      else if(key==='dagen'){
+        const data=source.data,seen=new Set();
+        data.oefeningen=data.oefeningen.map(row=>{
+          // Houd het gevraagde aantal ook bij een kleine keuzepool.
+          for(let n=0;seen.has(row.vraag)&&n<40;n++){
+            row=m.modules.dagen.genereerOefeningen({...data,aantal:1})[0]||row;
+          }
+          seen.add(row.vraag);
+          return row;
+        });
+      }
       const item={...b,task,source,newPage:el('kalPagina').checked,count:list(source.data).length||1};
       change(()=>{if(index<0)state.blocks.push(item);else state.blocks[index]=item},index<0?state.blocks.length:index,!refresh);
       if(!refresh)volgendeOpdracht('kal',session);

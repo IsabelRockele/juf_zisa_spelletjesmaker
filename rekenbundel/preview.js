@@ -2997,7 +2997,7 @@ const Preview = (() => {
     div.className  = 'preview-blok';
     div.dataset.id = blok.id;
 
-    const brugLabel = isHerken ? 'Met en zonder brug' : { met:'🌉 Met brug', zonder:'✅ Zonder brug', gemengd:'🔀 Gemengd' }[blok.brug] || '';
+    const brugLabel = { met:'🌉 Met brug', zonder:'✅ Zonder brug', gemengd:'🔀 Gemengd' }[blok.brug] || '';
 
     function _renderZin(oef) {
       let t = (oef.template || '');

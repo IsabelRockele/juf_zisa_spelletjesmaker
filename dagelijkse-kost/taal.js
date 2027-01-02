@@ -278,6 +278,24 @@ const DagelijkseTaal = (() => {
 
   // Pas na het pagineren tekenen. De originele elementen reserveren hun
   // plaats, ook als het antwoord langer of korter is dan de schrijflijn.
+  function reserveKey(root){
+    // Meet ook de sleutel bij de huidige kolombreedte, voor beide bladen.
+    for(const node of root.querySelectorAll('.page-body [data-dk-answer]')){
+      if(!node.matches('.question-block,p,div') || node.parentElement.closest('[data-dk-answer]') || node.querySelector('img,svg,canvas'))continue;
+      const template=document.createElement('template');
+      template.innerHTML=node.dataset.dkAnswer;
+      const answer=template.content.firstElementChild;
+      if(!answer||!node.offsetWidth||answer.querySelector('img,svg,canvas'))continue;
+      answer.classList.add('day-solution');
+      answer.style.cssText+=';position:absolute!important;visibility:hidden!important;margin:0!important;box-sizing:border-box!important;width:'+node.offsetWidth+'px!important';
+      node.after(answer);
+      window.dagLettermaat?.(answer);
+      const h=answer.offsetHeight;
+      answer.remove();
+      node.style.minHeight=h+'px';
+      node.style.boxSizing='border-box';
+    }
+  }
   function showKey(block){
     const host=block.querySelector('.daily-language-body');
     if(!host)return;
@@ -326,7 +344,7 @@ const DagelijkseTaal = (() => {
       const available=line?Math.max(22,parseFloat(getComputedStyle(node).fontSize)*1.5):height;
       if(answer.scrollHeight>available*1.25 && !answer.querySelector('img,svg,canvas')){
         for(const extra of [1.08,1.18,1.3,1.45]){
-          answer.style.setProperty('width',width*extra+'px','important');
+          answer.style.setProperty('width',Math.min(width*extra,(host.getBoundingClientRect().right-rect.left)/scale)+'px','important');
           if(answer.scrollHeight<=available*extra)break;
         }
       }
@@ -573,8 +591,17 @@ const DagelijkseTaal = (() => {
             if(extra.ok)css+='\n'+await extra.text();
           }
         }
+        // Houd de opdracht bij elk deel als een taaloefening op meerdere bladen stond.
+        const instructions = new Map();
         const items = fragments.map((html, i) => {
           const languageConfig = languageConfigs[i];
+          if(languageConfig){
+            const body=new DOMParser().parseFromString(html,'text/html').body;
+            const key=languageConfig.item.id;
+            const instruction=body.querySelector('.instruction')?.textContent.trim();
+            if(instruction)instructions.set(key,instruction);
+            else if(instructions.has(key))languageConfig.dailyInstruction=instructions.get(key);
+          }
           const pictureLayout = languageConfig?.item.type === 'noun-pictures' && html.includes('picture-card');
           return {
             dailyLanguage: true,
@@ -1271,10 +1298,12 @@ const DagelijkseTaal = (() => {
     template.content.append(...stagedContent.childNodes);
     const rewrite = template.content.querySelector('.rewrite-grid .given-word');
     const articleRewrite = rewrite?.textContent.trim().startsWith('een ');
-    if (articleRewrite) {
       style.textContent += `
         .daily-sort-word { display:inline-block; white-space:nowrap; }
         .daily-sort-word + .daily-sort-word::before { content:' · '; white-space:pre; }
+`;
+    if (articleRewrite) {
+      style.textContent += `
         .rewrite-grid { grid-template-columns: minmax(0, 1fr) !important; }
         .rewrite-cell { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 5px; }
         .rewrite-space { width: 100% !important; }
@@ -1282,6 +1311,16 @@ const DagelijkseTaal = (() => {
       `;
     }
     const spellingInstructions = {
+      'g1-tafereel':'Bekijk de prent. Beantwoord elke vraag met een hele zin.',
+      'g1-buitenbeentje':'Schrijf het woord op dat niet in de rij past.',
+      'g1-code':'Ontcijfer de code. Schrijf het woord op.',
+      'g1-bedek':'Lees het woord, bedek het en schrijf het uit je hoofd. Kijk na.',
+      'g1-klankzin':'Kies de juiste klank en schrijf het hele woord op.',
+      'g1-woordzin':'Kies het woord dat in de zin past. Schrijf het op.',
+      'g1-zelfzin':'Schrijf bij elke prent een zin. Gebruik de tweede lijn als je meer plaats nodig hebt.',
+      ov10:'Maak samenstellingen met de woorden.',
+      ov04:'Schrijf elk woord in de juiste kolom.',
+      ov05:'Kies de juiste schrijfwijze.',
       'g1-prenten':'Schrijf het juiste woord onder de afbeelding. Noteer ook het lidwoord.',
       ov18:'Vul de juiste persoonsvorm in bij jij, je of u.',
       ov20:'Verbeter de persoonsvorm en schrijf de zin opnieuw.',
@@ -1313,8 +1352,8 @@ const DagelijkseTaal = (() => {
     heading.append(number, articleRewrite ? 'Vervang ‘een’ door ‘de’ of ‘het’. Schrijf de hele woordgroep op de lijn.' :
       block.languageConfig?.item.type === 'noun-pictures' && !template.content.querySelector('.daily-required-word-bank')
         ? 'Schrijf bij elke prent het woord met zijn lidwoord op.'
-        : brief || instruction?.textContent.trim() ||
-      (block.task === 'Spelling' ? 'Schrijf het meervoud.' : 'Maak de taalopdracht.'));
+        : brief || instruction?.textContent.trim() || block.languageConfig?.dailyInstruction ||
+      (block.task === 'Spelling' ? (sourceItem ? 'Maak de spellingoefening.' : 'Schrijf het meervoud.') : 'Maak de taalopdracht.'));
     instruction?.remove();
     template.content.querySelector('.exercise-heading')?.remove();
     const extraSelector = '.ov01-zin-blok,.ov04-zinnen-blok,.ov08-eigen-blok,.ov11-zin-extra,.ov40-extra,.to-verbind-extra';
@@ -1348,6 +1387,12 @@ const DagelijkseTaal = (() => {
       '.g2-ov01-header,.g2-ov01-voettekst,.ov01-stappen,.ov01-header,.ov01-voettekst,.ov16-regelkaart,.ov32-uitleg,.ov44-richtingen'
     ).forEach(node => node.remove());
     sortKeys(template.content);
+    // Bij het wisselen van blad kan de browser een lopende aanvraag afbreken.
+    for (const img of template.content.querySelectorAll('img[src^="https://"]')) {
+      img.addEventListener('error', () => {
+        if (img.isConnected && !img.naturalWidth) img.src = img.src;
+      }, {once:true});
+    }
     shadow.append(template.content);
     if (block.fullSpellingConfig) {
       const words = fullWords(shadow);
@@ -1571,6 +1616,8 @@ const DagelijkseTaal = (() => {
       .ov08-lijn-cel,.ov07-lijn-cel {min-width:100px}
       /* Ook de lege regel reserveert ruimte voor beide mogelijke lidwoorden. */
       .text-exercise .inline-gap[data-dk-answer] {min-width:94px!important}
+      [data-oefenvorm="woordzin"] .to-vraag,[data-oefenvorm="klankzin"] .to-vraag{
+        display:grid!important;grid-template-columns:1fr!important;gap:6px;margin-block:10px}
       .day-solution {font-weight:inherit}
       span.day-solution:empty {display:none}
       [data-dk-text]+.day-solution,.day-solution.answer,.day-solution.article-answer {color:#006855!important;font-weight:700}
@@ -1593,5 +1640,5 @@ const DagelijkseTaal = (() => {
     }
     return page;
   }
-  return { choose, place, showKey, sizePictures };
+  return { choose, place, showKey, sizePictures, reserveKey };
 })();

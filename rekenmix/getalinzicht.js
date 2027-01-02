@@ -337,7 +337,10 @@ const Getalinzicht=(()=>{
         .mixControl{display:block!important;pointer-events:auto;background:white;border-radius:20px;padding:3px 7px;border:1px solid #cad7de;color:#087971;cursor:pointer;font:bold 14px "Segoe UI";position:absolute;right:2px;top:2px;z-index:10}
         .mixControl.del{background:#fff5f5;color:#ad2834;font-size:17px;padding:0;width:23px;height:23px}
         @media (hover:hover){.mixControl.del{opacity:0}:host(:hover) .mixControl.del,.mixControl.del:focus{opacity:1}}
-        @media print{.mixControl{display:none!important}}
+        @media print{
+          .mixControl{display:none!important}
+          #sheet.solutions-mode .print-overlay-input[data-gi-corrected]{display:block!important;opacity:1!important;visibility:visible!important}
+        }
       `);
       if(styles.size>20)styles.clear();
       styles.set(key,css);

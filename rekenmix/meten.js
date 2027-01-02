@@ -79,12 +79,12 @@ const Meten=(()=>{
       if(c.step===5&&t%5!==0)continue;
       const major=t%5===0,zero=t===0;
       ticks+='<path d="M56 '+y(t)+'h'+(major?19:8)+'" stroke="'+(zero?'#007584':'#395c73')+'" stroke-width="'+(zero?2.3:major?1.65:1)+'"/>';
-      if(major)ticks+='<text x="81" y="'+(y(t)+5)+'" font-size="15" font-weight="'+(zero?900:700)+'" fill="'+(zero?'#006a74':'#183953')+'">'+fmt(t)+'</text>';
+      if(major)ticks+='<text x="79" y="'+(y(t)+8)+'" font-size="15" font-weight="'+(zero?900:700)+'" fill="'+(zero?'#006a74':'#183953')+'">'+fmt(t)+'</text>';
     }
-    return `<svg class="meetThermo" viewBox="0 0 124 308" role="img" aria-label="Thermometer in graden Celsius">
-      <rect x="7" y="3" width="110" height="302" rx="26" fill="#e1f4f6" stroke="#468a9a" stroke-width="2"/>
-      <rect x="12" y="8" width="100" height="292" rx="22" fill="#f3fbfc" stroke="white" stroke-width="2"/>
-      <text x="91" y="24" font-size="17" font-weight="900" text-anchor="middle" fill="#135574">°C</text>
+    return `<svg class="meetThermo" viewBox="0 0 150 308" role="img" aria-label="Thermometer in graden Celsius">
+      <rect x="7" y="3" width="136" height="302" rx="26" fill="#e1f4f6" stroke="#468a9a" stroke-width="2"/>
+      <rect x="12" y="8" width="126" height="292" rx="22" fill="#f3fbfc" stroke="white" stroke-width="2"/>
+      <text x="99" y="289" font-size="17" font-weight="900" text-anchor="middle" fill="#135574">°C</text>
       <path d="M31 262V31a10 10 0 0 1 20 0v231a19 19 0 1 1-20 0Z" fill="white" stroke="#204860" stroke-width="2"/>
       <rect class="kwik" x="33" y="${level}" width="16" height="${277-level}" fill="#db3444"/>
       <circle cx="41" cy="278" r="16.5" fill="#db3444"/>
@@ -147,7 +147,7 @@ const Meten=(()=>{
   function place(b,i,page){
     const {cfg:c,items}=b.source;
     const api=window.MetenMix;
-    const cols=['measure','draw'].includes(c.mode)?(items.every(t=>t.length<=(c.mode==='measure'?54:76))?2:1):api.cols(c);
+    let cols=['measure','draw'].includes(c.mode)?(items.every(t=>t.length<=(c.mode==='measure'?54:76))?2:1):api.cols(c);
     const maxCount=api.capacity(c);
     function update(j,renew){
       const next=items.slice();
@@ -173,6 +173,10 @@ const Meten=(()=>{
     if(b.newPage&&page.querySelector('.block'))page=makePage();
     let part=start(0);
     for(let j=0;j<items.length;j+=cols){
+      if(['measure','draw'].includes(c.mode)){
+        const max=c.mode==='measure'?54:76;
+        cols=j+1<items.length&&items[j].length<=max&&items[j+1].length<=max?2:1;
+      }
       const row=document.createElement('div');row.className='meetRij meetBundel'+(c.mode==='scaleChoice'?' scaleRow':'');row.dataset.cols=cols;
       row.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
       items.slice(j,j+cols).forEach((item,k)=>{

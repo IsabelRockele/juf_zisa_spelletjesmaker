@@ -10,6 +10,7 @@ const Geld=(()=>{
     .basisblok .geldbord .gb-text{font-size:2.86cqw!important}
     :host{display:block;color:black;font:400 16px Nunito,sans-serif;print-color-adjust:exact}
     .oefening-sectie{margin:0;display:flow-root}
+    .kaders-grid>.oefening-kader:last-child:nth-child(odd){grid-column:1/-1}
     .kaders-grid>.oefening-kader:last-child{margin-bottom:0}
     .mix-antwoord{font:800 15px/1.4 Nunito,sans-serif;color:#116443;margin-top:8px;overflow-wrap:anywhere}
     .mix-keuze{outline:2px solid #16884a;outline-offset:1px;border-radius:12px}

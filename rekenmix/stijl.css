@@ -348,6 +348,17 @@ aside{background:#fffcf5}
 .mix-clock-line:has(+ div){margin-bottom:4mm}
 .mix-clock-answer{padding:5px;border:1px solid #607988;border-radius:5px}
 .mix-clock-period{margin-top:5px}
+/* Ruimte voor vier geschreven cijfers, ook in de 24-uursnotatie. */
+#pages :is(.mix-clock-answer,.daily-clock-answer){
+  box-sizing:border-box;width:min(100%,40mm);min-height:13mm;margin:4px auto 0;
+  display:flex;align-items:center;justify-content:center;font:600 14pt/1.3 Arial;
+  font-variant-numeric:tabular-nums
+}
+#pages .exercises:has(.line),#pages .day-tight .exercises:has(.line){
+  row-gap:max(5mm,calc(3mm + var(--gap)*.45))
+}
+#pages .exercises .line{min-height:8mm;vertical-align:baseline}
+
 
 .mix-duration{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mix-duration>div{display:flex;flex-direction:column;border:1px solid #b8cfdd;border-radius:8px;gap:8px;padding:8px}

@@ -10,6 +10,15 @@ const Vraagstukken=(()=>{
     .vs-antw-tekst{font-size:14px}
     .vs-bew-lijn.ingevuld,.vs-antw-tekst.ingevuld{color:#087553;font-weight:700;white-space:pre-line}
     .vs-bew-lijn.ingevuld{font-size:13px;margin-bottom:6px;min-height:18px}
+    .vs-kaart .vs-antwoordzin-rij{width:100%;max-width:none;margin-top:16px}
+    .vs-kaart :is(.vs-antw-label,.vs-antw-tekst,.vs-bew-label,.vs-schema-label){font-size:14pt;line-height:1.35}
+    .vs-kaart .vs-schema-label{font-weight:600;text-transform:none;color:#222}
+    .vs-kaart .vs-schema-zone.naast{width:100%;max-width:none;flex-wrap:wrap;gap:14px 24px;align-items:flex-start}
+    .vs-kaart .naast .vs-rooster{width:fit-content}
+    .vs-kaart .naast .vs-schema-rechts{flex:1 1 255px;width:auto}
+    .vs-kaart .naast .vs-bewerking-blok{width:100%;max-width:none;margin:0}
+    .vs-kaart .naast .vs-bew-label{margin-bottom:0}
+    .vs-kaart .naast .vs-bew-lijn{width:100%;height:auto;min-height:12mm;margin:0;display:flex;align-items:flex-end;font-size:14pt;line-height:1.35}
     .vs-schema-rechts{min-width:0;flex-shrink:1}
     .vs-cijfer-stappen{flex-wrap:wrap}
     .wis{position:absolute;right:5px;top:6px;border:1px solid #edcccc;border-radius:50%;width:23px;height:23px;background:white;color:#ae3232;cursor:pointer}
@@ -238,6 +247,12 @@ const Vraagstukken=(()=>{
       const del=document.createElement('button');del.className='wis';del.textContent='×';del.title='Verwijder vraagstuk '+(j+1);
       del.onclick=e=>{e.stopPropagation();wijzig(j)};kaart.append(del);
       if(!b.source.html.includes('data-eigen="ja"'))mixVernieuw(del,()=>wijzig(j,true),33);
+      const zone=kaart.querySelector('.vs-schema-zone');
+      const right=zone?.querySelector('.vs-schema-rechts');
+      const calc=zone?.querySelector('.vs-schema-links .vs-bewerking-blok');
+      if(calc&&right&&!right.childElementCount&&zone.querySelector('.vs-rooster')){
+        right.append(calc);zone.classList.add('naast');
+      }
       part.root.append(kaart);
       MixTekst.pasAan(kaart);
       if(volgensBlad(part.block.offsetTop+part.block.offsetHeight>1058&&(j>part.off||page.querySelector('.block')!==part.block))){

@@ -25,6 +25,8 @@ const Bundel = (() => {
   const css = new CSSStyleSheet();
   const baseCSS=bundelSjabloon.match(/<style>([\s\S]*?)<\/style>/)[1];
   css.replaceSync(baseCSS.replaceAll(':root',':host').replaceAll('body.toont-oplossingen','.toont-oplossingen')+`
+    .rt-invulhokje{display:inline-flex!important;justify-content:center;align-items:center;width:auto!important;min-width:12mm!important;min-height:9mm!important;vertical-align:middle;color:#076447}
+    .rt-oef-rij{min-height:14mm;align-items:center}
     :host{display:block;color:#233649;font:16px "Segoe UI",sans-serif;print-color-adjust:exact}
     .preview-blok{border:none!important;margin:0!important;box-shadow:none;background:white;overflow:visible}
 
@@ -163,6 +165,11 @@ const Bundel = (() => {
         doc.querySelectorAll('#preview-inhoud [data-antwoord]').forEach(node=>{
           if(!node.children.length&&!node.textContent.trim()&&node.dataset.antwoord!=='undefined')
             node.textContent=node.dataset.antwoord;
+        });
+        doc.querySelectorAll('#preview-inhoud .rt-oef-rij').forEach((row,i)=>{
+          const field=row.querySelector('.rt-invulhokje');
+          const value=block.oefeningen[i]?.antwoord;
+          if(field&&value!=null)field.textContent=String(value).replace('.',',');
         });
         const solution=cleanSnapshot(doc);
         preview.toggleOplossingen();

@@ -164,6 +164,17 @@ const Werkvormen=(()=>{
       }
       const fit=()=>{
         const body=host.querySelector('.werkblad-inhoud');
+        if(b.source.cfg.mode==='zoeken'){
+          body.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+          body.style.gridTemplateRows='none';
+          body.style.gridAutoRows='148px';
+          return;
+        }
+        if(b.source.cfg.mode==='invullen'){
+          body.style.gridTemplateRows='none';
+          body.style.gridAutoRows='195px';
+          return;
+        }
         body.style.height='0px';
         body.style.height=Math.max(page.querySelector('.block')===block?600:760,Math.min(865,1056-block.offsetTop-block.offsetHeight))+'px';
       };

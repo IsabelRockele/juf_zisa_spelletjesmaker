@@ -7,6 +7,8 @@ const MixTekst=(()=>{
     .oefening-item [data-antwoord],.oefening-item .schrijflijn,.splits-vak,.splits-vak-groot,
     .sh-dak-getal,.sh-vakje,.sh-kamer-getal,.rr-rooster :is(td,th,span),
     .rt-oef-zin,.rt-oef-lijn,.mix-getal {font-size:14pt!important}
+    .oefeningen-grid:has(.oef-tekst,.antwoord-vak){row-gap:5mm!important}
+    .oefening-item .antwoord-vak{min-height:9mm!important}
     .antwoord-vak,.sh-vakje,.splits-vak,.splits-vak-groot {min-height:25px;line-height:1.15!important}
     .oef-tekst {white-space:nowrap}
     .rr-rooster td span {min-width:2ch;min-height:24px;line-height:1.15}

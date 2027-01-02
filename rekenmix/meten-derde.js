@@ -105,7 +105,7 @@ function derdeGraad({add,range,line,pic,tower}){
   const m=[30,15,10,5].find(x=>t%x===0&&x<t);
   return title(q+' '+d+' km in '+t+' minuten.')+table(['Tijd in minuten',t,m,60],[['Afstand in km',d,fill(s,d*m/t),fill(s,d*60/t)]])+fields(s,['Gemiddelde snelheid',d*60/t,'km/u'])
  },1);
- add('time','speedChange','Van km/u naar m/s','Vul de verhoudingstabel aan. Zet eerst de afstand om naar meter. Bereken hoeveel meter per seconde dat is.',[18,36,72,90,108,144],(v,s)=>title(v+' km/u')+table(['Tijd','1 uur','1 minuut','1 seconde'],[['Afstand',fill(s,v*1000+' m'),fill(s,v*1000/60+' m'),fill(s,fmt(v/3.6)+' m')]])+fields(s,['Snelheid',v/3.6,'m/s']),1);
+ add('time','speedChange','Van km/u naar m/s','Vul de verhoudingstabel aan. Zet eerst de afstand om naar meter. Bereken hoeveel meter per seconde dat is.',[18,36,72,90,108,144],(v,s)=>title(v+' km/u')+table(['Tijd','1 uur','1 min','1 s'],[['Afstand',fill(s,v*1000+' m'),fill(s,v*1000/60+' m'),fill(s,fmt(v/3.6)+' m')]])+fields(s,['Snelheid',v/3.6,'m/s']),1);
  add('time','journey','Reistijd met de fiets','Bereken de rijtijd. Tel de pauze erbij en bepaal het aankomstuur.',[[8,15,18,12,10],[9,40,30,20,20],[13,50,24,16,15],[10,35,15,12,25],[14,20,21,14,30]],([h,m,d,v,p],s)=>{
   const t=d*60/v,end=h*60+m+t+p;
   return 'Je vertrekt om '+h+' u. '+m+' min. Je fietst '+d+' km met een gemiddelde snelheid van '+v+' km/u tijdens het rijden. Onderweg rust je '+p+' minuten.'+fields(s,['Rijtijd',t,'min'],['Met pauze',t+p,'min'],['Aankomst',Math.floor(end/60)+' u. '+String(end%60).padStart(2,'0')+' min.','',160])

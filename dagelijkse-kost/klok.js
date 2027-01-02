@@ -70,18 +70,21 @@ const Klok=(()=>{
     if(!ready)ready=new Promise(resolve=>{
       frame.onload=()=>{
         d=frame.contentDocument;m=frame.contentWindow.klokMix;
-          q('#numKlokken').value='2';
+          q('#numKlokken').value='3';
           q('label[for=numKlokken]').textContent='Aantal klokken';
         d.addEventListener('click',()=>{menu.value=q('#sidebarTabs .active')?.getAttribute('aria-controls')?.slice(4)||menu.value;tip.textContent=''});
         m.Bundel.voegToe=(data,task)=>{captured={data,task}};
         const data=m.KlokLezen.leesInstellingen();
-        data.numClocks=2;data.tijden=data.tijden.slice(0,2);
+        data.numClocks=3;data.tijden=data.tijden.slice(0,3);
         const values=snapshot('klok');
-        values[fields('klok').indexOf(q('#numKlokken'))][0]='2';
+        values[fields('klok').indexOf(q('#numKlokken'))][0]='3';
         voorbeeld={tab:'klok',second:false,fields:values,data};
+        q('#numKlokken').value='2';
         resolve();
       };
-      frame.srcdoc=klokSjabloon.replace('</head>',`<style>
+      frame.srcdoc=klokSjabloon
+        .replace(/((?:src|href)=")([\w-]+\.(?:js|css)\?)/g,'$1/kloklezen/$2')
+        .replace('</head>',`<style>
         header,.content,#genereerBtn,.voeg-toe-knop,#duurToevoegen,.btn-toevoegen{display:none!important}
         html body.zt-editor .sidebar{width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 100%!important;display:flex!important;flex-direction:column!important}
         html body.zt-editor .sidebar .sidebar-content{overflow-y:auto!important;flex:1 1 auto!important}

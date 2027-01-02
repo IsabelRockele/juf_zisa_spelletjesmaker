@@ -25,6 +25,8 @@ const Bundel = (() => {
   const css = new CSSStyleSheet();
   const baseCSS=bundelSjabloon.match(/<style>([\s\S]*?)<\/style>/)[1];
   css.replaceSync(baseCSS.replaceAll(':root',':host').replaceAll('body.toont-oplossingen','.toont-oplossingen')+`
+    .rt-invulhokje{display:inline-flex!important;justify-content:center;align-items:center;width:auto!important;min-width:12mm!important;min-height:9mm!important;vertical-align:middle;color:#076447}
+    .rt-oef-rij{min-height:14mm;align-items:center}
     :host{display:block;color:#233649;font:16px "Segoe UI",sans-serif;print-color-adjust:exact}
     .preview-blok{border:none!important;margin:0!important;box-shadow:none;background:white;overflow:visible}
 
@@ -158,6 +160,11 @@ const Bundel = (() => {
         doc.querySelectorAll('#preview-inhoud [data-antwoord]').forEach(node=>{
           if(!node.children.length&&!node.textContent.trim()&&node.dataset.antwoord!=='undefined')
             node.textContent=node.dataset.antwoord;
+        });
+        doc.querySelectorAll('#preview-inhoud .rt-oef-rij').forEach((row,i)=>{
+          const field=row.querySelector('.rt-invulhokje');
+          const value=block.oefeningen[i]?.antwoord;
+          if(field&&value!=null)field.textContent=String(value).replace('.',',');
         });
         const solution=cleanSnapshot(doc);
         preview.toggleOplossingen();
@@ -303,7 +310,7 @@ const Bundel = (() => {
         console.error(err);
       }
     };
-    frame.srcdoc=bundelSjabloon.replace('</head>','<style>'+(cijferen?cijferCSS:'')+editorCSS+'</style></head>');
+    frame.srcdoc=bundelSjabloon.replace('/rekenbundel/preview.js?v=vraagstuk-brug100-1','/rekenbundel/preview.js?v=rekentaal2').replace('</head>','<style>'+(cijferen?cijferCSS:'')+editorCSS+'</style></head>');
     $('editor').replaceChildren(frame);
   }
   function open(block,index,refresh=false){
@@ -376,7 +383,7 @@ const Bundel = (() => {
           resolve({win,list,original});
         }catch(error){reject(error)}
       };
-      frame.srcdoc=bundelSjabloon.replace('</body>','<script>window.mixApp=App;window.mixKomma=Kommagetallen;window.mixTafels=TafelsAanvulling;window.wijzigGemengdeSom = function(blok,index,vernieuw){\n  const {config,oefeningen}=blok;\n  if(index!=null&&!vernieuw){\n    oefeningen.splice(index,1);\n  }else{\n    const aantal=oefeningen.length+1;\n    const meerderheid=Math.ceil(aantal*.67);\n    const doelPlus=config.verhouding===\'meer-opt\'?meerderheid:\n      config.verhouding===\'meer-aft\'?aantal-meerderheid:Math.ceil(aantal/2);\n    const aantalPlus=oefeningen.filter(o=>o.hulpConfig.bewerking===\'optellen\').length;\n    const gewenst=vernieuw?oefeningen[index].hulpConfig.bewerking:\n      aantalPlus<doelPlus?\'optellen\':\'aftrekken\';\n    const gebruikt=new Set(oefeningen.map(o=>o.vraag));\n    let nieuw,reserve;\n    for(let i=0;i<4&&!nieuw;i++){\n      const groep=Generator.maakGemengdBlok({...config,aantalOefeningen:24});\n      const vrij=groep?.oefeningen.filter(o=>!gebruikt.has(o.vraag))||[];\n      nieuw=vrij.find(o=>o.hulpConfig.bewerking===gewenst);\n      if(!vernieuw)reserve??=vrij[0];\n    }\n    nieuw??=reserve;\n    if(!nieuw)return false;\n    if(vernieuw)oefeningen[index]=nieuw;\n    else oefeningen.push(nieuw);\n  }\n  const gezien=new Set();\n  for(const {hulpConfig:hulp} of oefeningen){\n    const op=hulp.bewerking;\n    hulp.metVoorbeeld=!gezien.has(op)&&!!config.hulpPerBewerking[op].metVoorbeeld;\n    hulp.tot100Voorbeeld=hulp.metVoorbeeld&&!!hulp.tot100Hulp;\n    gezien.add(op);\n  }\n  config.aantalOefeningen=oefeningen.length;\n  return true;\n};\n</script></body>');
+      frame.srcdoc=bundelSjabloon.replace('/rekenbundel/preview.js?v=vraagstuk-brug100-1','/rekenbundel/preview.js?v=rekentaal2').replace('</body>','<script>window.mixApp=App;window.mixKomma=Kommagetallen;window.mixTafels=TafelsAanvulling;window.wijzigGemengdeSom = function(blok,index,vernieuw){\n  const {config,oefeningen}=blok;\n  if(index!=null&&!vernieuw){\n    oefeningen.splice(index,1);\n  }else{\n    const aantal=oefeningen.length+1;\n    const meerderheid=Math.ceil(aantal*.67);\n    const doelPlus=config.verhouding===\'meer-opt\'?meerderheid:\n      config.verhouding===\'meer-aft\'?aantal-meerderheid:Math.ceil(aantal/2);\n    const aantalPlus=oefeningen.filter(o=>o.hulpConfig.bewerking===\'optellen\').length;\n    const gewenst=vernieuw?oefeningen[index].hulpConfig.bewerking:\n      aantalPlus<doelPlus?\'optellen\':\'aftrekken\';\n    const gebruikt=new Set(oefeningen.map(o=>o.vraag));\n    let nieuw,reserve;\n    for(let i=0;i<4&&!nieuw;i++){\n      const groep=Generator.maakGemengdBlok({...config,aantalOefeningen:24});\n      const vrij=groep?.oefeningen.filter(o=>!gebruikt.has(o.vraag))||[];\n      nieuw=vrij.find(o=>o.hulpConfig.bewerking===gewenst);\n      if(!vernieuw)reserve??=vrij[0];\n    }\n    nieuw??=reserve;\n    if(!nieuw)return false;\n    if(vernieuw)oefeningen[index]=nieuw;\n    else oefeningen.push(nieuw);\n  }\n  const gezien=new Set();\n  for(const {hulpConfig:hulp} of oefeningen){\n    const op=hulp.bewerking;\n    hulp.metVoorbeeld=!gezien.has(op)&&!!config.hulpPerBewerking[op].metVoorbeeld;\n    hulp.tot100Voorbeeld=hulp.metVoorbeeld&&!!hulp.tot100Hulp;\n    gezien.add(op);\n  }\n  config.aantalOefeningen=oefeningen.length;\n  return true;\n};\n</script></body>');
       document.body.append(frame);
     });
   }

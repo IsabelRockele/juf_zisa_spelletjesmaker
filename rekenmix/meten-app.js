@@ -172,7 +172,12 @@ function content(c,it,sol){
  if(c.mode==='pack')return ['Bruto','Netto','Tarra'].map((l,i)=>'<div>'+l+' '+(it.missing===i?blank(it.values[i]):it.values[i])+' g</div>').join('')+'<div style="line-height:2.4">Berekening<br>'+blank([it.values[1]+' + '+it.values[2],it.values[0]+' − '+it.values[2],it.values[0]+' − '+it.values[1]][it.missing]+' = '+it.values[it.missing]+' g',280)+'</div>';
  if(c.mode==='split')return it.total+' '+it.small+' = '+blank(it.x,65)+' '+it.big+' '+blank(it.y,65)+' '+it.small;
  if(c.mode==='decimal')return it.total+' '+it.small+' = '+blank(String(it.total/it.f).replace(".",","),112)+' '+it.big;
- if(c.grade===1&&c.mode==='measure')return picture(4,56)+M.card(c,it);
+ if(c.mode==='measure'){
+  const value=c.precision==='mm'?it.length:it.length/10;
+  return '<div class="meetLengte" style="display:flex;align-items:center;justify-content:center;gap:'+((it.length>45&&it.length<=54)?4:9)+'mm;min-height:12mm;white-space:nowrap">'+
+   '<span style="display:block;flex:none;width:'+it.length+'mm;height:0;border-top:2px solid #193850"></span>'+
+   '<span style="display:flex;align-items:center;gap:5px"><b style="display:block;width:16mm;height:10mm;line-height:10mm;border:1px solid #829fb9;border-radius:4px;text-align:center;color:#087553">'+(sol?value:'')+'</b>'+c.precision+'</span></div>';
+ }
  return M.card(c,it)
 }
 finally{answers=previous}

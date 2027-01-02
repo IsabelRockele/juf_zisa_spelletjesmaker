@@ -84,7 +84,9 @@ const Klok=(()=>{
         voorbeeld={tab:'klok',second:false,fields:values,data};
         resolve();
       };
-      frame.srcdoc=klokSjabloon.replace('</head>',`<style>
+      frame.srcdoc=klokSjabloon
+        .replace(/((?:src|href)=")([\w-]+\.(?:js|css)\?)/g,'$1/kloklezen/$2')
+        .replace('</head>',`<style>
         header,.content,#genereerBtn,.voeg-toe-knop,#duurToevoegen,.btn-toevoegen{display:none!important}
         html body.zt-editor .sidebar{width:100%!important;max-width:none!important;min-width:0!important;flex:1 1 100%!important;display:flex!important;flex-direction:column!important}
         html body.zt-editor .sidebar .sidebar-content{overflow-y:auto!important;flex:1 1 auto!important}
